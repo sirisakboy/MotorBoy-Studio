@@ -18,6 +18,9 @@ module.exports = function tools(req, res) {
       parameters: tool.parameters,
       strict: true
     })),
+    policies: TOOL_DEFINITIONS.map(({ name, permission, side_effect, approval_required }) => ({
+      name, permission, side_effect, approval_required
+    })),
     execution_endpoint: "/api/v1/tools/execute"
   });
 };
