@@ -26,8 +26,9 @@ module.exports = async function reviewKnowledge(req, res) {
     return res.status(400).json({ error: "decision_must_be_publish_or_reject" });
   }
 
-  const client = await getPool().connect();
+  let client;
   try {
+    client = await getPool().connect();
     await client.query("BEGIN");
     const status = decision === "publish" ? "published" : "rejected";
     const result = await client.query(
@@ -53,6 +54,6 @@ module.exports = async function reviewKnowledge(req, res) {
     console.error("knowledge_review_failed", error.code || "unknown");
     return res.status(500).json({ error: "knowledge_review_failed" });
   } finally {
-    client.release();
+    if (client) client.release();
   }
 };
