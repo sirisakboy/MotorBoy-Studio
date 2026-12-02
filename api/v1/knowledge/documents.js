@@ -36,8 +36,9 @@ module.exports = async function documents(req, res) {
     return res.status(400).json({ error: "source_uri_must_be_https" });
   }
 
-  const client = await getPool().connect();
+  let client;
   try {
+    client = await getPool().connect();
     await client.query("BEGIN");
     const document = await client.query(
       `INSERT INTO knowledge_documents (title, category, source_uri, status)
@@ -56,10 +57,12 @@ module.exports = async function documents(req, res) {
     await client.query("COMMIT");
     return res.status(201).json({ document: document.rows[0], review_required: true });
   } catch (error) {
-    await client.query("ROLLBACK");
+    if (client) {
+      try { await client.query("ROLLBACK"); } catch { /* transaction may not have started */ }
+    }
     console.error("knowledge_document_create_failed", error.code || "unknown");
     return res.status(500).json({ error: "knowledge_document_create_failed" });
   } finally {
-    client.release();
+    if (client) client.release();
   }
 };
