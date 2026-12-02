@@ -81,7 +81,7 @@ python3 -m http.server 8080 --bind 127.0.0.1
 - ยังไม่มี persistent rate limiter; ควรเพิ่มที่ API gateway/edge ก่อนเปิดให้ client จำนวนมาก
 - Terminal และ Sandbox ในหน้าเว็บยังเป็น UI preview ไม่มี host shell หรือ container จริง
 
-รายละเอียดเพิ่มเติม: `docs/backend-architecture.md`
+รายละเอียดเพิ่มเติม: `docs/backend-architecture.md` และ `docs/motorboy-shop-integration.md`
 
 ## Repository layout
 
