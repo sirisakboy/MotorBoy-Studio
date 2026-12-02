@@ -1,6 +1,6 @@
 "use strict";
 
-const { prepareRequest, authenticate } = require("../_lib/security");
+const { prepareRequest, authenticate } = require("../../lib/api/security");
 
 const TOOLS = [
   {
