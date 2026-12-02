@@ -1,4 +1,4 @@
-const CACHE_NAME = "motorboy-studio-v1";
+const CACHE_NAME = "motorboy-studio-v2";
 const APP_SHELL = [
   "./",
   "./assets/styles.css",
@@ -6,6 +6,7 @@ const APP_SHELL = [
   "./manifest.webmanifest",
   "./icons/icon.svg"
 ];
+const APP_SHELL_PATHS = new Set(APP_SHELL.map((path) => new URL(path, self.location.href).pathname));
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -29,6 +30,9 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
+  // Never cache API responses, authenticated data, or arbitrary same-origin GETs.
+  if (url.pathname.startsWith("/api/") || !APP_SHELL_PATHS.has(url.pathname)) return;
 
   event.respondWith(
     caches.match(request).then((cached) => {

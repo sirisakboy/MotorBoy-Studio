@@ -1,6 +1,13 @@
-name: Static site CI
+name: MotorBoy Studio CI
 
 on: [push, pull_request]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   validate:
@@ -12,10 +19,17 @@ jobs:
         with:
           node-version: "20"
 
+      - name: Install backend dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+
       - name: Check JavaScript syntax
-        run: |
-          node --check assets/app.js
-          node --check sw.js
+        run: npm run check
+
+      - name: Run security unit tests
+        run: npm test
+
+      - name: Audit production dependencies
+        run: npm run audit
 
       - name: Check JSON, references and offline assets
         run: |
@@ -26,7 +40,7 @@ jobs:
           from pathlib import Path
           from urllib.parse import urlparse
 
-          for filename in ("manifest.webmanifest", "vercel.json"):
+          for filename in ("manifest.webmanifest", "vercel.json", "package.json"):
               json.loads(Path(filename).read_text())
 
           class LocalReferences(HTMLParser):
@@ -51,10 +65,11 @@ jobs:
           assert not missing, f"Missing local references: {missing}"
 
           worker = Path("sw.js").read_text()
-          assets = re.findall(r'^\s*"([^"]+)"', worker, re.MULTILINE)
+          assets = [line.strip().rstrip(",").strip('"') for line in worker.splitlines() if line.strip().startswith('"./')]
           assert assets, "Service worker precache list is empty"
           assert all(asset.startswith("./") for asset in assets)
           assert all(Path(asset).exists() for asset in assets)
+          assert 'url.pathname.startsWith("/api/")' in worker, "API cache bypass is missing"
           print(f"Validated {len(parser.references)} references and {len(assets)} offline assets")
           PY
 
@@ -63,12 +78,12 @@ jobs:
           rm -rf dist
           mkdir -p dist
           cp index.html manifest.webmanifest sw.js vercel.json dist/
-          cp -R assets icons dist/
+          cp -R assets icons api lib dist/
           test -f dist/index.html
-          test -f dist/assets/app.js
-          test -f dist/assets/styles.css
-          test -f dist/sw.js
-          if find dist -name 'README.md' -o -name '.git' -o -name '.github' | grep -q .; then
-            echo 'Repository metadata leaked into dist'
+          test -f dist/api/health.js
+          test -f dist/api/v1/tools/execute.js
+          test -f dist/lib/api/security.js
+          if find dist -name 'README.md' -o -name '.git' -o -name '.github' -o -name 'tests' | grep -q .; then
+            echo 'Repository metadata or tests leaked into dist'
             exit 1
           fi
