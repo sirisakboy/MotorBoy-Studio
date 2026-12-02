@@ -1,3 +1,0 @@
-bleak >= 0.20.0
-coloredlogs >= 15.0
-pyserial >= 3.4.0 ;platform_system == "Windows"
