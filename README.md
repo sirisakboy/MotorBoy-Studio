@@ -90,6 +90,13 @@ vercel.json             static hosting config และ security headers
 - Output directory: `.`
 - Install command: เว้นว่าง
 
+### Online mirror ที่ deploy แล้ว
+
+- **Production URL:** https://motorboy-studio-console.vercel.app
+- **Vercel project:** `motorboy-studio-console`
+- **วิธี deploy:** Direct Upload จากไฟล์ local โดยไม่รวม `README.md`, `.git` และ `.github`
+- **สถานะ:** Production `READY` และตรวจหน้าเว็บ, PWA assets และ security headers แล้ว
+
 ควรถือว่า online deployment เป็น **mirror ของหน้าเว็บ** ไม่ใช่เซิร์ฟเวอร์ร้านหรือที่เก็บข้อมูลลับ ข้อมูลจริงและ backup ต้องอยู่ local/LAN และสำเนาที่เข้ารหัสเท่านั้น
 
 ## Backup ขั้นต่ำที่แนะนำ
