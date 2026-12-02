@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b0c">
+  <meta name="description" content="MotorBoy Studio — local-first repository, workshop, developer and shop AI command center">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/styles.css">
+  <title>MotorBoy Studio — Shop Server Console</title>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">ข้ามไปยังเนื้อหา</a>
+
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m4 17 6-5-6-5M12 19h8"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-repo" viewBox="0 0 24 24"><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2V3Z"/><path d="M5 17a2 2 0 0 1 2-2h12M9 7h6"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 17l9 5 9-5"/></symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5-5L12 3.6 9.6 6 7.3 3.7a4 4 0 0 0 5 5L4 17a2.1 2.1 0 0 0 3 3l8.3-8.3a4 4 0 0 0 5-5L18 9l-2.4-2.4L18 4.3a4 4 0 0 0-3.3 2Z"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 9-3 3 3 3M16 9l3 3-3 3M14 5l-4 14"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+    <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="19" r="2"/><path d="M6 7v10M8 9h5a5 5 0 0 0 5-5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+    <symbol id="i-hard-drive" viewBox="0 0 24 24"><path d="M4 13h16v6H4zM6 16h.01M10 16h.01M7 13l2-8h6l2 8"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Z"/><path d="m3 7 9 5 9-5M12 12v10M7.5 4.5l9 5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z"/></symbol>
+    <symbol id="i-command" viewBox="0 0 24 24"><path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6Z"/></symbol>
+    <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="m3 3 18 18M9 17a3 3 0 0 1 6 0M6 13a8 8 0 0 1 1.2-1.2M16.8 11.8A8 8 0 0 1 18 13M3 9a13 13 0 0 1 4-2.6M17 6.4A13 13 0 0 1 21 9"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <button class="sidebar-backdrop" id="sidebarBackdrop" aria-label="ปิดเมนู"></button>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <span class="brand-mark"><svg class="icon"><use href="#i-terminal"></use></svg></span>
+        <span class="brand-copy">
+          <strong>MOTORBOY <b>STUDIO</b></strong>
+          <small>CYBER SECURITY SYSTEMS</small>
+        </span>
+        <button class="icon-button sidebar-close" id="sidebarClose" aria-label="ปิดเมนู">
+          <svg class="icon"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+
+      <div class="node-card">
+        <span class="status-dot"></span>
+        <span><small>LOCAL NODE</small><strong id="nodeMode">MB-NODE-01</strong></span>
+        <svg class="icon"><use href="#i-hard-drive"></use></svg>
+      </div>
+
+      <nav class="navigation" aria-label="เมนูหลัก">
+        <p class="nav-label">WORKSPACE</p>
+        <button class="nav-item active" data-scroll-target="overview">
+          <svg class="icon"><use href="#i-grid"></use></svg><span>Overview</span>
+        </button>
+        <button class="nav-item" data-scroll-target="repositories">
+          <svg class="icon"><use href="#i-repo"></use></svg><span>Repositories</span><span class="nav-count" id="navRepoCount">0</span>
+        </button>
+        <button class="nav-item" data-scroll-target="categories">
+          <svg class="icon"><use href="#i-layers"></use></svg><span>Workspaces</span><span class="nav-count">3</span>
+        </button>
+        <button class="nav-item" data-open-terminal>
+          <svg class="icon"><use href="#i-terminal"></use></svg><span>Shop Console</span><span class="nav-key">TTY1</span>
+        </button>
+
+        <p class="nav-label">COLLECTIONS</p>
+        <button class="nav-item" data-category-nav="workshop">
+          <span class="collection-icon amber"><svg class="icon"><use href="#i-wrench"></use></svg></span><span>Workshop Ops</span>
+        </button>
+        <button class="nav-item" data-category-nav="developer">
+          <span class="collection-icon cyan"><svg class="icon"><use href="#i-code"></use></svg></span><span>Developer Lab</span>
+        </button>
+        <button class="nav-item" data-category-nav="ai">
+          <span class="collection-icon violet"><svg class="icon"><use href="#i-database"></use></svg></span><span>Shop AI Database</span><span class="nav-count">03</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <button class="core-selector" id="coreSelector" aria-label="เปลี่ยน Core">
+          <span class="core-symbol"><svg class="icon"><use href="#i-box"></use></svg></span>
+          <span><small>ACTIVE CORE</small><strong id="activeCore">antiX-core</strong></span>
+          <svg class="icon chevron"><use href="#i-chevron"></use></svg>
+        </button>
+        <div class="operator-card">
+          <span class="avatar">MB</span>
+          <span><strong>Operator</strong><small>Local administrator</small></span>
+          <span class="secure-mark" title="Local-first session"><svg class="icon"><use href="#i-shield"></use></svg></span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-shell" id="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button mobile-menu" id="mobileMenu" aria-label="เปิดเมนู">
+            <svg class="icon"><use href="#i-menu"></use></svg>
+          </button>
+          <div class="breadcrumb"><span>MOTORBOY STUDIO</span><i>/</i><strong>REPOSITORY DECK</strong></div>
+        </div>
+        <div class="topbar-actions">
+          <span class="network-pill" id="networkPill"><i></i><span id="networkLabel">LOCAL-FIRST / READY</span></span>
+          <button class="search-trigger" id="searchTrigger">
+            <svg class="icon"><use href="#i-search"></use></svg><span>Search vault</span><kbd>⌘ K</kbd>
+          </button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="hero" id="overview">
+          <div class="hero-copy">
+            <div class="eyebrow"><span></span> LOCAL-FIRST COMMAND CENTER</div>
+            <h1>Work anywhere.<br><em>Own everything.</em></h1>
+            <p>ศูนย์รวม repository และ workspace สำหรับงานอู่ งานโปรแกรมเมอร์ และฐานข้อมูล AI ของร้าน — เริ่มจาก local/LAN และออนไลน์เมื่อคุณพร้อม</p>
+            <div class="hero-actions">
+              <button class="button button-primary" data-new-repo>
+                <svg class="icon"><use href="#i-plus"></use></svg> New repository
+              </button>
+              <button class="button button-ghost" data-open-terminal>
+                <svg class="icon"><use href="#i-terminal"></use></svg> Open shop console <span>↗</span>
+              </button>
+            </div>
+            <div class="hero-notes">
+              <span><svg class="icon"><use href="#i-check"></use></svg> NO CLOUD REQUIRED</span>
+              <span><svg class="icon"><use href="#i-check"></use></svg> OFFLINE APP SHELL</span>
+            </div>
+          </div>
+
+          <article class="system-card">
+            <div class="system-head"><span>MB-NODE / 01</span><span class="operational"><i></i> OPERATIONAL</span></div>
+            <div class="core-visual">
+              <span class="orbit orbit-one"></span><span class="orbit orbit-two"></span>
+              <span class="core-center"><svg class="icon"><use href="#i-terminal"></use></svg></span>
+              <span class="core-coordinate coord-a">25.02°N</span><span class="core-coordinate coord-b">LOCAL / 01</span>
+            </div>
+            <div class="system-core-name"><span><small>ACTIVE CORE</small><strong id="systemCore">antiX-core</strong></span><span class="version-tag">UI 1.0</span></div>
+            <dl class="system-metrics">
+              <div><dt>Runtime</dt><dd>Sandbox ready</dd></div>
+              <div><dt>Network</dt><dd id="systemNetwork">Local / LAN</dd></div>
+              <div><dt>Catalog</dt><dd>Browser vault</dd></div>
+              <div><dt>Local time</dt><dd id="localTime">--:--:--</dd></div>
+            </dl>
+          </article>
+        </section>
+
+        <section class="stats-grid" aria-label="ภาพรวมระบบ">
+          <article class="stat-card"><span class="stat-icon green"><svg class="icon"><use href="#i-repo"></use></svg></span><span><small>REPOSITORIES</small><strong id="statRepos">0</strong></span><span class="stat-note">LOCAL CATALOG</span></article>
+          <article class="stat-card"><span class="stat-icon amber"><svg class="icon"><use href="#i-layers"></use></svg></span><span><small>WORKSPACES</small><strong>3</strong></span><span class="stat-note">SEPARATED</span></article>
+          <article class="stat-card"><span class="stat-icon cyan"><svg class="icon"><use href="#i-download"></use></svg></span><span><small>OFFLINE READY</small><strong id="statOffline">0</strong></span><span class="stat-note">AVAILABLE</span></article>
+          <article class="stat-card"><span class="stat-icon violet"><svg class="icon"><use href="#i-spark"></use></svg></span><span><small>SHOP AI</small><strong>03</strong></span><span class="stat-note">THIRD WORKSPACE</span></article>
+        </section>
+
+        <section class="section categories-section" id="categories">
+          <div class="section-heading">
+            <div><p class="section-index">01 / WORKSPACES</p><h2>แยกงานตามภารกิจ</h2></div>
+            <p>สามพื้นที่ทำงานหลัก แต่ละหมวดมีหมวดย่อยและ repository ของตัวเอง</p>
+          </div>
+          <div class="category-grid">
+            <button class="category-card workshop" data-category-card="workshop">
+              <span class="category-top"><span class="category-icon"><svg class="icon"><use href="#i-wrench"></use></svg></span><span class="category-number">01</span></span>
+              <span class="category-name">Workshop Operations</span>
+              <span class="category-thai">งานอู่ซ่อมรถ</span>
+              <span class="category-description">เปิดงานซ่อม ตรวจวินิจฉัย ECU และจัดการประวัติรถในที่เดียว</span>
+              <span class="tag-list"><span>Service Bay</span><span>ECU Lab</span><span>Customer Jobs</span></span>
+              <span class="category-footer"><span><b data-category-count="workshop">0</b> repositories</span><svg class="icon"><use href="#i-arrow-up-right"></use></svg></span>
+            </button>
+
+            <button class="category-card developer" data-category-card="developer">
+              <span class="category-top"><span class="category-icon"><svg class="icon"><use href="#i-code"></use></svg></span><span class="category-number">02</span></span>
+              <span class="category-name">Developer Lab</span>
+              <span class="category-thai">งานโปรแกรมเมอร์</span>
+              <span class="category-description">เว็บแอป API เครื่องมือ และสภาพแวดล้อมสำหรับพัฒนาแบบ local-first</span>
+              <span class="tag-list"><span>Web Apps</span><span>APIs</span><span>Dev Tools</span></span>
+              <span class="category-footer"><span><b data-category-count="developer">0</b> repositories</span><svg class="icon"><use href="#i-arrow-up-right"></use></svg></span>
+            </button>
+
+            <button class="category-card ai" data-category-card="ai">
+              <span class="category-top"><span class="category-icon"><svg class="icon"><use href="#i-database"></use></svg></span><span class="category-number">03</span><span class="new-label">NEW</span></span>
+              <span class="category-name">Shop AI Database</span>
+              <span class="category-thai">ฐานข้อมูล AI ร้าน</span>
+              <span class="category-description">คลังความรู้สินค้า บริการ สต็อก และหน่วยความจำสำหรับผู้ช่วย AI ของร้าน</span>
+              <span class="tag-list"><span>Knowledge Base</span><span>Memory</span><span>AI Agents</span></span>
+              <span class="category-footer"><span><b data-category-count="ai">0</b> repositories</span><svg class="icon"><use href="#i-arrow-up-right"></use></svg></span>
+            </button>
+          </div>
+        </section>
+
+        <section class="section repository-section" id="repositories">
+          <div class="section-heading repository-heading">
+            <div><p class="section-index">02 / REPOSITORY VAULT</p><h2>Repositories <span id="repoHeadingCount">0</span></h2></div>
+            <button class="button button-small button-ghost" data-new-repo><svg class="icon"><use href="#i-plus"></use></svg> Add repository</button>
+          </div>
+
+          <div class="repo-toolbar">
+            <label class="repo-search">
+              <svg class="icon"><use href="#i-search"></use></svg>
+              <input id="repoSearch" type="search" placeholder="ค้นหา repository, หมวดย่อย หรือภาษา..." autocomplete="off">
+              <kbd>/</kbd>
+            </label>
+            <select id="repoSort" aria-label="เรียงลำดับ repository">
+              <option value="updated">ล่าสุดก่อน</option>
+              <option value="name">ชื่อ A–Z</option>
+              <option value="category">ตามหมวดหมู่</option>
+            </select>
+          </div>
+
+          <div class="filter-row" id="filterRow">
+            <button class="filter-chip active" data-filter="all">ทั้งหมด</button>
+            <button class="filter-chip" data-filter="workshop">Workshop</button>
+            <button class="filter-chip" data-filter="developer">Developer</button>
+            <button class="filter-chip" data-filter="ai">Shop AI</button>
+            <button class="filter-chip offline-filter" data-filter="offline"><svg class="icon"><use href="#i-download"></use></svg> Offline ready</button>
+          </div>
+
+          <div class="catalog-note"><span class="status-dot"></span><span>LOCAL CATALOG</span><p>ข้อมูลตัวอย่างถูกเก็บในเบราว์เซอร์นี้เท่านั้น · ยังไม่ได้เชื่อม Git หรือ AI database จริง</p></div>
+          <div class="repo-grid" id="repoGrid"></div>
+          <div class="empty-state" id="emptyState" hidden>
+            <svg class="icon"><use href="#i-folder"></use></svg>
+            <h3>ไม่พบ repository</h3><p>ลองเปลี่ยนคำค้นหาหรือตัวกรอง</p>
+            <button class="button button-ghost" id="resetFilters">ล้างตัวกรอง</button>
+          </div>
+        </section>
+
+        <section class="section console-section" id="console">
+          <div class="console-copy">
+            <p class="section-index">03 / SHOP SERVER CONSOLE</p>
+            <h2>ศูนย์สั่งการ<br><span>เซิร์ฟเวอร์ร้าน</span></h2>
+            <p>เปิด console เพื่อตรวจสถานะร้าน, workspace, Shop AI Database และ core profile ผ่านคำสั่งที่ปลอดภัย</p>
+            <div class="console-actions"><button class="button button-primary" data-open-terminal><svg class="icon"><use href="#i-terminal"></use></svg> เปิด Terminal</button><span>TTY1 · SAFE COMMAND MODE</span></div>
+          </div>
+          <button class="terminal-preview" data-open-terminal aria-label="เปิด Terminal Console">
+            <span class="terminal-preview-head"><i></i><i></i><i></i><span>operator@mb-node: ~/shop-server</span><b>SAFE UI</b></span>
+            <span class="terminal-preview-body">
+              <span><small>MOTORBOY SHOP SERVER</small><strong>LOCAL COMMAND DECK</strong></span>
+              <span class="preview-line muted">Initializing local-first workspace...</span>
+              <span class="preview-line success">✓ Workshop operations ......... READY</span>
+              <span class="preview-line success">✓ Developer lab ............... READY</span>
+              <span class="preview-line success">✓ Shop AI database ............ CATALOG 03</span>
+              <span class="preview-line core">● Active core: <b id="previewCore">antiX-core</b></span>
+              <span class="preview-prompt">operator@mb-node:~$ <i class="terminal-cursor"></i></span>
+            </span>
+          </button>
+        </section>
+
+        <footer class="footer"><span>MOTORBOY STUDIO © <span id="year"></span></span><span>LOCAL-FIRST · PRIVATE BY DESIGN · ONLINE WHEN YOU CHOOSE</span></footer>
+      </div>
+    </main>
+  </div>
+
+  <section class="terminal-drawer" id="terminalDrawer" aria-label="Terminal Console" aria-hidden="true">
+    <div class="terminal-head">
+      <div class="terminal-title"><span class="terminal-lights"><i></i><i></i><i></i></span><svg class="icon"><use href="#i-terminal"></use></svg><span>operator@mb-node: ~/shop-server</span></div>
+      <div class="terminal-head-actions"><span id="terminalCore">antiX-core</span><button id="terminalMinimize" aria-label="ย่อ Terminal">—</button><button id="terminalClose" aria-label="ปิด Terminal"><svg class="icon"><use href="#i-x"></use></svg></button></div>
+    </div>
+    <div class="terminal-output" id="terminalOutput" role="log" aria-live="polite"></div>
+    <form class="terminal-form" id="terminalForm">
+      <label for="terminalInput" id="terminalPrompt">operator@mb-node:~$</label>
+      <input id="terminalInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="พิมพ์ help เพื่อดูคำสั่ง" aria-label="คำสั่ง Terminal">
+    </form>
+  </section>
+
+  <dialog class="dialog" id="repoDialog">
+    <form id="repoForm">
+      <div class="dialog-head"><div><p class="section-index">NEW LOCAL REPOSITORY</p><h2>เพิ่ม repository</h2></div><button class="icon-button" type="button" data-close-dialog="repoDialog" aria-label="ปิด"><svg class="icon"><use href="#i-x"></use></svg></button></div>
+      <div class="form-grid">
+        <label class="form-field full"><span>ชื่อ repository</span><span class="input-prefix"><b>operator/</b><input id="repoName" name="name" required maxlength="48" pattern="[A-Za-z0-9._-]+" placeholder="my-new-repository"></span></label>
+        <label class="form-field full"><span>คำอธิบาย</span><textarea id="repoDescription" name="description" rows="3" maxlength="180" placeholder="repository นี้ใช้ทำอะไร..."></textarea></label>
+        <label class="form-field"><span>หมวดหมู่หลัก</span><select id="repoCategory" name="category"><option value="workshop">Workshop Operations</option><option value="developer">Developer Lab</option><option value="ai">Shop AI Database</option></select></label>
+        <label class="form-field"><span>หมวดย่อย</span><select id="repoSubcategory" name="subcategory"></select></label>
+        <label class="form-field"><span>Core profile</span><select id="repoCore" name="core"><option>antiX-core</option><option>TailsOS-core</option><option>Shop-AI-Core</option></select></label>
+        <label class="form-field"><span>Branch</span><input name="branch" value="main" maxlength="32" pattern="[A-Za-z0-9._/-]+"></label>
+        <label class="check-field"><input type="checkbox" name="offline" checked><span><i></i> พร้อมใช้งานออฟไลน์</span></label>
+        <label class="check-field"><input type="checkbox" name="private" checked><span><i></i> Private repository</span></label>
+      </div>
+      <div class="dialog-note"><svg class="icon"><use href="#i-shield"></use></svg><span>บันทึกเฉพาะ metadata ในเบราว์เซอร์นี้ ไม่ได้สร้าง Git repository หรืออัปโหลดไฟล์จริง</span></div>
+      <div class="dialog-actions"><button class="button button-ghost" type="button" data-close-dialog="repoDialog">ยกเลิก</button><button class="button button-primary" type="submit"><svg class="icon"><use href="#i-plus"></use></svg> สร้างใน catalog</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog detail-dialog" id="detailDialog"><div id="detailContent"></div></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./assets/app.js"></script>
+</body>
+</html>
