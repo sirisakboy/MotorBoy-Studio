@@ -25,14 +25,14 @@ The `policies` list is descriptive metadata; the server-side allowlist and input
 | GET | `/api/health` | No | Readiness and database connectivity |
 | GET | `/api/v1/tools` | Bearer | OpenAI-compatible function tool schemas |\n| POST | `/api/v1/tools/execute` | Bearer | Execute only server-allowlisted tools |
 | POST | `/api/v1/knowledge/search` | Bearer | Search published knowledge |
-| POST | `/api/v1/knowledge/documents` | Bearer | Create a draft for review |
+| POST | `/api/v1/knowledge/documents` | Tool Bearer | Create a draft for review |\n| GET | `/api/v1/knowledge/review-queue` | Review key | List pending drafts |\n| POST | `/api/v1/knowledge/review` | Review key | Publish or reject a draft |
 
 All API responses use `Cache-Control: no-store`. Writes create drafts only. No route can execute shell commands, arbitrary SQL, ECU commands, or publish knowledge.
 
 ## CORS behavior\n\nSame-origin requests are accepted automatically. Cross-origin requests require an exact match in `MOTORBOY_ALLOWED_ORIGINS`; wildcard origins are not supported. Requests without an Origin header are intended for server-to-server clients.\n\n## Required Vercel environment
 
 - `DATABASE_URL`: dedicated PostgreSQL connection string.
-- `MOTORBOY_TOOL_API_KEY`: high-entropy server-to-server bearer token.
+- `MOTORBOY_TOOL_API_KEY`: high-entropy server-to-server bearer token.\n- `MOTORBOY_KNOWLEDGE_REVIEW_KEY`: a different high-entropy key reserved for human knowledge review; never provide it to the AI runtime.
 - `MOTORBOY_ALLOWED_ORIGINS`: optional comma-separated exact origins if browser-origin access is intentionally enabled. Keep empty for server-to-server calls.
 
 Set secrets in Vercel Project Settings, not in GitHub files or frontend code. Rotate the API key if it is exposed. Use separate keys per environment.
@@ -45,7 +45,7 @@ Review and apply `database/migrations/001_initial_schema.sql` to a dedicated Pos
 
 - The model may select only tools returned by the authenticated registry.
 - Tool names and input schemas are server-owned; never accept executable code or SQL from the model.\n- The model receives strict JSON schemas and can invoke only `search_mechanic_knowledge` or `submit_knowledge_draft`.
-- Knowledge writes are drafts and require human review before publication.
+- Knowledge writes are drafts and require human review before publication. The review queue and publish/reject endpoint require a separate admin key.
 - Keep destructive operations out of the AI tool surface.
 - Add per-client scopes, rate limiting at the edge, and a persistent key-management service before production multi-user use.
 
