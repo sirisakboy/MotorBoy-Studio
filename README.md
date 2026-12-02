@@ -17,7 +17,7 @@ Frontend เป็น Static PWA แบบ Vanilla JS ส่วน Backend ใ�
 | Method | Route | Auth | Function |
 |---|---|---|---|
 | GET | `/api/health` | No | ตรวจ readiness และ PostgreSQL connectivity |
-| GET | `/api/v1/tools` | Bearer | ส่งรายการ Tools ที่ server อนุญาต |
+| GET | `/api/v1/tools` | Bearer | ส่ง OpenAI-compatible function schemas |\n| POST | `/api/v1/tools/execute` | Bearer | เรียกใช้เฉพาะ Tools ที่อยู่ใน allowlist |
 | POST | `/api/v1/knowledge/search` | Bearer | ค้นเอกสารที่เผยแพร่แล้วด้วย PostgreSQL full-text search |
 | POST | `/api/v1/knowledge/documents` | Bearer | บันทึกเอกสารเป็น Draft พร้อม Audit Log |
 
