@@ -42,7 +42,7 @@ module.exports = async function documents(req, res) {
     const document = await client.query(
       `INSERT INTO knowledge_documents (title, category, source_uri, status)
        VALUES ($1, $2, $3, 'draft') RETURNING id, title, category, status, created_at`,
-      [title, category, sourceUri, sourceUri]
+      [title, category, sourceUri]
     );
     await client.query(
       "INSERT INTO knowledge_chunks (document_id, chunk_index, content) VALUES ($1, 0, $2)",
