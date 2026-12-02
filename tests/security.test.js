@@ -94,3 +94,20 @@ test("CORS allows same-origin and rejects unlisted origins", () => {
     headers: { origin: "https://evil.example", host: "studio.example", "x-forwarded-proto": "https" }
   }, response), false);
 });
+
+test("knowledge review uses a separate administrative secret", () => {
+  const previous = process.env.MOTORBOY_KNOWLEDGE_REVIEW_KEY;
+  process.env.MOTORBOY_KNOWLEDGE_REVIEW_KEY = "review-only-secret-with-more-than-thirty-two-characters";
+  const response = {
+    statusCode: 200,
+    setHeader() {},
+    status(code) { this.statusCode = code; return this; },
+    json(body) { this.body = body; return this; }
+  };
+  assert.equal(
+    authenticate({ headers: { authorization: "Bearer review-only-secret-with-more-than-thirty-two-characters" } }, response, "MOTORBOY_KNOWLEDGE_REVIEW_KEY"),
+    true
+  );
+  if (previous === undefined) delete process.env.MOTORBOY_KNOWLEDGE_REVIEW_KEY;
+  else process.env.MOTORBOY_KNOWLEDGE_REVIEW_KEY = previous;
+});
