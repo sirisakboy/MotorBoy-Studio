@@ -62,3 +62,35 @@ test("knowledge submissions are constrained to drafts and HTTPS sources", () => 
   }), /source_uri_must_be_https/);
   assert.throws(() => validateArguments("shell", {}), /tool_not_allowed/);
 });
+
+const { authenticate, applyCors } = require("../lib/api/security");
+
+test("authenticate requires the configured server token", () => {
+  const previous = process.env.MOTORBOY_TOOL_API_KEY;
+  process.env.MOTORBOY_TOOL_API_KEY = "test-secret";
+  const makeResponse = () => ({
+    statusCode: 200,
+    headers: {},
+    setHeader(name, value) { this.headers[name] = value; },
+    status(code) { this.statusCode = code; return this; },
+    json(body) { this.body = body; return this; }
+  });
+  const accepted = makeResponse();
+  assert.equal(authenticate({ headers: { authorization: "Bearer test-secret" } }, accepted), true);
+  const rejected = makeResponse();
+  assert.equal(authenticate({ headers: { authorization: "Bearer wrong" } }, rejected), false);
+  assert.equal(rejected.statusCode, 401);
+  if (previous === undefined) delete process.env.MOTORBOY_TOOL_API_KEY;
+  else process.env.MOTORBOY_TOOL_API_KEY = previous;
+});
+
+test("CORS allows same-origin and rejects unlisted origins", () => {
+  const response = { headers: {}, setHeader(name, value) { this.headers[name] = value; } };
+  assert.equal(applyCors({
+    headers: { origin: "https://studio.example", host: "studio.example", "x-forwarded-proto": "https" }
+  }, response), true);
+  assert.equal(response.headers["Access-Control-Allow-Origin"], "https://studio.example");
+  assert.equal(applyCors({
+    headers: { origin: "https://evil.example", host: "studio.example", "x-forwarded-proto": "https" }
+  }, response), false);
+});
