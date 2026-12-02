@@ -19,7 +19,7 @@
 
 All API responses use `Cache-Control: no-store`. Writes create drafts only. No route can execute shell commands, arbitrary SQL, ECU commands, or publish knowledge.
 
-## Required Vercel environment
+## CORS behavior\n\nSame-origin requests are accepted automatically. Cross-origin requests require an exact match in `MOTORBOY_ALLOWED_ORIGINS`; wildcard origins are not supported. Requests without an Origin header are intended for server-to-server clients.\n\n## Required Vercel environment
 
 - `DATABASE_URL`: dedicated PostgreSQL connection string.
 - `MOTORBOY_TOOL_API_KEY`: high-entropy server-to-server bearer token.
