@@ -5,7 +5,7 @@
 - Frontend remains a static PWA on Vercel.
 - API routes under `api/` run as Vercel Node.js Functions.
 - PostgreSQL is the source of truth for structured mechanic knowledge.
-- Search starts with PostgreSQL full-text search. Add pgvector only after measuring retrieval quality and selecting an embedding model.
+- Search starts with PostgreSQL full-text search plus substring fallback for Thai text. Add pgvector only after measuring retrieval quality and selecting an embedding model.
 - The API is a server-to-server boundary. Do not expose database credentials or the tool API key to browser JavaScript.
 
 ## Implemented routes
@@ -13,7 +13,7 @@
 | Method | Route | Auth | Purpose |
 |---|---|---|---|
 | GET | `/api/health` | No | Readiness and database connectivity |
-| GET | `/api/v1/tools` | Bearer | Tool catalog |
+| GET | `/api/v1/tools` | Bearer | OpenAI-compatible function tool schemas |\n| POST | `/api/v1/tools/execute` | Bearer | Execute only server-allowlisted tools |
 | POST | `/api/v1/knowledge/search` | Bearer | Search published knowledge |
 | POST | `/api/v1/knowledge/documents` | Bearer | Create a draft for review |
 
@@ -34,7 +34,7 @@ Review and apply `database/migrations/001_initial_schema.sql` to a dedicated Pos
 ## Tool safety model
 
 - The model may select only tools returned by the authenticated registry.
-- Tool names and input schemas are server-owned; never accept executable code or SQL from the model.
+- Tool names and input schemas are server-owned; never accept executable code or SQL from the model.\n- The model receives strict JSON schemas and can invoke only `search_mechanic_knowledge` or `submit_knowledge_draft`.
 - Knowledge writes are drafts and require human review before publication.
 - Keep destructive operations out of the AI tool surface.
 - Add per-client scopes, rate limiting at the edge, and a persistent key-management service before production multi-user use.
