@@ -8,6 +8,16 @@
 - Search starts with PostgreSQL full-text search plus substring fallback for Thai text. Add pgvector only after measuring retrieval quality and selecting an embedding model.
 - The API is a server-to-server boundary. Do not expose database credentials or the tool API key to browser JavaScript.
 
+## Tool-calling flow
+
+1. The trusted MotorBoy Shop server requests `GET /api/v1/tools` with its Bearer key.
+2. It passes the returned `tools` array to the model as function tools.
+3. When the model returns a function call, the Shop server parses its JSON arguments and posts `{ "tool_name": "search_mechanic_knowledge", "arguments": { "query": "Wave 125", "limit": 5 } }` to `/api/v1/tools/execute`.
+4. The Shop server returns the API result to the model as the matching function-call output.
+5. Never put the Bearer key in browser JavaScript or a mobile APK.
+
+The `policies` list is descriptive metadata; the server-side allowlist and input validator are the actual enforcement points. The `tool_registry` database table is reserved for a future admin control plane and does not override code-level permissions yet.
+
 ## Implemented routes
 
 | Method | Route | Auth | Purpose |
