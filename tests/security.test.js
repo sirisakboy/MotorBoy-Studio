@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { safeEqual, bearerToken, parseJsonBody } = require("../api/_lib/security");
+const { safeEqual, bearerToken, parseJsonBody } = require("../lib/api/security");
 
 test("safeEqual accepts identical tokens", () => {
   assert.equal(safeEqual("secret-token", "secret-token"), true);
