@@ -1,7 +1,7 @@
 "use strict";
 
 const { prepareRequest, authenticate, parseJsonBody } = require("../../../lib/api/security");
-const { getPool } = require("../../_lib/db");
+const { getPool } = require("../../../lib/api/db");
 
 module.exports = async function searchKnowledge(req, res) {
   if (!prepareRequest(req, res)) return;
