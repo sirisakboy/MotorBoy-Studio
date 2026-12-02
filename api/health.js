@@ -1,6 +1,6 @@
 "use strict";
 
-const { prepareRequest } = require("./_lib/security");
+const { prepareRequest } = require("../lib/api/security");
 const { getPool } = require("./_lib/db");
 
 module.exports = async function health(req, res) {
