@@ -57,6 +57,11 @@ Review and apply `database/migrations/001_initial_schema.sql` to a dedicated Pos
 - Vercel function memory is not a durable rate limiter.
 - Health checks reveal only database readiness, never connection details.
 
+## Security testing workflow
+
+- Push/PR: Node syntax checks, security unit tests, production dependency audit, and CodeQL JavaScript analysis.
+- Manual DAST: run `.github/workflows/security-dast.yml` against the owned MotorBoy Studio Vercel hostname. It is a passive OWASP ZAP baseline; it does not run active exploit tests and is not triggered automatically.
+
 ## Verification
 
 Run:
