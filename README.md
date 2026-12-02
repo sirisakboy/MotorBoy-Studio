@@ -19,7 +19,7 @@ Frontend เป็น Static PWA แบบ Vanilla JS ส่วน Backend ใ�
 | GET | `/api/health` | No | ตรวจ readiness และ PostgreSQL connectivity |
 | GET | `/api/v1/tools` | Bearer | ส่ง OpenAI-compatible function schemas |\n| POST | `/api/v1/tools/execute` | Bearer | เรียกใช้เฉพาะ Tools ที่อยู่ใน allowlist |
 | POST | `/api/v1/knowledge/search` | Bearer | ค้นเอกสารที่เผยแพร่แล้วด้วย PostgreSQL full-text search |
-| POST | `/api/v1/knowledge/documents` | Bearer | บันทึกเอกสารเป็น Draft พร้อม Audit Log |
+| POST | `/api/v1/knowledge/documents` | Tool Bearer | บันทึกเอกสารเป็น Draft พร้อม Audit Log |\n| GET | `/api/v1/knowledge/review-queue` | Review key | อ่านคิวเอกสารรอตรวจ |\n| POST | `/api/v1/knowledge/review` | Review key | อนุมัติหรือปฏิเสธเอกสาร |
 
 เอกสารใหม่จะเป็น `draft` เท่านั้น ไม่ถูกนำไปตอบคำถามจนกว่าจะมีขั้นตอนตรวจสอบและอนุมัติ ระบบไม่มี endpoint สำหรับรัน Shell, SQL ที่ผู้ใช้ส่งมา หรือคำสั่ง ECU
 
@@ -41,14 +41,14 @@ Search รุ่นแรกเป็น PostgreSQL full-text search ยัง�
 ตั้งค่าที่ Vercel Project Settings → Environment Variables:
 
 - `DATABASE_URL`: PostgreSQL connection string
-- `MOTORBOY_TOOL_API_KEY`: secret สำหรับ server-to-server Bearer authentication
+- `MOTORBOY_TOOL_API_KEY`: secret สำหรับ server-to-server Bearer authentication\n- `MOTORBOY_KNOWLEDGE_REVIEW_KEY`: secret แยกสำหรับเจ้าหน้าที่ตรวจและเผยแพร่ความรู้ ห้ามให้ AI หรือ Shop client ใช้
 - `MOTORBOY_ALLOWED_ORIGINS`: exact origins แบบ comma-separated สำหรับ client ข้ามโดเมน (ไม่ต้องตั้งสำหรับ same-origin)
 
 ขั้นตอน:
 1. สร้าง PostgreSQL แยกสำหรับ development, staging และ production
 2. ใช้ migration role แยกจาก application role แล้วตรวจและ apply `database/migrations/001_initial_schema.sql`
 3. กำหนด application DB role ให้มีเฉพาะสิทธิ์ที่ API ต้องใช้
-4. ตั้ง Secrets ใน Vercel เท่านั้น ห้ามใส่ใน HTML, JavaScript, localStorage หรือ Git
+4. ตั้ง Secrets ทั้งสองค่าใน Vercel เท่านั้น ห้ามใส่ใน HTML, JavaScript, localStorage หรือ Git
 5. ตรวจ `/api/health` ให้รายงาน `status: ok`
 6. เชื่อม MotorBoy Shop ด้วย server-side request เท่านั้น
 
