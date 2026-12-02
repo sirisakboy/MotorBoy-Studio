@@ -67,7 +67,7 @@ const { authenticate, applyCors } = require("../lib/api/security");
 
 test("authenticate requires the configured server token", () => {
   const previous = process.env.MOTORBOY_TOOL_API_KEY;
-  process.env.MOTORBOY_TOOL_API_KEY = "test-secret";
+  process.env.MOTORBOY_TOOL_API_KEY = "test-secret-value-with-at-least-thirty-two-characters";
   const makeResponse = () => ({
     statusCode: 200,
     headers: {},
@@ -76,7 +76,7 @@ test("authenticate requires the configured server token", () => {
     json(body) { this.body = body; return this; }
   });
   const accepted = makeResponse();
-  assert.equal(authenticate({ headers: { authorization: "Bearer test-secret" } }, accepted), true);
+  assert.equal(authenticate({ headers: { authorization: "Bearer test-secret-value-with-at-least-thirty-two-characters" } }, accepted), true);
   const rejected = makeResponse();
   assert.equal(authenticate({ headers: { authorization: "Bearer wrong" } }, rejected), false);
   assert.equal(rejected.statusCode, 401);
