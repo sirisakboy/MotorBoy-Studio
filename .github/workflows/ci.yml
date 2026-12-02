@@ -61,7 +61,7 @@ jobs:
           assert not missing, f"Missing local references: {missing}"
 
           worker = Path("sw.js").read_text()
-          assets = [line.strip().strip('"') for line in worker.splitlines() if line.strip().startswith('"./')]
+          assets = [line.strip().rstrip(",").strip('"') for line in worker.splitlines() if line.strip().startswith('"./')]
           assert assets, "Service worker precache list is empty"
           assert all(asset.startswith("./") for asset in assets)
           assert all(Path(asset).exists() for asset in assets)
@@ -77,6 +77,7 @@ jobs:
           cp -R assets icons api lib dist/
           test -f dist/index.html
           test -f dist/api/health.js
+          test -f dist/api/v1/tools/execute.js
           test -f dist/lib/api/security.js
           if find dist -name 'README.md' -o -name '.git' -o -name '.github' -o -name 'tests' | grep -q .; then
             echo 'Repository metadata or tests leaked into dist'
