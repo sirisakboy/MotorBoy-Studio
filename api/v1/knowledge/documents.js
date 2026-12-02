@@ -1,7 +1,7 @@
 "use strict";
 
 const { prepareRequest, authenticate, parseJsonBody } = require("../../../lib/api/security");
-const { getPool } = require("../../_lib/db");
+const { getPool } = require("../../../lib/api/db");
 
 const CATEGORIES = new Set([
   "vehicle", "engine", "ecu", "sensor", "diagnostics", "repair",
