@@ -1,12 +1,74 @@
-name: CI
+name: Static site CI
+
 on: [push, pull_request]
+
 jobs:
-  test:
+  validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
-      - run: pip install pytest pyflakes pydispatcher pylibftdi pyftdi websockets
-      - run: python -m pyflakes src | grep -v "never used" | grep -v "may be undefined" || true
-      - run: python -m pytest -q tests
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check assets/app.js
+          node --check sw.js
+
+      - name: Check JSON, references and offline assets
+        run: |
+          python3 - <<'PY'
+          import json
+          import re
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import urlparse
+
+          for filename in ("manifest.webmanifest", "vercel.json"):
+              json.loads(Path(filename).read_text())
+
+          class LocalReferences(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.references = []
+
+              def handle_starttag(self, tag, attrs):
+                  for key, value in attrs:
+                      if key in ("href", "src") and value:
+                          self.references.append(value)
+
+          parser = LocalReferences()
+          parser.feed(Path("index.html").read_text())
+          missing = []
+          for reference in parser.references:
+              parsed = urlparse(reference)
+              if parsed.scheme or reference.startswith("#"):
+                  continue
+              if not Path(parsed.path).exists():
+                  missing.append(reference)
+          assert not missing, f"Missing local references: {missing}"
+
+          worker = Path("sw.js").read_text()
+          assets = re.findall(r'^\s*"([^"]+)"', worker, re.MULTILINE)
+          assert assets, "Service worker precache list is empty"
+          assert all(asset.startswith("./") for asset in assets)
+          assert all(Path(asset).exists() for asset in assets)
+          print(f"Validated {len(parser.references)} references and {len(assets)} offline assets")
+          PY
+
+      - name: Verify production bundle excludes repository metadata
+        run: |
+          rm -rf dist
+          mkdir -p dist
+          cp index.html manifest.webmanifest sw.js vercel.json dist/
+          cp -R assets icons dist/
+          test -f dist/index.html
+          test -f dist/assets/app.js
+          test -f dist/assets/styles.css
+          test -f dist/sw.js
+          if find dist -name 'README.md' -o -name '.git' -o -name '.github' | grep -q .; then
+            echo 'Repository metadata leaked into dist'
+            exit 1
+          fi
