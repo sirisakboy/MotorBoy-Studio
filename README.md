@@ -6,7 +6,7 @@
 2. **Developer Lab** — เว็บแอป, API และเครื่องมือสำหรับนักพัฒนา
 3. **Shop AI Database** — ฐานข้อมูลความรู้ สต็อก หน่วยความจำลูกค้า และ AI agent ของร้าน
 
-หน้าตาเป็น static web app/PWA ไม่มี framework และไม่มี dependency ภายนอก เปิดผ่าน LAN ได้โดยไม่ต้องต่ออินเทอร์เน็ต
+Frontend เป็น static web app/PWA แบบ Vanilla JS ส่วน Backend ใช้ Vercel Node.js Functions และ PostgreSQL client (`pg`) โดยหน้า Console ยังเปิดดู app shell แบบ offline ได้
 
 ## สิ่งที่ใช้งานได้จริงในเวอร์ชันนี้
 
@@ -20,17 +20,17 @@
 - PWA app shell สำหรับใช้งานออฟไลน์
 - Security headers และ CSP เมื่อ deploy ผ่าน Vercel
 
-## สิ่งที่ยังเป็น UI preview
+## Backend API foundation (เพิ่มใน branch นี้)\n\n- `GET /api/health` — ตรวจ readiness และการเชื่อมต่อ PostgreSQL\n- `GET /api/v1/tools` — แสดง Tool Registry สำหรับ service ที่ยืนยันตัวตนแล้ว\n- `POST /api/v1/knowledge/search` — ค้นเอกสารที่มีสถานะ `published` ด้วย PostgreSQL full-text search\n- `POST /api/v1/knowledge/documents` — เพิ่มเอกสารเป็น `draft` และบันทึก audit log\n- `database/migrations/001_initial_schema.sql` — schema เริ่มต้นสำหรับรถ, ECU, Sensor, DTC, ขั้นตอนซ่อม, Knowledge และ Audit\n- `lib/api/` — auth, CORS, request validation และ PostgreSQL pool\n\nAPI ใช้ Bearer key แบบ server-to-server และไม่ส่ง Secret ไปยัง browser ส่วนเอกสารใหม่จะไม่ถูก AI ค้นพบจนกว่าจะผ่านการตรวจและเปลี่ยนสถานะเป็น `published`\n\nดูวิธีตั้งค่าและข้อจำกัดที่ `docs/backend-architecture.md` และ `.env.example`\n\n## สิ่งที่ยังเป็น UI preview
 
 - **Terminal ไม่ใช่ shell ของเซิร์ฟเวอร์จริง** และไม่มีสิทธิ์รันคำสั่งบนเครื่อง
 - Sandbox ยังเป็น profile preview ยังไม่ได้สร้าง container หรือ VM
 - Repository เป็นข้อมูลตัวอย่าง ไม่ได้สร้างหรือเชื่อม Git remote จริง
-- Shop AI Database ยังไม่ได้เชื่อมฐานข้อมูล, vector index, โมเดล AI หรือ LINE OA
+- Database จะยังไม่เชื่อมจนกว่าจะตั้ง `DATABASE_URL` และ apply migration\n- ยังไม่มี vector embeddings, semantic RAG, model provider, LINE OA, customer memory หรือ background worker\n- Tool API ใช้ shared bearer key ชุดเดียวในระยะแรก ไม่ใช่ multi-tenant identity
 - ข้อมูลที่เพิ่มจะอยู่ในเบราว์เซอร์นั้น ไม่ซิงก์ข้ามเครื่อง
 
 การเชื่อม shell หรือ AI จริงต้องมี backend แยก พร้อม authentication, authorization, audit log, command allowlist และ network isolation ห้าม expose shell เปล่า ๆ ขึ้นอินเทอร์เน็ต
 
-## รันในเครื่องหรือเครือข่าย LAN
+## ตั้งค่า Backend บน Vercel\n\n1. เพิ่ม Environment Variables จาก `.env.example` ใน Vercel Project Settings\n2. ใช้ PostgreSQL database แยกสำหรับ development/staging/production\n3. ตรวจและ apply `database/migrations/001_initial_schema.sql` ด้วย database role สำหรับ migration\n4. ตั้ง `MOTORBOY_TOOL_API_KEY` เป็น secret แบบสุ่มยาว และเก็บไว้เฉพาะระบบ backend ที่เรียก API\n5. ตั้ง `MOTORBOY_ALLOWED_ORIGINS` เฉพาะ origin ที่จำเป็นจริง หากเรียกข้ามโดเมน\n6. ทดสอบ `/api/health` ให้ได้สถานะ `ok` ก่อนเชื่อม MotorBoy Shop\n\nห้ามใส่ `DATABASE_URL` หรือ `MOTORBOY_TOOL_API_KEY` ใน `assets/app.js`, HTML, localStorage หรือไฟล์ที่ส่งให้ browser\n\n## รันในเครื่องหรือเครือข่าย LAN
 
 ต้องมี Python 3:
 
