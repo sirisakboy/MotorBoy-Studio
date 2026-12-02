@@ -28,7 +28,10 @@ module.exports = async function searchKnowledge(req, res) {
        FROM knowledge_chunks c
        JOIN knowledge_documents d ON d.id = c.document_id
        WHERE d.status = 'published'
-         AND c.search_vector @@ plainto_tsquery('simple', $1)
+         AND (
+           c.search_vector @@ plainto_tsquery('simple', $1)
+           OR position(lower($1) in lower(c.content)) > 0
+         )
        ORDER BY rank DESC, d.updated_at DESC
        LIMIT $2`,
       [query, limit]
