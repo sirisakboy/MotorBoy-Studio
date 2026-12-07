@@ -1,4 +1,4 @@
-const CACHE_NAME = "motorboy-studio-v1";
+const CACHE_NAME = "motorboy-studio-v2";
 const APP_SHELL = [
   "./",
   "./assets/styles.css",
