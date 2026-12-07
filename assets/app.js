@@ -26,6 +26,58 @@
     }
   };
 
+  const TOOLS = {
+    dtc: {
+      name: "DTC Lookup",
+      eyebrow: "WORKSHOP / OBD-II",
+      description: "ค้นรหัสขัดข้องจากพจนานุกรมในเครื่อง พร้อมแยกกลุ่มระบบเบื้องต้น"
+    },
+    vin: {
+      name: "VIN Inspector",
+      eyebrow: "WORKSHOP / IDENTIFICATION",
+      description: "ตรวจรูปแบบ VIN, WMI, ปีรุ่น และ check digit โดยไม่เชื่อมฐานข้อมูลภายนอก"
+    },
+    json: {
+      name: "JSON Workbench",
+      eyebrow: "DEVELOPER / DATA",
+      description: "ตรวจ syntax, จัดรูปแบบ หรือบีบ JSON — ทุกอย่างเกิดขึ้นในหน้าเว็บนี้"
+    },
+    base64: {
+      name: "Text Encoder",
+      eyebrow: "DEVELOPER / ENCODING",
+      description: "Base64 และ URL encode/decode แบบ UTF-8 รองรับภาษาไทย"
+    },
+    hash: {
+      name: "SHA-256 Checksum",
+      eyebrow: "SECURITY / INTEGRITY",
+      description: "คำนวณ SHA-256 ของข้อความหรือไฟล์เพื่อตรวจความถูกต้องของข้อมูล"
+    },
+    catalog: {
+      name: "Catalog Health",
+      eyebrow: "LOCAL DATA / DIAGNOSTIC",
+      description: "ตรวจสุขภาพข้อมูล repository และสถานะที่จัดเก็บในเบราว์เซอร์"
+    }
+  };
+
+  const DTC_CODES = {
+    P0101: { system: "Fuel & Air Metering", title: "Mass Air Flow circuit range/performance", note: "ตรวจกรองอากาศ ท่อไอดี และเซนเซอร์ MAF" },
+    P0128: { system: "Cooling System", title: "Coolant thermostat below regulating temperature", note: "ตรวจเทอร์โมสตัท น้ำยาหล่อเย็น และเซนเซอร์อุณหภูมิ" },
+    P0171: { system: "Fuel System", title: "System too lean — Bank 1", note: "ตรวจลมรั่ว ระดับเชื้อเพลิง และค่าเชื้อเพลิงระยะสั้น/ยาว" },
+    P0172: { system: "Fuel System", title: "System too rich — Bank 1", note: "ตรวจแรงดันเชื้อเพลิง หัวฉีด และเซนเซอร์ออกซิเจน" },
+    P0300: { system: "Ignition / Misfire", title: "Random or multiple cylinder misfire detected", note: "ตรวจหัวเทียน คอยล์ สายหัวเทียน และระบบเชื้อเพลิง" },
+    P0301: { system: "Ignition / Misfire", title: "Cylinder 1 misfire detected", note: "ตรวจหัวเทียน คอยล์ และกำลังอัดกระบอกสูบที่ 1" },
+    P0302: { system: "Ignition / Misfire", title: "Cylinder 2 misfire detected", note: "ตรวจหัวเทียน คอยล์ และกำลังอัดกระบอกสูบที่ 2" },
+    P0303: { system: "Ignition / Misfire", title: "Cylinder 3 misfire detected", note: "ตรวจหัวเทียน คอยล์ และกำลังอัดกระบอกสูบที่ 3" },
+    P0304: { system: "Ignition / Misfire", title: "Cylinder 4 misfire detected", note: "ตรวจหัวเทียน คอยล์ และกำลังอัดกระบอกสูบที่ 4" },
+    P0420: { system: "Emission Control", title: "Catalyst system efficiency below threshold — Bank 1", note: "ตรวจเซนเซอร์ O2 และตัวเร่งปฏิกิริยาหลังยืนยันว่าไม่มี misfire" },
+    P0442: { system: "EVAP", title: "Evaporative emission system small leak", note: "เริ่มจากฝาถังน้ำมัน แล้วตรวจสายและวาล์ว EVAP" },
+    P0455: { system: "EVAP", title: "Evaporative emission system large leak", note: "ตรวจฝาถัง สาย EVAP และซีลถังน้ำมัน" },
+    P0500: { system: "Vehicle Speed", title: "Vehicle speed sensor malfunction", note: "ตรวจเซนเซอร์ความเร็ว สายไฟ และวงจรที่เกี่ยวข้อง" },
+    P0700: { system: "Transmission", title: "Transmission control system malfunction", note: "อ่านรหัสเฉพาะระบบเกียร์เพิ่มจากโมดูล TCM" },
+    U0100: { system: "Network Communication", title: "Lost communication with ECM/PCM", note: "ตรวจไฟเลี้ยง กราวด์ ฟิวส์ และเครือข่าย CAN" },
+    U0121: { system: "Network Communication", title: "Lost communication with ABS control module", note: "ตรวจการสื่อสาร CAN และสถานะโมดูล ABS" }
+  };
+
   const now = Date.now();
   const seedRepositories = [
     {
@@ -208,6 +260,7 @@
   const repoSort = $("#repoSort");
   const repoDialog = $("#repoDialog");
   const detailDialog = $("#detailDialog");
+  const toolDialog = $("#toolDialog");
   const terminalDrawer = $("#terminalDrawer");
   const terminalOutput = $("#terminalOutput");
   const terminalInput = $("#terminalInput");
@@ -260,6 +313,9 @@
     $("#statOffline").textContent = String(state.repositories.filter((repo) => repo.offline).length).padStart(2, "0");
     $("#navRepoCount").textContent = state.repositories.length;
     $("#repoHeadingCount").textContent = state.repositories.length;
+    $("#navToolCount").textContent = String(Object.keys(TOOLS).length).padStart(2, "0");
+    $("#toolCount").textContent = String(Object.keys(TOOLS).length).padStart(2, "0");
+    $("#systemRuntime").textContent = `${Object.keys(TOOLS).length} tools ready`;
     Object.keys(CATEGORIES).forEach((category) => {
       $$(`[data-category-count="${category}"]`).forEach((element) => {
         element.textContent = state.repositories.filter((repo) => repo.category === category).length;
@@ -419,6 +475,416 @@
     $("#systemNetwork").textContent = online ? "Online / Local cache" : "Offline / LAN";
   }
 
+  function toolHeader(id) {
+    const tool = TOOLS[id];
+    return `
+      <div class="dialog-head">
+        <div><p class="section-index">SANDBOX / ${escapeHTML(tool.eyebrow)}</p><h2>${escapeHTML(tool.name)}</h2></div>
+        <button class="icon-button" type="button" data-close-dialog="toolDialog" aria-label="ปิด">${icon("x")}</button>
+      </div>
+      <p class="tool-subtitle">${escapeHTML(tool.description)}</p>`;
+  }
+
+  function openTool(id) {
+    if (!TOOLS[id]) return;
+    const templates = {
+      dtc: `
+        <form id="dtcForm">
+          <div class="tool-form-row">
+            <label class="form-field"><span>DTC code</span><input id="dtcInput" value="P0300" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="เช่น P0300"></label>
+            <button class="button button-primary" type="submit">${icon("search")} Lookup</button>
+          </div>
+        </form>
+        <div class="tool-result" id="dtcResult" aria-live="polite">พร้อมค้นหา — รองรับรูปแบบ P/C/B/U ตามด้วยตัวเลขหรือ A–F</div>`,
+      vin: `
+        <form id="vinForm">
+          <div class="tool-form-row">
+            <label class="form-field"><span>Vehicle Identification Number</span><input id="vinInput" value="1HGCM82633A004352" maxlength="17" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+            <button class="button button-primary" type="submit">${icon("search")} Inspect</button>
+          </div>
+        </form>
+        <div class="tool-result" id="vinResult" aria-live="polite">VIN ต้องมี 17 ตัวอักษร และไม่มี I, O หรือ Q</div>
+        <div class="tool-actions"><button class="button button-small button-ghost" type="button" data-vin-example>ใช้ VIN ตัวอย่าง</button></div>`,
+      json: `
+        <label class="form-field tool-stack"><span>JSON input</span><textarea id="jsonInput" spellcheck="false">{"shop":"MotorBoy Studio","job":1042,"status":"diagnosing","items":["DTC scan","battery test"]}</textarea></label>
+        <div class="tool-actions">
+          <button class="button button-small button-primary" type="button" data-json-action="format">Format</button>
+          <button class="button button-small button-ghost" type="button" data-json-action="minify">Minify</button>
+          <button class="button button-small button-ghost" type="button" data-json-action="validate">Validate</button>
+        </div>
+        <p class="tool-status" id="jsonStatus" aria-live="polite">พร้อมตรวจ JSON</p>
+        <label class="form-field tool-stack"><span>Output</span><textarea id="jsonOutput" readonly spellcheck="false" placeholder="ผลลัพธ์จะแสดงที่นี่"></textarea></label>
+        <div class="tool-actions"><button class="button button-small button-ghost" type="button" data-copy-target="jsonOutput">${icon("command")} Copy output</button></div>`,
+      base64: `
+        <label class="form-field tool-stack"><span>Input</span><textarea id="encoderInput" spellcheck="false">MotorBoy Studio — งานซ่อม 1042</textarea></label>
+        <div class="tool-actions">
+          <button class="button button-small button-primary" type="button" data-encoder-action="base64-encode">Base64 encode</button>
+          <button class="button button-small button-ghost" type="button" data-encoder-action="base64-decode">Base64 decode</button>
+          <button class="button button-small button-ghost" type="button" data-encoder-action="url-encode">URL encode</button>
+          <button class="button button-small button-ghost" type="button" data-encoder-action="url-decode">URL decode</button>
+        </div>
+        <p class="tool-status" id="encoderStatus" aria-live="polite">รองรับ UTF-8 และภาษาไทย</p>
+        <label class="form-field tool-stack"><span>Output</span><textarea id="encoderOutput" readonly spellcheck="false"></textarea></label>
+        <div class="tool-actions"><button class="button button-small button-ghost" type="button" data-copy-target="encoderOutput">${icon("command")} Copy output</button></div>`,
+      hash: `
+        <label class="form-field tool-stack"><span>ข้อความ</span><textarea id="hashInput" spellcheck="false" placeholder="พิมพ์ข้อความเพื่อคำนวณ SHA-256">MotorBoy Studio</textarea></label>
+        <div class="tool-actions"><button class="button button-small button-primary" type="button" data-hash-text>คำนวณข้อความ</button></div>
+        <label class="tool-file"><input id="hashFile" type="file"><small>ไฟล์สูงสุด 25 MB · อ่านและ hash ในเครื่องเท่านั้น</small></label>
+        <p class="tool-status" id="hashStatus" aria-live="polite">กำลังคำนวณ…</p>
+        <label class="form-field tool-stack"><span>SHA-256</span><textarea id="hashOutput" readonly rows="3" spellcheck="false"></textarea></label>
+        <div class="tool-actions"><button class="button button-small button-ghost" type="button" data-copy-target="hashOutput">${icon("command")} Copy checksum</button></div>`,
+      catalog: `
+        <div class="tool-actions">
+          <button class="button button-small button-primary" type="button" data-catalog-action="run">${icon("check")} Run health check</button>
+          <button class="button button-small button-ghost" type="button" data-catalog-action="export">${icon("download")} Export catalog</button>
+        </div>
+        <div class="tool-health-grid" id="catalogHealth" aria-live="polite"></div>
+        <div class="tool-result" id="catalogResult">กำลังตรวจ catalog…</div>`
+    };
+    const notes = {
+      dtc: "พจนานุกรมนี้เป็นข้อมูลเริ่มต้น ไม่ใช่ฐานข้อมูล OEM ครบถ้วน ต้องอ่านรหัสจริงจากรถและตรวจตาม service manual",
+      vin: "ผลนี้เป็น structural decode เท่านั้น ไม่ยืนยันเจ้าของ ประวัติอุบัติเหตุ หรือข้อมูลทะเบียน และไม่ส่ง VIN ออกนอกเครื่อง",
+      json: "เครื่องมือไม่ใช้ eval และไม่ส่ง JSON ไปยังเซิร์ฟเวอร์ เหมาะกับข้อมูลที่ไม่ควรเปิดเผย",
+      base64: "Encoding ไม่ใช่การเข้ารหัสลับ อย่าใช้ Base64 เพื่อป้องกันข้อมูลลับ",
+      hash: "SHA-256 ใช้ตรวจความเหมือนกันของข้อมูล ไม่ใช่การรับรองตัวตนผู้ส่ง และไม่ต้องใช้อินเทอร์เน็ต",
+      catalog: "การตรวจนี้ไม่แก้ไขข้อมูล การ Export เป็นไฟล์ JSON ที่คุณเลือกบันทึกเอง"
+    };
+    $("#toolContent").innerHTML = `<div class="tool-wrap">${toolHeader(id)}${templates[id]}<div class="dialog-note">${icon("shield")}<span>${escapeHTML(notes[id])}</span></div></div>`;
+    if (typeof toolDialog.showModal === "function") toolDialog.showModal();
+    else toolDialog.setAttribute("open", "");
+    if (id === "hash") runHashText();
+    if (id === "catalog") runCatalogHealth();
+    setTimeout(() => $(".tool-wrap input:not([type=file]), .tool-wrap textarea:not([readonly])", toolDialog)?.focus(), 60);
+  }
+
+  function setToolResult(selector, message, type = "") {
+    const result = $(selector, toolDialog);
+    if (!result) return;
+    result.className = `tool-result${type ? ` ${type}` : ""}`;
+    result.textContent = message;
+  }
+
+  function openToolsFromConsole() {
+    closeTerminal();
+    scrollToSection("tools");
+    showToast("Sandbox Tools พร้อมใช้งานแบบออฟไลน์");
+  }
+
+  function runDTCLookup() {
+    const input = $("#dtcInput", toolDialog);
+    const code = String(input.value || "").trim().toUpperCase();
+    input.value = code;
+    if (!/^[PCBU][0-9A-F]{4}$/.test(code)) {
+      setToolResult("#dtcResult", "รูปแบบไม่ถูกต้อง — ใช้ตัวอักษร P, C, B หรือ U ตามด้วยตัวอักษร/ตัวเลข 4 หลัก เช่น P0300", "error");
+      return;
+    }
+    const groups = { P: "Powertrain", C: "Chassis", B: "Body", U: "Network / Communication" };
+    const origin = Number(code[1]) % 2 === 0 ? "Generic / SAE" : "Manufacturer-specific";
+    const entry = DTC_CODES[code];
+    if (!entry) {
+      setToolResult("#dtcResult", `${code}\nกลุ่ม: ${groups[code[0]]}\nประเภท: ${origin}\n\nไม่พบใน local dictionary — อ่านคำอธิบายจาก scan tool และ service manual ของรถ`, "warning");
+      return;
+    }
+    setToolResult("#dtcResult", `${code}  ${entry.title}\nระบบ: ${entry.system}\nประเภท: ${origin}\nแนวทางตรวจ: ${entry.note}\n\nThisไม่ใช่การวินิจฉัยขั้นสุดท้าย — ตรวจ Freeze Frame และอาการจริงก่อนเปลี่ยนอะไหล่`, "success");
+  }
+
+  function vinCheckDigit(vin) {
+    const values = { A: 1, B: 2, C: 3, D: 4, E: 5, F: 6, G: 7, H: 8, J: 1, K: 2, L: 3, M: 4, N: 5, P: 7, R: 9, S: 2, T: 3, U: 4, V: 5, W: 6, X: 7, Y: 8, Z: 9 };
+    const weights = [8, 7, 6, 5, 4, 3, 2, 10, 0, 9, 8, 7, 6, 5, 4, 3, 2];
+    const sum = vin.split("").reduce((total, character, index) => {
+      const value = /\d/.test(character) ? Number(character) : values[character];
+      return total + value * weights[index];
+    }, 0);
+    const remainder = sum % 11;
+    return remainder === 10 ? "X" : String(remainder);
+  }
+
+  function vinCountry(character) {
+    if (["1", "4", "5"].includes(character)) return "United States";
+    if (character === "2") return "Canada";
+    if (character === "3") return "Mexico";
+    if (character === "6") return "Australia";
+    if (character === "7") return "New Zealand";
+    if (character === "8") return "Argentina";
+    if (character === "9") return "Brazil";
+    if (character === "J") return "Japan";
+    if (character === "K") return "South Korea";
+    if (character === "L") return "China";
+    if (character === "S") return "United Kingdom";
+    if (character === "W") return "Germany";
+    if (character === "V") return "France / Spain";
+    if (character === "Y") return "Sweden / Finland";
+    if (character === "Z") return "Italy";
+    return "ต้องใช้ฐาน WMI เพื่อระบุประเทศ";
+  }
+
+  function modelYearCandidates(code) {
+    const yearCodes = "ABCDEFGHJKLMNPRSTVWXY123456789";
+    const index = yearCodes.indexOf(code);
+    if (index < 0) return "ไม่สามารถถอดจากรหัสนี้";
+    const base = index <= 20 ? 1980 + index : 2001 + index - 21;
+    return `${base} หรือ ${base + 30} (ขึ้นกับรุ่น/ตลาด)`;
+  }
+
+  function runVINInspection() {
+    const input = $("#vinInput", toolDialog);
+    const vin = String(input.value || "").trim().toUpperCase().replace(/\s+/g, "");
+    input.value = vin;
+    if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) {
+      setToolResult("#vinResult", `รูปแบบไม่ถูกต้อง\nความยาวปัจจุบัน: ${vin.length}/17\nVIN ต้องมี 17 ตัวอักษร/ตัวเลข และห้ามมี I, O, Q`, "error");
+      return;
+    }
+    const northAmerica = ["1", "2", "3", "4", "5"].includes(vin[0]);
+    const expected = vinCheckDigit(vin);
+    const checkStatus = northAmerica ? (vin[8] === expected ? `ผ่าน (ตัวอักษร ${expected})` : `ไม่ผ่าน — ตามสูตรควรเป็น ${expected}`) : "ไม่ตรวจ — ขึ้นกับกฎของตลาด";
+    const lines = [
+      `VIN: ${vin}`,
+      `WMI: ${vin.slice(0, 3)} | ประเทศ/ภูมิภาคเบื้องต้น: ${vinCountry(vin[0])}`,
+      `VDS: ${vin.slice(3, 9)} | VIS: ${vin.slice(9)}`,
+      `ปีรุ่น (ตัวอักษรตำแหน่ง 10): ${modelYearCandidates(vin[9])}`,
+      `Check digit (ตำแหน่ง 9): ${checkStatus}`,
+      `Plant code: ${vin[10]} | Serial: ${vin.slice(13)}`,
+      "",
+      "Structural decode เท่านั้น ไม่ได้ยืนยันประวัติรถจากฐานข้อมูลภายนอก"
+    ];
+    setToolResult("#vinResult", lines.join("\n"), northAmerica && vin[8] !== expected ? "warning" : "success");
+  }
+
+  function runJSONTool(action) {
+    const input = $("#jsonInput", toolDialog);
+    const output = $("#jsonOutput", toolDialog);
+    const status = $("#jsonStatus", toolDialog);
+    try {
+      const parsed = JSON.parse(input.value);
+      output.value = action === "minify" ? JSON.stringify(parsed) : JSON.stringify(parsed, null, 2);
+      status.className = "tool-status success";
+      status.textContent = action === "validate" ? "JSON ถูกต้อง" : action === "minify" ? "บีบ JSON เรียบร้อย" : "จัดรูปแบบ JSON เรียบร้อย";
+    } catch (error) {
+      output.value = "";
+      status.className = "tool-status error";
+      status.textContent = `JSON ไม่ถูกต้อง: ${error.message}`;
+    }
+  }
+
+  function utf8Bytes(text) {
+    if (typeof TextEncoder !== "undefined") return new TextEncoder().encode(text);
+    const encoded = encodeURIComponent(text);
+    const bytes = [];
+    for (let index = 0; index < encoded.length; index += 1) {
+      if (encoded[index] === "%") { bytes.push(parseInt(encoded.slice(index + 1, index + 3), 16)); index += 2; }
+      else bytes.push(encoded.charCodeAt(index));
+    }
+    return new Uint8Array(bytes);
+  }
+
+  function bytesToBase64(bytes) {
+    let binary = "";
+    for (let index = 0; index < bytes.length; index += 0x8000) {
+      binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000));
+    }
+    return btoa(binary);
+  }
+
+  function base64ToUTF8(value) {
+    const binary = atob(value.replace(/\s+/g, ""));
+    const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  }
+
+  function runEncoder(action) {
+    const input = $("#encoderInput", toolDialog);
+    const output = $("#encoderOutput", toolDialog);
+    const status = $("#encoderStatus", toolDialog);
+    try {
+      if (action === "base64-encode") output.value = bytesToBase64(utf8Bytes(input.value));
+      else if (action === "base64-decode") output.value = base64ToUTF8(input.value);
+      else if (action === "url-encode") output.value = encodeURIComponent(input.value);
+      else output.value = decodeURIComponent(input.value);
+      status.className = "tool-status success";
+      status.textContent = "แปลงข้อมูลเรียบร้อย";
+    } catch (error) {
+      output.value = "";
+      status.className = "tool-status error";
+      status.textContent = `แปลงข้อมูลไม่สำเร็จ: ${error.message}`;
+    }
+  }
+
+  function sha256Fallback(bytes) {
+    const constants = [
+      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    ];
+    const hash = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    const bitLength = bytes.length * 8;
+    const paddedLength = Math.ceil((bytes.length + 9) / 64) * 64;
+    const data = new Uint8Array(paddedLength);
+    data.set(bytes);
+    data[bytes.length] = 0x80;
+    const high = Math.floor(bitLength / 0x100000000);
+    const low = bitLength >>> 0;
+    for (let index = 0; index < 4; index += 1) {
+      data[paddedLength - 1 - index] = (low >>> (index * 8)) & 0xff;
+      data[paddedLength - 5 - index] = (high >>> (index * 8)) & 0xff;
+    }
+    const rotate = (value, bits) => (value >>> bits) | (value << (32 - bits));
+    const words = new Uint32Array(64);
+    for (let offset = 0; offset < paddedLength; offset += 64) {
+      for (let index = 0; index < 16; index += 1) {
+        const position = offset + index * 4;
+        words[index] = ((data[position] << 24) | (data[position + 1] << 16) | (data[position + 2] << 8) | data[position + 3]) >>> 0;
+      }
+      for (let index = 16; index < 64; index += 1) {
+        const a = words[index - 15];
+        const b = words[index - 2];
+        const sigma0 = rotate(a, 7) ^ rotate(a, 18) ^ (a >>> 3);
+        const sigma1 = rotate(b, 17) ^ rotate(b, 19) ^ (b >>> 10);
+        words[index] = (words[index - 16] + sigma0 + words[index - 7] + sigma1) >>> 0;
+      }
+      let a = hash[0], b = hash[1], c = hash[2], d = hash[3];
+      let e = hash[4], f = hash[5], g = hash[6], h = hash[7];
+      for (let index = 0; index < 64; index += 1) {
+        const sum1 = rotate(e, 6) ^ rotate(e, 11) ^ rotate(e, 25);
+        const choose = (e & f) ^ (~e & g);
+        const temp1 = (h + sum1 + choose + constants[index] + words[index]) >>> 0;
+        const sum0 = rotate(a, 2) ^ rotate(a, 13) ^ rotate(a, 22);
+        const majority = (a & b) ^ (a & c) ^ (b & c);
+        const temp2 = (sum0 + majority) >>> 0;
+        h = g;
+        g = f;
+        f = e;
+        e = (d + temp1) >>> 0;
+        d = c;
+        c = b;
+        b = a;
+        a = (temp1 + temp2) >>> 0;
+      }
+      hash[0] = (hash[0] + a) >>> 0;
+      hash[1] = (hash[1] + b) >>> 0;
+      hash[2] = (hash[2] + c) >>> 0;
+      hash[3] = (hash[3] + d) >>> 0;
+      hash[4] = (hash[4] + e) >>> 0;
+      hash[5] = (hash[5] + f) >>> 0;
+      hash[6] = (hash[6] + g) >>> 0;
+      hash[7] = (hash[7] + h) >>> 0;
+    }
+    return hash.map((value) => value.toString(16).padStart(8, "0")).join("");
+  }
+
+  async function sha256(bytes) {
+    if (globalThis.crypto?.subtle) {
+      const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
+      return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+    }
+    return sha256Fallback(bytes);
+  }
+
+  async function runHashText() {
+    const output = $("#hashOutput", toolDialog);
+    const status = $("#hashStatus", toolDialog);
+    if (!output || !status) return;
+    status.className = "tool-status";
+    status.textContent = "กำลังคำนวณ SHA-256…";
+    try {
+      output.value = await sha256(utf8Bytes($("#hashInput", toolDialog).value));
+      status.className = "tool-status success";
+      status.textContent = "คำนวณ checksum ของข้อความเรียบร้อย";
+    } catch (error) {
+      status.className = "tool-status error";
+      status.textContent = `คำนวณไม่สำเร็จ: ${error.message}`;
+    }
+  }
+
+  async function runHashFile(file) {
+    if (!file) return;
+    const output = $("#hashOutput", toolDialog);
+    const status = $("#hashStatus", toolDialog);
+    if (file.size > 25 * 1024 * 1024) {
+      status.className = "tool-status error";
+      status.textContent = "ไฟล์ใหญ่เกิน 25 MB สำหรับ browser sandbox";
+      return;
+    }
+    status.className = "tool-status";
+    status.textContent = `กำลังอ่าน ${file.name}…`;
+    try {
+      output.value = await sha256(new Uint8Array(await file.arrayBuffer()));
+      status.className = "tool-status success";
+      status.textContent = `${file.name} · ${file.size.toLocaleString()} bytes`;
+    } catch (error) {
+      status.className = "tool-status error";
+      status.textContent = `อ่านไฟล์ไม่สำเร็จ: ${error.message}`;
+    }
+  }
+
+  function catalogHealthData() {
+    const names = new Map();
+    state.repositories.forEach((repo) => {
+      const key = String(repo.name || "").toLowerCase();
+      names.set(key, (names.get(key) || 0) + 1);
+    });
+    const duplicates = Array.from(names.values()).filter((count) => count > 1).length;
+    const invalid = state.repositories.filter((repo) => !repo.id || !repo.name || !CATEGORIES[repo.category] || !repo.subcategory || !repo.core).length;
+    let storage = "seed only";
+    let storageBytes = 0;
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw !== null) { storage = "localStorage"; storageBytes = new Blob([raw]).size; }
+    } catch { storage = "unavailable"; }
+    return { duplicates, invalid, storage, storageBytes, offline: state.repositories.filter((repo) => repo.offline).length };
+  }
+
+  async function runCatalogHealth() {
+    const health = catalogHealthData();
+    const container = $("#catalogHealth", toolDialog);
+    if (!container) return;
+    container.innerHTML = `
+      <div><small>REPOSITORIES</small><strong>${state.repositories.length}</strong></div>
+      <div><small>DUPLICATES</small><strong class="${health.duplicates ? "warn" : "good"}">${health.duplicates}</strong></div>
+      <div><small>INVALID RECORDS</small><strong class="${health.invalid ? "warn" : "good"}">${health.invalid}</strong></div>
+      <div><small>OFFLINE READY</small><strong>${health.offline}</strong></div>
+      <div><small>CATALOG SOURCE</small><strong>${escapeHTML(health.storage)}</strong></div>
+      <div><small>LOCAL USAGE</small><strong id="storageEstimate">${health.storageBytes.toLocaleString()} B</strong></div>`;
+    const result = $("#catalogResult", toolDialog);
+    result.className = `tool-result ${health.duplicates || health.invalid ? "warning" : "success"}`;
+    result.textContent = [
+      `Workshop: ${state.repositories.filter((repo) => repo.category === "workshop").length} | Developer: ${state.repositories.filter((repo) => repo.category === "developer").length} | Shop AI: ${state.repositories.filter((repo) => repo.category === "ai").length}`,
+      `ข้อมูลไม่ครบ: ${health.invalid} | ชื่อซ้ำ: ${health.duplicates} | Core: ${state.core}`,
+      health.storage === "localStorage" ? "พบข้อมูลที่บันทึกในเบราว์เซอร์นี้" : "ยังไม่มี catalog ที่ผู้ใช้บันทึกไว้ กำลังใช้ข้อมูลตัวอย่าง"
+    ].join("\n");
+    if (navigator.storage?.estimate) {
+      try {
+        const estimate = await navigator.storage.estimate();
+        const target = $("#storageEstimate", toolDialog);
+        if (target && estimate.usage !== undefined) target.textContent = `${Number(estimate.usage).toLocaleString()} B used`;
+      } catch { /* storage estimate is optional */ }
+    }
+  }
+
+  async function copyText(value) {
+    if (!value) { showToast("ยังไม่มีข้อมูลให้คัดลอก", true); return; }
+    try {
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(value);
+      else {
+        const helper = document.createElement("textarea");
+        helper.value = value;
+        helper.style.position = "fixed";
+        helper.style.opacity = "0";
+        document.body.appendChild(helper);
+        helper.select();
+        document.execCommand("copy");
+        helper.remove();
+      }
+      showToast("คัดลอกข้อมูลแล้ว");
+    } catch {
+      showToast("เบราว์เซอร์ไม่อนุญาตให้คัดลอก", true);
+    }
+  }
+
   function openTerminal(initialCommand = "") {
     terminalDrawer.classList.add("open");
     terminalDrawer.setAttribute("aria-hidden", "false");
@@ -466,6 +932,8 @@
         "  core [antix|tails|shop] เปลี่ยน Core profile",
         "  open <repository>      เปิดรายละเอียด repository",
         "  sandbox <repository>   เปิด safe sandbox profile",
+        "  tools                  แสดง Sandbox Tools ที่รันได้จริง",
+        "  tool <id>              เปิดเครื่องมือ เช่น tool json",
         "  export                 ส่งออก catalog เป็น JSON",
         "  neofetch | date        ข้อมูลระบบและเวลา",
         "  clear                  ล้างหน้าจอ"
@@ -501,6 +969,18 @@
         printTerminal(`Loading safe profile: ${repo.name}`, "success");
         printTerminal(`core: ${repo.core} | category: ${CATEGORIES[repo.category]?.name}`, "muted");
         printTerminal("Sandbox UI profile ready. No host command was executed.", "warning");
+        printTerminal("Run 'tools' to use browser-side tools with this profile.", "muted");
+      }
+    } else if (cmd === "tools") {
+      printTerminal("Browser Sandbox Tools / local execution:", "success");
+      Object.entries(TOOLS).forEach(([id, tool]) => printTerminal(`  ${id.padEnd(9)} ${tool.name} — ${tool.eyebrow}`));
+      printTerminal("Open: tool <id> | UI: Sandbox Tools section", "muted");
+    } else if (cmd === "tool") {
+      const id = String(args[0] || "").toLowerCase();
+      if (!TOOLS[id]) printTerminal("ไม่พบเครื่องมือ — ใช้ tools เพื่อดูรายการ", "error");
+      else {
+        printTerminal(`Opening ${TOOLS[id].name} in browser sandbox`, "success");
+        openTool(id);
       }
     } else if (cmd === "export") {
       downloadJSON({ exportedAt: new Date().toISOString(), core: state.core, repositories: state.repositories }, "motorboy-catalog.json");
@@ -531,6 +1011,7 @@
   $$("[data-scroll-target]").forEach((button) => button.addEventListener("click", () => scrollToSection(button.dataset.scrollTarget)));
   $$("[data-open-terminal]").forEach((button) => button.addEventListener("click", () => openTerminal()));
   $$("[data-new-repo]").forEach((button) => button.addEventListener("click", openRepositoryDialog));
+  $$("[data-tool]").forEach((button) => button.addEventListener("click", () => openTool(button.dataset.tool)));
   $$("[data-category-card]").forEach((button) => button.addEventListener("click", () => {
     setFilter(button.dataset.categoryCard);
     scrollToSection("repositories");
@@ -565,6 +1046,21 @@
     if (event.key !== "Enter" && event.key !== " ") return;
     const card = event.target.closest("[data-repo-id]");
     if (card) { event.preventDefault(); openRepositoryDetail(card.dataset.repoId); }
+  });
+
+  // Browser-sandbox tools
+  $("#terminalTools").addEventListener("click", openToolsFromConsole);
+  toolDialog.addEventListener("submit", (event) => {
+    if (event.target.id === "dtcForm") {
+      event.preventDefault();
+      runDTCLookup();
+    } else if (event.target.id === "vinForm") {
+      event.preventDefault();
+      runVINInspection();
+    }
+  });
+  toolDialog.addEventListener("change", (event) => {
+    if (event.target.id === "hashFile") runHashFile(event.target.files?.[0]);
   });
 
   $("#repoCategory").addEventListener("change", updateSubcategories);
@@ -607,6 +1103,31 @@
   });
 
   document.addEventListener("click", (event) => {
+    const jsonAction = event.target.closest("[data-json-action]");
+    if (jsonAction) runJSONTool(jsonAction.dataset.jsonAction);
+
+    const encoderAction = event.target.closest("[data-encoder-action]");
+    if (encoderAction) runEncoder(encoderAction.dataset.encoderAction);
+
+    const copyButton = event.target.closest("[data-copy-target]");
+    if (copyButton) copyText(document.getElementById(copyButton.dataset.copyTarget)?.value);
+
+    if (event.target.closest("[data-hash-text]")) runHashText();
+
+    if (event.target.closest("[data-vin-example]")) {
+      $("#vinInput", toolDialog).value = "1HGCM82633A004352";
+      runVINInspection();
+    }
+
+    const catalogAction = event.target.closest("[data-catalog-action]");
+    if (catalogAction?.dataset.catalogAction === "run") runCatalogHealth();
+    if (catalogAction?.dataset.catalogAction === "export") {
+      downloadJSON({ exportedAt: new Date().toISOString(), core: state.core, repositories: state.repositories }, "motorboy-catalog.json");
+      showToast("Export catalog เป็น JSON แล้ว");
+    }
+  });
+
+  document.addEventListener("click", (event) => {
     const closeButton = event.target.closest("[data-close-dialog]");
     if (closeButton) closeDialog(closeButton.dataset.closeDialog);
 
@@ -624,7 +1145,7 @@
     }
   });
 
-  [repoDialog, detailDialog].forEach((dialog) => dialog.addEventListener("click", (event) => {
+  [repoDialog, detailDialog, toolDialog].forEach((dialog) => dialog.addEventListener("click", (event) => {
     if (event.target === dialog) closeDialog(dialog.id);
   }));
 

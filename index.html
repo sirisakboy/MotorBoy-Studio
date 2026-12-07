@@ -77,6 +77,9 @@
         <button class="nav-item" data-open-terminal>
           <svg class="icon"><use href="#i-terminal"></use></svg><span>Shop Console</span><span class="nav-key">TTY1</span>
         </button>
+        <button class="nav-item" data-scroll-target="tools">
+          <svg class="icon"><use href="#i-command"></use></svg><span>Sandbox Tools</span><span class="nav-count" id="navToolCount">06</span>
+        </button>
 
         <p class="nav-label">COLLECTIONS</p>
         <button class="nav-item" data-category-nav="workshop">
@@ -149,7 +152,7 @@
             </div>
             <div class="system-core-name"><span><small>ACTIVE CORE</small><strong id="systemCore">antiX-core</strong></span><span class="version-tag">UI 1.0</span></div>
             <dl class="system-metrics">
-              <div><dt>Runtime</dt><dd>Sandbox ready</dd></div>
+              <div><dt>Runtime</dt><dd id="systemRuntime">Sandbox tools</dd></div>
               <div><dt>Network</dt><dd id="systemNetwork">Local / LAN</dd></div>
               <div><dt>Catalog</dt><dd>Browser vault</dd></div>
               <div><dt>Local time</dt><dd id="localTime">--:--:--</dd></div>
@@ -235,9 +238,65 @@
           </div>
         </section>
 
+        <section class="section tools-section" id="tools">
+          <div class="section-heading">
+            <div><p class="section-index">03 / SANDBOX TOOLKIT</p><h2>เครื่องมือที่รันได้จริงในเบราว์เซอร์</h2></div>
+            <p>ทุกเครื่องมือประมวลผลใน browser sandbox และใช้งานออฟไลน์ได้ ไม่มีการรัน shell หรือแตะไฟล์ระบบของโฮสต์</p>
+          </div>
+
+          <div class="sandbox-ribbon">
+            <span class="status-dot"></span><strong>BROWSER SANDBOX</strong><span>NO HOST SHELL</span><i></i><span><b id="toolCount">06</b> LOCAL TOOLS</span>
+            <button class="sandbox-console-link" data-open-terminal>เปิดจาก Console <svg class="icon"><use href="#i-arrow-right"></use></svg></button>
+          </div>
+
+          <div class="tools-grid">
+            <button class="tool-card workshop" data-tool="dtc">
+              <span class="tool-top"><span class="tool-icon"><svg class="icon"><use href="#i-wrench"></use></svg></span><span class="tool-state">OFFLINE</span></span>
+              <span class="tool-title">DTC Lookup</span><small>WORKSHOP / OBD-II</small>
+              <span class="tool-description">ค้นรหัสขัดข้องจาก local dictionary และแยกกลุ่มระบบเบื้องต้น</span>
+              <span class="tool-footer">เปิดเครื่องมือ <svg class="icon"><use href="#i-arrow-right"></use></svg></span>
+            </button>
+
+            <button class="tool-card workshop" data-tool="vin">
+              <span class="tool-top"><span class="tool-icon"><svg class="icon"><use href="#i-search"></use></svg></span><span class="tool-state">OFFLINE</span></span>
+              <span class="tool-title">VIN Inspector</span><small>WORKSHOP / IDENTIFICATION</small>
+              <span class="tool-description">ตรวจรูปแบบ VIN, WMI, ปีรุ่น และ check digit สำหรับตลาดอเมริกาเหนือ</span>
+              <span class="tool-footer">เปิดเครื่องมือ <svg class="icon"><use href="#i-arrow-right"></use></svg></span>
+            </button>
+
+            <button class="tool-card developer" data-tool="json">
+              <span class="tool-top"><span class="tool-icon"><svg class="icon"><use href="#i-code"></use></svg></span><span class="tool-state">OFFLINE</span></span>
+              <span class="tool-title">JSON Workbench</span><small>DEVELOPER / DATA</small>
+              <span class="tool-description">ตรวจ syntax, จัดรูปแบบ และบีบ JSON โดยไม่ส่งข้อมูลออกจากเครื่อง</span>
+              <span class="tool-footer">เปิดเครื่องมือ <svg class="icon"><use href="#i-arrow-right"></use></svg></span>
+            </button>
+
+            <button class="tool-card developer" data-tool="base64">
+              <span class="tool-top"><span class="tool-icon"><svg class="icon"><use href="#i-command"></use></svg></span><span class="tool-state">OFFLINE</span></span>
+              <span class="tool-title">Text Encoder</span><small>DEVELOPER / ENCODING</small>
+              <span class="tool-description">Base64 และ URL encode/decode รองรับ UTF-8 และภาษาไทย</span>
+              <span class="tool-footer">เปิดเครื่องมือ <svg class="icon"><use href="#i-arrow-right"></use></svg></span>
+            </button>
+
+            <button class="tool-card security" data-tool="hash">
+              <span class="tool-top"><span class="tool-icon"><svg class="icon"><use href="#i-shield"></use></svg></span><span class="tool-state">OFFLINE</span></span>
+              <span class="tool-title">SHA-256 Checksum</span><small>SECURITY / INTEGRITY</small>
+              <span class="tool-description">คำนวณ checksum ของข้อความหรือไฟล์ภายในเครื่องเพื่อตรวจสอบความถูกต้อง</span>
+              <span class="tool-footer">เปิดเครื่องมือ <svg class="icon"><use href="#i-arrow-right"></use></svg></span>
+            </button>
+
+            <button class="tool-card ai" data-tool="catalog">
+              <span class="tool-top"><span class="tool-icon"><svg class="icon"><use href="#i-database"></use></svg></span><span class="tool-state">LOCAL DATA</span></span>
+              <span class="tool-title">Catalog Health</span><small>LOCAL DATA / DIAGNOSTIC</small>
+              <span class="tool-description">ตรวจข้อมูลซ้ำ ฟิลด์หาย พื้นที่ localStorage และความพร้อมของ catalog</span>
+              <span class="tool-footer">เปิดเครื่องมือ <svg class="icon"><use href="#i-arrow-right"></use></svg></span>
+            </button>
+          </div>
+        </section>
+
         <section class="section console-section" id="console">
           <div class="console-copy">
-            <p class="section-index">03 / SHOP SERVER CONSOLE</p>
+            <p class="section-index">04 / SHOP SERVER CONSOLE</p>
             <h2>ศูนย์สั่งการ<br><span>เซิร์ฟเวอร์ร้าน</span></h2>
             <p>เปิด console เพื่อตรวจสถานะร้าน, workspace, Shop AI Database และ core profile ผ่านคำสั่งที่ปลอดภัย</p>
             <div class="console-actions"><button class="button button-primary" data-open-terminal><svg class="icon"><use href="#i-terminal"></use></svg> เปิด Terminal</button><span>TTY1 · SAFE COMMAND MODE</span></div>
@@ -264,7 +323,7 @@
   <section class="terminal-drawer" id="terminalDrawer" aria-label="Terminal Console" aria-hidden="true">
     <div class="terminal-head">
       <div class="terminal-title"><span class="terminal-lights"><i></i><i></i><i></i></span><svg class="icon"><use href="#i-terminal"></use></svg><span>operator@mb-node: ~/shop-server</span></div>
-      <div class="terminal-head-actions"><span id="terminalCore">antiX-core</span><button id="terminalMinimize" aria-label="ย่อ Terminal">—</button><button id="terminalClose" aria-label="ปิด Terminal"><svg class="icon"><use href="#i-x"></use></svg></button></div>
+      <div class="terminal-head-actions"><button id="terminalTools" aria-label="เปิด Sandbox Tools" title="Sandbox Tools"><svg class="icon"><use href="#i-command"></use></svg></button><span id="terminalCore">antiX-core</span><button id="terminalMinimize" aria-label="ย่อ Terminal">—</button><button id="terminalClose" aria-label="ปิด Terminal"><svg class="icon"><use href="#i-x"></use></svg></button></div>
     </div>
     <div class="terminal-output" id="terminalOutput" role="log" aria-live="polite"></div>
     <form class="terminal-form" id="terminalForm">
@@ -292,6 +351,7 @@
   </dialog>
 
   <dialog class="dialog detail-dialog" id="detailDialog"><div id="detailContent"></div></dialog>
+  <dialog class="dialog tool-dialog" id="toolDialog" aria-label="Sandbox Tool"><div id="toolContent"></div></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="./assets/app.js"></script>

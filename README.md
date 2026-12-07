@@ -16,6 +16,7 @@
 - Export metadata/catalog เป็น JSON
 - สลับ Core profile: `antiX-core`, `TailsOS-core`, `Shop-AI-Core`
 - Terminal Console แบบ safe command mode
+- **Sandbox Tools 6 ตัวที่รันได้จริงในเบราว์เซอร์:** DTC Lookup, VIN Inspector, JSON Workbench, Text Encoder, SHA-256 Checksum และ Catalog Health
 - แสดงสถานะ online/offline
 - PWA app shell สำหรับใช้งานออฟไลน์
 - Security headers และ CSP เมื่อ deploy ผ่าน Vercel
@@ -23,7 +24,8 @@
 ## สิ่งที่ยังเป็น UI preview
 
 - **Terminal ไม่ใช่ shell ของเซิร์ฟเวอร์จริง** และไม่มีสิทธิ์รันคำสั่งบนเครื่อง
-- Sandbox ยังเป็น profile preview ยังไม่ได้สร้าง container หรือ VM
+- Sandbox Tools รันใน browser sandbox เท่านั้น ยังไม่ได้สร้าง container หรือ VM และไม่เห็น filesystem ของโฮสต์
+- DTC dictionary เป็นข้อมูลเริ่มต้น ไม่ใช่ฐานข้อมูล OEM ครบถ้วน; VIN เป็น structural decode ไม่ใช่ประวัติรถจากหน่วยงานภายนอก
 - Repository เป็นข้อมูลตัวอย่าง ไม่ได้สร้างหรือเชื่อม Git remote จริง
 - Shop AI Database ยังไม่ได้เชื่อมฐานข้อมูล, vector index, โมเดล AI หรือ LINE OA
 - ข้อมูลที่เพิ่มจะอยู่ในเบราว์เซอร์นั้น ไม่ซิงก์ข้ามเครื่อง
@@ -65,10 +67,23 @@ core tails                 เปลี่ยนเป็น TailsOS-core
 core shop                  เปลี่ยนเป็น Shop-AI-Core
 open <repository>          เปิดรายละเอียด
 sandbox <repository>       เปิด safe sandbox profile
+tools                      แสดงเครื่องมือที่รันได้ใน browser sandbox
+tool <id>                  เปิด dtc, vin, json, base64, hash หรือ catalog
 export                     ส่งออก catalog เป็น JSON
 neofetch                   ข้อมูลระบบแบบย่อ
 clear                      ล้างหน้าจอ
 ```
+
+## ทดสอบการทำงาน
+
+ใช้ Node.js 20 ขึ้นไป:
+
+```bash
+npm ci
+npm test
+```
+
+ชุดทดสอบใช้ JSDOM จำลองเบราว์เซอร์และตรวจการค้นหา/กรอง/เรียง repository, เพิ่มข้อมูลลง localStorage, เปิดรายละเอียด, สลับ Core, safe console และ Sandbox Tools ทั้ง 6 ตัว รวมถึง SHA-256 ที่เทียบกับค่ามาตรฐาน
 
 ## โครงสร้างไฟล์
 
@@ -94,7 +109,8 @@ vercel.json             static hosting config และ security headers
 
 - **Production URL:** https://motorboy-studio-console.vercel.app
 - **Vercel project:** `motorboy-studio-console`
-- **วิธี deploy:** Direct Upload จากไฟล์ local โดยไม่รวม `README.md`, `.git` และ `.github`
+- **วิธี deploy:** เชื่อม GitHub repository `sirisakboy/MotorBoy-Studio` กับ Vercel
+- **Production branch:** `main` — push แล้ว auto deploy; branch/PR อื่นสร้าง preview deployment
 - **สถานะ:** Production `READY` และตรวจหน้าเว็บ, PWA assets และ security headers แล้ว
 
 ควรถือว่า online deployment เป็น **mirror ของหน้าเว็บ** ไม่ใช่เซิร์ฟเวอร์ร้านหรือที่เก็บข้อมูลลับ ข้อมูลจริงและ backup ต้องอยู่ local/LAN และสำเนาที่เข้ารหัสเท่านั้น
