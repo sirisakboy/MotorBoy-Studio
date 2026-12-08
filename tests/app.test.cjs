@@ -100,6 +100,26 @@ test("module detail template separates providers, tools, I/O, and execution hist
   }
 });
 
+
+test("Tool Registry separates six working browser tools from six planned entries", () => {
+  const app = harness();
+  try {
+    const registry = app.document.querySelector("#tool-registry");
+    assert.ok(registry);
+    assert.equal(registry.querySelectorAll(".registry-tool").length, 12);
+    assert.equal(registry.querySelectorAll(".registry-tool .registry-status.available").length, 6);
+    assert.equal(registry.querySelectorAll(".registry-tool .registry-status.planned").length, 6);
+    assert.equal(registry.querySelectorAll(".registry-schema-grid .schema-code").length, 2);
+    assert.match(registry.querySelector("#providerMapTitle").textContent, /Provider Mapping/);
+    assert.match(registry.textContent, /LOCAL ONLY/);
+    assert.ok(app.document.querySelector('[data-scroll-target="tool-registry"]'));
+    assert.equal(app.document.querySelectorAll("#tools [data-tool]").length, 6);
+    assert.ok(registry.querySelector("input[disabled]"));
+  } finally {
+    app.close();
+  }
+});
+
 test("initial shell renders three workspaces, nine repositories, and six sandbox tools", () => {
   const app = harness();
   try {
