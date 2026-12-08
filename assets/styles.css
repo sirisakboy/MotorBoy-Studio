@@ -345,6 +345,51 @@ kbd { padding: 2px 5px; border: 1px solid #2a332e; border-radius: 4px; color: #6
 .toast.show { opacity: 1; transform: translateY(0); }
 .toast.error { color: #fff; background: #a9423c; }
 
+/* Shop AI local knowledge base */
+.knowledge-shell { overflow: hidden; border: 1px solid var(--line); border-radius: 13px; background: #0b100f; }
+.knowledge-toolbar { padding: 13px; display: flex; gap: 8px; }
+.knowledge-search { height: 37px; padding: 0 11px; display: flex; flex: 1; align-items: center; gap: 9px; border: 1px solid var(--line); border-radius: 8px; background: #0e1413; }
+.knowledge-search:focus-within { border-color: #52634d; }
+.knowledge-search .icon { width: 15px; color: #56625b; }
+.knowledge-search input { min-width: 0; flex: 1; color: #d7dfda; border: 0; outline: 0; background: transparent; font-size: 11px; }
+.knowledge-search input::placeholder { color: #4e5a53; }
+.knowledge-toolbar select { width: 174px; padding: 0 10px; color: #94a098; border: 1px solid var(--line); border-radius: 8px; outline: none; background: #0e1413; font-size: 10px; }
+.knowledge-statusbar { min-height: 37px; padding: 0 14px; display: flex; align-items: center; gap: 8px; color: #536159; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); background: #0d1211; font: 8px var(--mono); }
+.knowledge-statusbar .status-dot { width: 5px; height: 5px; }
+.knowledge-statusbar strong { color: var(--green); font-weight: 500; }
+.knowledge-statusbar.unavailable .status-dot { background: var(--amber); box-shadow: none; }
+.knowledge-statusbar.unavailable strong { color: var(--amber); }
+.knowledge-privacy { margin-left: auto; color: #47534b; letter-spacing: .08em; }
+.knowledge-stats { padding: 0 14px; display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line-soft); }
+.knowledge-stats > div { padding: 16px 10px; border-right: 1px solid var(--line-soft); }
+.knowledge-stats > div:last-child { border-right: 0; }
+.knowledge-stats small { display: block; color: #4f5c53; font: 7px var(--mono); letter-spacing: .09em; }
+.knowledge-stats strong { display: block; margin-top: 5px; color: #b9c6bc; font: 15px var(--mono); font-weight: 500; }
+.knowledge-grid { padding: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.knowledge-card { min-width: 0; padding: 17px; border: 1px solid var(--line); border-radius: 10px; background: #0e1413; cursor: pointer; transition: border-color .18s, background .18s, transform .18s; }
+.knowledge-card:hover { transform: translateY(-2px); border-color: #3c493f; background: #111815; }
+.knowledge-card-top { display: flex; align-items: center; gap: 8px; }
+.knowledge-type { padding: 3px 6px; display: inline-flex; align-items: center; gap: 5px; color: var(--violet); border: 1px solid rgba(182,156,255,.17); border-radius: 5px; background: rgba(182,156,255,.06); font: 7px var(--mono); letter-spacing: .06em; }
+.knowledge-type .icon { width: 10px; height: 10px; }
+.knowledge-type.product { color: var(--amber); border-color: rgba(244,184,96,.18); background: rgba(244,184,96,.06); }
+.knowledge-type.service { color: var(--cyan); border-color: rgba(105,223,245,.17); background: rgba(105,223,245,.06); }
+.knowledge-type.memory { color: var(--green); border-color: rgba(184,243,106,.17); background: rgba(184,243,106,.06); }
+.knowledge-sku { margin-left: auto; color: #4e5b52; font: 8px var(--mono); }
+.knowledge-card h3 { margin: 14px 0 7px; overflow: hidden; color: #d7dfd8; font-size: 13px; font-weight: 580; text-overflow: ellipsis; white-space: nowrap; }
+.knowledge-card > p { height: 52px; margin: 0; overflow: hidden; color: #6e7b72; font-size: 10px; line-height: 1.75; }
+.knowledge-tags { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 5px; }
+.knowledge-tags span { padding: 3px 6px; color: #738078; border-radius: 4px; background: #151c18; font: 8px var(--mono); }
+.knowledge-card-footer { margin-top: 15px; padding-top: 11px; display: flex; align-items: center; gap: 10px; color: #4e5b52; border-top: 1px solid var(--line-soft); font: 8px var(--mono); }
+.knowledge-card-footer strong { color: #aab8ad; font-weight: 500; }
+.knowledge-card-footer .updated { margin-left: auto; }
+.knowledge-note { padding: 12px 14px; display: flex; align-items: start; gap: 8px; color: #56635a; border-top: 1px solid var(--line-soft); font-size: 9px; line-height: 1.7; }
+.knowledge-note .icon { width: 13px; color: var(--green); }
+.knowledge-dialog { width: min(680px, calc(100vw - 30px)); }
+.knowledge-dialog-actions { align-items: center; }
+.knowledge-dialog-actions > span { flex: 1; }
+.danger-button { color: #ff9c94; border-color: rgba(255,123,114,.25); }
+.danger-button:hover { color: #ffd4d0; border-color: rgba(255,123,114,.5); background: rgba(255,123,114,.06); }
+
 /* Sandbox tools */
 .tools-section .section-heading h2 { max-width: 650px; }
 .sandbox-ribbon { min-height: 43px; margin-bottom: 12px; padding: 0 13px; display: flex; align-items: center; gap: 10px; color: #536158; border: 1px solid var(--line); border-radius: 9px; background: #0b100e; font: 8px var(--mono); letter-spacing: .08em; }
@@ -472,6 +517,16 @@ kbd { padding: 2px 5px; border: 1px solid #2a332e; border-radius: 4px; color: #6
   .tool-form-row { align-items: stretch; flex-direction: column; }
   .tool-health-grid { grid-template-columns: 1fr 1fr; }
   .tool-file { align-items: start; flex-direction: column; }
+  .knowledge-toolbar .button { flex: 1; padding: 0 10px; }
+  .knowledge-toolbar select { flex-basis: 100%; height: 37px; }
+  .knowledge-stats { grid-template-columns: 1fr 1fr; }
+  .knowledge-stats > div:nth-child(2) { border-right: 0; }
+  .knowledge-stats > div:nth-child(-n+2) { border-bottom: 1px solid var(--line-soft); }
+  .knowledge-statusbar { flex-wrap: wrap; padding-top: 9px; padding-bottom: 9px; }
+  .knowledge-privacy { width: 100%; margin-left: 13px; }
+  .knowledge-dialog-actions { flex-wrap: wrap; }
+  .knowledge-dialog-actions > span { display: none; }
+  .knowledge-dialog-actions .danger-button { margin-right: auto; }
   .console-copy h2 { font-size: 29px; }
   .terminal-preview-body { min-height: 245px; padding: 19px; font-size: 8px; }
   .terminal-preview-head > span { max-width: 180px; overflow: hidden; white-space: nowrap; }

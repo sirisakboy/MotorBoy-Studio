@@ -6,6 +6,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 const { TextEncoder, TextDecoder } = require("node:util");
 const { JSDOM } = require("jsdom");
+const { IDBFactory } = require("fake-indexeddb");
 
 const ROOT = path.resolve(__dirname, "..");
 const HTML = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
@@ -19,6 +20,8 @@ function harness(options = {}) {
     pretendToBeVisual: true
   });
   const { window } = dom;
+  const indexedDB = options.indexedDB || new IDBFactory();
+  window.indexedDB = indexedDB;
   window.TextEncoder = TextEncoder;
   window.TextDecoder = TextDecoder;
   if (!window.File.prototype.arrayBuffer) {
@@ -54,6 +57,7 @@ function harness(options = {}) {
   return {
     dom,
     window,
+    indexedDB,
     document: window.document,
     clock,
     click(selector) { window.document.querySelector(selector).click(); },
@@ -519,6 +523,97 @@ test("Catalog Health reports counts, source, and local persistence", async () =>
   }
 });
 
+test("Shop AI Database initializes in IndexedDB and renders local knowledge", async () => {
+  const app = harness();
+  try {
+    await waitFor(() => app.document.querySelectorAll(".knowledge-card").length === 4, "knowledge seed records");
+    assert.equal(app.document.querySelector("#knowledgeTotal").textContent, "04");
+    assert.equal(app.document.querySelector("#statKnowledge").textContent, "04");
+    assert.equal(app.document.querySelector("#navKnowledgeCount").textContent, "4");
+    assert.equal(app.document.querySelector("#knowledgeProducts").textContent, "01");
+    assert.equal(app.document.querySelector("#knowledgeServices").textContent, "01");
+    assert.match(app.document.querySelector("#knowledgeStorageStatus").textContent, /INDEXEDDB/);
+    assert.match(app.document.querySelector("#knowledgeGrid").textContent, /แบตเตอรี่ 12V 60Ah/);
+  } finally {
+    app.close();
+  }
+});
+
+test("adding, editing, and deleting knowledge persists in IndexedDB", async () => {
+  const app = harness();
+  try {
+    await waitFor(() => app.document.querySelectorAll(".knowledge-card").length === 4, "knowledge seed records");
+    app.click("[data-new-knowledge]");
+    assert.ok(app.document.querySelector("#knowledgeDialog").hasAttribute("open"));
+    setValue(app.window, "#knowledgeTitle", "หัวเก๋ง Civic FD");
+    app.document.querySelector("#knowledgeRecordType").value = "service";
+    setValue(app.window, "#knowledgeSku", "SVC-CIVIC-FD");
+    setValue(app.window, "#knowledgePrice", "450");
+    setValue(app.window, "#knowledgeTags", "Honda, Civic, ซ่อม");
+    setValue(app.window, "#knowledgeContent", "ตรวจเช็กระบบช่วงล่างและจดรหัส DTC ก่อนเสนอใบเสนอราคา");
+    setValue(app.window, "#knowledgeSource", "ใบงานอู่");
+    submit(app.window, "#knowledgeForm");
+    await waitFor(() => app.document.querySelector("#knowledgeTotal").textContent === "05", "new knowledge record");
+    assert.match(app.document.querySelector("#knowledgeGrid").textContent, /หัวเก๋ง Civic FD/);
+
+    const reloaded = harness({ indexedDB: app.indexedDB });
+    try {
+      await waitFor(() => reloaded.document.querySelector("#knowledgeTotal").textContent === "05", "persisted knowledge record");
+      assert.match(reloaded.document.querySelector("#knowledgeGrid").textContent, /หัวเก๋ง Civic FD/);
+    } finally {
+      reloaded.close();
+    }
+
+    const card = Array.from(app.document.querySelectorAll(".knowledge-card")).find((item) => item.textContent.includes("หัวเก๋ง Civic FD"));
+    card.click();
+    app.window.confirm = () => true;
+    app.click("#deleteKnowledge");
+    await waitFor(() => app.document.querySelector("#knowledgeTotal").textContent === "04", "deleted knowledge record");
+    assert.doesNotMatch(app.document.querySelector("#knowledgeGrid").textContent, /หัวเก๋ง Civic FD/);
+  } finally {
+    app.close();
+  }
+});
+
+test("Shop AI search, type filters, terminal retrieval, and import work together", async () => {
+  const app = harness();
+  try {
+    await waitFor(() => app.document.querySelectorAll(".knowledge-card").length === 4, "knowledge seed records");
+    setValue(app.window, "#knowledgeSearch", "แบตเตอรี่");
+    assert.equal(app.document.querySelectorAll(".knowledge-card").length, 3);
+    app.document.querySelector("#knowledgeType").value = "product";
+    app.document.querySelector("#knowledgeType").dispatchEvent(new app.window.Event("change", { bubbles: true }));
+    assert.equal(app.document.querySelectorAll(".knowledge-card").length, 1);
+    assert.match(app.document.querySelector("#knowledgeGrid").textContent, /60Ah/);
+
+    app.click("[data-open-terminal]");
+    setValue(app.window, "#terminalInput", "ai search แบตเตอรี่");
+    submit(app.window, "#terminalForm");
+    assert.match(app.document.querySelector("#terminalOutput").textContent, /AI knowledge search/);
+    assert.match(app.document.querySelector("#terminalOutput").textContent, /แบตเตอรี่ 12V 60Ah/);
+    setValue(app.window, "#terminalInput", "ai status");
+    submit(app.window, "#terminalForm");
+    assert.match(app.document.querySelector("#terminalOutput").textContent, /records: 4/);
+
+    app.window.confirm = () => true;
+    setValue(app.window, "#knowledgeSearch", "");
+    app.document.querySelector("#knowledgeType").value = "all";
+    app.document.querySelector("#knowledgeType").dispatchEvent(new app.window.Event("change", { bubbles: true }));
+    const records = [
+      { id: "import-1", title: "น้ำมันเครื่อง 5W-30", type: "product", price: 1290, stock: 12, tags: ["น้ำมัน"], content: "น้ำมันเครื่องสำหรับรถเบนซิน ตรวจสเปกตามคู่มือก่อนใช้" },
+      { id: "import-2", title: "นโยบายรับรถล่าช้า", type: "policy", content: "แจ้งลูกค้าทันทีเมื่อชิ้นส่วนมาช้ากว่ากำหนด พร้อมทางเลือกเลื่อนนัด" }
+    ];
+    const file = new app.window.File([JSON.stringify({ schema: "motorboy.shop-ai.v1", records })], "knowledge.json", { type: "application/json" });
+    const input = app.document.querySelector("#knowledgeImportFile");
+    Object.defineProperty(input, "files", { configurable: true, value: [file] });
+    input.dispatchEvent(new app.window.Event("change", { bubbles: true }));
+    await waitFor(() => app.document.querySelector("#knowledgeTotal").textContent === "06", "knowledge import");
+    assert.match(app.document.querySelector("#knowledgeGrid").textContent, /น้ำมันเครื่อง 5W-30/);
+  } finally {
+    app.close();
+  }
+});
+
 test("service worker installs, activates, serves cache, and falls back offline", async () => {
   const code = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
   const handlers = {};
@@ -534,7 +629,7 @@ test("service worker installs, activates, serves cache, and falls back offline",
         put: async () => {}
       }),
       match: async (request) => cached.get(typeof request === "string" ? request : request.url),
-      keys: async () => ["motorboy-studio-v1", "motorboy-studio-v2"],
+      keys: async () => ["motorboy-studio-v1", "motorboy-studio-v2", "motorboy-studio-v3"],
       delete: async (key) => { deleted.push(key); return true; }
     },
     fetch: async () => ({ status: 200, type: "basic", clone() { return this; } })
@@ -554,7 +649,7 @@ test("service worker installs, activates, serves cache, and falls back offline",
   let activatePromise;
   handlers.activate({ waitUntil(promise) { activatePromise = promise; } });
   await activatePromise;
-  assert.deepEqual(deleted, ["motorboy-studio-v1", "motorboy-studio-v2"]);
+  assert.deepEqual(deleted, ["motorboy-studio-v1", "motorboy-studio-v2", "motorboy-studio-v3"]);
 
   let responsePromise;
   handlers.fetch({

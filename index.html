@@ -97,8 +97,8 @@
         <button class="nav-item" data-category-nav="developer">
           <span class="collection-icon cyan"><svg class="icon"><use href="#i-code"></use></svg></span><span>Developer Lab</span>
         </button>
-        <button class="nav-item" data-category-nav="ai">
-          <span class="collection-icon violet"><svg class="icon"><use href="#i-database"></use></svg></span><span>Shop AI Database</span><span class="nav-count">03</span>
+        <button class="nav-item" data-scroll-target="shop-ai">
+          <span class="collection-icon violet"><svg class="icon"><use href="#i-database"></use></svg></span><span>Shop AI Database</span><span class="nav-count" id="navKnowledgeCount">0</span>
         </button>
       </nav>
 
@@ -173,7 +173,7 @@
           <article class="stat-card"><span class="stat-icon green"><svg class="icon"><use href="#i-repo"></use></svg></span><span><small>REPOSITORIES</small><strong id="statRepos">0</strong></span><span class="stat-note">LOCAL CATALOG</span></article>
           <article class="stat-card"><span class="stat-icon amber"><svg class="icon"><use href="#i-layers"></use></svg></span><span><small>WORKSPACES</small><strong>3</strong></span><span class="stat-note">SEPARATED</span></article>
           <article class="stat-card"><span class="stat-icon cyan"><svg class="icon"><use href="#i-download"></use></svg></span><span><small>OFFLINE READY</small><strong id="statOffline">0</strong></span><span class="stat-note">AVAILABLE</span></article>
-          <article class="stat-card"><span class="stat-icon violet"><svg class="icon"><use href="#i-spark"></use></svg></span><span><small>SHOP AI</small><strong>03</strong></span><span class="stat-note">THIRD WORKSPACE</span></article>
+          <article class="stat-card"><span class="stat-icon violet"><svg class="icon"><use href="#i-spark"></use></svg></span><span><small>SHOP AI DATABASE</small><strong id="statKnowledge">00</strong></span><span class="stat-note">LOCAL RECORDS</span></article>
         </section>
 
         <section class="section categories-section" id="categories">
@@ -247,9 +247,57 @@
           </div>
         </section>
 
+        <section class="section knowledge-section" id="shop-ai">
+          <div class="section-heading">
+            <div><p class="section-index">03 / SHOP AI DATABASE</p><h2>ฐานข้อมูล AI ของร้าน</h2></div>
+            <p>เพิ่มความรู้สินค้า บริการ นโยบาย และหน่วยความจำลง IndexedDB บนเครื่อง ค้นคืนได้แม้ไม่มีอินเทอร์เน็ต พร้อมส่งออกเป็น JSON</p>
+          </div>
+
+          <div class="knowledge-shell">
+            <div class="knowledge-toolbar">
+              <label class="knowledge-search">
+                <svg class="icon"><use href="#i-search"></use></svg>
+                <input id="knowledgeSearch" type="search" placeholder="ค้นหาสินค้า บริการ นโยบาย หรือแท็ก..." autocomplete="off">
+              </label>
+              <select id="knowledgeType" aria-label="กรองประเภทข้อมูล">
+                <option value="all">ทุกประเภท</option>
+                <option value="product">สินค้า / สต็อก</option>
+                <option value="service">บริการ / ขั้นตอน</option>
+                <option value="policy">นโยบาย / รับประกัน</option>
+                <option value="memory">Customer Memory</option>
+              </select>
+              <button class="button button-small button-primary" data-new-knowledge><svg class="icon"><use href="#i-plus"></use></svg> เพิ่มความรู้</button>
+              <button class="button button-small button-ghost" data-export-knowledge><svg class="icon"><use href="#i-download"></use></svg> Export</button>
+              <button class="button button-small button-ghost" data-import-knowledge><svg class="icon"><use href="#i-folder"></use></svg> Import</button>
+              <input id="knowledgeImportFile" type="file" accept="application/json,.json" hidden>
+            </div>
+
+            <div class="knowledge-statusbar">
+              <span class="status-dot"></span><strong id="knowledgeStorageStatus">LOCAL INDEXEDDB</strong>
+              <span id="knowledgeStatusText">กำลังเปิดฐานข้อมูล…</span>
+              <span class="knowledge-privacy">PRIVATE BY DEFAULT</span>
+            </div>
+
+            <div class="knowledge-stats">
+              <div><small>TOTAL RECORDS</small><strong id="knowledgeTotal">00</strong></div>
+              <div><small>PRODUCTS</small><strong id="knowledgeProducts">00</strong></div>
+              <div><small>SERVICES</small><strong id="knowledgeServices">00</strong></div>
+              <div><small>LAST UPDATE</small><strong id="knowledgeUpdated">—</strong></div>
+            </div>
+
+            <div class="knowledge-grid" id="knowledgeGrid"></div>
+            <div class="empty-state" id="knowledgeEmpty" hidden>
+              <svg class="icon"><use href="#i-database"></use></svg>
+              <h3>ยังไม่มีข้อมูลที่ตรงกับการค้นหา</h3><p>เพิ่มความรู้ใหม่ หรือเปลี่ยนคำค้นหาและประเภทข้อมูล</p>
+              <button class="button button-ghost" data-new-knowledge>เพิ่มความรู้แรก</button>
+            </div>
+            <div class="knowledge-note"><svg class="icon"><use href="#i-shield"></use></svg><span>ข้อมูลอยู่ในเบราว์เซอร์นี้เท่านั้น การ Export อาจมีข้อมูลลูกค้า — เก็บไฟล์ไว้ในที่ปลอดภัย และอย่าอัปโหลดขึ้น Vercel</span></div>
+          </div>
+        </section>
+
         <section class="section workbench-section" id="workbench">
           <div class="section-heading">
-            <div><p class="section-index">03 / AI WORKBENCH</p><h2>พื้นที่ทำงาน AI แบบแยกโมดูล</h2></div>
+            <div><p class="section-index">04 / AI WORKBENCH</p><h2>พื้นที่ทำงาน AI แบบแยกโมดูล</h2></div>
             <p>รวมเครื่องมือเฉพาะทางไว้ในศูนย์เดียว แต่แยกขอบเขตการทำงานและสถานะการเชื่อมต่ออย่างชัดเจน</p>
           </div>
 
@@ -340,7 +388,7 @@
 
         <section class="section module-detail-section" id="module-detail">
           <div class="section-heading">
-            <div><p class="section-index">04 / MODULE DETAIL TEMPLATE</p><h2>หน้ารายละเอียดโมดูล</h2></div>
+            <div><p class="section-index">05 / MODULE DETAIL TEMPLATE</p><h2>หน้ารายละเอียดโมดูล</h2></div>
             <p>โครงหน้ากลางสำหรับเปิดเครื่องมือแต่ละหมวด พร้อมแยกสถานะ Provider, Tool Catalog, Input/Output และประวัติการทำงาน</p>
           </div>
 
@@ -418,7 +466,7 @@
 
         <section class="section tool-registry-section" id="tool-registry">
           <div class="section-heading">
-            <div><p class="section-index">05 / TOOL REGISTRY</p><h2>ศูนย์ทะเบียนเครื่องมือ</h2></div>
+            <div><p class="section-index">06 / TOOL REGISTRY</p><h2>ศูนย์ทะเบียนเครื่องมือ</h2></div>
             <p>รวม metadata, provider mapping และ schema ของเครื่องมือไว้ในจุดเดียว โดยแยกเครื่องมือที่ใช้ได้จริงออกจากรายการที่ยังวางแผน</p>
           </div>
           <div class="registry-shell">
@@ -522,7 +570,7 @@
 
         <section class="section tools-section" id="tools">
           <div class="section-heading">
-            <div><p class="section-index">06 / LOCAL TOOLKIT</p><h2>เครื่องมือที่พร้อมใช้งานในเบราว์เซอร์</h2></div>
+            <div><p class="section-index">07 / LOCAL TOOLKIT</p><h2>เครื่องมือที่พร้อมใช้งานในเบราว์เซอร์</h2></div>
             <p>ทุกเครื่องมือประมวลผลใน browser sandbox และใช้งานออฟไลน์ได้ ไม่มีการรัน shell หรือแตะไฟล์ระบบของโฮสต์</p>
           </div>
 
@@ -578,7 +626,7 @@
 
         <section class="section console-section" id="console">
           <div class="console-copy">
-            <p class="section-index">06 / SHOP SERVER CONSOLE</p>
+            <p class="section-index">08 / SHOP SERVER CONSOLE</p>
             <h2>ศูนย์สั่งการ<br><span>เซิร์ฟเวอร์ร้าน</span></h2>
             <p>เปิด console เพื่อตรวจสถานะร้าน, workspace, Shop AI Database และ core profile ผ่านคำสั่งที่ปลอดภัย</p>
             <div class="console-actions"><button class="button button-primary" data-open-terminal><svg class="icon"><use href="#i-terminal"></use></svg> เปิด Terminal</button><span>TTY1 · SAFE COMMAND MODE</span></div>
@@ -633,6 +681,33 @@
   </dialog>
 
   <dialog class="dialog detail-dialog" id="detailDialog"><div id="detailContent"></div></dialog>
+  <dialog class="dialog knowledge-dialog" id="knowledgeDialog">
+    <form id="knowledgeForm">
+      <div class="dialog-head">
+        <div><p class="section-index">LOCAL KNOWLEDGE RECORD</p><h2 id="knowledgeDialogTitle">เพิ่มความรู้เข้าร้าน</h2></div>
+        <button class="icon-button" type="button" data-close-dialog="knowledgeDialog" aria-label="ปิด"><svg class="icon"><use href="#i-x"></use></svg></button>
+      </div>
+      <input id="knowledgeId" type="hidden">
+      <div class="form-grid">
+        <label class="form-field full"><span>ชื่อความรู้ / สินค้า / บริการ</span><input id="knowledgeTitle" required maxlength="120" placeholder="เช่น แบตเตอรี่ 12V 60Ah"></label>
+        <label class="form-field"><span>ประเภท</span><select id="knowledgeRecordType"><option value="product">สินค้า / สต็อก</option><option value="service">บริการ / ขั้นตอน</option><option value="policy">นโยบาย / รับประกัน</option><option value="memory">Customer Memory</option></select></label>
+        <label class="form-field"><span>SKU / รหัสอ้างอิง</span><input id="knowledgeSku" maxlength="48" placeholder="ไม่บังคับ"></label>
+        <label class="form-field"><span>ราคา (บาท)</span><input id="knowledgePrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="ไม่บังคับ"></label>
+        <label class="form-field"><span>สต็อก</span><input id="knowledgeStock" type="number" min="0" step="1" inputmode="numeric" placeholder="ไม่บังคับ"></label>
+        <label class="form-field full"><span>แท็ก คั่นด้วยจุลภาค</span><input id="knowledgeTags" maxlength="160" placeholder="แบตเตอรี่, 12V, Honda"></label>
+        <label class="form-field full"><span>เนื้อหาสำหรับค้นคืน</span><textarea id="knowledgeContent" required maxlength="4000" rows="6" placeholder="รายละเอียด สเปก ขั้นตอน เงื่อนไข หรือข้อมูลที่ผู้ช่วย AI ควรค้นพบ..."></textarea></label>
+        <label class="form-field full"><span>ที่มา / หมายเหตุ</span><input id="knowledgeSource" maxlength="160" placeholder="เช่น คู่มือผู้ผลิต, เอกสารหน้าร้าน"></label>
+      </div>
+      <div class="dialog-note"><svg class="icon"><use href="#i-shield"></use></svg><span>บันทึกใน IndexedDB ของเบราว์เซอร์นี้ ไม่ได้ส่งไปยัง AI หรือ cloud และไม่ควรเก็บรหัสผ่านหรือข้อมูลส่วนตัวที่ไม่จำเป็น</span></div>
+      <div class="dialog-actions knowledge-dialog-actions">
+        <button class="button button-ghost danger-button" id="deleteKnowledge" type="button" hidden>ลบข้อมูล</button>
+        <span></span>
+        <button class="button button-ghost" type="button" data-close-dialog="knowledgeDialog">ยกเลิก</button>
+        <button class="button button-primary" type="submit"><svg class="icon"><use href="#i-check"></use></svg> บันทึกความรู้</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog class="dialog tool-dialog" id="toolDialog" aria-label="Sandbox Tool"><div id="toolContent"></div></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

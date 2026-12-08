@@ -78,6 +78,73 @@
     U0121: { system: "Network Communication", title: "Lost communication with ABS control module", note: "ตรวจการสื่อสาร CAN และสถานะโมดูล ABS" }
   };
 
+  const KNOWLEDGE_TYPES = {
+    product: { label: "สินค้า / สต็อก", icon: "box" },
+    service: { label: "บริการ / ขั้นตอน", icon: "wrench" },
+    policy: { label: "นโยบาย / รับประกัน", icon: "shield" },
+    memory: { label: "Customer Memory", icon: "spark" }
+  };
+
+  const DB_NAME = "motorboy-shop-ai";
+  const DB_VERSION = 1;
+  const KNOWLEDGE_STORE = "knowledge";
+  const KNOWLEDGE_SEED_KEY = "motorboy.studio.knowledgeSeeded.v1";
+
+  const seedKnowledge = [
+    {
+      id: "kb-battery-12v-60ah",
+      title: "แบตเตอรี่ 12V 60Ah",
+      type: "product",
+      sku: "BAT-12V-60",
+      price: 2890,
+      stock: 8,
+      tags: ["แบตเตอรี่", "12V", "60Ah"],
+      content: "แบตเตอรี่รถยนต์ 12 โวลต์ 60 แอมป์-ชั่วโมง ตรวจสต็อกก่อนเสนอขาย และตรวจขั้วแบตเตอรี่กับค่า CCA ก่อนเปลี่ยน",
+      source: "ข้อมูลตัวอย่าง — แก้ไขให้ตรงกับสต็อกร้าน",
+      createdAt: Date.now() - 3 * 24 * 60 * 60 * 1000,
+      updatedAt: Date.now() - 3 * 24 * 60 * 60 * 1000
+    },
+    {
+      id: "kb-battery-charging-check",
+      title: "เช็กแบตเตอรี่และระบบชาร์จ",
+      type: "service",
+      sku: "SVC-BATT-CHECK",
+      price: 150,
+      stock: null,
+      tags: ["แบตเตอรี่", "ไดชาร์จ", "ตรวจเช็ก"],
+      content: "ตรวจ voltage ขณะดับเครื่อง ขณะติดเครื่อง และโหลดไฟ บันทึกค่าก่อน–หลัง ตรวจขั้วสายและรอยรั่วก่อนวินิจฉัยว่าแบตเตอรี่เสื่อม",
+      source: "ขั้นตอนตัวอย่างของร้าน",
+      createdAt: Date.now() - 2 * 24 * 60 * 60 * 1000,
+      updatedAt: Date.now() - 2 * 24 * 60 * 60 * 1000
+    },
+    {
+      id: "kb-battery-warranty",
+      title: "เงื่อนไขรับประกันแบตเตอรี่",
+      type: "policy",
+      sku: "POL-BATT-12M",
+      price: null,
+      stock: null,
+      tags: ["รับประกัน", "แบตเตอรี่", "นโยบาย"],
+      content: "รับประกันตามเงื่อนไขผู้ผลิตและเอกสารการขาย เก็บวันที่ติดตั้ง เลขซีเรียล และผลทดสอบก่อน–หลัง ลูกค้าต้องแสดงใบงานหรือใบเสร็จเมื่อเคลม",
+      source: "นโยบายตัวอย่าง — ต้องตรวจสอบกับผู้ผลิตจริง",
+      createdAt: Date.now() - 24 * 60 * 60 * 1000,
+      updatedAt: Date.now() - 24 * 60 * 60 * 1000
+    },
+    {
+      id: "kb-intake-checklist",
+      title: "เช็กลิสต์รับรถเข้าอู่",
+      type: "memory",
+      sku: "MEM-INTAKE",
+      price: null,
+      stock: null,
+      tags: ["รับรถ", "ใบงาน", "ลูกค้า"],
+      content: "บันทึกอาการที่ลูกค้าแจ้ง ระดับเชื้อเพลิง สิ่งของมีค่า รอยเสียหายเดิม และรูปหน้ารถก่อนเริ่มงาน ยืนยันช่องทางติดต่อก่อนนัดรับรถ",
+      source: "workflow ตัวอย่าง",
+      createdAt: Date.now() - 60 * 60 * 1000,
+      updatedAt: Date.now() - 60 * 60 * 1000
+    }
+  ];
+
 
   const REGISTRY_TOOLS = {
     dtc: { code: "TB-001", name: "DTC Lookup", category: "workshop", module: "WORKSHOP OPS", runtime: "BROWSER", execution: "LOCAL ONLY", permissions: "NONE", provider: "Built-in local dictionary", fallback: "Not assigned", description: "ค้นรหัสขัดข้องจาก local dictionary ภายใน browser sandbox โดยไม่เรียกบริการภายนอก", input: { code: { type: "string", required: true } }, output: { description: "string", system: "string", severity: "string" } },
@@ -285,7 +352,10 @@
     filter: "all",
     query: "",
     sort: "updated",
-    core: CORES.includes(savedCore) ? savedCore : "antiX-core"
+    core: CORES.includes(savedCore) ? savedCore : "antiX-core",
+    knowledge: [],
+    knowledgeQuery: "",
+    knowledgeType: "all"
   };
 
   const repoGrid = $("#repoGrid");
@@ -295,11 +365,13 @@
   const repoDialog = $("#repoDialog");
   const detailDialog = $("#detailDialog");
   const toolDialog = $("#toolDialog");
+  const knowledgeDialog = $("#knowledgeDialog");
   const terminalDrawer = $("#terminalDrawer");
   const terminalOutput = $("#terminalOutput");
   const terminalInput = $("#terminalInput");
   let toastTimer;
   let terminalBooted = false;
+  let knowledgeReady = false;
 
   function timeAgo(timestamp) {
     const seconds = Math.max(1, Math.floor((Date.now() - Number(timestamp)) / 1000));
@@ -531,6 +603,301 @@
     $("#systemNetwork").textContent = online ? "Online / Local cache" : "Offline / LAN";
   }
 
+  let knowledgeDB;
+
+  function openKnowledgeDB() {
+    if (knowledgeDB) return Promise.resolve(knowledgeDB);
+    return new Promise((resolve, reject) => {
+      if (!("indexedDB" in window)) {
+        reject(new Error("IndexedDB is not available"));
+        return;
+      }
+      const request = indexedDB.open(DB_NAME, DB_VERSION);
+      request.onupgradeneeded = () => {
+        const database = request.result;
+        if (!database.objectStoreNames.contains(KNOWLEDGE_STORE)) {
+          const store = database.createObjectStore(KNOWLEDGE_STORE, { keyPath: "id" });
+          store.createIndex("type", "type", { unique: false });
+          store.createIndex("updatedAt", "updatedAt", { unique: false });
+        }
+      };
+      request.onsuccess = () => {
+        knowledgeDB = request.result;
+        knowledgeDB.onversionchange = () => knowledgeDB.close();
+        resolve(knowledgeDB);
+      };
+      request.onerror = () => reject(request.error || new Error("Cannot open IndexedDB"));
+    });
+  }
+
+  async function getKnowledgeRecords() {
+    const database = await openKnowledgeDB();
+    return new Promise((resolve, reject) => {
+      const request = database.transaction(KNOWLEDGE_STORE, "readonly").objectStore(KNOWLEDGE_STORE).getAll();
+      request.onsuccess = () => resolve(Array.isArray(request.result) ? request.result : []);
+      request.onerror = () => reject(request.error || new Error("Cannot read knowledge records"));
+    });
+  }
+
+  async function putKnowledgeRecord(record) {
+    const database = await openKnowledgeDB();
+    return new Promise((resolve, reject) => {
+      const transaction = database.transaction(KNOWLEDGE_STORE, "readwrite");
+      transaction.objectStore(KNOWLEDGE_STORE).put(record);
+      transaction.oncomplete = () => resolve(record);
+      transaction.onerror = () => reject(transaction.error || new Error("Cannot save knowledge record"));
+      transaction.onabort = () => reject(transaction.error || new Error("Save aborted"));
+    });
+  }
+
+  async function putKnowledgeRecords(records) {
+    const database = await openKnowledgeDB();
+    return new Promise((resolve, reject) => {
+      const transaction = database.transaction(KNOWLEDGE_STORE, "readwrite");
+      const store = transaction.objectStore(KNOWLEDGE_STORE);
+      records.forEach((record) => store.put(record));
+      transaction.oncomplete = () => resolve(records);
+      transaction.onerror = () => reject(transaction.error || new Error("Cannot import knowledge records"));
+      transaction.onabort = () => reject(transaction.error || new Error("Import aborted"));
+    });
+  }
+
+  async function removeKnowledgeRecord(id) {
+    const database = await openKnowledgeDB();
+    return new Promise((resolve, reject) => {
+      const transaction = database.transaction(KNOWLEDGE_STORE, "readwrite");
+      transaction.objectStore(KNOWLEDGE_STORE).delete(id);
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error || new Error("Cannot delete knowledge record"));
+      transaction.onabort = () => reject(transaction.error || new Error("Delete aborted"));
+    });
+  }
+
+  function filteredKnowledge() {
+    const query = state.knowledgeQuery.trim().toLowerCase();
+    return state.knowledge
+      .filter((record) => state.knowledgeType === "all" || record.type === state.knowledgeType)
+      .filter((record) => {
+        if (!query) return true;
+        const haystack = [record.title, record.content, record.sku, record.source, ...(record.tags || [])].join(" ").toLowerCase();
+        return haystack.includes(query);
+      })
+      .sort((a, b) => Number(b.updatedAt) - Number(a.updatedAt));
+  }
+
+  function knowledgeCard(record) {
+    const type = KNOWLEDGE_TYPES[record.type] || KNOWLEDGE_TYPES.memory;
+    const tags = (record.tags || []).slice(0, 4).map((tag) => `<span>${escapeHTML(tag)}</span>`).join("");
+    const price = record.price === null || record.price === undefined ? "" : `<strong>฿${escapeHTML(Number(record.price).toLocaleString("th-TH"))}</strong>`;
+    const stock = record.stock === null || record.stock === undefined ? "" : `<span>สต็อก ${escapeHTML(record.stock)}</span>`;
+    return `
+      <article class="knowledge-card" data-knowledge-id="${escapeHTML(record.id)}" tabindex="0" role="button" aria-label="แก้ไข ${escapeHTML(record.title)}">
+        <div class="knowledge-card-top">
+          <span class="knowledge-type ${escapeHTML(record.type)}">${icon(type.icon)} ${escapeHTML(type.label)}</span>
+          ${record.sku ? `<span class="knowledge-sku">${escapeHTML(record.sku)}</span>` : ""}
+        </div>
+        <h3>${escapeHTML(record.title)}</h3>
+        <p>${escapeHTML(record.content)}</p>
+        <div class="knowledge-tags">${tags}</div>
+        <div class="knowledge-card-footer">${price}${stock}<span class="updated">${escapeHTML(timeAgo(record.updatedAt))}</span></div>
+      </article>`;
+  }
+
+  function renderKnowledge() {
+    if (typeof document === "undefined" || !document.querySelector) return;
+    const records = filteredKnowledge();
+    const grid = $("#knowledgeGrid");
+    grid.innerHTML = records.map(knowledgeCard).join("");
+    grid.hidden = records.length === 0;
+    $("#knowledgeEmpty").hidden = records.length !== 0;
+    $("#knowledgeTotal").textContent = String(state.knowledge.length).padStart(2, "0");
+    $("#knowledgeProducts").textContent = String(state.knowledge.filter((record) => record.type === "product").length).padStart(2, "0");
+    $("#knowledgeServices").textContent = String(state.knowledge.filter((record) => record.type === "service").length).padStart(2, "0");
+    $("#statKnowledge").textContent = String(state.knowledge.length).padStart(2, "0");
+    $("#navKnowledgeCount").textContent = state.knowledge.length;
+    const latest = state.knowledge.reduce((max, record) => Math.max(max, Number(record.updatedAt) || 0), 0);
+    $("#knowledgeUpdated").textContent = latest ? timeAgo(latest) : "—";
+    $("#knowledgeStatusText").textContent = knowledgeReady
+      ? `${state.knowledge.length} รายการ · ค้นคืนในเครื่อง · ไม่ได้เชื่อมโมเดล AI`
+      : "IndexedDB ไม่พร้อมใช้งาน";
+    $("#knowledgeStorageStatus").textContent = knowledgeReady ? "LOCAL INDEXEDDB" : "STORAGE UNAVAILABLE";
+    $("#knowledgeStorageStatus").parentElement.classList.toggle("unavailable", !knowledgeReady);
+  }
+
+  async function initKnowledge() {
+    try {
+      await openKnowledgeDB();
+      let records = await getKnowledgeRecords();
+      let seeded = false;
+      try { seeded = localStorage.getItem(KNOWLEDGE_SEED_KEY) === "1"; } catch { /* optional seed marker */ }
+      if (!seeded) {
+        if (records.length === 0) await putKnowledgeRecords(seedKnowledge);
+        try { localStorage.setItem(KNOWLEDGE_SEED_KEY, "1"); } catch { /* optional seed marker */ }
+        records = await getKnowledgeRecords();
+      }
+      state.knowledge = records.sort((a, b) => Number(b.updatedAt) - Number(a.updatedAt));
+      knowledgeReady = true;
+    } catch (error) {
+      console.warn("Could not initialize Shop AI Database", error);
+      state.knowledge = [];
+      knowledgeReady = false;
+    }
+    renderKnowledge();
+  }
+
+  function openKnowledgeDialog(id = "") {
+    if (!knowledgeReady) {
+      showToast("IndexedDB ไม่พร้อมใช้งานในเบราว์เซอร์นี้", true);
+      return;
+    }
+    const record = state.knowledge.find((item) => item.id === id);
+    $("#knowledgeForm").reset();
+    $("#knowledgeId").value = record?.id || "";
+    $("#knowledgeDialogTitle").textContent = record ? "แก้ไขความรู้" : "เพิ่มความรู้เข้าร้าน";
+    $("#knowledgeTitle").value = record?.title || "";
+    $("#knowledgeRecordType").value = record?.type || "product";
+    $("#knowledgeSku").value = record?.sku || "";
+    $("#knowledgePrice").value = record?.price ?? "";
+    $("#knowledgeStock").value = record?.stock ?? "";
+    $("#knowledgeTags").value = (record?.tags || []).join(", ");
+    $("#knowledgeContent").value = record?.content || "";
+    $("#knowledgeSource").value = record?.source || "";
+    $("#deleteKnowledge").hidden = !record;
+    if (typeof knowledgeDialog.showModal === "function") knowledgeDialog.showModal();
+    else knowledgeDialog.setAttribute("open", "");
+    setTimeout(() => $("#knowledgeTitle").focus(), 60);
+  }
+
+  function knowledgeId() {
+    return `kb-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  }
+
+  async function saveKnowledgeRecord(event) {
+    event.preventDefault();
+    if (!knowledgeReady) return;
+    const id = $("#knowledgeId").value || knowledgeId();
+    const existing = state.knowledge.find((item) => item.id === id);
+    const priceValue = $("#knowledgePrice").value;
+    const stockValue = $("#knowledgeStock").value;
+    const record = {
+      id,
+      title: $("#knowledgeTitle").value.trim(),
+      type: KNOWLEDGE_TYPES[$("#knowledgeRecordType").value] ? $("#knowledgeRecordType").value : "memory",
+      sku: $("#knowledgeSku").value.trim(),
+      price: priceValue === "" ? null : Math.max(0, Number(priceValue)),
+      stock: stockValue === "" ? null : Math.max(0, Math.floor(Number(stockValue))),
+      tags: $("#knowledgeTags").value.split(",").map((tag) => tag.trim()).filter(Boolean).slice(0, 12),
+      content: $("#knowledgeContent").value.trim(),
+      source: $("#knowledgeSource").value.trim(),
+      createdAt: existing?.createdAt || Date.now(),
+      updatedAt: Date.now()
+    };
+    if (!record.title || !record.content || !Number.isFinite(record.price ?? 0) || !Number.isFinite(record.stock ?? 0)) {
+      showToast("ข้อมูลไม่ครบหรือตัวเลขไม่ถูกต้อง", true);
+      return;
+    }
+    try {
+      await putKnowledgeRecord(record);
+      state.knowledge = [record, ...state.knowledge.filter((item) => item.id !== id)];
+      renderKnowledge();
+      closeDialog("knowledgeDialog");
+      showToast(existing ? "อัปเดตความรู้แล้ว" : "เพิ่มความรู้ใน Shop AI Database แล้ว");
+    } catch (error) {
+      showToast(`บันทึกไม่สำเร็จ: ${error.message}`, true);
+    }
+  }
+
+  async function deleteKnowledgeRecord() {
+    const id = $("#knowledgeId").value;
+    const record = state.knowledge.find((item) => item.id === id);
+    if (!record || !window.confirm(`ลบ “${record.title}” ออกจาก Shop AI Database?`)) return;
+    try {
+      await removeKnowledgeRecord(id);
+      state.knowledge = state.knowledge.filter((item) => item.id !== id);
+      renderKnowledge();
+      closeDialog("knowledgeDialog");
+      showToast("ลบความรู้แล้ว");
+    } catch (error) {
+      showToast(`ลบไม่สำเร็จ: ${error.message}`, true);
+    }
+  }
+
+  function exportKnowledge() {
+    if (!knowledgeReady) { showToast("ฐานข้อมูลยังไม่พร้อม", true); return; }
+    downloadJSON({
+      schema: "motorboy.shop-ai.v1",
+      exportedAt: new Date().toISOString(),
+      records: state.knowledge
+    }, `motorboy-shop-ai-${new Date().toISOString().slice(0, 10)}.json`);
+    showToast("Export Shop AI Database แล้ว — เก็บไฟล์ให้ปลอดภัย");
+  }
+
+  function normalizeKnowledgeRecord(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const title = String(raw.title || "").trim().slice(0, 120);
+    const content = String(raw.content || "").trim().slice(0, 4000);
+    if (!title || !content) return null;
+    const now = Date.now();
+    const id = String(raw.id || "").trim().replace(/[^A-Za-z0-9._:-]/g, "").slice(0, 80) || knowledgeId();
+    return {
+      id,
+      title,
+      content,
+      type: KNOWLEDGE_TYPES[raw.type] ? raw.type : "memory",
+      sku: String(raw.sku || "").trim().slice(0, 48),
+      price: raw.price === null || raw.price === "" || raw.price === undefined ? null : Math.max(0, Number(raw.price) || 0),
+      stock: raw.stock === null || raw.stock === "" || raw.stock === undefined ? null : Math.max(0, Math.floor(Number(raw.stock) || 0)),
+      tags: Array.isArray(raw.tags) ? raw.tags.map((tag) => String(tag).trim().slice(0, 40)).filter(Boolean).slice(0, 12) : [],
+      source: String(raw.source || "").trim().slice(0, 160),
+      createdAt: Number(raw.createdAt) || now,
+      updatedAt: Number(raw.updatedAt) || now
+    };
+  }
+
+  function readTextFile(file) {
+    if (typeof file.text === "function") return file.text();
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = () => reject(reader.error || new Error("Cannot read file"));
+      reader.readAsText(file);
+    });
+  }
+
+  async function importKnowledgeFile(file) {
+    if (!file || !knowledgeReady) return;
+    if (file.size > 5 * 1024 * 1024) {
+      showToast("ไฟล์ใหญ่เกิน 5 MB", true);
+      return;
+    }
+    try {
+      const parsed = JSON.parse(await readTextFile(file));
+      const input = Array.isArray(parsed) ? parsed : parsed.records;
+      if (!Array.isArray(input)) throw new Error("ไม่พบ records array");
+      const records = input.slice(0, 1000).map(normalizeKnowledgeRecord).filter(Boolean);
+      if (!records.length) throw new Error("ไม่มีข้อมูลที่นำเข้าได้");
+      if (!window.confirm(`นำเข้า ${records.length} รายการ? ID ที่ซ้ำจะถูกอัปเดต`)) return;
+      await putKnowledgeRecords(records);
+      const merged = new Map(state.knowledge.map((record) => [record.id, record]));
+      records.forEach((record) => merged.set(record.id, record));
+      state.knowledge = Array.from(merged.values()).sort((a, b) => Number(b.updatedAt) - Number(a.updatedAt));
+      renderKnowledge();
+      showToast(`นำเข้า ${records.length} รายการแล้ว`);
+    } catch (error) {
+      showToast(`Import ไม่สำเร็จ: ${error.message}`, true);
+    } finally {
+      $("#knowledgeImportFile").value = "";
+    }
+  }
+
+  function searchKnowledge(query) {
+    const needle = String(query || "").trim().toLowerCase();
+    if (!needle) return [];
+    return state.knowledge.filter((record) => {
+      const haystack = [record.title, record.content, record.sku, record.source, ...(record.tags || [])].join(" ").toLowerCase();
+      return haystack.includes(needle);
+    }).sort((a, b) => Number(b.updatedAt) - Number(a.updatedAt));
+  }
 
   // Provider Adapter Foundation — local mock contract only; no network or credentials.
   const PROVIDER_ADAPTERS = Object.freeze({
@@ -1100,7 +1467,9 @@
         "  status                 แสดงสถานะโหนดและเครือข่าย",
         "  repos | ls             แสดง repository ทั้งหมด",
         "  categories             แสดง 3 หมวดหมู่หลัก",
-        "  ai status              ตรวจสถานะ Shop AI catalog",
+        "  ai status              สถานะ Shop AI Database",
+        "  ai search <คำค้น>      ค้นความรู้ในเครื่อง",
+        "  ai add                 เพิ่มความรู้ใหม่",
         "  core [antix|tails|shop] เปลี่ยน Core profile",
         "  open <repository>      เปิดรายละเอียด repository",
         "  sandbox <repository>   เปิด safe sandbox profile",
@@ -1124,10 +1493,30 @@
         printTerminal(`0${index + 1}  ${category.name.padEnd(24)} ${category.thai} [${count}]`);
       });
     } else if (cmd === "ai") {
-      printTerminal("Shop AI Database / workspace 03", "success");
-      printTerminal(`catalog: ${state.repositories.filter((repo) => repo.category === "ai").length} repositories`);
-      printTerminal("knowledge-base: catalog ready | vector-index: not connected", "warning");
-      printTerminal("customer-memory: metadata only | agent-runtime: safe preview", "warning");
+      const action = String(args[0] || "status").toLowerCase();
+      if (action === "search") {
+        const query = args.slice(1).join(" ");
+        if (!query) printTerminal("ใช้: ai search <คำค้น>", "warning");
+        else if (!knowledgeReady) printTerminal("Shop AI Database ไม่พร้อมใช้งาน", "error");
+        else {
+          const results = searchKnowledge(query).slice(0, 5);
+          printTerminal(`AI knowledge search: "${query}" — ${results.length} results`, "success");
+          if (!results.length) printTerminal("ไม่พบข้อมูล — เพิ่มด้วย ai add หรือหน้า Shop AI Database", "warning");
+          results.forEach((record, index) => {
+            printTerminal(`${index + 1}. [${record.type}] ${record.title}`);
+            printTerminal(`   ${record.content.slice(0, 150)}${record.content.length > 150 ? "…" : ""}`, "muted");
+          });
+        }
+      } else if (action === "add") {
+        openKnowledgeDialog();
+        printTerminal("เปิดฟอร์มเพิ่มความรู้ใน Shop AI Database", "success");
+      } else {
+        printTerminal("Shop AI Database / workspace 03", "success");
+        printTerminal(`storage: IndexedDB | records: ${state.knowledge.length} | status: ${knowledgeReady ? "ready" : "unavailable"}`);
+        printTerminal(`repositories: ${state.repositories.filter((repo) => repo.category === "ai").length} | product records: ${state.knowledge.filter((record) => record.type === "product").length}`);
+        printTerminal("retrieval: local keyword search | vector-index: not connected", "warning");
+        printTerminal("ai-runtime: not connected | no data leaves this browser", "warning");
+      }
     } else if (cmd === "core") {
       const aliases = { antix: "antiX-core", tails: "TailsOS-core", shop: "Shop-AI-Core" };
       const requested = aliases[String(args[0] || "").toLowerCase()];
@@ -1248,6 +1637,21 @@
   $$("[data-open-terminal]").forEach((button) => button.addEventListener("click", () => openTerminal()));
   $$("[data-new-repo]").forEach((button) => button.addEventListener("click", openRepositoryDialog));
   $$("[data-tool]").forEach((button) => button.addEventListener("click", () => openTool(button.dataset.tool)));
+  $$("[data-new-knowledge]").forEach((button) => button.addEventListener("click", () => openKnowledgeDialog()));
+  $("[data-export-knowledge]").addEventListener("click", exportKnowledge);
+  $("[data-import-knowledge]").addEventListener("click", () => $("#knowledgeImportFile").click());
+  $("#knowledgeImportFile").addEventListener("change", (event) => {
+    const file = event.target.files?.[0];
+    if (file) importKnowledgeFile(file);
+  });
+  $("#knowledgeSearch").addEventListener("input", (event) => {
+    state.knowledgeQuery = event.target.value;
+    renderKnowledge();
+  });
+  $("#knowledgeType").addEventListener("change", (event) => {
+    state.knowledgeType = event.target.value;
+    renderKnowledge();
+  });
   $$("[data-category-card]").forEach((button) => button.addEventListener("click", () => {
     setFilter(button.dataset.categoryCard);
     scrollToSection("repositories");
@@ -1283,6 +1687,20 @@
     const card = event.target.closest("[data-repo-id]");
     if (card) { event.preventDefault(); openRepositoryDetail(card.dataset.repoId); }
   });
+
+  // Shop AI knowledge interactions
+  const knowledgeGrid = $("#knowledgeGrid");
+  knowledgeGrid.addEventListener("click", (event) => {
+    const card = event.target.closest("[data-knowledge-id]");
+    if (card) openKnowledgeDialog(card.dataset.knowledgeId);
+  });
+  knowledgeGrid.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const card = event.target.closest("[data-knowledge-id]");
+    if (card) { event.preventDefault(); openKnowledgeDialog(card.dataset.knowledgeId); }
+  });
+  $("#knowledgeForm").addEventListener("submit", saveKnowledgeRecord);
+  $("#deleteKnowledge").addEventListener("click", deleteKnowledgeRecord);
 
   // Browser-sandbox tools
   $("#terminalTools").addEventListener("click", openToolsFromConsole);
@@ -1381,7 +1799,7 @@
     }
   });
 
-  [repoDialog, detailDialog, toolDialog].forEach((dialog) => dialog.addEventListener("click", (event) => {
+  [repoDialog, detailDialog, toolDialog, knowledgeDialog].forEach((dialog) => dialog.addEventListener("click", (event) => {
     if (event.target === dialog) closeDialog(dialog.id);
   }));
 
@@ -1443,6 +1861,7 @@
   renderProviderAdapter();
   updateRegistry();
   render();
+  initKnowledge();
 
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
     window.addEventListener("load", () => {
