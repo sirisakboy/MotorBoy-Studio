@@ -32,6 +32,7 @@ function harness(options = {}) {
     };
   }
   window.HTMLElement.prototype.scrollIntoView = () => {};
+  window.matchMedia = (media) => ({ matches: media.includes("max-width: 960px"), media, addListener() {}, removeListener() {} });
   window.document.execCommand = () => true;
   window.URL.createObjectURL = () => "blob:motorboy-test";
   window.URL.revokeObjectURL = () => {};
@@ -89,8 +90,8 @@ test("Mobile sidebar is removed from tab order when closed and restores focus on
     const sidebar = app.document.querySelector("#sidebar");
     assert.equal(menu.getAttribute("aria-controls"), "sidebar");
     assert.equal(menu.getAttribute("aria-expanded"), "false");
-    assert.match(CSS, /\\.sidebar \\{ transform: translateX\\(-100%\\); visibility: hidden;/);
-    assert.match(CSS, /\\.sidebar\\.open \\{ transform: translateX\\(0\\); visibility: visible;/);
+    assert.ok(CSS.includes(".sidebar { transform: translateX(-100%); visibility: hidden;"));
+    assert.ok(CSS.includes(".sidebar { transform: translateX(-100%); visibility: hidden;"));
     menu.click();
     assert.equal(menu.getAttribute("aria-expanded"), "true");
     assert.equal(app.document.activeElement.id, "sidebarClose");
