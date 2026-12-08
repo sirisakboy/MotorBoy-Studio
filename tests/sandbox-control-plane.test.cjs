@@ -137,7 +137,7 @@ test("control plane requires the matching global lease and rejects a second conc
 });
 
 test("control plane rejects a quota snapshot with missing resource dimensions", async () => {
-  const { client } = setup();
+  const { client } = await setup();
   const snapshot = makeSnapshot();
   delete snapshot.limits.driveWritesGb;
   await assert.rejects(
