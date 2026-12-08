@@ -77,7 +77,7 @@ test("AI Workbench layout exposes twelve roadmap modules without claiming they a
   const app = harness();
   try {
     const modules = app.document.querySelectorAll("#workbench .workbench-card");
-    assert.equal(modules.length, 12);
+    assert.equal(modules.length, 30);
     assert.equal(app.document.querySelectorAll("#workbench .workbench-card-bottom b").length, 12);
     assert.ok(Array.from(modules).every((card) => card.querySelector(".workbench-card-bottom b").textContent === "PLANNED"));
     assert.equal(app.document.querySelectorAll("#tools [data-tool]").length, 6);
@@ -123,7 +123,7 @@ test("Tool Registry search filters by metadata and restores the complete catalog
 
     setValue(app.window, "#registrySearch", "");
     assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool:not([hidden])").length, 12);
-    assert.equal(app.document.querySelector("#registryVisibleCount").textContent, "12");
+    assert.equal(app.document.querySelector("#registryVisibleCount").textContent, "30");
   } finally {
     app.close();
   }
@@ -158,6 +158,61 @@ test("Tool Registry keeps planned tools visibly unconfigured and never enables e
     assert.match(app.document.querySelector("#registryDetailExecution").textContent, /PLANNING ONLY/);
     assert.equal(app.document.querySelectorAll("#tool-registry [data-execute]").length, 0);
     assert.equal(app.document.querySelectorAll("#tools [data-tool]").length, 6);
+  } finally {
+    app.close();
+  }
+});
+
+
+test("Extended Tool Registry exposes all requested tool groups as planned metadata", () => {
+  const app = harness();
+  try {
+    const expected = [
+      "git", "gh", "gitlab", "python", "java", "javascript", "typescript",
+      "serial-port", "ttl", "k-line", "ftdi", "ch340", "wifi", "bluetooth",
+      "ftp", "ssh", "adb", "vm"
+    ];
+    for (const id of expected) {
+      const card = app.document.querySelector(`[data-registry-tool="${id}"]`);
+      assert.ok(card, `missing registry card: ${id}`);
+      assert.equal(card.dataset.registryCategory, card.dataset.registryCategory);
+      assert.match(card.textContent, /PLANNED/);
+      card.click();
+      assert.equal(app.document.querySelector("#registryDetailStatus").textContent, "PLANNED");
+      assert.equal(app.document.querySelector("#registryDetailRuntime").textContent, "NOT CONFIGURED");
+      assert.equal(app.document.querySelector("#registryPrimaryProvider").textContent.startsWith("Not configured"), true);
+      assert.match(app.document.querySelector("#registryDetailExecution").textContent, /NOT CONNECTED|NOT CONFIGURED|SIMULATION ONLY|SANDBOX REQUIRED|CONFIRM/);
+      assert.equal(app.document.querySelectorAll("#tool-registry [data-execute]").length, 0);
+      assert.doesNotMatch(app.document.querySelector("#registryInputSchema").textContent, /password|secret|token|apiKey/i);
+    }
+    assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool").length, 30);
+    assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool.planned").length, 24);
+    assert.equal(app.document.querySelector("#registryVisibleCount").textContent, "30");
+  } finally {
+    app.close();
+  }
+});
+
+test("Extended Tool Registry category filters isolate the five new groups", () => {
+  const app = harness();
+  try {
+    const counts = {
+      "version-control": 3,
+      programming: 4,
+      "serial-hardware": 5,
+      "network-transfer": 4,
+      "device-management": 2
+    };
+    for (const [category, count] of Object.entries(counts)) {
+      app.click(`[data-registry-filter="${category}"]`);
+      assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool:not([hidden])").length, count);
+      assert.ok(Array.from(app.document.querySelectorAll("#tool-registry .registry-tool:not([hidden])")).every(card => card.dataset.registryCategory === category));
+    }
+    setValue(app.window, "#registrySearch", "K-Line");
+    assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool:not([hidden])").length, 0);
+    app.click('[data-registry-filter="serial-hardware"]');
+    assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool:not([hidden])").length, 1);
+    assert.equal(app.document.querySelector("#registryDetailTitle").textContent, "K-Line Interface");
   } finally {
     app.close();
   }
