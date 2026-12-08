@@ -95,6 +95,36 @@ test("GitHub Codespaces routes only after entitlement and both quota dimensions 
   assert.equal(result.sandbox, SANDBOX_IDS.CODESPACES);
 });
 
+test("GitHub Codespaces blocks when compute reaches its 90 percent cap", () => {
+  const policy = structuredClone(basePolicy);
+  policy.sandboxes.githubCodespaces.entitlementStatus = "verified";
+  const result = selectSandbox({ requiresCodespaces: true }, policy, {
+    githubCodespaces: {
+      verified: true,
+      fresh: true,
+      available: true,
+      computeAvailable: false,
+      storageAvailable: true
+    }
+  });
+  assert.equal(result.allowed, false);
+});
+
+test("GitHub Codespaces blocks when storage reaches its 90 percent cap", () => {
+  const policy = structuredClone(basePolicy);
+  policy.sandboxes.githubCodespaces.entitlementStatus = "verified";
+  const result = selectSandbox({ requiresCodespaces: true }, policy, {
+    githubCodespaces: {
+      verified: true,
+      fresh: true,
+      available: true,
+      computeAvailable: true,
+      storageAvailable: false
+    }
+  });
+  assert.equal(result.allowed, false);
+});
+
 test("incomplete four-sandbox policy fails closed", () => {
   assert.equal(selectSandbox({ name: "task" }, { sandboxes: {} }).allowed, false);
 });
