@@ -13,8 +13,9 @@
 - Reserved headroom: 10%; it is never available to jobs.
 - Quotas are tracked independently by resource; no resource can borrow another resource's unused allowance. Monthly counters reset only at the provider billing-cycle boundary; lifetime storage counters do not reset monthly.
 - Unknown, invalid, or stale quota snapshots fail closed.
-- Monthly review target: every 30 days. Snapshots older than 35 days are stale and block new Linux jobs.
-- Hobby usage beyond included quotas is paused by Vercel until the next cycle; MotorBoy independently stops at 90%. No paid overage, automatic plan upgrade, or billing fallback is permitted.
+- Review target: every 30 days. Use the exact usage window shown in the Vercel dashboard (Hobby Sandbox usage may reset 30 days after first use); snapshots older than 35 days are stale and block new Linux jobs.
+- Hobby usage beyond included quotas is paused by Vercel until its reset window; MotorBoy independently stops at 90%. No paid overage, automatic plan upgrade, or billing fallback is permitted.
+- Vercel Hobby is restricted to personal or non-commercial use. If this system is used for commercial/shop operations, do not activate the Hobby Sandbox adapter; plan eligibility must be confirmed first.
 - One concurrent Linux sandbox, 10-minute job timeout, no automatic retries, stop when idle.
 - The adapter reserves conservatively for the full 10-minute maximum: 600 active CPU seconds, 1/3 GB-hour of 2 GB provisioned memory, one creation, and 0.01 GB transfer.
 
@@ -54,7 +55,7 @@ A verified snapshot must include:
 - `status: "verified"`
 - `verifiedAt`: ISO-8601 timestamp
 - `limits`: provider-confirmed values for `activeCpuSeconds`, `memoryGbHours`, `creations`, `dataTransferGb`, `snapshotStorageGb`, `driveStorageGb`, `driveReadsGb`, and `driveWritesGb`
-- `sourceUrl` and billing period metadata for auditability
+- `sourceUrl`, `periodStart`, and `periodEnd` for auditability; the guard rejects snapshots without valid HTTPS source and period metadata
 
 Do not copy historical or estimated plan values into production configuration. Populate the snapshot only after checking the current account dashboard and official Vercel limits/pricing documentation. If Vercel changes the quota model, update the resource mapping and tests before enabling the adapter.
 
