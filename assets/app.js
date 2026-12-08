@@ -78,6 +78,22 @@
     U0121: { system: "Network Communication", title: "Lost communication with ABS control module", note: "ตรวจการสื่อสาร CAN และสถานะโมดูล ABS" }
   };
 
+
+  const REGISTRY_TOOLS = {
+    dtc: { code: "TB-001", name: "DTC Lookup", category: "workshop", module: "WORKSHOP OPS", runtime: "BROWSER", execution: "LOCAL ONLY", permissions: "NONE", provider: "Built-in local dictionary", fallback: "Not assigned", description: "ค้นรหัสขัดข้องจาก local dictionary ภายใน browser sandbox โดยไม่เรียกบริการภายนอก", input: { code: { type: "string", required: true } }, output: { description: "string", system: "string", severity: "string" } },
+    vin: { code: "TB-002", name: "VIN Inspector", category: "workshop", module: "WORKSHOP OPS", runtime: "BROWSER", execution: "LOCAL ONLY", permissions: "NONE", provider: "Built-in VIN validator", fallback: "Not assigned", description: "ตรวจรูปแบบ VIN, WMI, ปีรุ่น และ check digit ภายใน browser โดยไม่เรียกฐานข้อมูลภายนอก", input: { vin: { type: "string", minLength: 17, maxLength: 17, required: true } }, output: { valid: "boolean", wmi: "string", modelYear: "string", checkDigit: "boolean" } },
+    json: { code: "TB-003", name: "JSON Workbench", category: "developer", module: "DEVELOPER LAB", runtime: "BROWSER", execution: "LOCAL ONLY", permissions: "NONE", provider: "Native JSON parser", fallback: "Not assigned", description: "ตรวจ syntax, จัดรูปแบบ และบีบอัด JSON ภายในหน้าเว็บ", input: { source: { type: "string", required: true } }, output: { valid: "boolean", formatted: "string", error: "string|null" } },
+    base64: { code: "TB-004", name: "Text Encoder", category: "developer", module: "DEVELOPER LAB", runtime: "BROWSER", execution: "LOCAL ONLY", permissions: "NONE", provider: "Web Platform TextEncoder", fallback: "Not assigned", description: "เข้ารหัสและถอดรหัส Base64 / URL ด้วย UTF-8 รองรับภาษาไทย", input: { text: { type: "string", required: true }, operation: { enum: ["base64-encode", "base64-decode", "url-encode", "url-decode"] } }, output: { result: "string", success: "boolean" } },
+    hash: { code: "TB-005", name: "SHA-256 Checksum", category: "security", module: "SECURITY LAB", runtime: "BROWSER CRYPTO", execution: "LOCAL ONLY", permissions: "FILE PICKER ON DEMAND", provider: "Web Crypto API", fallback: "Not assigned", description: "คำนวณ SHA-256 ของข้อความหรือไฟล์ที่ผู้ใช้เลือก เพื่อใช้ตรวจความถูกต้องของข้อมูล", input: { source: { type: "string|File", required: true } }, output: { algorithm: "SHA-256", digest: "hex string" } },
+    catalog: { code: "TB-006", name: "Catalog Health", category: "data", module: "DATA STUDIO", runtime: "BROWSER", execution: "LOCAL ONLY", permissions: "LOCAL STORAGE", provider: "Local browser catalog", fallback: "Not assigned", description: "ตรวจสุขภาพ metadata repository และสถานะข้อมูลตัวอย่างที่จัดเก็บใน browser", input: { scope: { type: "string", enum: ["repositories", "all"] } }, output: { repositoryCount: "number", categoryCounts: "object", storage: "string" } },
+    "ai-code": { code: "TB-007", name: "AI Code Assistant", category: "developer", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "NOT ENABLED", permissions: "NONE", provider: "Not configured", fallback: "Not configured", description: "ผู้ช่วยวิเคราะห์และอธิบายโค้ด — ยังไม่เชื่อมต่อโมเดล AI", input: { prompt: { type: "string", required: true } }, output: { response: "string", status: "planned" } },
+    "api-designer": { code: "TB-008", name: "API Designer", category: "developer", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "NOT ENABLED", permissions: "NONE", provider: "Not configured", fallback: "Not configured", description: "ออกแบบ API contract และ endpoint specification — ยังไม่เปิดใช้งาน", input: { specification: { type: "object", required: true } }, output: { openapi: "object", status: "planned" } },
+    "security-audit": { code: "TB-009", name: "Security Audit Planner", category: "security", module: "SECURITY LAB", runtime: "NOT CONFIGURED", execution: "PLANNING ONLY", permissions: "NONE", provider: "Not configured", fallback: "Not configured", description: "วางแผนตรวจสอบความปลอดภัยเชิงป้องกัน — ไม่มีการสแกนหรือทดสอบระบบจริง", input: { targetDescription: { type: "string", required: true } }, output: { checklist: "array", status: "planned" } },
+    schema: { code: "TB-010", name: "Schema Explorer", category: "data", module: "DATABASE STUDIO", runtime: "NOT CONFIGURED", execution: "NOT ENABLED", permissions: "NONE", provider: "Not configured", fallback: "Not configured", description: "สำรวจโครงสร้าง schema และ metadata — ยังไม่มีการเชื่อมต่อฐานข้อมูล", input: { source: { type: "string", required: true } }, output: { entities: "array", status: "planned" } },
+    agent: { code: "TB-011", name: "Agent Orchestrator", category: "ai", module: "AI AGENT HUB", runtime: "NOT CONFIGURED", execution: "PLANNING ONLY", permissions: "NONE", provider: "Not configured", fallback: "Not configured", description: "วางแผนลำดับงานและการประสาน Agent — ยังไม่สั่งทำงานอัตโนมัติ", input: { workflow: { type: "object", required: true } }, output: { plan: "array", status: "planned" } },
+    knowledge: { code: "TB-012", name: "Knowledge Retriever", category: "ai", module: "AI AGENT HUB", runtime: "NOT CONFIGURED", execution: "NOT ENABLED", permissions: "NONE", provider: "Not configured", fallback: "Not configured", description: "ค้นคืนข้อมูลจาก knowledge source — ยังไม่มีการเชื่อมต่อ vector store หรือ provider", input: { query: { type: "string", required: true } }, output: { matches: "array", status: "planned" } }
+  };
+
   const now = Date.now();
   const seedRepositories = [
     {
@@ -473,6 +489,69 @@
     $("#networkPill").classList.toggle("offline", !online);
     $("#networkLabel").textContent = online ? "ONLINE / LOCAL-FIRST" : "OFFLINE / LOCAL MODE";
     $("#systemNetwork").textContent = online ? "Online / Local cache" : "Offline / LAN";
+  }
+
+
+  // Tool Registry — local metadata filtering and detail selection only.
+  let registryFilter = "all";
+  let registryQuery = "";
+  let selectedRegistryTool = "dtc";
+
+  function renderRegistryDetail(id) {
+    const tool = REGISTRY_TOOLS[id];
+    if (!tool) return;
+    $("#registryToolId").textContent = tool.code;
+    $("#registryDetailTitle").textContent = tool.name;
+    $("#registryDetailDescription").textContent = tool.description;
+    $("#registryDetailModule").textContent = tool.module;
+    $("#registryDetailRuntime").textContent = tool.runtime;
+    $("#registryDetailExecution").textContent = tool.execution;
+    $("#registryDetailPermissions").textContent = tool.permissions;
+    $("#registryPrimaryProvider").textContent = tool.provider;
+    $("#registryFallbackProvider").textContent = tool.fallback;
+    $("#registryInputSchema").textContent = JSON.stringify(tool.input, null, 2);
+    $("#registryOutputSchema").textContent = JSON.stringify(tool.output, null, 2);
+    const status = $("#registryDetailStatus");
+    status.textContent = tool.runtime === "NOT CONFIGURED" ? "PLANNED" : "AVAILABLE";
+    status.classList.toggle("available", tool.runtime !== "NOT CONFIGURED");
+    status.classList.toggle("planned", tool.runtime === "NOT CONFIGURED");
+  }
+
+  function updateRegistry() {
+    const cards = $(".registry-tool[data-registry-tool]");
+    const query = registryQuery.trim().toLocaleLowerCase();
+    const visible = cards.filter((card) => {
+      const categoryMatch = registryFilter === "all" || card.dataset.registryCategory === registryFilter;
+      const haystack = (card.dataset.registrySearch || card.textContent).toLocaleLowerCase();
+      const show = categoryMatch && (!query || haystack.includes(query));
+      card.hidden = !show;
+      return show;
+    });
+    const selected = visible.find((card) => card.dataset.registryTool === selectedRegistryTool) || visible[0];
+    cards.forEach((card) => {
+      const active = Boolean(selected && card === selected);
+      card.classList.toggle("selected", active);
+      card.setAttribute("aria-pressed", String(active));
+    });
+    $("#registryVisibleCount").textContent = String(visible.length).padStart(2, "0");
+    $("#registryEntryCount").textContent = String(visible.length).padStart(2, "0");
+    $("#registryEmpty").hidden = visible.length !== 0;
+    $("#registryDetail").hidden = visible.length === 0;
+    if (selected) {
+      selectedRegistryTool = selected.dataset.registryTool;
+      renderRegistryDetail(selectedRegistryTool);
+    }
+    $("[data-registry-filter]").forEach((button) => {
+      const active = button.dataset.registryFilter === registryFilter;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+  }
+
+  function selectRegistryTool(card) {
+    if (!card || card.hidden) return;
+    selectedRegistryTool = card.dataset.registryTool;
+    updateRegistry();
   }
 
   function toolHeader(id) {
@@ -1007,6 +1086,30 @@
     terminalOutput.scrollTop = terminalOutput.scrollHeight;
   }
 
+
+  // Tool Registry interactions (search, category filters, and detail selection).
+  const registrySearch = $("#registrySearch");
+  registrySearch.addEventListener("input", () => {
+    registryQuery = registrySearch.value;
+    updateRegistry();
+  });
+  $(".registry-filters").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-registry-filter]");
+    if (!button) return;
+    registryFilter = button.dataset.registryFilter;
+    updateRegistry();
+  });
+  $(".registry-tool-list").addEventListener("click", (event) => {
+    selectRegistryTool(event.target.closest("[data-registry-tool]"));
+  });
+  $(".registry-tool-list").addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const card = event.target.closest("[data-registry-tool]");
+    if (!card) return;
+    event.preventDefault();
+    selectRegistryTool(card);
+  });
+
   // Navigation and filters
   $$("[data-scroll-target]").forEach((button) => button.addEventListener("click", () => scrollToSection(button.dataset.scrollTarget)));
   $$("[data-open-terminal]").forEach((button) => button.addEventListener("click", () => openTerminal()));
@@ -1189,6 +1292,7 @@
   $("#localTime").textContent = new Date().toLocaleTimeString("th-TH", { hour12: false });
   $("#year").textContent = new Date().getFullYear();
   updateSubcategories();
+  updateRegistry();
   render();
 
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
