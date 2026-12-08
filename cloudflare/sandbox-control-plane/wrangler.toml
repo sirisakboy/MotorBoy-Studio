@@ -1,0 +1,11 @@
+name = "motorboy-sandbox-control-plane"
+main = "src/index.mjs"
+compatibility_date = "2026-12-09"
+
+[[durable_objects.bindings]]
+name = "SANDBOX_CONTROL"
+class_name = "SandboxControlPlane"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["SandboxControlPlane"]
