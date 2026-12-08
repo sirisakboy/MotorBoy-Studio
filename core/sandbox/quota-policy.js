@@ -22,6 +22,14 @@ function validateSnapshot(snapshot) {
   if (!snapshot.verifiedAt || !Number.isFinite(Date.parse(snapshot.verifiedAt))) {
     return { valid: false, reason: "quota_snapshot_missing_timestamp" };
   }
+  if (typeof snapshot.sourceUrl !== "string" || !/^https:\/\//i.test(snapshot.sourceUrl)) {
+    return { valid: false, reason: "quota_snapshot_source_missing" };
+  }
+  const periodStart = Date.parse(snapshot.periodStart);
+  const periodEnd = Date.parse(snapshot.periodEnd);
+  if (!Number.isFinite(periodStart) || !Number.isFinite(periodEnd) || periodEnd <= periodStart) {
+    return { valid: false, reason: "quota_snapshot_period_invalid" };
+  }
   for (const key of RESOURCE_KEYS) {
     if (!finiteNonNegative(snapshot.limits[key]) || snapshot.limits[key] === 0) {
       return { valid: false, reason: "quota_limit_missing_or_invalid", resource: key };
