@@ -15,12 +15,17 @@ const snapshot = {
 };
 
 function dependencies(overrides = {}) {
-  const calls = { created: 0, ran: 0, stopped: 0, recorded: 0, command: null, options: null };
+  const calls = {
+    created: 0, ran: 0, stopped: 0, recorded: 0, released: 0,
+    acquired: 0, command: null, options: null, usageRecord: null
+  };
   const deps = {
     isEnabled: () => true,
     readQuotaSnapshot: async () => snapshot,
     readUsage: async () => ({}),
-    recordUsage: async () => { calls.recorded += 1; },
+    recordUsage: async (entry) => { calls.recorded += 1; calls.usageRecord = entry; },
+    acquireLease: async () => { calls.acquired += 1; return { leaseId: "test-lease" }; },
+    releaseLease: async () => { calls.released += 1; },
     createSandbox: async (options) => {
       calls.created += 1;
       calls.options = options;
@@ -48,12 +53,13 @@ test("adapter is disabled unless explicitly enabled", async () => {
   assert.equal(calls.created, 0);
 });
 
-test("adapter rejects arbitrary commands", async () => {
+test("adapter rejects arbitrary commands before acquiring a lease", async () => {
   const { deps, calls } = dependencies();
   const adapter = createVercelSandboxAdapter(deps);
   const result = await adapter.run("shell");
   assert.equal(result.reason, "job_not_allowlisted");
   assert.equal(calls.created, 0);
+  assert.equal(calls.acquired, 0);
 });
 
 test("adapter requires verified quota before creating a VM", async () => {
@@ -62,9 +68,10 @@ test("adapter requires verified quota before creating a VM", async () => {
   const result = await adapter.run("node-version");
   assert.equal(result.reason, "quota_snapshot_unverified");
   assert.equal(calls.created, 0);
+  assert.equal(calls.released, 1);
 });
 
-test("adapter runs only a fixed command with bounded VM settings and stops it", async () => {
+test("adapter stops and records a bounded sandbox run", async () => {
   const { deps, calls } = dependencies();
   const adapter = createVercelSandboxAdapter(deps);
   const result = await adapter.run("node-version");
@@ -74,6 +81,8 @@ test("adapter runs only a fixed command with bounded VM settings and stops it", 
   assert.equal(calls.ran, 1);
   assert.equal(calls.stopped, 1);
   assert.equal(calls.recorded, 1);
+  assert.equal(calls.acquired, 1);
+  assert.equal(calls.released, 1);
   assert.deepEqual(calls.options.resources, { vcpus: 1 });
   assert.equal(calls.options.timeout, 600000);
   assert.equal(calls.options.networkPolicy, "deny-all");
@@ -84,6 +93,16 @@ test("adapter runs only a fixed command with bounded VM settings and stops it", 
     cwd: "/vercel/sandbox",
     timeoutMs: 600000
   });
+  assert.equal(calls.usageRecord.estimated.memoryGbHours, 1 / 3);
+});
+
+test("adapter does not create a VM when the distributed lease is unavailable", async () => {
+  const { deps, calls } = dependencies({ acquireLease: async () => null });
+  const adapter = createVercelSandboxAdapter(deps);
+  const result = await adapter.run("node-version");
+  assert.equal(result.reason, "sandbox_busy");
+  assert.equal(calls.created, 0);
+  assert.equal(calls.released, 0);
 });
 
 test("adapter records usage and stops VM after command failure", async () => {
@@ -99,4 +118,5 @@ test("adapter records usage and stops VM after command failure", async () => {
   assert.equal(result.reason, "command_failed");
   assert.equal(calls.stopped, 1);
   assert.equal(calls.recorded, 1);
+  assert.equal(calls.released, 1);
 });
