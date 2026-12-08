@@ -1,6 +1,6 @@
 {
-  "schemaVersion": 3,
-  "policy": "three-sandbox-cloudflare-first",
+  "schemaVersion": 4,
+  "policy": "four-sandbox-free-first",
   "quotaLimitPercent": 90,
   "reservePercent": 10,
   "reviewIntervalDays": 30,
@@ -32,13 +32,32 @@
       "maxRetries": 0,
       "stopWhenIdle": true,
       "networkPolicy": "deny-by-default"
+    },
+    "githubCodespaces": {
+      "id": "github-codespaces",
+      "enabled": true,
+      "provider": "github-codespaces",
+      "accountScope": "personal-account-only",
+      "entitlementStatus": "unverified",
+      "requiresVerifiedQuota": true,
+      "machinePolicy": {
+        "defaultCores": 2,
+        "maximumCores": 2,
+        "coreHourMultiplier": 2
+      },
+      "idleTimeoutMinutes": 15,
+      "prebuildsEnabled": false,
+      "retentionDays": 7,
+      "maxConcurrent": 1,
+      "allowPaidOverage": false,
+      "networkPolicy": "deny-by-default"
     }
   },
   "legacyProviders": {
     "vercelSandbox": {
       "id": "vercel-linux",
       "enabled": false,
-      "reason": "not_selected_for_cloudflare_first_runtime"
+      "reason": "not_selected_for_free-first-runtime"
     }
   },
   "hardStops": {
