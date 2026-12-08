@@ -107,8 +107,8 @@ test("Tool Registry separates six working browser tools from six planned entries
     const registry = app.document.querySelector("#tool-registry");
     assert.ok(registry);
     assert.equal(registry.querySelectorAll(".registry-tool").length, 12);
-    assert.equal(registry.querySelectorAll(".registry-status.available").length, 7);
-    assert.equal(registry.querySelectorAll(".registry-status.planned").length, 6);
+    assert.equal(registry.querySelectorAll(".registry-tool .registry-status.available").length, 6);
+    assert.equal(registry.querySelectorAll(".registry-tool .registry-status.planned").length, 6);
     assert.equal(registry.querySelectorAll(".registry-schema-grid .schema-code").length, 2);
     assert.match(registry.querySelector("#providerMapTitle").textContent, /Provider Mapping/);
     assert.match(registry.textContent, /LOCAL ONLY/);
