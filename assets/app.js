@@ -518,7 +518,7 @@
   }
 
   function updateRegistry() {
-    const cards = $(".registry-tool[data-registry-tool]");
+    const cards = $$(".registry-tool[data-registry-tool]");
     const query = registryQuery.trim().toLocaleLowerCase();
     const visible = cards.filter((card) => {
       const categoryMatch = registryFilter === "all" || card.dataset.registryCategory === registryFilter;
