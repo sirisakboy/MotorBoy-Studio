@@ -3,7 +3,8 @@
 const SANDBOX_IDS = Object.freeze({
   LOCAL: "browser-local",
   DYNAMIC: "cloudflare-dynamic-workers",
-  LINUX: "cloudflare-containers"
+  LINUX: "cloudflare-containers",
+  CODESPACES: "github-codespaces"
 });
 
 function entitlementReady(config, quotaState) {
@@ -11,6 +12,12 @@ function entitlementReady(config, quotaState) {
     config.entitlementStatus === "verified" && quotaState &&
     quotaState.verified === true && quotaState.fresh === true &&
     quotaState.available === true);
+}
+
+function codespacesQuotaReady(config, quotaState) {
+  return entitlementReady(config, quotaState) &&
+    quotaState.computeAvailable === true &&
+    quotaState.storageAvailable === true;
 }
 
 function selectLegacySandbox(tool, policy, quotaState) {
@@ -38,6 +45,18 @@ function selectSandbox(tool, policy, quotaState = {}) {
   if (!sandboxes || typeof sandboxes !== "object") {
     return selectLegacySandbox(tool, policy, quotaState);
   }
+
+  if (tool.requiresCodespaces === true) {
+    const codespaces = sandboxes.githubCodespaces;
+    if (!codespaces || codespaces.enabled !== true) {
+      return { allowed: false, sandbox: null, reason: "github_codespaces_disabled" };
+    }
+    if (!codespacesQuotaReady(codespaces, quotaState.githubCodespaces)) {
+      return { allowed: false, sandbox: null, reason: "github_codespaces_entitlement_or_quota_unverified" };
+    }
+    return { allowed: true, sandbox: SANDBOX_IDS.CODESPACES, reason: "github_cloud_dev_environment_required" };
+  }
+
   if (tool.requiresLinux === true) {
     const linux = sandboxes.cloudflareContainers;
     if (!linux || linux.enabled !== true) {
@@ -48,6 +67,7 @@ function selectSandbox(tool, policy, quotaState = {}) {
     }
     return { allowed: true, sandbox: SANDBOX_IDS.LINUX, reason: "linux_runtime_required" };
   }
+
   if (tool.requiresIsolatedJs === true) {
     const dynamic = sandboxes.cloudflareDynamicWorkers;
     if (!dynamic || dynamic.enabled !== true) {
@@ -58,6 +78,7 @@ function selectSandbox(tool, policy, quotaState = {}) {
     }
     return { allowed: true, sandbox: SANDBOX_IDS.DYNAMIC, reason: "isolated_js_runtime_required" };
   }
+
   const local = sandboxes.browserLocal;
   if (!local || local.enabled !== true) {
     return { allowed: false, sandbox: null, reason: "browser_local_disabled" };
