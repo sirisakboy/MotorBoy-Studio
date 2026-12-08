@@ -38,7 +38,12 @@ function harness(options = {}) {
     window.localStorage.setItem("motorboy.studio.catalog.v1", JSON.stringify(options.repositories));
   }
   if (options.core) window.localStorage.setItem("motorboy.studio.core.v1", options.core);
-  window.eval(APP);
+  try {
+    window.eval(APP);
+  } catch (error) {
+    window.close();
+    throw error;
+  }
   return {
     dom,
     window,
