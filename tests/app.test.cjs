@@ -651,3 +651,67 @@ test("Deployment Runtime panel handles unavailable endpoint without claiming hos
     app.close();
   }
 });
+
+
+test("Deployment runtime API returns bounded read-only serverless metadata", () => {
+  const runtimeInventory = require("../api/runtime-inventory");
+  const previousVercel = process.env.VERCEL;
+  process.env.VERCEL = "1";
+  const res = {
+    headers: {},
+    statusCode: null,
+    body: null,
+    setHeader(name, value) { this.headers[name.toLowerCase()] = value; },
+    status(code) { this.statusCode = code; return this; },
+    json(value) { this.body = value; return this; }
+  };
+
+  try {
+    runtimeInventory({ method: "GET" }, res);
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.headers["content-type"], "application/json; charset=utf-8");
+    assert.equal(res.headers["cache-control"], "no-store, max-age=0");
+    assert.equal(res.headers["x-content-type-options"], "nosniff");
+    assert.equal(res.body.schemaVersion, 1);
+    assert.equal(res.body.provider, "Vercel");
+    assert.equal(res.body.runtime.name, "Node.js Serverless Function");
+    assert.equal(res.body.runtime.majorVersion, Number(process.versions.node.split(".")[0]));
+    assert.equal(res.body.runtime.platform, process.platform);
+    assert.equal(res.body.runtime.architecture, process.arch);
+    assert.ok(Number.isFinite(Date.parse(res.body.checkedAt)));
+
+    const inventory = Object.fromEntries(res.body.inventory.map((item) => [item.id, item]));
+    for (const id of ["git-cli", "python", "java", "adb"]) {
+      assert.equal(inventory[id].status, "unknown");
+      assert.equal(inventory[id].reason, "host-binary-inventory-not-exposed");
+    }
+    assert.equal(inventory["serial-usb"].status, "unknown");
+    assert.equal(inventory["serial-usb"].reason, "cloud-hardware-access-not-exposed");
+    assert.equal(res.body.capabilities.arbitraryCommandExecution, "not-exposed");
+    assert.equal(res.body.capabilities.interactiveShell, "not-exposed");
+    assert.equal(res.body.capabilities.persistentHostAccess, "not-available");
+    assert.equal(res.body.capabilities.hostBinaryInventory, "not-probed");
+    assert.equal(res.body.capabilities.usbSerialAccess, "not-available");
+    assert.equal(JSON.stringify(res.body).toLowerCase().includes("secret"), false);
+    assert.equal(JSON.stringify(res.body).toLowerCase().includes("token"), false);
+  } finally {
+    if (previousVercel === undefined) delete process.env.VERCEL;
+    else process.env.VERCEL = previousVercel;
+  }
+});
+
+test("Deployment runtime API rejects non-GET requests", () => {
+  const runtimeInventory = require("../api/runtime-inventory");
+  const res = {
+    headers: {},
+    statusCode: null,
+    body: null,
+    setHeader(name, value) { this.headers[name.toLowerCase()] = value; },
+    status(code) { this.statusCode = code; return this; },
+    json(value) { this.body = value; return this; }
+  };
+  runtimeInventory({ method: "POST" }, res);
+  assert.equal(res.statusCode, 405);
+  assert.equal(res.headers.allow, "GET");
+  assert.deepEqual(res.body, { error: "method_not_allowed" });
+});
