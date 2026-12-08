@@ -139,3 +139,15 @@ test("router requires fresh verified quota before Linux jobs", () => {
   assert.equal(result.allowed, false);
   assert.equal(result.reason, "verified_fresh_quota_required");
 });
+
+test("quota guard rejects future-dated snapshots", () => {
+  const future = { ...snapshot, verifiedAt: new Date(Date.now() + 60_000).toISOString() };
+  const result = quota.evaluateQuota({
+    snapshot: future,
+    usage: zeroUsage(),
+    requested: zeroRequest(),
+    now: Date.now()
+  });
+  assert.equal(result.allowed, false);
+  assert.equal(result.reason, "quota_snapshot_stale");
+});
