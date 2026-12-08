@@ -407,46 +407,47 @@
           </div>
           <div class="registry-shell">
             <div class="registry-toolbar">
-              <label class="registry-search"><svg class="icon"><use href="#i-search"></use></svg><input type="search" placeholder="ค้นหาชื่อเครื่องมือ, module หรือ provider..." aria-label="ค้นหาเครื่องมือใน Registry" disabled><kbd>/</kbd></label>
-              <span class="registry-count"><b>06</b> AVAILABLE <i></i> <b>06</b> PLANNED</span>
+              <label class="registry-search"><svg class="icon"><use href="#i-search"></use></svg><input id="registrySearch" type="search" placeholder="ค้นหาชื่อเครื่องมือ, module หรือ provider..." aria-label="ค้นหาเครื่องมือใน Registry" autocomplete="off" aria-describedby="registrySearchHelp"><span id="registrySearchHelp" class="sr-only">ค้นหาตามชื่อ หมวดหมู่ และ provider</span><kbd>/</kbd></label>
+              <span class="registry-count"><b>06</b> AVAILABLE <i></i> <b>06</b> PLANNED <i></i><b id="registryVisibleCount">12</b> SHOWN</span>
             </div>
-            <div class="registry-filters" aria-label="หมวดหมู่เครื่องมือ">
-              <span class="registry-filter active">ALL TOOLS <b>12</b></span><span class="registry-filter">WORKSHOP <b>02</b></span><span class="registry-filter">DEVELOPER <b>04</b></span><span class="registry-filter">SECURITY <b>01</b></span><span class="registry-filter">DATA <b>02</b></span><span class="registry-filter">AI / AGENTS <b>03</b></span>
+            <div class="registry-filters" role="group" aria-label="กรองตามหมวดหมู่เครื่องมือ">
+              <button type="button" class="registry-filter active" data-registry-filter="all" aria-pressed="true">ALL TOOLS <b>12</b></button><button type="button" class="registry-filter" data-registry-filter="workshop" aria-pressed="false">WORKSHOP <b>02</b></button><button type="button" class="registry-filter" data-registry-filter="developer" aria-pressed="false">DEVELOPER <b>04</b></button><button type="button" class="registry-filter" data-registry-filter="security" aria-pressed="false">SECURITY <b>01</b></button><button type="button" class="registry-filter" data-registry-filter="data" aria-pressed="false">DATA <b>02</b></button><button type="button" class="registry-filter" data-registry-filter="ai" aria-pressed="false">AI / AGENTS <b>03</b></button>
             </div>
             <div class="registry-layout">
               <section class="registry-list-panel" aria-labelledby="registryListTitle">
-                <div class="registry-panel-heading"><div><span class="panel-eyebrow">REGISTERED TOOLS</span><h3 id="registryListTitle">Tool Catalog</h3></div><span class="panel-count">12 ENTRIES</span></div>
+                <div class="registry-panel-heading"><div><span class="panel-eyebrow">REGISTERED TOOLS</span><h3 id="registryListTitle">Tool Catalog</h3></div><span class="panel-count"><b id="registryEntryCount">12</b> ENTRIES</span></div>
                 <div class="registry-tool-list">
-                  <article class="registry-tool selected"><span class="registry-tool-mark"><svg class="icon"><use href="#i-wrench"></use></svg></span><span class="registry-tool-copy"><strong>DTC Lookup</strong><small>Workshop · Local dictionary</small></span><b class="registry-status available">AVAILABLE</b></article>
-                  <article class="registry-tool"><span class="registry-tool-mark"><svg class="icon"><use href="#i-search"></use></svg></span><span class="registry-tool-copy"><strong>VIN Inspector</strong><small>Workshop · VIN validation</small></span><b class="registry-status available">AVAILABLE</b></article>
-                  <article class="registry-tool"><span class="registry-tool-mark"><svg class="icon"><use href="#i-code"></use></svg></span><span class="registry-tool-copy"><strong>JSON Workbench</strong><small>Developer · JSON utility</small></span><b class="registry-status available">AVAILABLE</b></article>
-                  <article class="registry-tool"><span class="registry-tool-mark"><svg class="icon"><use href="#i-command"></use></svg></span><span class="registry-tool-copy"><strong>Text Encoder</strong><small>Developer · UTF-8 / Base64</small></span><b class="registry-status available">AVAILABLE</b></article>
-                  <article class="registry-tool"><span class="registry-tool-mark"><svg class="icon"><use href="#i-shield"></use></svg></span><span class="registry-tool-copy"><strong>SHA-256 Checksum</strong><small>Security · Integrity check</small></span><b class="registry-status available">AVAILABLE</b></article>
-                  <article class="registry-tool"><span class="registry-tool-mark"><svg class="icon"><use href="#i-database"></use></svg></span><span class="registry-tool-copy"><strong>Catalog Health</strong><small>Data · Local catalog status</small></span><b class="registry-status available">AVAILABLE</b></article>
-                  <article class="registry-tool planned"><span class="registry-tool-mark"><svg class="icon"><use href="#i-spark"></use></svg></span><span class="registry-tool-copy"><strong>AI Code Assistant</strong><small>Developer · Model adapter</small></span><b class="registry-status planned">PLANNED</b></article>
-                  <article class="registry-tool planned"><span class="registry-tool-mark"><svg class="icon"><use href="#i-command"></use></svg></span><span class="registry-tool-copy"><strong>API Designer</strong><small>Developer · API contracts</small></span><b class="registry-status planned">PLANNED</b></article>
-                  <article class="registry-tool planned"><span class="registry-tool-mark"><svg class="icon"><use href="#i-shield"></use></svg></span><span class="registry-tool-copy"><strong>Security Audit Planner</strong><small>Security · Defensive checks</small></span><b class="registry-status planned">PLANNED</b></article>
-                  <article class="registry-tool planned"><span class="registry-tool-mark"><svg class="icon"><use href="#i-database"></use></svg></span><span class="registry-tool-copy"><strong>Schema Explorer</strong><small>Data · Database metadata</small></span><b class="registry-status planned">PLANNED</b></article>
-                  <article class="registry-tool planned"><span class="registry-tool-mark"><svg class="icon"><use href="#i-layers"></use></svg></span><span class="registry-tool-copy"><strong>Agent Orchestrator</strong><small>AI / Agents · Workflow planning</small></span><b class="registry-status planned">PLANNED</b></article>
-                  <article class="registry-tool planned"><span class="registry-tool-mark"><svg class="icon"><use href="#i-spark"></use></svg></span><span class="registry-tool-copy"><strong>Knowledge Retriever</strong><small>AI / Agents · Search adapter</small></span><b class="registry-status planned">PLANNED</b></article>
+                  <article class="registry-tool selected" role="button" tabindex="0" aria-pressed="true" data-registry-tool="dtc" data-registry-category="workshop" data-registry-search="DTC Lookup Workshop Local dictionary Browser sandbox"><span class="registry-tool-mark"><svg class="icon"><use href="#i-wrench"></use></svg></span><span class="registry-tool-copy"><strong>DTC Lookup</strong><small>Workshop · Local dictionary</small></span><b class="registry-status available">AVAILABLE</b></article>
+                  <article class="registry-tool" role="button" tabindex="0" aria-pressed="false" data-registry-tool="vin" data-registry-category="workshop" data-registry-search="VIN Inspector Workshop VIN validation Browser local"><span class="registry-tool-mark"><svg class="icon"><use href="#i-search"></use></svg></span><span class="registry-tool-copy"><strong>VIN Inspector</strong><small>Workshop · VIN validation</small></span><b class="registry-status available">AVAILABLE</b></article>
+                  <article class="registry-tool" role="button" tabindex="0" aria-pressed="false" data-registry-tool="json" data-registry-category="developer" data-registry-search="JSON Workbench Developer JSON utility Browser local"><span class="registry-tool-mark"><svg class="icon"><use href="#i-code"></use></svg></span><span class="registry-tool-copy"><strong>JSON Workbench</strong><small>Developer · JSON utility</small></span><b class="registry-status available">AVAILABLE</b></article>
+                  <article class="registry-tool" role="button" tabindex="0" aria-pressed="false" data-registry-tool="base64" data-registry-category="developer" data-registry-search="Text Encoder Developer UTF-8 Base64 Browser local"><span class="registry-tool-mark"><svg class="icon"><use href="#i-command"></use></svg></span><span class="registry-tool-copy"><strong>Text Encoder</strong><small>Developer · UTF-8 / Base64</small></span><b class="registry-status available">AVAILABLE</b></article>
+                  <article class="registry-tool" role="button" tabindex="0" aria-pressed="false" data-registry-tool="hash" data-registry-category="security" data-registry-search="SHA-256 Checksum Security Integrity Browser local"><span class="registry-tool-mark"><svg class="icon"><use href="#i-shield"></use></svg></span><span class="registry-tool-copy"><strong>SHA-256 Checksum</strong><small>Security · Integrity check</small></span><b class="registry-status available">AVAILABLE</b></article>
+                  <article class="registry-tool" role="button" tabindex="0" aria-pressed="false" data-registry-tool="catalog" data-registry-category="data" data-registry-search="Catalog Health Data Local catalog Browser local"><span class="registry-tool-mark"><svg class="icon"><use href="#i-database"></use></svg></span><span class="registry-tool-copy"><strong>Catalog Health</strong><small>Data · Local catalog status</small></span><b class="registry-status available">AVAILABLE</b></article>
+                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="ai-code" data-registry-category="developer" data-registry-search="AI Code Assistant Developer Model adapter Not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-spark"></use></svg></span><span class="registry-tool-copy"><strong>AI Code Assistant</strong><small>Developer · Model adapter</small></span><b class="registry-status planned">PLANNED</b></article>
+                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="api-designer" data-registry-category="developer" data-registry-search="API Designer Developer API contracts Not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-command"></use></svg></span><span class="registry-tool-copy"><strong>API Designer</strong><small>Developer · API contracts</small></span><b class="registry-status planned">PLANNED</b></article>
+                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="security-audit" data-registry-category="security" data-registry-search="Security Audit Planner Security Defensive checks Not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-shield"></use></svg></span><span class="registry-tool-copy"><strong>Security Audit Planner</strong><small>Security · Defensive checks</small></span><b class="registry-status planned">PLANNED</b></article>
+                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="schema" data-registry-category="data" data-registry-search="Schema Explorer Data Database metadata Not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-database"></use></svg></span><span class="registry-tool-copy"><strong>Schema Explorer</strong><small>Data · Database metadata</small></span><b class="registry-status planned">PLANNED</b></article>
+                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="agent" data-registry-category="ai" data-registry-search="Agent Orchestrator AI Agents Workflow planning Not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-layers"></use></svg></span><span class="registry-tool-copy"><strong>Agent Orchestrator</strong><small>AI / Agents · Workflow planning</small></span><b class="registry-status planned">PLANNED</b></article>
+                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="knowledge" data-registry-category="ai" data-registry-search="Knowledge Retriever AI Agents Search adapter Not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-spark"></use></svg></span><span class="registry-tool-copy"><strong>Knowledge Retriever</strong><small>AI / Agents · Search adapter</small></span><b class="registry-status planned">PLANNED</b></article>
                 </div>
+                <p id="registryEmpty" class="registry-empty" role="status" hidden>ไม่พบเครื่องมือที่ตรงกับคำค้นหานี้</p>
               </section>
-              <div class="registry-detail">
+              <div class="registry-detail" id="registryDetail" aria-live="polite">
                 <section class="module-panel registry-summary" aria-labelledby="registryDetailTitle">
-                  <div class="module-panel-heading"><div><span class="panel-eyebrow">SELECTED TOOL / TB-001</span><h4 id="registryDetailTitle">DTC Lookup</h4></div><span class="registry-status available">AVAILABLE</span></div>
-                  <p>ค้นรหัสขัดข้องจาก local dictionary ภายใน browser sandbox โดยไม่เรียกบริการภายนอก</p>
-                  <div class="registry-meta-grid"><div><span>MODULE</span><strong>WORKSHOP OPS</strong></div><div><span>RUNTIME</span><strong>BROWSER</strong></div><div><span>EXECUTION</span><strong>LOCAL ONLY</strong></div><div><span>PERMISSIONS</span><strong>NONE</strong></div></div>
+                  <div class="module-panel-heading"><div><span class="panel-eyebrow">SELECTED TOOL / <span id="registryToolId">TB-001</span></span><h4 id="registryDetailTitle">DTC Lookup</h4></div><span id="registryDetailStatus" class="registry-status available">AVAILABLE</span></div>
+                  <p id="registryDetailDescription">ค้นรหัสขัดข้องจาก local dictionary ภายใน browser sandbox โดยไม่เรียกบริการภายนอก</p>
+                  <div class="registry-meta-grid"><div><span>MODULE</span><strong id="registryDetailModule">WORKSHOP OPS</strong></div><div><span>RUNTIME</span><strong id="registryDetailRuntime">BROWSER</strong></div><div><span>EXECUTION</span><strong id="registryDetailExecution">LOCAL ONLY</strong></div><div><span>PERMISSIONS</span><strong id="registryDetailPermissions">NONE</strong></div></div>
                 </section>
                 <section class="module-panel" aria-labelledby="providerMapTitle">
                   <div class="module-panel-heading"><div><span class="panel-eyebrow">INTEGRATION</span><h4 id="providerMapTitle">Provider Mapping</h4></div><span class="panel-count">STATIC</span></div>
-                  <div class="mapping-row"><span>Primary provider</span><strong>Built-in local dictionary</strong><b class="mapping-state local">LOCAL</b></div>
-                  <div class="mapping-row"><span>Fallback provider</span><strong>Not assigned</strong><b class="mapping-state pending">UNASSIGNED</b></div>
+                  <div class="mapping-row"><span>Primary provider</span><strong id="registryPrimaryProvider">Built-in local dictionary</strong><b class="mapping-state local">LOCAL</b></div>
+                  <div class="mapping-row"><span>Fallback provider</span><strong id="registryFallbackProvider">Not assigned</strong><b class="mapping-state pending">UNASSIGNED</b></div>
                   <p class="module-panel-note">Provider mapping เป็นข้อมูลกำกับเท่านั้น ยังไม่มีการเชื่อม API หรือส่งข้อมูลออก</p>
                 </section>
                 <div class="registry-schema-grid">
                   <section class="module-panel schema-panel" aria-labelledby="inputSchemaTitle">
                     <div class="module-panel-heading"><div><span class="panel-eyebrow">REQUEST CONTRACT</span><h4 id="inputSchemaTitle">Input Schema</h4></div><span class="panel-count">JSON</span></div>
-                    <pre class="schema-code"><code>{
+                    <pre class="schema-code"><code id="registryInputSchema">{
   "code": {
     "type": "string",
     "required": true
@@ -455,14 +456,14 @@
                   </section>
                   <section class="module-panel schema-panel" aria-labelledby="outputSchemaTitle">
                     <div class="module-panel-heading"><div><span class="panel-eyebrow">RESPONSE CONTRACT</span><h4 id="outputSchemaTitle">Output Schema</h4></div><span class="panel-count">JSON</span></div>
-                    <pre class="schema-code"><code>{
+                    <pre class="schema-code"><code id="registryOutputSchema">{
   "description": "string",
   "system": "string",
   "severity": "string"
 }</code></pre>
                   </section>
                 </div>
-                <div class="registry-footnote"><svg class="icon"><use href="#i-lock"></use></svg><span>Registry นี้เป็น static catalog preview · การค้นหา แก้ไข mapping และเรียกใช้งานจะเพิ่มในขั้น Integration ภายหลัง</span></div>
+                <div class="registry-footnote"><svg class="icon"><use href="#i-lock"></use></svg><span>Registry นี้เป็น metadata preview · การค้นหาและเลือก Tool ทำงานใน browser เท่านั้น ยังไม่เปิดการ Execute หรือเชื่อม Provider ภายนอก</span></div>
               </div>
             </div>
           </div>

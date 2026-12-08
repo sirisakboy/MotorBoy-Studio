@@ -670,3 +670,15 @@ kbd { padding: 2px 5px; border: 1px solid #2a332e; border-radius: 4px; color: #6
   .mapping-row { flex-wrap: wrap; }
   .mapping-row > span { flex-basis: 100%; }
 }
+
+
+/* Phase 3 — interactive Tool Registry states */
+.registry-filter { appearance: none; cursor: pointer; font-family: var(--mono); }
+.registry-filter:hover { color: #c8d8cf; border-color: #3a5147; }
+.registry-filter:focus-visible, .registry-tool:focus-visible, .registry-search input:focus-visible { outline: 2px solid rgba(105,223,245,.72); outline-offset: 2px; }
+.registry-tool[hidden] { display: none !important; }
+.registry-tool[role="button"] { cursor: pointer; }
+.registry-tool[role="button"]:hover { border-color: #31423b; }
+.registry-empty { margin: 8px 0 0; padding: 18px 10px; color: #87958c; border: 1px dashed #293632; border-radius: 7px; text-align: center; font-size: 9px; }
+.registry-detail[hidden], .registry-empty[hidden] { display: none !important; }
+.registry-status.planned { color: #c2a16b; }
