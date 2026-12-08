@@ -421,11 +421,15 @@
   function openSidebar() {
     $("#sidebar").classList.add("open");
     $("#sidebarBackdrop").classList.add("show");
+    $("#mobileMenu").setAttribute("aria-expanded", "true");
+    $("#sidebarClose").focus();
   }
 
-  function closeSidebar() {
+  function closeSidebar(restoreFocus = false) {
     $("#sidebar").classList.remove("open");
     $("#sidebarBackdrop").classList.remove("show");
+    $("#mobileMenu").setAttribute("aria-expanded", "false");
+    if (restoreFocus && window.matchMedia("(max-width: 960px)").matches) $("#mobileMenu").focus();
   }
 
   function updateSubcategories() {
@@ -500,6 +504,24 @@
       $(selector).textContent = core;
     });
     if (notify) showToast(`เปลี่ยน Core เป็น ${core}`);
+  }
+
+  let localClockTimer = null;
+
+  function updateLocalClock() {
+    $("#localTime").textContent = new Date().toLocaleTimeString("th-TH", { hour12: false });
+  }
+
+  function startLocalClock() {
+    if (localClockTimer !== null || document.hidden) return;
+    updateLocalClock();
+    localClockTimer = window.setInterval(updateLocalClock, 1000);
+  }
+
+  function stopLocalClock() {
+    if (localClockTimer === null) return;
+    window.clearInterval(localClockTimer);
+    localClockTimer = null;
   }
 
   function updateNetwork() {
@@ -1348,8 +1370,8 @@
   $("#terminalClose").addEventListener("click", closeTerminal);
   $("#terminalMinimize").addEventListener("click", closeTerminal);
   $("#mobileMenu").addEventListener("click", openSidebar);
-  $("#sidebarClose").addEventListener("click", closeSidebar);
-  $("#sidebarBackdrop").addEventListener("click", closeSidebar);
+  $("#sidebarClose").addEventListener("click", () => closeSidebar(true));
+  $("#sidebarBackdrop").addEventListener("click", () => closeSidebar(true));
 
   document.addEventListener("keydown", (event) => {
     const target = event.target;
@@ -1362,17 +1384,20 @@
       focusSearch();
     } else if (event.key === "Escape") {
       closeTerminal();
-      closeSidebar();
+      closeSidebar(true);
     }
   });
 
   window.addEventListener("online", updateNetwork);
   window.addEventListener("offline", updateNetwork);
-  setInterval(() => { $("#localTime").textContent = new Date().toLocaleTimeString("th-TH", { hour12: false }); }, 1000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopLocalClock();
+    else startLocalClock();
+  });
 
   setActiveCore(state.core, false);
   updateNetwork();
-  $("#localTime").textContent = new Date().toLocaleTimeString("th-TH", { hour12: false });
+  startLocalClock();
   $("#year").textContent = new Date().getFullYear();
   updateSubcategories();
   renderProviderAdapter();
