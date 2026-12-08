@@ -75,3 +75,18 @@ Do not copy historical or estimated plan values into production configuration. P
 - Use repository-scoped workspaces, network allowlists only when a job requires them, bounded job duration, and audit logs.
 - USB, serial, TTL, K-Line, FTDI, CH340, and other physical hardware remain local-agent capabilities; cloud Linux does not provide access to a user's USB device.
 - The browser sandbox remains the fallback only for tools that are actually compatible with browser execution. Linux-required work must stop if its Linux runtime is unavailable.
+
+## Phase 3: durable control plane
+
+The first durable-control-plane implementation lives in `cloudflare/sandbox-control-plane/` and uses one SQLite-backed Cloudflare Durable Object as the serialization point for the global lease and quota ledger.
+
+- The Worker accepts only signed server-to-server requests. HMAC-SHA256 signatures cover timestamp, one-time nonce, HTTP method, path, and SHA-256 body digest.
+- Control requests and quota-administration requests use separate secrets. Secrets are configured through the platform secret manager and are never committed.
+- Nonces are persisted for five minutes to reject replayed requests.
+- The Durable Object stores the global lease, verified quota snapshot, pending reservations, committed usage, and replay nonces in durable storage. Read-modify-write operations run in a storage transaction.
+- A usage reservation requires the active lease and checks every quota dimension against the 90% ceiling before VM creation. Reservations are idempotent by reservation ID.
+- Committed usage is recorded as the greater of the conservative reservation and any observed actual usage. If actual usage is higher than reserved, the ledger marks an overrun; it does not hide or discard the higher value.
+- The Vercel adapter now reserves usage before calling the Sandbox factory and commits it after the VM stop attempt. If reservation outcome, VM shutdown, or accounting is uncertain, the lease is retained until its 45-minute TTL.
+- The Worker exposes only lease, quota, and usage-ledger operations. It does not expose shell, command, file, or arbitrary execution routes.
+
+Deployment remains deliberately disabled. The Worker has not been deployed, secrets have not been created, no Durable Object namespace has been provisioned, and no Sandbox VM has been started. The remaining Phase 3 work is end-to-end validation of the client/Worker contract, deployment configuration review, authentication integration, and operational recovery tests.
