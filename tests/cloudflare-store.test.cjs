@@ -27,42 +27,46 @@ const snapshot = {
 
 function fakeD1() {
   const calls = [];
-  const db = {
-    prepare(sql) {
-      return {
-        bind(...args) {
+  function statement(sql, args = []) {
+    const current = {
+      async run() {
+        calls.push({ kind: "run", sql, args });
+        return { success: true };
+      },
+      async first() {
+        calls.push({ kind: "first", sql, args });
+        if (sql.includes("FROM sandbox_quota_snapshots")) {
           return {
-            async run() { calls.push({ kind: "run", sql, args }); return { success: true }; },
-            async first() {
-              calls.push({ kind: "first", sql, args });
-              if (sql.includes("FROM sandbox_quota_snapshots")) {
-                return {
-                  status: "verified",
-                  verified_at: snapshot.verifiedAt,
-                  source_url: snapshot.sourceUrl,
-                  period_start: snapshot.periodStart,
-                  period_end: snapshot.periodEnd,
-                  limits_json: JSON.stringify(snapshot.limits)
-                };
-              }
-              if (sql.includes("snapshot_storage_gb")) {
-                return { snapshot_storage_gb: 1.5, drive_storage_gb: 2.5 };
-              }
-              return {
-                active_cpu_seconds: 20,
-                memory_gb_hours: 2,
-                creations: 3,
-                data_transfer_gb: 0.5,
-                drive_reads_gb: 4,
-                drive_writes_gb: 5
-              };
-            }
+            status: "verified",
+            verified_at: snapshot.verifiedAt,
+            source_url: snapshot.sourceUrl,
+            period_start: snapshot.periodStart,
+            period_end: snapshot.periodEnd,
+            limits_json: JSON.stringify(snapshot.limits)
           };
         }
-      };
-    }
+        if (sql.includes("snapshot_storage_gb")) {
+          return { snapshot_storage_gb: 1.5, drive_storage_gb: 2.5 };
+        }
+        return {
+          active_cpu_seconds: 20,
+          memory_gb_hours: 2,
+          creations: 3,
+          data_transfer_gb: 0.5,
+          drive_reads_gb: 4,
+          drive_writes_gb: 5
+        };
+      },
+      bind(...nextArgs) {
+        return statement(sql, nextArgs);
+      }
+    };
+    return current;
+  }
+  return {
+    db: { prepare: (sql) => statement(sql) },
+    calls
   };
-  return { db, calls };
 }
 
 test("normalizes a fully verified quota snapshot", () => {
