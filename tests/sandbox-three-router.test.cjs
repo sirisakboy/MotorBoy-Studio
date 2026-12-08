@@ -70,6 +70,6 @@ test("Linux Container jobs route only after entitlement and quota are verified",
   assert.equal(result.sandbox, SANDBOX_IDS.LINUX);
 });
 
-test("unknown sandbox policy fails closed", () => {
-  assert.equal(selectSandbox({ name: "task" }, {}).allowed, false);
+test("incomplete three-sandbox policy fails closed", () => {
+  assert.equal(selectSandbox({ name: "task" }, { sandboxes: {} }).allowed, false);
 });
