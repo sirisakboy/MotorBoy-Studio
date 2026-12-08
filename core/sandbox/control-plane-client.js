@@ -53,6 +53,8 @@ function createSandboxControlPlaneClient(options = {}) {
       const error = new Error(result.error || "Control plane request failed");
       error.status = response.status;
       error.code = result.error || "control_plane_error";
+      if (result.resource) error.resource = result.resource;
+      if (result.cap !== undefined) error.cap = result.cap;
       throw error;
     }
     return result;
