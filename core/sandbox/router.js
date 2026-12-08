@@ -1,5 +1,7 @@
 "use strict";
 
+const { evaluateCodespacesQuota } = require("./codespaces-quota");
+
 const SANDBOX_IDS = Object.freeze({
   LOCAL: "browser-local",
   DYNAMIC: "cloudflare-dynamic-workers",
@@ -12,12 +14,6 @@ function entitlementReady(config, quotaState) {
     config.entitlementStatus === "verified" && quotaState &&
     quotaState.verified === true && quotaState.fresh === true &&
     quotaState.available === true);
-}
-
-function codespacesQuotaReady(config, quotaState) {
-  return entitlementReady(config, quotaState) &&
-    quotaState.computeAvailable === true &&
-    quotaState.storageAvailable === true;
 }
 
 function selectLegacySandbox(tool, policy, quotaState) {
@@ -51,8 +47,21 @@ function selectSandbox(tool, policy, quotaState = {}) {
     if (!codespaces || codespaces.enabled !== true) {
       return { allowed: false, sandbox: null, reason: "github_codespaces_disabled" };
     }
-    if (!codespacesQuotaReady(codespaces, quotaState.githubCodespaces)) {
+    if (codespaces.entitlementStatus !== "verified") {
       return { allowed: false, sandbox: null, reason: "github_codespaces_entitlement_or_quota_unverified" };
+    }
+    const decision = evaluateCodespacesQuota({
+      snapshot: quotaState.githubCodespaces && quotaState.githubCodespaces.snapshot,
+      requested: quotaState.githubCodespaces && quotaState.githubCodespaces.requested || {}
+    });
+    if (!decision.allowed) {
+      return {
+        allowed: false,
+        sandbox: null,
+        reason: "github_codespaces_quota_blocked",
+        quotaReason: decision.reason,
+        resource: decision.resource
+      };
     }
     return { allowed: true, sandbox: SANDBOX_IDS.CODESPACES, reason: "github_cloud_dev_environment_required" };
   }

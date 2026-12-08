@@ -5,7 +5,7 @@ const { selectSandbox } = require("../core/sandbox/router");
 
 const snapshot = {
   status: "verified",
-  verifiedAt: "2026-12-08T00:00:00.000Z",
+  verifiedAt: new Date(Date.now() - 60_000).toISOString(),
   sourceUrl: "https://vercel.com/docs/sandbox/pricing",
   periodStart: "2026-12-01T00:00:00.000Z",
   periodEnd: "2026-12-31T00:00:00.000Z",
@@ -138,4 +138,16 @@ test("router requires fresh verified quota before Linux jobs", () => {
   );
   assert.equal(result.allowed, false);
   assert.equal(result.reason, "verified_fresh_quota_required");
+});
+
+test("quota guard rejects future-dated snapshots", () => {
+  const future = { ...snapshot, verifiedAt: new Date(Date.now() + 60_000).toISOString() };
+  const result = quota.evaluateQuota({
+    snapshot: future,
+    usage: zeroUsage(),
+    requested: zeroRequest(),
+    now: Date.now()
+  });
+  assert.equal(result.allowed, false);
+  assert.equal(result.reason, "quota_snapshot_stale");
 });

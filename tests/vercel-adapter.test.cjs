@@ -4,7 +4,7 @@ const { createVercelSandboxAdapter } = require("../core/sandbox/vercel-adapter")
 
 const snapshot = {
   status: "verified",
-  verifiedAt: "2026-12-08T00:00:00.000Z",
+  verifiedAt: new Date(Date.now() - 60_000).toISOString(),
   sourceUrl: "https://vercel.com/docs/sandbox/pricing",
   periodStart: "2026-12-01T00:00:00.000Z",
   periodEnd: "2026-12-31T00:00:00.000Z",
@@ -164,5 +164,17 @@ test("adapter records usage and stops VM after command failure", async () => {
   assert.equal(result.reason, "command_failed");
   assert.equal(calls.stopped, 1);
   assert.equal(calls.recorded, 1);
+  assert.equal(calls.released, 1);
+});
+
+test("adapter blocks snapshots older than the 24-hour policy window", async () => {
+  const staleSnapshot = {
+    ...snapshot,
+    verifiedAt: new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString()
+  };
+  const { deps, calls } = dependencies({ readQuotaSnapshot: async () => staleSnapshot });
+  const result = await createVercelSandboxAdapter(deps).run("node-version");
+  assert.equal(result.reason, "quota_snapshot_stale");
+  assert.equal(calls.created, 0);
   assert.equal(calls.released, 1);
 });
