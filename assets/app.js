@@ -492,6 +492,59 @@
   }
 
 
+  // Provider Adapter Foundation — local mock contract only; no network or credentials.
+  const PROVIDER_ADAPTERS = Object.freeze({
+    "mock-local": Object.freeze({
+      id: "mock-local",
+      name: "Local Mock Provider",
+      mode: "SIMULATED",
+      capabilities: Object.freeze(["CHAT", "STREAMING SIMULATION", "TOOL CALL SIMULATION"]),
+      async healthCheck() {
+        return { ok: true, status: "MOCK READY", detail: "Local adapter contract responded; no external request was made." };
+      }
+    })
+  });
+  let providerAdapterId = "mock-local";
+  let providerTested = false;
+
+  function renderProviderAdapter() {
+    const adapter = PROVIDER_ADAPTERS[providerAdapterId];
+    if (!adapter) return;
+    $("#providerAdapterTitle").textContent = adapter.name;
+    $("#providerAdapterState").textContent = providerTested ? "MOCK HEALTHY" : "MOCK READY";
+    $("#providerCapabilities").replaceChildren(...adapter.capabilities.map((capability) => {
+      const tag = document.createElement("span");
+      tag.textContent = capability;
+      return tag;
+    }));
+  }
+
+  async function runProviderHealthCheck(button) {
+    const adapter = PROVIDER_ADAPTERS[providerAdapterId];
+    if (!adapter || !button) return;
+    const result = $("#providerHealthResult");
+    button.disabled = true;
+    button.textContent = "กำลังทดสอบ...";
+    result.textContent = "กำลังตรวจ Mock Adapter ภายในเครื่อง";
+    try {
+      const health = await adapter.healthCheck();
+      providerTested = health.ok;
+      $("#providerAdapterState").textContent = health.status;
+      result.textContent = health.ok
+        ? "ผ่าน · Mock Adapter ตอบกลับ · ไม่มีการเชื่อมต่อเครือข่าย"
+        : "ไม่ผ่าน · Mock Adapter ไม่พร้อม";
+      result.dataset.result = health.ok ? "success" : "error";
+    } catch (error) {
+      providerTested = false;
+      $("#providerAdapterState").textContent = "MOCK ERROR";
+      result.textContent = "ทดสอบไม่สำเร็จ · " + String(error.message || error);
+      result.dataset.result = "error";
+    } finally {
+      button.disabled = false;
+      button.textContent = "ทดสอบ Mock Adapter";
+    }
+  }
+
   // Tool Registry — local metadata filtering and detail selection only.
   let registryFilter = "all";
   let registryQuery = "";
@@ -1252,6 +1305,18 @@
     if (event.target === dialog) closeDialog(dialog.id);
   }));
 
+  // Provider Adapter Foundation — simulated health check only.
+  $("#providerAdapterSelect").addEventListener("change", (event) => {
+    providerAdapterId = event.target.value;
+    providerTested = false;
+    $("#providerHealthResult").textContent = "เปลี่ยน Adapter แล้ว · ยังไม่ได้ทดสอบ";
+    delete $("#providerHealthResult").dataset.result;
+    renderProviderAdapter();
+  });
+  $("[data-provider-health-check]").addEventListener("click", (event) => {
+    runProviderHealthCheck(event.currentTarget);
+  });
+
   // Core, terminal, mobile and system status
   $("#coreSelector").addEventListener("click", () => {
     setActiveCore(CORES[(CORES.indexOf(state.core) + 1) % CORES.length]);
@@ -1292,6 +1357,7 @@
   $("#localTime").textContent = new Date().toLocaleTimeString("th-TH", { hour12: false });
   $("#year").textContent = new Date().getFullYear();
   updateSubcategories();
+  renderProviderAdapter();
   updateRegistry();
   render();
 
