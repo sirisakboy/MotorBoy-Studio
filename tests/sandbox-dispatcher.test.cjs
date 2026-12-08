@@ -45,6 +45,7 @@ function adapter(overrides = {}) {
         provider: "test-platform",
         volumeId: "volume-1",
         storageClass: "persistent",
+        capacityMode: "fixed",
         capacityBytes: 1000,
         usedBytes: 250,
         measuredAt: new Date().toISOString()
