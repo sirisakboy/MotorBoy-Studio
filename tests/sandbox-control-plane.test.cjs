@@ -43,8 +43,8 @@ function makeSnapshot(overrides = {}) {
   };
 }
 
-function setup() {
-  const { SandboxControlPlane } = require("../cloudflare/sandbox-control-plane/src/index.mjs");
+async function setup() {
+  const { SandboxControlPlane } = await import("../cloudflare/sandbox-control-plane/src/index.mjs");
   const durable = new SandboxControlPlane({ storage: new MemoryStorage() }, {});
   const env = {
     MB_SANDBOX_CONTROL_SECRET: "c".repeat(48),
@@ -71,7 +71,7 @@ async function fetchWorker(url,init,env) {
 }
 
 test("signed control-plane client stores snapshot and reserves usage under an active lease", async () => {
-  const { client } = setup();
+  const { client } = await setup();
   const snapshot = makeSnapshot();
   const saved = await client.updateQuotaSnapshot(snapshot);
   assert.equal(saved.ok,true);
@@ -147,7 +147,7 @@ test("control plane rejects a quota snapshot with missing resource dimensions", 
 });
 
 test("control plane rejects replayed signed nonces", async () => {
-  const { client, env } = setup();
+  const { client, env } = await setup();
   await client.readQuota();
   const worker = await import("../cloudflare/sandbox-control-plane/src/index.mjs");
   const { createHash, createHmac } = require("node:crypto");
