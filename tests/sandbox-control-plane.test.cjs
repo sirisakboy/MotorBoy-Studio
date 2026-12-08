@@ -51,7 +51,7 @@ async function setup() {
     MB_SANDBOX_ADMIN_SECRET: "a".repeat(48),
     SANDBOX_CONTROL: {
       idFromName: () => "global",
-      get: () => ({ fetch: request => durable.fetch(request) })
+      get: () => ({ fetch: (input, init) => durable.fetch(input instanceof Request ? input : new Request(input, init)) })
     }
   };
   let nonce = 0;
@@ -113,7 +113,7 @@ test("signed control-plane client stores snapshot and reserves usage under an ac
 });
 
 test("control plane requires the matching global lease and rejects a second concurrent lease", async () => {
-  const { client } = setup();
+  const { client } = await setup();
   const first = await client.acquireLease({ leaseId:"lease-first-0123456789", ttlSeconds:60 });
   assert.equal(first.ok,true);
 
