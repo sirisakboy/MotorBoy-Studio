@@ -86,6 +86,7 @@ The first durable-control-plane implementation lives in `cloudflare/sandbox-cont
 - The Durable Object stores the global lease, verified quota snapshot, pending reservations, committed usage, and replay nonces in durable storage. Read-modify-write operations run in a storage transaction.
 - A usage reservation requires the active lease and checks every quota dimension against the 90% ceiling before VM creation. Reservations are idempotent by reservation ID.
 - Committed usage is recorded as the greater of the conservative reservation and any observed actual usage. If actual usage is higher than reserved, the ledger marks an overrun; it does not hide or discard the higher value.
+- Reservations inherit the 45-minute lease expiry. If the caller disappears before final accounting, the next control-plane transaction reconciles the expired reservation as fully consumed and clears the expired lease; it never silently frees reserved quota.
 - The Vercel adapter now reserves usage before calling the Sandbox factory and commits it after the VM stop attempt. If reservation outcome, VM shutdown, or accounting is uncertain, the lease is retained until its 45-minute TTL.
 - The Worker exposes only lease, quota, and usage-ledger operations. It does not expose shell, command, file, or arbitrary execution routes.
 
