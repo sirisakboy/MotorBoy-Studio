@@ -34,16 +34,27 @@
 - USB/Serial/TTL/K-Line/FTDI/CH340 ไม่สามารถเข้าถึงผ่าน Cloud Function นี้
 - ผลตรวจ Runtime ของ Function ไม่ใช่หลักฐานว่าเครื่องมือ CLI ถูกติดตั้งบน Host
 
-## สิ่งที่ยังเป็น UI preview
+## Agent Runtime และ Durable Execution
+
+- Server-side Agent Runtime รองรับโมเดลผ่าน Vercel AI Gateway/OIDC หรือ OpenAI-compatible provider
+- Durable job queue บน Supabase Postgres พร้อม atomic lease, retry/backoff, idempotency และ approval gate
+- Tool Execution Bridge อนุญาตเฉพาะ read-only tools 6 ตัวจาก allowlist; โมเดลสั่ง shell หรือเครื่องมืออื่นเองไม่ได้
+- บันทึกผลลัพธ์, tool trace และ audit events ลงฐานข้อมูลหลังการทำงาน
+- API หลัก: `/api/agent/status`, `/api/agent/run`, `/api/agent/jobs`, `/api/agent/worker`
+- รายละเอียดสถาปัตยกรรมและการตั้งค่า: [docs/agent-runtime.md](docs/agent-runtime.md)
+
+## ขอบเขตที่ยังไม่ใช่ production executor
 
 - **Terminal ไม่ใช่ shell ของเซิร์ฟเวอร์จริง** และไม่มีสิทธิ์รันคำสั่งบนเครื่อง
-- Sandbox Tools รันใน browser sandbox เท่านั้น ยังไม่ได้สร้าง container หรือ VM และไม่เห็น filesystem ของโฮสต์
+- Browser Sandbox Tools รันใน browser เท่านั้น ยังไม่มี container/VM และไม่เห็น filesystem ของโฮสต์
+- Codespaces, Cloudflare และ Vercel Sandbox ถูกปิดหลัง probe ไม่ผ่าน; เฉพาะ `browser-local` ที่เปิดใช้งาน
 - DTC dictionary เป็นข้อมูลเริ่มต้น ไม่ใช่ฐานข้อมูล OEM ครบถ้วน; VIN เป็น structural decode ไม่ใช่ประวัติรถจากหน่วยงานภายนอก
-- Shop AI Database เป็น **local IndexedDB + keyword search** ยังไม่ได้เชื่อม vector index, โมเดล AI, backend ร้าน หรือ LINE OA
+- Shop AI Database เป็น **local IndexedDB + keyword search** ยังไม่ได้เชื่อม vector index หรือ backend ร้าน; ข้อมูลไม่ซิงก์ข้ามเครื่อง
 - Repository เป็นข้อมูลตัวอย่าง ไม่ได้สร้างหรือเชื่อม Git remote จริง
-- ข้อมูล repository อยู่ใน `localStorage`; ความรู้ Shop AI อยู่ใน `IndexedDB` และไม่ซิงก์ข้ามเครื่อง
+- Agent Tools ปัจจุบันเป็น read-only; งานที่เปลี่ยนข้อมูลต้องผ่าน approval gate ก่อนขยายเครื่องมือในอนาคต
+- Rate limit ปัจจุบันเป็นราย serverless instance; ต้องเพิ่ม distributed limiter ก่อนเปิดให้ผู้ใช้จำนวนมาก
 
-การเชื่อม shell หรือ AI จริงต้องมี backend แยก พร้อม authentication, authorization, audit log, command allowlist และ network isolation ห้าม expose shell เปล่า ๆ ขึ้นอินเทอร์เน็ต
+ห้าม expose shell เปล่า ๆ ขึ้นอินเทอร์เน็ต การรันคำสั่งบน host ต้องมี executor แยกพร้อม authentication, authorization, audit log, allowlist, quota และ network isolation
 
 ## รันในเครื่องหรือเครือข่าย LAN
 
@@ -109,7 +120,11 @@ assets/app.js            catalog, filters, localStorage และ safe console
 manifest.webmanifest    PWA metadata
 sw.js                   offline app-shell cache
 icons/icon.svg          ไอคอนแอป
-vercel.json             static hosting config และ security headers
+api/agent/              serverless Agent Runtime, jobs และ worker
+core/agent/             provider, runtime, tool bridge และ durable store
+core/sandbox/           sandbox policy/router/quota guardrails
+migrations/             Supabase/Postgres durable queue schema
+vercel.json             security headers และ scheduled worker
 ```
 
 ## Deploy เป็น online mirror
