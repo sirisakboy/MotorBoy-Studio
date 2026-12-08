@@ -76,8 +76,18 @@ function createSandboxDispatcher({
       return { accepted: false, reason: "job_contract_invalid" };
     }
 
-    const quotaState = await readQuotaState(job);
-    const decision = selectSandbox(job.tool, policy, quotaState);
+    let quotaState;
+    try {
+      quotaState = await readQuotaState(job);
+    } catch {
+      return { accepted: false, reason: "quota_state_unavailable" };
+    }
+    let decision;
+    try {
+      decision = selectSandbox(job.tool, policy, quotaState);
+    } catch {
+      return { accepted: false, reason: "sandbox_selection_failed" };
+    }
     if (!decision.allowed) {
       return { accepted: false, reason: decision.reason, quotaReason: decision.quotaReason };
     }
@@ -173,7 +183,7 @@ function createSandboxDispatcher({
           !["queued", "running", "succeeded", "failed", "cancelled", "unknown"].includes(result.status)) {
         return { available: false, reason: "executor_job_status_invalid" };
       }
-      return { available: true, sandbox: sandboxId, ...result };
+      return { available: true, sandbox: sandboxId, jobId: result.jobId, status: result.status };
     } catch {
       return { available: false, reason: "executor_job_status_unavailable" };
     }
