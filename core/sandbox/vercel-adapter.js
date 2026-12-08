@@ -18,7 +18,8 @@ function createVercelSandboxAdapter(dependencies = {}) {
     acquireLease,
     releaseLease,
     isEnabled = () => false,
-    now = () => Date.now()
+    now = () => Date.now(),
+    uuid = () => crypto.randomUUID()
   } = dependencies;
 
   async function run(jobId) {
@@ -102,6 +103,7 @@ function createVercelSandboxAdapter(dependencies = {}) {
         if (quotaApproved) {
           await recordUsage({
             jobId,
+            idempotencyKey: uuid(),
             startedAt,
             finishedAt: now(),
             estimated: estimate,

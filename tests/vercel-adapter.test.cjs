@@ -106,6 +106,8 @@ test("adapter runs a fixed command with bounded VM settings, records usage, and 
     timeoutMs: 600000
   });
   assert.equal(calls.usageRecord.estimated.memoryGbHours, 1 / 3);
+  assert.equal(typeof calls.usageRecord.idempotencyKey, "string");
+  assert.ok(calls.usageRecord.idempotencyKey.length > 0);
 });
 
 test("adapter retains lease until TTL when stopping the VM fails", async () => {
