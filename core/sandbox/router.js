@@ -14,6 +14,12 @@ function entitlementReady(config, quotaState) {
     quotaState.available === true);
 }
 
+function codespacesQuotaReady(config, quotaState) {
+  return entitlementReady(config, quotaState) &&
+    quotaState.computeAvailable === true &&
+    quotaState.storageAvailable === true;
+}
+
 function selectLegacySandbox(tool, policy, quotaState) {
   if (tool.requiresLinux !== true) {
     return { allowed: true, sandbox: "browser-local", reason: "existing_sandbox_default" };
@@ -45,7 +51,7 @@ function selectSandbox(tool, policy, quotaState = {}) {
     if (!codespaces || codespaces.enabled !== true) {
       return { allowed: false, sandbox: null, reason: "github_codespaces_disabled" };
     }
-    if (!entitlementReady(codespaces, quotaState.githubCodespaces)) {
+    if (!codespacesQuotaReady(codespaces, quotaState.githubCodespaces)) {
       return { allowed: false, sandbox: null, reason: "github_codespaces_entitlement_or_quota_unverified" };
     }
     return { allowed: true, sandbox: SANDBOX_IDS.CODESPACES, reason: "github_cloud_dev_environment_required" };
