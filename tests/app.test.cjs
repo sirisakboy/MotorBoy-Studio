@@ -68,6 +68,20 @@ async function waitFor(check, message = "condition") {
   assert.fail(`Timed out waiting for ${message}`);
 }
 
+test("AI Workbench layout exposes twelve roadmap modules without claiming they are active", () => {
+  const app = harness();
+  try {
+    const modules = app.document.querySelectorAll("#workbench .workbench-card");
+    assert.equal(modules.length, 12);
+    assert.equal(app.document.querySelectorAll("#workbench .workbench-card-bottom b").length, 12);
+    assert.ok(Array.from(modules).every((card) => card.querySelector(".workbench-card-bottom b").textContent === "PLANNED"));
+    assert.equal(app.document.querySelectorAll("#tools [data-tool]").length, 6);
+    assert.ok(app.document.querySelector('[data-scroll-target="workbench"]'));
+  } finally {
+    app.close();
+  }
+});
+
 test("initial shell renders three workspaces, nine repositories, and six sandbox tools", () => {
   const app = harness();
   try {
