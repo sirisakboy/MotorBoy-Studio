@@ -41,8 +41,9 @@ function createVercelSandboxAdapter(dependencies = {}) {
     if (!lease) return { ok: false, reason: "sandbox_busy" };
 
     let sandbox;
+    let quotaApproved = false;
     let stopError = null;
-    let startedAt = now();
+    const startedAt = now();
     const estimate = {
       activeCpuSeconds: 600,
       memoryGbHours: 2 * (600 / 3600),
@@ -64,6 +65,7 @@ function createVercelSandboxAdapter(dependencies = {}) {
       if (!decision.allowed) {
         return { ok: false, reason: decision.reason, resource: decision.resource };
       }
+      quotaApproved = true;
 
       sandbox = await createSandbox({
         resources: { vcpus: 1 },
@@ -94,19 +96,21 @@ function createVercelSandboxAdapter(dependencies = {}) {
         }
       }
       try {
-        await recordUsage({
-          jobId,
-          startedAt,
-          finishedAt: now(),
-          estimated: estimate,
-          actual: sandbox ? {
-            activeCpuSeconds: Number.isFinite(sandbox.activeCpuUsageMs) ? sandbox.activeCpuUsageMs / 1000 : null,
-            dataTransferGb: sandbox.networkTransfer
-              ? (sandbox.networkTransfer.ingress + sandbox.networkTransfer.egress) / (1024 ** 3)
-              : null
-          } : null,
-          stopFailed: Boolean(stopError)
-        });
+        if (quotaApproved) {
+          await recordUsage({
+            jobId,
+            startedAt,
+            finishedAt: now(),
+            estimated: estimate,
+            actual: sandbox ? {
+              activeCpuSeconds: Number.isFinite(sandbox.activeCpuUsageMs) ? sandbox.activeCpuUsageMs / 1000 : null,
+              dataTransferGb: sandbox.networkTransfer
+                ? (sandbox.networkTransfer.ingress + sandbox.networkTransfer.egress) / (1024 ** 3)
+                : null
+            } : null,
+            stopFailed: Boolean(stopError)
+          });
+        }
       } finally {
         await releaseLease(lease);
       }
