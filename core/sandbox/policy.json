@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "policy": "dual-sandbox",
+  "monthlyQuotaLimitPercent": 90,
+  "reservePercent": 10,
+  "reviewIntervalDays": 30,
+  "maxSnapshotAgeDays": 35,
+  "existingSandbox": {
+    "id": "browser-local",
+    "enabled": true,
+    "default": true
+  },
+  "vercelSandbox": {
+    "id": "vercel-linux",
+    "enabled": false,
+    "requiresVerifiedAccountQuota": true,
+    "maxConcurrent": 1,
+    "jobTimeoutSeconds": 600,
+    "maxRetries": 1,
+    "stopWhenIdle": true,
+    "networkPolicy": "allowlist-only"
+  },
+  "quotaSnapshot": {
+    "status": "unverified",
+    "verifiedAt": null,
+    "sourceUrl": null,
+    "periodStart": null,
+    "periodEnd": null,
+    "limits": null
+  },
+  "hardStops": {
+    "blockWhenQuotaUnknown": true,
+    "blockWhenSnapshotStale": true,
+    "blockWhenLimitReached": true,
+    "allowPaidOverage": false,
+    "allowFallbackForLinuxRequiredJobs": false
+  }
+}
