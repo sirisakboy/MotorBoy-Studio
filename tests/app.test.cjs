@@ -82,6 +82,24 @@ test("AI Workbench layout exposes twelve roadmap modules without claiming they a
   }
 });
 
+test("module detail template separates providers, tools, I/O, and execution history", () => {
+  const app = harness();
+  try {
+    const detail = app.document.querySelector("#module-detail");
+    assert.ok(detail);
+    assert.equal(detail.querySelectorAll(".provider-row").length, 3);
+    assert.ok(Array.from(detail.querySelectorAll(".provider-state")).every((node) => node.textContent === "NOT CONFIGURED"));
+    assert.equal(detail.querySelectorAll(".module-tool-card").length, 3);
+    assert.ok(Array.from(detail.querySelectorAll(".module-tool-card > b")).every((node) => node.textContent === "PLANNED"));
+    assert.equal(detail.querySelectorAll(".module-placeholder").length, 2);
+    assert.match(detail.querySelector("#historyTitle").textContent, /Execution History/);
+    assert.match(detail.textContent, /NO RUNS YET/);
+    assert.ok(app.document.querySelector('[data-scroll-target="module-detail"]'));
+  } finally {
+    app.close();
+  }
+});
+
 test("initial shell renders three workspaces, nine repositories, and six sandbox tools", () => {
   const app = harness();
   try {
