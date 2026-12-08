@@ -1,5 +1,7 @@
 "use strict";
 
+const { evaluateCodespacesQuota } = require("./codespaces-quota");
+
 const SANDBOX_IDS = Object.freeze({
   LOCAL: "browser-local",
   DYNAMIC: "cloudflare-dynamic-workers",
@@ -15,9 +17,15 @@ function entitlementReady(config, quotaState) {
 }
 
 function codespacesQuotaReady(config, quotaState) {
-  return entitlementReady(config, quotaState) &&
-    quotaState.computeAvailable === true &&
-    quotaState.storageAvailable === true;
+  if (!config || config.enabled !== true ||
+      config.entitlementStatus !== "verified" ||
+      !quotaState || !quotaState.snapshot) {
+    return false;
+  }
+  return evaluateCodespacesQuota({
+    snapshot: quotaState.snapshot,
+    requested: quotaState.requested || {}
+  }).allowed;
 }
 
 function selectLegacySandbox(tool, policy, quotaState) {
@@ -51,8 +59,21 @@ function selectSandbox(tool, policy, quotaState = {}) {
     if (!codespaces || codespaces.enabled !== true) {
       return { allowed: false, sandbox: null, reason: "github_codespaces_disabled" };
     }
-    if (!codespacesQuotaReady(codespaces, quotaState.githubCodespaces)) {
+    if (codespaces.entitlementStatus !== "verified") {
       return { allowed: false, sandbox: null, reason: "github_codespaces_entitlement_or_quota_unverified" };
+    }
+    const decision = evaluateCodespacesQuota({
+      snapshot: quotaState.githubCodespaces && quotaState.githubCodespaces.snapshot,
+      requested: quotaState.githubCodespaces && quotaState.githubCodespaces.requested || {}
+    });
+    if (!decision.allowed) {
+      return {
+        allowed: false,
+        sandbox: null,
+        reason: "github_codespaces_quota_blocked",
+        quotaReason: decision.reason,
+        resource: decision.resource
+      };
     }
     return { allowed: true, sandbox: SANDBOX_IDS.CODESPACES, reason: "github_cloud_dev_environment_required" };
   }
@@ -86,4 +107,4 @@ function selectSandbox(tool, policy, quotaState = {}) {
   return { allowed: true, sandbox: SANDBOX_IDS.LOCAL, reason: "local_default" };
 }
 
-module.exports = { SANDBOX_IDS, selectSandbox };
+module.exports = { SANDBOX_IDS, selectSandbox, codespacesQuotaReady };
