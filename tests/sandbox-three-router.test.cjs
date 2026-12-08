@@ -8,7 +8,8 @@ const basePolicy = {
   sandboxes: {
     browserLocal: { enabled: true },
     cloudflareDynamicWorkers: { enabled: false, entitlementStatus: "unverified" },
-    cloudflareContainers: { enabled: false, entitlementStatus: "unverified" }
+    cloudflareContainers: { enabled: false, entitlementStatus: "unverified" },
+    githubCodespaces: { enabled: true, entitlementStatus: "unverified" }
   }
 };
 
@@ -70,6 +71,30 @@ test("Linux Container jobs route only after entitlement and quota are verified",
   assert.equal(result.sandbox, SANDBOX_IDS.LINUX);
 });
 
-test("incomplete three-sandbox policy fails closed", () => {
+test("GitHub Codespaces blocks until personal-account entitlement and quota are verified", () => {
+  const result = selectSandbox({ requiresCodespaces: true }, basePolicy, {
+    githubCodespaces: { verified: true, fresh: true, available: true }
+  });
+  assert.equal(result.allowed, false);
+  assert.equal(result.reason, "github_codespaces_entitlement_or_quota_unverified");
+});
+
+test("GitHub Codespaces routes only after entitlement and both quota dimensions are verified", () => {
+  const policy = structuredClone(basePolicy);
+  policy.sandboxes.githubCodespaces.entitlementStatus = "verified";
+  const result = selectSandbox({ requiresCodespaces: true }, policy, {
+    githubCodespaces: {
+      verified: true,
+      fresh: true,
+      available: true,
+      computeAvailable: true,
+      storageAvailable: true
+    }
+  });
+  assert.equal(result.allowed, true);
+  assert.equal(result.sandbox, SANDBOX_IDS.CODESPACES);
+});
+
+test("incomplete four-sandbox policy fails closed", () => {
   assert.equal(selectSandbox({ name: "task" }, { sandboxes: {} }).allowed, false);
 });
