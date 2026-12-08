@@ -1,6 +1,6 @@
 "use strict";
 
-const { selectSandbox } = require("./router");
+const { selectSandbox, SANDBOX_IDS } = require("./router");
 
 const HEALTH_MAX_AGE_MS = 60_000;
 const STORAGE_MAX_AGE_MS = 5 * 60_000;
@@ -90,6 +90,9 @@ function createSandboxDispatcher({
     }
     if (!decision.allowed) {
       return { accepted: false, reason: decision.reason, quotaReason: decision.quotaReason };
+    }
+    if (decision.sandbox === SANDBOX_IDS.LOCAL) {
+      return { accepted: false, sandbox: decision.sandbox, reason: "browser_local_execution_is_client_side" };
     }
 
     const adapter = adapterRegistry[decision.sandbox];
