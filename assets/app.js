@@ -541,7 +541,7 @@
       selectedRegistryTool = selected.dataset.registryTool;
       renderRegistryDetail(selectedRegistryTool);
     }
-    $("[data-registry-filter]").forEach((button) => {
+    $$("[data-registry-filter]").forEach((button) => {
       const active = button.dataset.registryFilter === registryFilter;
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", String(active));
