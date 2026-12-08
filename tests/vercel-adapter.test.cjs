@@ -4,7 +4,7 @@ const { createVercelSandboxAdapter } = require("../core/sandbox/vercel-adapter")
 
 const snapshot = {
   status: "verified",
-  verifiedAt: "2026-12-08T00:00:00.000Z",
+  verifiedAt: new Date(Date.now() - 60_000).toISOString(),
   sourceUrl: "https://vercel.com/docs/sandbox/pricing",
   periodStart: "2026-12-01T00:00:00.000Z",
   periodEnd: "2026-12-31T00:00:00.000Z",
