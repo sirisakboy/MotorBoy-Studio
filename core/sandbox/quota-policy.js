@@ -65,15 +65,25 @@ function evaluateQuota({ snapshot, usage, requested, now = Date.now(), maxAgeDay
   }
   const calculated = calculateCaps(snapshot, limitPercent);
   if (!calculated.valid) return { allowed: false, reason: calculated.reason };
+  if (!usage || typeof usage !== "object" || !requested || typeof requested !== "object") {
+    return { allowed: false, reason: "quota_usage_or_request_missing" };
+  }
 
   for (const key of RESOURCE_KEYS) {
-    const current = usage && usage[key] !== undefined ? usage[key] : 0;
-    const next = requested && requested[key] !== undefined ? requested[key] : 0;
-    if (!finiteNonNegative(current) || !finiteNonNegative(next)) {
+    if (!Object.prototype.hasOwnProperty.call(usage, key) || !finiteNonNegative(usage[key])) {
+      return { allowed: false, reason: "quota_usage_missing_or_invalid", resource: key };
+    }
+    const next = Object.prototype.hasOwnProperty.call(requested, key) ? requested[key] : 0;
+    if (!finiteNonNegative(next)) {
       return { allowed: false, reason: "invalid_usage_estimate", resource: key };
     }
-    if (current + next > calculated.caps[key]) {
-      return { allowed: false, reason: "quota_limit_would_be_exceeded", resource: key, cap: calculated.caps[key] };
+    if (usage[key] + next >= calculated.caps[key]) {
+      return {
+        allowed: false,
+        reason: "quota_limit_reached_or_would_be_exceeded",
+        resource: key,
+        cap: calculated.caps[key]
+      };
     }
   }
   return { allowed: true, caps: calculated.caps, reservePercent: calculated.reservePercent };
