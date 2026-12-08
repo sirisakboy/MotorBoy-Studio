@@ -47,34 +47,40 @@ function dependencies(overrides = {}) {
 
 test("adapter is disabled unless explicitly enabled", async () => {
   const { deps, calls } = dependencies({ isEnabled: () => false });
-  const adapter = createVercelSandboxAdapter(deps);
-  const result = await adapter.run("node-version");
+  const result = await createVercelSandboxAdapter(deps).run("node-version");
   assert.deepEqual(result, { ok: false, reason: "vercel_sandbox_disabled" });
   assert.equal(calls.created, 0);
+  assert.equal(calls.acquired, 0);
 });
 
 test("adapter rejects arbitrary commands before acquiring a lease", async () => {
   const { deps, calls } = dependencies();
-  const adapter = createVercelSandboxAdapter(deps);
-  const result = await adapter.run("shell");
+  const result = await createVercelSandboxAdapter(deps).run("shell");
   assert.equal(result.reason, "job_not_allowlisted");
   assert.equal(calls.created, 0);
   assert.equal(calls.acquired, 0);
 });
 
-test("adapter requires verified quota before creating a VM", async () => {
+test("adapter releases lease when quota snapshot is unverified", async () => {
   const { deps, calls } = dependencies({ readQuotaSnapshot: async () => ({ status: "unverified" }) });
-  const adapter = createVercelSandboxAdapter(deps);
-  const result = await adapter.run("node-version");
+  const result = await createVercelSandboxAdapter(deps).run("node-version");
   assert.equal(result.reason, "quota_snapshot_unverified");
   assert.equal(calls.created, 0);
   assert.equal(calls.released, 1);
+  assert.equal(calls.recorded, 0);
 });
 
-test("adapter stops and records a bounded sandbox run", async () => {
+test("adapter does not create a VM when the distributed lease is unavailable", async () => {
+  const { deps, calls } = dependencies({ acquireLease: async () => null });
+  const result = await createVercelSandboxAdapter(deps).run("node-version");
+  assert.equal(result.reason, "sandbox_busy");
+  assert.equal(calls.created, 0);
+  assert.equal(calls.released, 0);
+});
+
+test("adapter runs a fixed command with bounded VM settings, records usage, and releases lease", async () => {
   const { deps, calls } = dependencies();
-  const adapter = createVercelSandboxAdapter(deps);
-  const result = await adapter.run("node-version");
+  const result = await createVercelSandboxAdapter(deps).run("node-version");
   assert.equal(result.ok, true);
   assert.equal(result.stdout, "v24.0.0");
   assert.equal(calls.created, 1);
@@ -96,12 +102,26 @@ test("adapter stops and records a bounded sandbox run", async () => {
   assert.equal(calls.usageRecord.estimated.memoryGbHours, 1 / 3);
 });
 
-test("adapter does not create a VM when the distributed lease is unavailable", async () => {
-  const { deps, calls } = dependencies({ acquireLease: async () => null });
-  const adapter = createVercelSandboxAdapter(deps);
-  const result = await adapter.run("node-version");
-  assert.equal(result.reason, "sandbox_busy");
-  assert.equal(calls.created, 0);
+test("adapter retains lease until TTL when stopping the VM fails", async () => {
+  const { deps, calls } = dependencies({
+    createSandbox: async () => ({
+      runCommand: async () => ({ exitCode: 0, stdout: async () => "", stderr: async () => "" }),
+      stop: async () => { calls.stopped += 1; throw new Error("stop failed"); }
+    })
+  });
+  await assert.rejects(() => createVercelSandboxAdapter(deps).run("node-version"), /stop failed/);
+  assert.equal(calls.stopped, 1);
+  assert.equal(calls.recorded, 1);
+  assert.equal(calls.usageRecord.stopFailed, true);
+  assert.equal(calls.released, 0);
+});
+
+test("adapter retains lease until TTL when usage accounting fails", async () => {
+  const { deps, calls } = dependencies({
+    recordUsage: async () => { throw new Error("usage store unavailable"); }
+  });
+  await assert.rejects(() => createVercelSandboxAdapter(deps).run("node-version"), /usage store unavailable/);
+  assert.equal(calls.stopped, 1);
   assert.equal(calls.released, 0);
 });
 
@@ -112,8 +132,7 @@ test("adapter records usage and stops VM after command failure", async () => {
       stop: async () => { calls.stopped += 1; }
     })
   });
-  const adapter = createVercelSandboxAdapter(deps);
-  const result = await adapter.run("node-version");
+  const result = await createVercelSandboxAdapter(deps).run("node-version");
   assert.equal(result.ok, false);
   assert.equal(result.reason, "command_failed");
   assert.equal(calls.stopped, 1);
