@@ -5,6 +5,7 @@ const assert = require("node:assert/strict");
 const { createVercelSandboxAdapter } = require("../core/sandbox/vercel-adapter.js");
 
 function dependencies(overrides = {}) {
+  const { controlPlane: controlOverrides, ...otherOverrides } = overrides;
   const calls = {
     created:0, ran:0, stopped:0, committed:0, released:0,
     acquired:0, reserved:0, command:null, options:null, commit:null
@@ -25,7 +26,7 @@ function dependencies(overrides = {}) {
       calls.commit = entry;
       return {ok:true};
     },
-    ...overrides.controlPlane
+    ...controlOverrides
   };
   const deps = {
     isEnabled:()=>true,
@@ -45,7 +46,7 @@ function dependencies(overrides = {}) {
         stop:async()=>{calls.stopped += 1;}
       };
     },
-    ...overrides
+    ...otherOverrides
   };
   return {deps,calls};
 }
