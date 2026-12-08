@@ -1180,7 +1180,47 @@
   }
 
 
+  // Read-only deployment runtime probe. It never accepts commands or returns environment values.
+  async function checkDeploymentRuntime() {
+    const button = $("[data-runtime-inventory-check]");
+    const status = $("#deploymentRuntimeStatus");
+    const summary = $("#deploymentRuntimeSummary");
+    const note = $("#deploymentRuntimeNote");
+    button.disabled = true;
+    button.textContent = "กำลังตรวจสอบ...";
+    status.textContent = "CHECKING";
+    status.className = "registry-status planned";
+    try {
+      const response = await fetch("/api/runtime-inventory", {
+        method: "GET",
+        headers: { Accept: "application/json" },
+        cache: "no-store",
+        credentials: "same-origin"
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      if (data.schemaVersion !== 1 || !data.runtime || !data.capabilities) throw new Error("Invalid inventory response");
+      $("#runtimeProvider").textContent = data.provider;
+      $("#runtimeName").textContent = `${data.runtime.name} ${data.runtime.majorVersion}`;
+      $("#runtimePlatform").textContent = data.runtime.platform;
+      $("#runtimeArchitecture").textContent = data.runtime.architecture;
+      status.textContent = "RUNTIME AVAILABLE";
+      status.className = "registry-status available";
+      summary.textContent = "ตรวจพบ Node.js Runtime สำหรับ Serverless Function เท่านั้น ไม่ใช่ Shell หรือเครื่อง Server แบบถาวร";
+      note.textContent = "Shell: ไม่เปิดให้แอป · Binary inventory: ยังไม่ตรวจ · USB/Serial: ไม่รองรับผ่าน Cloud Function";
+    } catch (error) {
+      status.textContent = "UNAVAILABLE";
+      status.className = "registry-status planned";
+      summary.textContent = "ยังตรวจ Runtime ไม่สำเร็จ ตรวจว่า Deployment รองรับ API Function และลองอีกครั้ง";
+      note.textContent = error instanceof Error ? error.message : "Runtime probe failed";
+    } finally {
+      button.disabled = false;
+      button.textContent = "ตรวจสอบ Runtime";
+    }
+  }
+
   // Tool Registry interactions (search, category filters, and detail selection).
+  $("[data-runtime-inventory-check]").addEventListener("click", checkDeploymentRuntime);
   const registrySearch = $("#registrySearch");
   registrySearch.addEventListener("input", () => {
     registryQuery = registrySearch.value;
