@@ -156,3 +156,29 @@ test("job status is retrieved from the same registered executor", async () => {
     status: "running"
   });
 });
+
+test("quota telemetry errors fail closed without executor submission", async () => {
+  const instance = adapter();
+  const result = await dispatcher(instance, async () => { throw new Error("telemetry unavailable"); }).dispatch(job());
+  assert.equal(result.accepted, false);
+  assert.equal(result.reason, "quota_state_unavailable");
+  assert.equal(instance.calls.submitted, 0);
+});
+
+test("executor cannot override normalized job status metadata", async () => {
+  const instance = adapter({
+    getJobStatus: async (jobId) => ({
+      jobId,
+      status: "running",
+      available: false,
+      sandbox: "untrusted-provider"
+    })
+  });
+  const result = await dispatcher(instance).getJobStatus("browser-local", "job-001");
+  assert.deepEqual(result, {
+    available: true,
+    sandbox: "browser-local",
+    jobId: "job-001",
+    status: "running"
+  });
+});
