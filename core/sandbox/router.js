@@ -16,18 +16,6 @@ function entitlementReady(config, quotaState) {
     quotaState.available === true);
 }
 
-function codespacesQuotaReady(config, quotaState) {
-  if (!config || config.enabled !== true ||
-      config.entitlementStatus !== "verified" ||
-      !quotaState || !quotaState.snapshot) {
-    return false;
-  }
-  return evaluateCodespacesQuota({
-    snapshot: quotaState.snapshot,
-    requested: quotaState.requested || {}
-  }).allowed;
-}
-
 function selectLegacySandbox(tool, policy, quotaState) {
   if (tool.requiresLinux !== true) {
     return { allowed: true, sandbox: "browser-local", reason: "existing_sandbox_default" };
@@ -107,4 +95,4 @@ function selectSandbox(tool, policy, quotaState = {}) {
   return { allowed: true, sandbox: SANDBOX_IDS.LOCAL, reason: "local_default" };
 }
 
-module.exports = { SANDBOX_IDS, selectSandbox, codespacesQuotaReady };
+module.exports = { SANDBOX_IDS, selectSandbox };
