@@ -103,6 +103,18 @@ The scheduler setup is in `migrations/0003_agent_scheduler.sql`. Replace the Vau
 
 The current rate limiter is per warm serverless instance. A shared distributed limiter is still required before exposing the API to many users or multiple regions.
 
+
+## Deployment status (2026-12-08)
+
+PR #29 (runtime) and PR #30 (scheduler) are merged into `main`. The branch preview built successfully with five serverless functions. The subsequent production deployment was **rate-limited by Vercel** (`api-deployments-free-per-day`, retry in 24 hours), so the new APIs are not yet live on the production alias. No deployment was retried through another path.
+
+Before treating the production runtime as operational, verify:
+
+1. The latest `main` deployment is `READY`.
+2. `GET /api/agent/status` returns the configured provider without exposing secrets.
+3. An authenticated enqueue reaches `succeeded` with a stored tool trace.
+4. Supabase `cron.job` is active and Vercel Cron remains enabled.
+
 ## Validation
 
 `npm test` covers the provider adapter, runtime tool loop, allowlisted tools, durable queue/store adapter, authentication, approval, worker behavior, and a full mocked end-to-end run where the agent receives work, calls `json_validate`, stores the result, and reports success. Live Supabase SQL probes verified enqueue, claim, completion, and privilege boundaries.
