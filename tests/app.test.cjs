@@ -101,20 +101,58 @@ test("module detail template separates providers, tools, I/O, and execution hist
 });
 
 
-test("Tool Registry separates six working browser tools from six planned entries", () => {
+test("Tool Registry search filters by metadata and restores the complete catalog", () => {
   const app = harness();
   try {
-    const registry = app.document.querySelector("#tool-registry");
-    assert.ok(registry);
-    assert.equal(registry.querySelectorAll(".registry-tool").length, 12);
-    assert.equal(registry.querySelectorAll(".registry-tool .registry-status.available").length, 6);
-    assert.equal(registry.querySelectorAll(".registry-tool .registry-status.planned").length, 6);
-    assert.equal(registry.querySelectorAll(".registry-schema-grid .schema-code").length, 2);
-    assert.match(registry.querySelector("#providerMapTitle").textContent, /Provider Mapping/);
-    assert.match(registry.textContent, /LOCAL ONLY/);
-    assert.ok(app.document.querySelector('[data-scroll-target="tool-registry"]'));
+    const search = app.document.querySelector("#registrySearch");
+    assert.ok(search && !search.disabled);
+    setValue(app.window, "#registrySearch", "checksum");
+    assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool:not([hidden])").length, 1);
+    assert.equal(app.document.querySelector("#registryDetailTitle").textContent, "SHA-256 Checksum");
+    assert.equal(app.document.querySelector("#registryVisibleCount").textContent, "01");
+
+    setValue(app.window, "#registrySearch", "no-such-tool");
+    assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool:not([hidden])").length, 0);
+    assert.equal(app.document.querySelector("#registryEmpty").hidden, false);
+    assert.equal(app.document.querySelector("#registryDetail").hidden, true);
+
+    setValue(app.window, "#registrySearch", "");
+    assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool:not([hidden])").length, 12);
+    assert.equal(app.document.querySelector("#registryVisibleCount").textContent, "12");
+  } finally {
+    app.close();
+  }
+});
+
+test("Tool Registry category filters and keyboard selection update selected tool details", () => {
+  const app = harness();
+  try {
+    app.click('[data-registry-filter="developer"]');
+    assert.equal(app.document.querySelectorAll('#tool-registry .registry-tool:not([hidden])').length, 4);
+    assert.equal(app.document.querySelector('[data-registry-filter="developer"]').getAttribute("aria-pressed"), "true");
+    const target = app.document.querySelector('[data-registry-tool="base64"]');
+    target.dispatchEvent(new app.window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    assert.equal(app.document.querySelector("#registryDetailTitle").textContent, "Text Encoder");
+    assert.equal(app.document.querySelector("#registryToolId").textContent, "TB-004");
+    assert.match(app.document.querySelector("#registryInputSchema").textContent, /base64-encode/);
+    assert.equal(app.document.querySelector("#registryPrimaryProvider").textContent, "Web Platform TextEncoder");
+  } finally {
+    app.close();
+  }
+});
+
+test("Tool Registry keeps planned tools visibly unconfigured and never enables execution", () => {
+  const app = harness();
+  try {
+    const planned = app.document.querySelector('[data-registry-tool="agent"]');
+    planned.click();
+    assert.equal(app.document.querySelector("#registryDetailTitle").textContent, "Agent Orchestrator");
+    assert.equal(app.document.querySelector("#registryDetailStatus").textContent, "PLANNED");
+    assert.equal(app.document.querySelector("#registryDetailRuntime").textContent, "NOT CONFIGURED");
+    assert.equal(app.document.querySelector("#registryPrimaryProvider").textContent, "Not configured");
+    assert.match(app.document.querySelector("#registryDetailExecution").textContent, /PLANNING ONLY/);
+    assert.equal(app.document.querySelectorAll("#tool-registry [data-execute]").length, 0);
     assert.equal(app.document.querySelectorAll("#tools [data-tool]").length, 6);
-    assert.ok(registry.querySelector("input[disabled]"));
   } finally {
     app.close();
   }
