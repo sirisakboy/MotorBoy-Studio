@@ -1,23 +1,60 @@
 "use strict";
 
+const SANDBOX_IDS = Object.freeze({
+  LOCAL: "browser-local",
+  DYNAMIC: "cloudflare-dynamic-workers",
+  LINUX: "cloudflare-containers"
+});
+
+function entitlementReady(config, quotaState) {
+  return Boolean(
+    config &&
+    config.enabled === true &&
+    config.entitlementStatus === "verified" &&
+    quotaState &&
+    quotaState.verified === true &&
+    quotaState.fresh === true &&
+    quotaState.available === true
+  );
+}
+
 function selectSandbox(tool, policy, quotaState = {}) {
   if (!tool || typeof tool !== "object") {
     return { allowed: false, sandbox: null, reason: "tool_metadata_required" };
   }
-  if (tool.requiresLinux !== true) {
-    return { allowed: true, sandbox: "browser-local", reason: "existing_sandbox_default" };
+
+  const sandboxes = policy && policy.sandboxes;
+  if (!sandboxes || typeof sandboxes !== "object") {
+    return { allowed: false, sandbox: null, reason: "sandbox_policy_missing" };
   }
-  const config = policy && policy.vercelSandbox;
-  if (!config || config.enabled !== true) {
-    return { allowed: false, sandbox: null, reason: "vercel_sandbox_disabled" };
+
+  if (tool.requiresLinux === true) {
+    const linux = sandboxes.cloudflareContainers;
+    if (!linux || linux.enabled !== true) {
+      return { allowed: false, sandbox: null, reason: "cloudflare_containers_disabled" };
+    }
+    if (!entitlementReady(linux, quotaState.containers)) {
+      return { allowed: false, sandbox: null, reason: "cloudflare_containers_entitlement_or_quota_unverified" };
+    }
+    return { allowed: true, sandbox: SANDBOX_IDS.LINUX, reason: "linux_runtime_required" };
   }
-  if (quotaState.verified !== true || quotaState.fresh !== true) {
-    return { allowed: false, sandbox: null, reason: "verified_fresh_quota_required" };
+
+  if (tool.requiresIsolatedJs === true) {
+    const dynamic = sandboxes.cloudflareDynamicWorkers;
+    if (!dynamic || dynamic.enabled !== true) {
+      return { allowed: false, sandbox: null, reason: "cloudflare_dynamic_workers_disabled" };
+    }
+    if (!entitlementReady(dynamic, quotaState.dynamicWorkers)) {
+      return { allowed: false, sandbox: null, reason: "cloudflare_dynamic_workers_entitlement_or_quota_unverified" };
+    }
+    return { allowed: true, sandbox: SANDBOX_IDS.DYNAMIC, reason: "isolated_js_runtime_required" };
   }
-  if (quotaState.available !== true) {
-    return { allowed: false, sandbox: null, reason: "quota_guard_blocked" };
+
+  const local = sandboxes.browserLocal;
+  if (!local || local.enabled !== true) {
+    return { allowed: false, sandbox: null, reason: "browser_local_disabled" };
   }
-  return { allowed: true, sandbox: "vercel-linux", reason: "linux_runtime_required" };
+  return { allowed: true, sandbox: SANDBOX_IDS.LOCAL, reason: "local_default" };
 }
 
-module.exports = { selectSandbox };
+module.exports = { SANDBOX_IDS, selectSandbox };
