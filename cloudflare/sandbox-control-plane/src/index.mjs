@@ -92,11 +92,12 @@ export class SandboxControlPlane {
     }
 
     if (url.pathname==="/v1/usage/reserve"&&request.method==="POST") {
-      const {reservationId,jobId,requested}=body;
-      if (typeof reservationId!=="string"||typeof jobId!=="string"||!requested||typeof requested!=="object") return json({ok:false,error:"invalid_reservation"},400);
+      const {reservationId,jobId,requested,leaseId}=body;
+      if (typeof reservationId!=="string"||typeof jobId!=="string"||typeof leaseId!=="string"||!requested||typeof requested!=="object") return json({ok:false,error:"invalid_reservation"},400);
       const result=await this.transact(state=>{
         const now=Date.now(), reason=validateSnapshot(state.snapshot,now);
         if (reason) return {result:{ok:false,error:reason},write:false};
+        if (!state.lease||state.lease.leaseId!==leaseId||state.lease.expiresAt<=now) return {result:{ok:false,error:"active_lease_required"},write:false};
         const existing=state.reservations[reservationId];
         if (existing) {
           if (existing.jobId!==jobId) return {result:{ok:false,error:"reservation_id_conflict"},write:false};
