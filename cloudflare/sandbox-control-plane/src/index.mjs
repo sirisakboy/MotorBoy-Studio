@@ -18,6 +18,27 @@ function validateSnapshot(snapshot,now=Date.now()) {
 function periodKey(snapshot,key) {
   return PERIODS[key]==="lifetime" ? "lifetime" : "monthly:"+snapshot.periodStart+":"+snapshot.periodEnd;
 }
+
+function reconcileExpired(state,now) {
+  let changed=false;
+  for (const reservation of Object.values(state.reservations)) {
+    if (reservation.status!=="reserved"||!Number.isFinite(reservation.expiresAt)||reservation.expiresAt>now) continue;
+    for (const key of RESOURCE_KEYS) {
+      const period=reservation.periods[key];
+      state.usage[period]=state.usage[period]||{};
+      state.usage[period][key]=(state.usage[period][key]||0)+(reservation.requested[key]||0);
+    }
+    reservation.status="reconciled";
+    reservation.reconciledAt=now;
+    changed=true;
+  }
+  if (state.lease&&state.lease.expiresAt<=now) {
+    state.lease=null;
+    changed=true;
+  }
+  return changed;
+}
+
 function totalsFor(state,period) {
   const totals={...(state.usage[period]||{})};
   for (const key of RESOURCE_KEYS) totals[key]=totals[key]||0;
@@ -34,9 +55,10 @@ export class SandboxControlPlane {
     let result;
     await this.ctx.storage.transaction(async () => {
       const state=(await this.ctx.storage.get(STATE_KEY))||emptyState();
+      const reconciled=reconcileExpired(state,Date.now());
       const outcome=mutator(state);
       result=outcome.result;
-      if (outcome.write!==false) await this.ctx.storage.put(STATE_KEY,state);
+      if (outcome.write!==false||reconciled) await this.ctx.storage.put(STATE_KEY,state);
     });
     return result;
   }
@@ -113,7 +135,7 @@ export class SandboxControlPlane {
           const totals=totalsFor(state,periods[key]), cap=state.snapshot.limits[key]*0.9;
           if (totals[key]+normalized[key]>cap) return {result:{ok:false,error:"quota_limit_would_be_exceeded",resource:key,cap},write:false};
         }
-        const reservation={reservationId,jobId,status:"reserved",createdAt:now,requested:normalized,periods};
+        const reservation={reservationId,jobId,status:"reserved",createdAt:now,expiresAt:state.lease.expiresAt,requested:normalized,periods};
         state.reservations[reservationId]=reservation;
         return {result:{ok:true,reservation}};
       });
