@@ -47,3 +47,16 @@ Therefore, the Studio API foundation is ready for server-side tool calls, but th
 4. Implement and test the provider-specific tool-call adapter in a separate Shop branch.
 5. Verify the API key never appears in built assets, browser network requests, Android APK resources, or logs.
 6. Promote only after end-to-end tests pass.
+
+
+## RCMB website source maintenance tools
+
+The Studio tool API now defines server-side GitHub source tools targeting only `sirisakboy/motorboy-ai-auto-api-trading:rcmb-shop`. They are intended for the authenticated shop AI backend, not browser clients.
+
+Before enabling:
+1. Set `MOTORBOY_GITHUB_TOKEN` as an encrypted Vercel environment secret for the Studio API. Use a fine-grained token restricted to the website repository with Contents read/write only.
+2. Configure a GitHub ruleset on `main` requiring pull requests and successful CI, with no AI App/token bypass.
+3. Keep the token out of the Shop Pages frontend, WebView, APK, logs, and all client-visible variables.
+4. Ensure the Shop model adapter can discover and execute Studio function tools server-side. The current Shop runtime must be updated and tested before the tools appear in live AI conversations.
+
+The tools can list/read ordinary source files and create/update one file per commit on `rcmb-shop`. They cannot write `main`, modify CI/deployment guard files, delete files, execute shell commands, merge PRs, or deploy. The API hardcodes repository and branch; callers cannot override them.
