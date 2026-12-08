@@ -599,3 +599,48 @@ test("Provider Adapter Foundation exposes a local mock contract without credenti
     app.close();
   }
 });
+
+
+test("Deployment Runtime panel displays only read-only serverless runtime metadata", async () => {
+  const app = harness();
+  try {
+    app.window.fetch = async (url, options) => {
+      assert.equal(url, "/api/runtime-inventory");
+      assert.equal(options.method, "GET");
+      assert.equal(options.credentials, "same-origin");
+      return {
+        ok: true,
+        async json() {
+          return {
+            schemaVersion: 1,
+            provider: "Vercel",
+            runtime: { name: "Node.js Serverless Function", majorVersion: 22, platform: "linux", architecture: "x64" },
+            capabilities: { serverlessFunction: true }
+          };
+        }
+      };
+    };
+    app.document.querySelector("[data-runtime-inventory-check]").click();
+    await waitFor(() => app.document.querySelector("#deploymentRuntimeStatus").textContent === "RUNTIME AVAILABLE", "runtime inventory state");
+    assert.equal(app.document.querySelector("#runtimeProvider").textContent, "Vercel");
+    assert.equal(app.document.querySelector("#runtimeName").textContent, "Node.js Serverless Function 22");
+    assert.equal(app.document.querySelector("#runtimePlatform").textContent, "linux");
+    assert.equal(app.document.querySelector("#runtimeArchitecture").textContent, "x64");
+    assert.match(app.document.querySelector("#deploymentRuntimeSummary").textContent, /ไม่ใช่ Shell/);
+  } finally {
+    app.close();
+  }
+});
+
+test("Deployment Runtime panel handles unavailable endpoint without claiming host tools are installed", async () => {
+  const app = harness();
+  try {
+    app.window.fetch = async () => ({ ok: false, status: 404 });
+    app.document.querySelector("[data-runtime-inventory-check]").click();
+    await waitFor(() => app.document.querySelector("#deploymentRuntimeStatus").textContent === "UNAVAILABLE", "runtime inventory error");
+    assert.equal(app.document.querySelector("#runtimeProvider").textContent, "Unknown");
+    assert.match(app.document.querySelector("#deploymentRuntimeNote").textContent, /HTTP 404/);
+  } finally {
+    app.close();
+  }
+});

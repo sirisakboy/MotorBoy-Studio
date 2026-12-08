@@ -704,3 +704,21 @@ kbd { padding: 2px 5px; border: 1px solid #2a332e; border-radius: 4px; color: #6
   .provider-adapter-actions { flex-direction: column; align-items: stretch; }
   .provider-adapter-actions .button { width: 100%; justify-content: center; }
 }
+
+
+/* Deployment runtime inventory — read-only serverless capability probe */
+.deployment-runtime { display: grid; gap: 9px; margin: 12px; padding: 13px; border: 1px solid #263631; border-radius: 9px; background: #0a1110; }
+.deployment-runtime-heading, .deployment-runtime-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.deployment-runtime-heading h3 { margin: 4px 0 0; color: #d3ded7; font-size: 12px; }
+.deployment-runtime > p { margin: 0; color: #84938a; font-size: 9px; line-height: 1.6; }
+.deployment-runtime-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.deployment-runtime-facts span { display: grid; gap: 4px; min-width: 0; padding: 8px; border: 1px solid #1d2926; border-radius: 6px; color: #74827a; font: 8px var(--mono); }
+.deployment-runtime-facts b { overflow-wrap: anywhere; color: #c3d1c8; font-size: 9px; font-weight: 600; }
+.deployment-runtime-actions > span { flex: 1 1 180px; color: #84938a; font-size: 8px; line-height: 1.55; }
+.deployment-runtime button:disabled { cursor: wait; opacity: .65; }
+@media (max-width: 620px) {
+  .deployment-runtime { margin: 8px; padding: 10px; }
+  .deployment-runtime-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .deployment-runtime-actions { align-items: stretch; flex-direction: column; }
+  .deployment-runtime-actions .button { width: 100%; justify-content: center; }
+}
