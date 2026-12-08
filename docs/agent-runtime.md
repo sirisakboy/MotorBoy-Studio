@@ -84,7 +84,9 @@ The dedicated Supabase project is `motorboy-agent-runtime` (`whomuaclbjixxnttpdb
 
 ## Worker scheduling
 
-A daily Vercel Cron entry is configured as a low-frequency fallback. For interactive or frequent work, invoke the worker immediately after enqueueing or configure a trusted scheduler to call it with the worker bearer secret. A job is only reported successful after the worker has persisted the final model answer, tool trace, usage, and audit event.
+A Supabase `pg_cron` + `pg_net` scheduler checks once per minute and only calls the worker when an eligible queued job exists. The worker bearer token is stored in Supabase Vault; idle minutes make no HTTP request. A daily Vercel Cron entry in `vercel.json` is also configured as a fallback. For interactive work, invoke the worker immediately after enqueueing instead of waiting for the next minute.
+
+The scheduler setup is in `migrations/0003_agent_scheduler.sql`. Replace the Vault placeholder before applying it to another project. A job is only reported successful after the worker has persisted the final model answer, tool trace, usage, and audit event.
 
 ## Security controls
 
