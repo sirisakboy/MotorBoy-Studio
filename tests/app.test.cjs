@@ -554,7 +554,7 @@ test("service worker installs, activates, serves cache, and falls back offline",
   let activatePromise;
   handlers.activate({ waitUntil(promise) { activatePromise = promise; } });
   await activatePromise;
-  assert.deepEqual(deleted, ["motorboy-studio-v1"]);
+  assert.deepEqual(deleted, ["motorboy-studio-v1", "motorboy-studio-v2"]);
 
   let responsePromise;
   handlers.fetch({
