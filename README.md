@@ -16,7 +16,10 @@
 - Export metadata/catalog เป็น JSON
 - สลับ Core profile: `antiX-core`, `TailsOS-core`, `Shop-AI-Core`
 - Terminal Console แบบ safe command mode
-- **Sandbox Tools 6 ตัวที่รันได้จริงในเบราว์เซอร์:** DTC Lookup, VIN Inspector, JSON Workbench, Text Encoder, SHA-256 Checksum และ Catalog Health
+- **Shop AI Database จริงบน IndexedDB:** เพิ่ม/แก้ไข/ลบ/ค้นหา สินค้า บริการ นโยบาย และ Customer Memory
+- ค้นคืนความรู้ผ่าน Terminal ด้วย `ai search <คำค้น>`
+- Import/Export Shop AI Database เป็น JSON พร้อมคำเตือนข้อมูลลูกค้า
+- Sandbox Tools 6 ตัวที่รันได้จริงในเบราว์เซอร์: DTC Lookup, VIN Inspector, JSON Workbench, Text Encoder, SHA-256 Checksum และ Catalog Health
 - แสดงสถานะ online/offline
 - PWA app shell สำหรับใช้งานออฟไลน์
 - Security headers และ CSP เมื่อ deploy ผ่าน Vercel
@@ -26,9 +29,9 @@
 - **Terminal ไม่ใช่ shell ของเซิร์ฟเวอร์จริง** และไม่มีสิทธิ์รันคำสั่งบนเครื่อง
 - Sandbox Tools รันใน browser sandbox เท่านั้น ยังไม่ได้สร้าง container หรือ VM และไม่เห็น filesystem ของโฮสต์
 - DTC dictionary เป็นข้อมูลเริ่มต้น ไม่ใช่ฐานข้อมูล OEM ครบถ้วน; VIN เป็น structural decode ไม่ใช่ประวัติรถจากหน่วยงานภายนอก
+- Shop AI Database เป็น **local IndexedDB + keyword search** ยังไม่ได้เชื่อม vector index, โมเดล AI, backend ร้าน หรือ LINE OA
 - Repository เป็นข้อมูลตัวอย่าง ไม่ได้สร้างหรือเชื่อม Git remote จริง
-- Shop AI Database ยังไม่ได้เชื่อมฐานข้อมูล, vector index, โมเดล AI หรือ LINE OA
-- ข้อมูลที่เพิ่มจะอยู่ในเบราว์เซอร์นั้น ไม่ซิงก์ข้ามเครื่อง
+- ข้อมูล repository อยู่ใน `localStorage`; ความรู้ Shop AI อยู่ใน `IndexedDB` และไม่ซิงก์ข้ามเครื่อง
 
 การเชื่อม shell หรือ AI จริงต้องมี backend แยก พร้อม authentication, authorization, audit log, command allowlist และ network isolation ห้าม expose shell เปล่า ๆ ขึ้นอินเทอร์เน็ต
 
@@ -61,7 +64,9 @@ help                       ดูคำสั่งทั้งหมด
 status                     สถานะโหนด เครือข่าย และ catalog
 repos                      แสดง repository
 categories                 แสดง 3 หมวดหมู่หลัก
-ai status                  สถานะ Shop AI catalog
+ai status                  สถานะ Shop AI Database
+ai search <คำค้น>          ค้นความรู้ในเครื่อง
+ai add                     เปิดฟอร์มเพิ่มความรู้
 core antix                 เปลี่ยนเป็น antiX-core
 core tails                 เปลี่ยนเป็น TailsOS-core
 core shop                  เปลี่ยนเป็น Shop-AI-Core
@@ -83,7 +88,7 @@ npm ci
 npm test
 ```
 
-ชุดทดสอบใช้ JSDOM จำลองเบราว์เซอร์และตรวจการค้นหา/กรอง/เรียง repository, เพิ่มข้อมูลลง localStorage, เปิดรายละเอียด, สลับ Core, safe console และ Sandbox Tools ทั้ง 6 ตัว รวมถึง SHA-256 ที่เทียบกับค่ามาตรฐาน
+ชุดทดสอบใช้ JSDOM และ `fake-indexeddb` จำลองเบราว์เซอร์ ตรวจการค้นหา/กรอง/เรียง repository, เพิ่มข้อมูลลง localStorage, CRUD และ Import ของ Shop AI Database บน IndexedDB, ค้นผ่าน `ai search`, เปิดรายละเอียด, สลับ Core, safe console, PWA และ Sandbox Tools ทั้ง 6 ตัว รวมถึง SHA-256 ที่เทียบกับค่ามาตรฐาน
 
 ## โครงสร้างไฟล์
 
