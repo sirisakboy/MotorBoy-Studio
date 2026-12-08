@@ -74,6 +74,9 @@
         <button class="nav-item" data-scroll-target="categories">
           <svg class="icon"><use href="#i-layers"></use></svg><span>Workspaces</span><span class="nav-count">3</span>
         </button>
+        <button class="nav-item" data-scroll-target="workbench">
+          <svg class="icon"><use href="#i-spark"></use></svg><span>AI Workbench</span><span class="nav-count">12</span>
+        </button>
         <button class="nav-item" data-open-terminal>
           <svg class="icon"><use href="#i-terminal"></use></svg><span>Shop Console</span><span class="nav-key">TTY1</span>
         </button>
@@ -238,9 +241,100 @@
           </div>
         </section>
 
+        <section class="section workbench-section" id="workbench">
+          <div class="section-heading">
+            <div><p class="section-index">03 / AI WORKBENCH</p><h2>พื้นที่ทำงาน AI แบบแยกโมดูล</h2></div>
+            <p>รวมเครื่องมือเฉพาะทางไว้ในศูนย์เดียว แต่แยกขอบเขตการทำงานและสถานะการเชื่อมต่ออย่างชัดเจน</p>
+          </div>
+
+          <div class="workbench-overview">
+            <div class="workbench-overview-copy">
+              <span class="workbench-kicker"><svg class="icon"><use href="#i-spark"></use></svg> MODULAR TOOL ENVIRONMENT</span>
+              <strong>12 workspaces · 1 unified control plane</strong>
+              <p>การ์ดด้านล่างเป็นแผนผังโมดูล ยังไม่ใช่เครื่องมือที่เชื่อมต่อหรือพร้อมใช้งานจริง</p>
+            </div>
+            <span class="workbench-status"><i></i> LAYOUT FOUNDATION</span>
+          </div>
+
+          <div class="workbench-grid" aria-label="AI Workbench modules">
+            <article class="workbench-card security">
+              <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-shield"></use></svg></span><span class="workbench-number">01</span></span>
+              <h3>Cybersecurity Lab</h3><p>ตรวจสอบความปลอดภัย วิเคราะห์ระบบ และวินิจฉัยเครือข่ายในขอบเขตที่ได้รับอนุญาต</p>
+              <span class="workbench-tags"><span>Audit</span><span>Network</span><span>Defensive</span></span>
+              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+            </article>
+            <article class="workbench-card creative">
+              <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-spark"></use></svg></span><span class="workbench-number">02</span></span>
+              <h3>Creative Studio</h3><p>สร้างภาพ วิดีโอ สื่อโฆษณา และงานออกแบบผ่านผู้ให้บริการที่เลือกเชื่อมต่อ</p>
+              <span class="workbench-tags"><span>Image</span><span>Video</span><span>Ads</span></span>
+              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+            </article>
+            <article class="workbench-card developer">
+              <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-code"></use></svg></span><span class="workbench-number">03</span></span>
+              <h3>Developer Lab</h3><p>เขียนโค้ด ตรวจโครงการ สร้าง API, CDN และ MCP Server พร้อมเครื่องมือพัฒนา</p>
+              <span class="workbench-tags"><span>Code</span><span>API</span><span>MCP</span></span>
+              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+            </article>
+            <article class="workbench-card workshop">
+              <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-wrench"></use></svg></span><span class="workbench-number">04</span></span>
+              <h3>Motorcycle Workshop</h3><p>ช่วยวิเคราะห์อาการ ซ่อมบำรุง อ่าน DTC และตรวจไฟล์ ECU ในโหมดออฟไลน์</p>
+              <span class="workbench-tags"><span>Repair AI</span><span>DTC</span><span>ECU Files</span></span>
+              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+            </article>
+            <article class="workbench-card commerce">
+              <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-box"></use></svg></span><span class="workbench-number">05</span></span>
+              <h3>Commerce & Deals</h3><p>ค้นหาสินค้า เปรียบเทียบราคา และรวบรวมโปรโมชันจากแหล่งข้อมูลที่เชื่อมต่อ</p>
+              <span class="workbench-tags"><span>Search</span><span>Compare</span><span>Promotions</span></span>
+              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+            </article>
+            <article class="workbench-card crypto">
+              <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-hard-drive"></use></svg></span><span class="workbench-number">06</span></span>
+              <h3>Crypto Lab</h3><p>ติดตามข้อมูลเครือข่ายและจำลองผลตอบแทนหรือประสิทธิภาพการประมวลผล</p>
+              <span class="workbench-tags"><span>Monitor</span><span>Hashrate</span><span>Simulator</span></span>
+              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+            </article>
+            <article class="workbench-card news">
+              <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-search"></use></svg></span><span class="workbench-number">07</span></span>
+              <h3>News Intelligence</h3><p>รวบรวมข่าว จัดหมวดหมู่ ตรวจแหล่งที่มา และสรุปประเด็นที่เกี่ยวข้อง</p>
+              <span class="workbench-tags"><span>Feeds</span><span>Analysis</span><span>Sources</span></span>
+              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+            </article>
+            <article class="workbench-card finance">
+              <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-database"></use></svg></span><span class="workbench-number">08</span></span>
+              <h3>Finance & Trading</h3><p>แดชบอร์ดข้อมูลตลาด กราฟ การวิเคราะห์ และระบบทดลอง Paper Trading</p>
+              <span class="workbench-tags"><span>Market Data</span><span>Charts</span><span>Paper</span></span>
+              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+            </article>
+            <article class="workbench-card database">
+              <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-database"></use></svg></span><span class="workbench-number">09</span></span>
+              <h3>Database Studio</h3><p>ออกแบบ schema จัดการข้อมูล SQL, backup, search และ knowledge retrieval</p>
+              <span class="workbench-tags"><span>SQL</span><span>Schema</span><span>RAG</span></span>
+              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+            </article>
+            <article class="workbench-card live">
+              <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-command"></use></svg></span><span class="workbench-number">10</span></span>
+              <h3>Live Conversation</h3><p>สนทนาเสียงและข้อความแบบเรียลไทม์ พร้อมถอดเสียงและบริบทการสนทนา</p>
+              <span class="workbench-tags"><span>Voice</span><span>Realtime</span><span>Transcript</span></span>
+              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+            </article>
+            <article class="workbench-card evolution">
+              <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-spark"></use></svg></span><span class="workbench-number">11</span></span>
+              <h3>AI Agent Evolution</h3><p>ประเมินผล สร้างทักษะ เสนอการปรับปรุง และส่งการเปลี่ยนแปลงผ่าน PR</p>
+              <span class="workbench-tags"><span>Evaluate</span><span>Skills</span><span>PR Flow</span></span>
+              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+            </article>
+            <article class="workbench-card agents">
+              <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-grid"></use></svg></span><span class="workbench-number">12</span></span>
+              <h3>AI Agent Hub</h3><p>จัดการ Agent หลายตัว แบ่งงาน ประสาน workflow และติดตามผลการทำงาน</p>
+              <span class="workbench-tags"><span>Multi-agent</span><span>Tasks</span><span>Orchestration</span></span>
+              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+            </article>
+          </div>
+        </section>
+
         <section class="section tools-section" id="tools">
           <div class="section-heading">
-            <div><p class="section-index">03 / SANDBOX TOOLKIT</p><h2>เครื่องมือที่รันได้จริงในเบราว์เซอร์</h2></div>
+            <div><p class="section-index">04 / LOCAL TOOLKIT</p><h2>เครื่องมือที่พร้อมใช้งานในเบราว์เซอร์</h2></div>
             <p>ทุกเครื่องมือประมวลผลใน browser sandbox และใช้งานออฟไลน์ได้ ไม่มีการรัน shell หรือแตะไฟล์ระบบของโฮสต์</p>
           </div>
 
@@ -296,7 +390,7 @@
 
         <section class="section console-section" id="console">
           <div class="console-copy">
-            <p class="section-index">04 / SHOP SERVER CONSOLE</p>
+            <p class="section-index">05 / SHOP SERVER CONSOLE</p>
             <h2>ศูนย์สั่งการ<br><span>เซิร์ฟเวอร์ร้าน</span></h2>
             <p>เปิด console เพื่อตรวจสถานะร้าน, workspace, Shop AI Database และ core profile ผ่านคำสั่งที่ปลอดภัย</p>
             <div class="console-actions"><button class="button button-primary" data-open-terminal><svg class="icon"><use href="#i-terminal"></use></svg> เปิด Terminal</button><span>TTY1 · SAFE COMMAND MODE</span></div>
