@@ -19,7 +19,8 @@
       "entitlementStatus": "unverified",
       "requiresVerifiedQuota": true,
       "networkPolicy": "deny-by-default",
-      "maxRetries": 0
+      "maxRetries": 0,
+      "disabledReason": "cloudflare_account_not_connected_and_entitlement_unverified"
     },
     "cloudflareContainers": {
       "id": "cloudflare-containers",
@@ -31,11 +32,12 @@
       "jobTimeoutSeconds": 600,
       "maxRetries": 0,
       "stopWhenIdle": true,
-      "networkPolicy": "deny-by-default"
+      "networkPolicy": "deny-by-default",
+      "disabledReason": "cloudflare_account_not_connected_and_entitlement_unverified"
     },
     "githubCodespaces": {
       "id": "github-codespaces",
-      "enabled": true,
+      "enabled": false,
       "provider": "github-codespaces",
       "accountScope": "personal-account-only",
       "entitlementStatus": "unverified",
@@ -50,14 +52,15 @@
       "retentionDays": 7,
       "maxConcurrent": 1,
       "allowPaidOverage": false,
-      "networkPolicy": "deny-by-default"
+      "networkPolicy": "deny-by-default",
+      "disabledReason": "codespace_create_failed_and_billing_usage_unavailable"
     }
   },
   "legacyProviders": {
     "vercelSandbox": {
       "id": "vercel-linux",
       "enabled": false,
-      "reason": "not_selected_for_free-first-runtime"
+      "reason": "no_oidc_credentials_or_live_sdk_factory_in_current_runtime"
     }
   },
   "hardStops": {
@@ -70,5 +73,8 @@
     "allowAutomaticResourceProvisioning": false,
     "allowFallbackForIsolationRequiredJobs": false,
     "requirePlanTermsCompliance": true
-  }
+  },
+  "activeExecutionProviders": [
+    "browser-local"
+  ]
 }
