@@ -10,7 +10,10 @@ const snapshot = {
     memoryGbHours: 420,
     creations: 5000,
     dataTransferGb: 20,
-    snapshotStorageGb: 15
+    snapshotStorageGb: 15,
+    driveStorageGb: 15,
+    driveReadsGb: 30,
+    driveWritesGb: 30
   }
 };
 
