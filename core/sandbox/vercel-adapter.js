@@ -62,7 +62,7 @@ function createVercelSandboxAdapter(dependencies = {}) {
         usage,
         requested: estimate,
         now: now(),
-        maxAgeDays: 35,
+        maxAgeDays: 1,
         limitPercent: 90
       });
       if (!decision.allowed) {
