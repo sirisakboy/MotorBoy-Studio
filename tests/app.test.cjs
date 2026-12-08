@@ -77,7 +77,7 @@ test("AI Workbench layout exposes twelve roadmap modules without claiming they a
   const app = harness();
   try {
     const modules = app.document.querySelectorAll("#workbench .workbench-card");
-    assert.equal(modules.length, 30);
+    assert.equal(modules.length, 12);
     assert.equal(app.document.querySelectorAll("#workbench .workbench-card-bottom b").length, 12);
     assert.ok(Array.from(modules).every((card) => card.querySelector(".workbench-card-bottom b").textContent === "PLANNED"));
     assert.equal(app.document.querySelectorAll("#tools [data-tool]").length, 6);
@@ -122,7 +122,7 @@ test("Tool Registry search filters by metadata and restores the complete catalog
     assert.equal(app.document.querySelector("#registryDetail").hidden, true);
 
     setValue(app.window, "#registrySearch", "");
-    assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool:not([hidden])").length, 12);
+    assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool:not([hidden])").length, 30);
     assert.equal(app.document.querySelector("#registryVisibleCount").textContent, "30");
   } finally {
     app.close();
@@ -175,7 +175,6 @@ test("Extended Tool Registry exposes all requested tool groups as planned metada
     for (const id of expected) {
       const card = app.document.querySelector(`[data-registry-tool="${id}"]`);
       assert.ok(card, `missing registry card: ${id}`);
-      assert.equal(card.dataset.registryCategory, card.dataset.registryCategory);
       assert.match(card.textContent, /PLANNED/);
       card.click();
       assert.equal(app.document.querySelector("#registryDetailStatus").textContent, "PLANNED");
