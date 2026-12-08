@@ -562,6 +562,13 @@ test("service worker installs, activates, serves cache, and falls back offline",
     respondWith(promise) { responsePromise = promise; }
   });
   assert.deepEqual(await responsePromise, { cached: "root" });
+
+  let apiWasIntercepted = false;
+  handlers.fetch({
+    request: { method: "GET", url: "https://motorboy.test/api/runtime-inventory", mode: "cors" },
+    respondWith() { apiWasIntercepted = true; }
+  });
+  assert.equal(apiWasIntercepted, false, "API responses must bypass the app-shell cache");
 });
 
 test("Vercel config retains CSP and service-worker cache controls", () => {
