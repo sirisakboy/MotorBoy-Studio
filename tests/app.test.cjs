@@ -90,7 +90,7 @@ test("Mobile sidebar is removed from tab order when closed and restores focus on
     const sidebar = app.document.querySelector("#sidebar");
     assert.equal(menu.getAttribute("aria-controls"), "sidebar");
     assert.equal(menu.getAttribute("aria-expanded"), "false");
-    assert.ok(CSS.includes(".sidebar { transform: translateX(-100%); visibility: hidden;"));
+    assert.ok(CSS.includes(".sidebar.open { transform: translateX(0); visibility: visible;"));
     assert.ok(CSS.includes(".sidebar { transform: translateX(-100%); visibility: hidden;"));
     menu.click();
     assert.equal(menu.getAttribute("aria-expanded"), "true");
