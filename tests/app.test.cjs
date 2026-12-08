@@ -462,3 +462,28 @@ test("Vercel config retains CSP and service-worker cache controls", () => {
   assert.equal(config.headers[1].source, "/sw.js");
   assert.match(config.headers[1].headers[0].value, /no-store/);
 });
+
+test("Provider Adapter Foundation exposes a local mock contract without credentials or network access", async () => {
+  const app = harness();
+  try {
+    const panel = app.document.querySelector(".provider-adapter");
+    assert.ok(panel);
+    assert.equal(panel.querySelector("#providerAdapterTitle").textContent, "Local Mock Provider");
+    assert.equal(panel.querySelector("#providerAdapterState").textContent, "MOCK READY");
+    assert.match(panel.querySelector("#providerCapabilities").textContent, /CHAT/);
+    assert.match(panel.querySelector("#providerCapabilities").textContent, /STREAMING SIMULATION/);
+    assert.equal(panel.querySelectorAll("input[type=password], input[name*=key i], input[name*=token i]").length, 0);
+
+    let networkCalls = 0;
+    app.window.fetch = () => { networkCalls += 1; return Promise.reject(new Error("Network must not be used")); };
+    panel.querySelector("[data-provider-health-check]").click();
+    await waitFor(() => panel.querySelector("#providerHealthResult").dataset.result === "success", "mock provider health result");
+
+    assert.equal(panel.querySelector("#providerAdapterState").textContent, "MOCK HEALTHY");
+    assert.match(panel.querySelector("#providerHealthResult").textContent, /ไม่มีการเชื่อมต่อเครือข่าย/);
+    assert.equal(networkCalls, 0);
+    assert.equal(app.window.localStorage.getItem("motorboy.studio.provider.credentials.v1"), null);
+  } finally {
+    app.close();
+  }
+});
