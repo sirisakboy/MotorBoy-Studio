@@ -1,0 +1,158 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { createSandboxDispatcher, normalizeStorageReport } = require("../core/sandbox/dispatcher");
+
+const policy = {
+  sandboxes: {
+    browserLocal: { enabled: true },
+    cloudflareDynamicWorkers: { enabled: false },
+    cloudflareContainers: { enabled: false },
+    githubCodespaces: { enabled: false }
+  }
+};
+
+function job(overrides = {}) {
+  return {
+    id: "job-001",
+    idempotencyKey: "idem-001",
+    tool: { id: "project-build" },
+    payload: { revision: "abc123" },
+    ...overrides
+  };
+}
+
+function adapter(overrides = {}) {
+  const calls = { submitted: 0, storage: 0, health: 0 };
+  return {
+    calls,
+    health: async () => {
+      calls.health += 1;
+      return { status: "ready", checkedAt: new Date().toISOString() };
+    },
+    getStorageStatus: async () => {
+      calls.storage += 1;
+      return {
+        status: "ready",
+        provider: "test-platform",
+        volumeId: "volume-1",
+        storageClass: "persistent",
+        capacityBytes: 1000,
+        usedBytes: 250,
+        measuredAt: new Date().toISOString()
+      };
+    },
+    submit: async (request) => {
+      calls.submitted += 1;
+      return { accepted: true, jobId: request.jobId, status: "queued" };
+    },
+    getJobStatus: async (jobId) => ({ jobId, status: "running" }),
+    ...overrides
+  };
+}
+
+function dispatcher(instance, readQuotaState = async () => ({})) {
+  return createSandboxDispatcher({
+    policy,
+    adapterRegistry: { "browser-local": instance },
+    readQuotaState
+  });
+}
+
+test("storage capacity is taken from the deployed platform report", () => {
+  const result = normalizeStorageReport({
+    status: "ready",
+    provider: "platform-a",
+    volumeId: "disk-a",
+    storageClass: "persistent",
+    capacityBytes: 8 * 1024 ** 3,
+    usedBytes: 3 * 1024 ** 3,
+    measuredAt: new Date().toISOString()
+  });
+  assert.equal(result.valid, true);
+  assert.equal(result.storage.capacityBytes, 8 * 1024 ** 3);
+  assert.equal(result.storage.availableBytes, 5 * 1024 ** 3);
+});
+
+test("missing or invalid storage capacity fails closed", () => {
+  const result = normalizeStorageReport({
+    status: "ready",
+    provider: "platform-a",
+    volumeId: "disk-a",
+    storageClass: "persistent",
+    usedBytes: 3,
+    measuredAt: new Date().toISOString()
+  });
+  assert.equal(result.valid, false);
+  assert.equal(result.reason, "storage_capacity_unavailable");
+});
+
+test("dispatcher rejects jobs when no executor is registered", async () => {
+  const result = await dispatcher(null).dispatch(job());
+  assert.equal(result.accepted, false);
+  assert.equal(result.reason, "sandbox_executor_not_registered");
+});
+
+test("dispatcher requires a fresh healthy executor before queue submission", async () => {
+  const instance = adapter({
+    health: async () => ({ status: "offline", checkedAt: new Date().toISOString() })
+  });
+  const result = await dispatcher(instance).dispatch(job());
+  assert.equal(result.accepted, false);
+  assert.equal(result.reason, "executor_health_unavailable");
+  assert.equal(instance.calls.submitted, 0);
+});
+
+test("persistent jobs require persistent storage", async () => {
+  const instance = adapter({
+    getStorageStatus: async () => ({
+      status: "ready",
+      provider: "platform-a",
+      volumeId: "ephemeral-1",
+      storageClass: "ephemeral",
+      capacityBytes: 1000,
+      usedBytes: 10,
+      measuredAt: new Date().toISOString()
+    })
+  });
+  const result = await dispatcher(instance).dispatch(job({
+    tool: { id: "workspace", requiresPersistentStorage: true }
+  }));
+  assert.equal(result.accepted, false);
+  assert.equal(result.reason, "persistent_storage_required");
+  assert.equal(instance.calls.submitted, 0);
+});
+
+test("persistent jobs are queued with platform-reported capacity", async () => {
+  const instance = adapter();
+  const result = await dispatcher(instance).dispatch(job({
+    tool: { id: "workspace", requiresPersistentStorage: true, minimumStorageBytes: 500 }
+  }));
+  assert.equal(result.accepted, true);
+  assert.equal(result.status, "queued");
+  assert.equal(result.storage.capacityBytes, 1000);
+  assert.equal(result.storage.availableBytes, 750);
+  assert.equal(instance.calls.submitted, 1);
+});
+
+test("storage minimum cannot exceed platform-reported available capacity", async () => {
+  const instance = adapter();
+  const result = await dispatcher(instance).dispatch(job({
+    tool: { id: "workspace", requiresPersistentStorage: true, minimumStorageBytes: 751 }
+  }));
+  assert.equal(result.accepted, false);
+  assert.equal(result.reason, "storage_capacity_insufficient");
+  assert.equal(instance.calls.submitted, 0);
+});
+
+test("job status is retrieved from the same registered executor", async () => {
+  const instance = adapter();
+  const result = await dispatcher(instance).getJobStatus("browser-local", "job-001");
+  assert.deepEqual(result, {
+    available: true,
+    sandbox: "browser-local",
+    jobId: "job-001",
+    status: "running"
+  });
+});
