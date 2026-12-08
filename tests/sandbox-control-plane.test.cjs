@@ -168,3 +168,30 @@ test("control plane rejects replayed signed nonces", async () => {
   assert.equal((await worker.default.fetch(request(),env)).status,200);
   assert.equal((await worker.default.fetch(request(),env)).status,409);
 });
+
+
+test("expired reservations are conservatively reconciled into committed usage", async () => {
+  const { client, durable } = await setup();
+  const snapshot = makeSnapshot();
+  await client.updateQuotaSnapshot(snapshot);
+  const lease = await client.acquireLease({ leaseId:"lease-expiry-0123456789", ttlSeconds:60 });
+  await client.reserveUsage({
+    reservationId:"reserve-expiry-0123456789",
+    jobId:"node-version",
+    leaseId:lease.lease.leaseId,
+    requested:{ activeCpuSeconds:4.5, creations:1 }
+  });
+
+  const key = "sandbox-control:v1";
+  const state = await durable.ctx.storage.get(key);
+  state.lease.expiresAt = Date.now() - 1;
+  state.reservations["reserve-expiry-0123456789"].expiresAt = Date.now() - 1;
+  await durable.ctx.storage.put(key,state);
+
+  const quota = await client.readQuota();
+  const period = "monthly:"+snapshot.periodStart+":"+snapshot.periodEnd;
+  assert.equal(quota.pendingReservations,0);
+  assert.equal(quota.lease,null);
+  assert.equal(quota.usage[period].activeCpuSeconds,4.5);
+  assert.equal(quota.usage[period].creations,1);
+});
