@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 4,
+  "policy": "four-sandbox-free-first",
+  "quotaLimitPercent": 90,
+  "reservePercent": 10,
+  "reviewIntervalDays": 30,
+  "maxQuotaSnapshotAgeHours": 24,
+  "sandboxes": {
+    "browserLocal": {
+      "id": "browser-local",
+      "enabled": true,
+      "default": true,
+      "provider": "browser"
+    },
+    "cloudflareDynamicWorkers": {
+      "id": "cloudflare-dynamic-workers",
+      "enabled": false,
+      "provider": "cloudflare-workers",
+      "entitlementStatus": "unverified",
+      "requiresVerifiedQuota": true,
+      "networkPolicy": "deny-by-default",
+      "maxRetries": 0
+    },
+    "cloudflareContainers": {
+      "id": "cloudflare-containers",
+      "enabled": false,
+      "provider": "cloudflare-containers",
+      "entitlementStatus": "unverified",
+      "requiresVerifiedQuota": true,
+      "maxConcurrent": 1,
+      "jobTimeoutSeconds": 600,
+      "maxRetries": 0,
+      "stopWhenIdle": true,
+      "networkPolicy": "deny-by-default"
+    },
+    "githubCodespaces": {
+      "id": "github-codespaces",
+      "enabled": true,
+      "provider": "github-codespaces",
+      "accountScope": "personal-account-only",
+      "entitlementStatus": "unverified",
+      "requiresVerifiedQuota": true,
+      "machinePolicy": {
+        "defaultCores": 2,
+        "maximumCores": 2,
+        "coreHourMultiplier": 2
+      },
+      "idleTimeoutMinutes": 15,
+      "prebuildsEnabled": false,
+      "retentionDays": 7,
+      "maxConcurrent": 1,
+      "allowPaidOverage": false,
+      "networkPolicy": "deny-by-default"
+    }
+  },
+  "legacyProviders": {
+    "vercelSandbox": {
+      "id": "vercel-linux",
+      "enabled": false,
+      "reason": "not_selected_for_free-first-runtime"
+    }
+  },
+  "hardStops": {
+    "blockWhenEntitlementUnknown": true,
+    "blockWhenQuotaUnknown": true,
+    "blockWhenQuotaSnapshotStale": true,
+    "blockWhenAnyResourceCapReached": true,
+    "allowPaidOverage": false,
+    "allowPlanUpgrade": false,
+    "allowAutomaticResourceProvisioning": false,
+    "allowFallbackForIsolationRequiredJobs": false,
+    "requirePlanTermsCompliance": true
+  }
+}

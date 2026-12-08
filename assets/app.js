@@ -145,6 +145,40 @@
     }
   ];
 
+
+  const REGISTRY_TOOLS = {
+    dtc: { code: "TB-001", name: "DTC Lookup", category: "workshop", module: "WORKSHOP OPS", runtime: "BROWSER", execution: "LOCAL ONLY", permissions: "NONE", provider: "Built-in local dictionary", fallback: "Not assigned", description: "ค้นรหัสขัดข้องจาก local dictionary ภายใน browser sandbox โดยไม่เรียกบริการภายนอก", input: { code: { type: "string", required: true } }, output: { description: "string", system: "string", severity: "string" } },
+    vin: { code: "TB-002", name: "VIN Inspector", category: "workshop", module: "WORKSHOP OPS", runtime: "BROWSER", execution: "LOCAL ONLY", permissions: "NONE", provider: "Built-in VIN validator", fallback: "Not assigned", description: "ตรวจรูปแบบ VIN, WMI, ปีรุ่น และ check digit ภายใน browser โดยไม่เรียกฐานข้อมูลภายนอก", input: { vin: { type: "string", minLength: 17, maxLength: 17, required: true } }, output: { valid: "boolean", wmi: "string", modelYear: "string", checkDigit: "boolean" } },
+    json: { code: "TB-003", name: "JSON Workbench", category: "developer", module: "DEVELOPER LAB", runtime: "BROWSER", execution: "LOCAL ONLY", permissions: "NONE", provider: "Native JSON parser", fallback: "Not assigned", description: "ตรวจ syntax, จัดรูปแบบ และบีบอัด JSON ภายในหน้าเว็บ", input: { source: { type: "string", required: true } }, output: { valid: "boolean", formatted: "string", error: "string|null" } },
+    base64: { code: "TB-004", name: "Text Encoder", category: "developer", module: "DEVELOPER LAB", runtime: "BROWSER", execution: "LOCAL ONLY", permissions: "NONE", provider: "Web Platform TextEncoder", fallback: "Not assigned", description: "เข้ารหัสและถอดรหัส Base64 / URL ด้วย UTF-8 รองรับภาษาไทย", input: { text: { type: "string", required: true }, operation: { enum: ["base64-encode", "base64-decode", "url-encode", "url-decode"] } }, output: { result: "string", success: "boolean" } },
+    hash: { code: "TB-005", name: "SHA-256 Checksum", category: "security", module: "SECURITY LAB", runtime: "BROWSER CRYPTO", execution: "LOCAL ONLY", permissions: "FILE PICKER ON DEMAND", provider: "Web Crypto API", fallback: "Not assigned", description: "คำนวณ SHA-256 ของข้อความหรือไฟล์ที่ผู้ใช้เลือก เพื่อใช้ตรวจความถูกต้องของข้อมูล", input: { source: { type: "string|File", required: true } }, output: { algorithm: "SHA-256", digest: "hex string" } },
+    catalog: { code: "TB-006", name: "Catalog Health", category: "data", module: "DATA STUDIO", runtime: "BROWSER", execution: "LOCAL ONLY", permissions: "LOCAL STORAGE", provider: "Local browser catalog", fallback: "Not assigned", description: "ตรวจสุขภาพ metadata repository และสถานะข้อมูลตัวอย่างที่จัดเก็บใน browser", input: { scope: { type: "string", enum: ["repositories", "all"] } }, output: { repositoryCount: "number", categoryCounts: "object", storage: "string" } },
+    "ai-code": { code: "TB-007", name: "AI Code Assistant", category: "developer", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "NOT ENABLED", permissions: "NONE", provider: "Not configured", fallback: "Not configured", description: "ผู้ช่วยวิเคราะห์และอธิบายโค้ด — ยังไม่เชื่อมต่อโมเดล AI", input: { prompt: { type: "string", required: true } }, output: { response: "string", status: "planned" } },
+    "api-designer": { code: "TB-008", name: "API Designer", category: "developer", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "NOT ENABLED", permissions: "NONE", provider: "Not configured", fallback: "Not configured", description: "ออกแบบ API contract และ endpoint specification — ยังไม่เปิดใช้งาน", input: { specification: { type: "object", required: true } }, output: { openapi: "object", status: "planned" } },
+    "security-audit": { code: "TB-009", name: "Security Audit Planner", category: "security", module: "SECURITY LAB", runtime: "NOT CONFIGURED", execution: "PLANNING ONLY", permissions: "NONE", provider: "Not configured", fallback: "Not configured", description: "วางแผนตรวจสอบความปลอดภัยเชิงป้องกัน — ไม่มีการสแกนหรือทดสอบระบบจริง", input: { targetDescription: { type: "string", required: true } }, output: { checklist: "array", status: "planned" } },
+    schema: { code: "TB-010", name: "Schema Explorer", category: "data", module: "DATABASE STUDIO", runtime: "NOT CONFIGURED", execution: "NOT ENABLED", permissions: "NONE", provider: "Not configured", fallback: "Not configured", description: "สำรวจโครงสร้าง schema และ metadata — ยังไม่มีการเชื่อมต่อฐานข้อมูล", input: { source: { type: "string", required: true } }, output: { entities: "array", status: "planned" } },
+    agent: { code: "TB-011", name: "Agent Orchestrator", category: "ai", module: "AI AGENT HUB", runtime: "NOT CONFIGURED", execution: "PLANNING ONLY", permissions: "NONE", provider: "Not configured", fallback: "Not configured", description: "วางแผนลำดับงานและการประสาน Agent — ยังไม่สั่งทำงานอัตโนมัติ", input: { workflow: { type: "object", required: true } }, output: { plan: "array", status: "planned" } },
+    knowledge: { code: "TB-012", name: "Knowledge Retriever", category: "ai", module: "AI AGENT HUB", runtime: "NOT CONFIGURED", execution: "NOT ENABLED", permissions: "NONE", provider: "Not configured", fallback: "Not configured", description: "ค้นคืนข้อมูลจาก knowledge source — ยังไม่มีการเชื่อมต่อ vector store หรือ provider", input: { query: { type: "string", required: true } }, output: { matches: "array", status: "planned" } },
+    "git": { code: "TB-013", name: "Git", category: "version-control", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "LOCAL COMMAND · CONFIRM REMOTE WRITES", permissions: "Repository read/write access; confirm push, merge, delete", provider: "Not configured (Git runtime adapter)", fallback: "Not configured", description: "Inspect status, diff, branches and commits; remote mutations require explicit confirmation — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
+    "gh": { code: "TB-014", name: "GitHub CLI (gh)", category: "version-control", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "LOCAL COMMAND · CONFIRM REMOTE WRITES", permissions: "GitHub repository scope; confirm PR, merge and release actions", provider: "Not configured (GitHub CLI adapter)", fallback: "Not configured", description: "Plan and inspect GitHub issues, pull requests and workflows; consequential remote changes require confirmation — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
+    "gitlab": { code: "TB-015", name: "GitLab", category: "version-control", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "REMOTE API · CONFIRM EACH WRITE", permissions: "Project-scoped access; no credential storage; confirm remote writes", provider: "Not configured (GitLab adapter)", fallback: "Not configured", description: "Connect GitLab projects and inspect repository metadata after an approved adapter is configured — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
+    "python": { code: "TB-016", name: "Python", category: "programming", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "LOCAL RUNTIME · SANDBOX REQUIRED", permissions: "Workspace file access only; network disabled by default", provider: "Not configured (Python runtime adapter)", fallback: "Not configured", description: "Run approved Python scripts in an isolated workspace after runtime installation — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
+    "java": { code: "TB-017", name: "Java", category: "programming", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "LOCAL RUNTIME · SANDBOX REQUIRED", permissions: "Workspace file access only; no unrestricted process or network access", provider: "Not configured (Java runtime adapter)", fallback: "Not configured", description: "Compile and run Java projects in a restricted JDK environment — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
+    "javascript": { code: "TB-018", name: "JavaScript", category: "programming", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "LOCAL RUNTIME · SANDBOX REQUIRED", permissions: "Workspace scope; no unrestricted filesystem or network access", provider: "Not configured (JavaScript runtime adapter)", fallback: "Not configured", description: "Run JavaScript tasks in a controlled runtime separate from the browser UI — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
+    "typescript": { code: "TB-019", name: "TypeScript", category: "programming", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "LOCAL RUNTIME · SANDBOX REQUIRED", permissions: "Workspace scope; compiler/runtime must be installed and isolated", provider: "Not configured (TypeScript runtime adapter)", fallback: "Not configured", description: "Type-check and build TypeScript projects when a compiler runtime is configured — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
+    "serial-port": { code: "TB-020", name: "Serial Port", category: "serial-hardware", module: "MOTORCYCLE WORKSHOP", runtime: "NOT CONFIGURED", execution: "HARDWARE · SIMULATION ONLY", permissions: "Explicit device selection; read-only diagnostics; no ECU write/flash commands", provider: "Not configured (Serial device adapter)", fallback: "Not configured", description: "Discover and inspect serial-port metadata; real hardware access is not configured — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
+    "ttl": { code: "TB-021", name: "TTL Interface", category: "serial-hardware", module: "MOTORCYCLE WORKSHOP", runtime: "NOT CONFIGURED", execution: "HARDWARE · SIMULATION ONLY", permissions: "Explicit device selection; voltage and pinout verification required", provider: "Not configured (TTL adapter)", fallback: "Not configured", description: "Represent TTL serial interface capabilities for future diagnostics; no live control — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
+    "k-line": { code: "TB-022", name: "K-Line Interface", category: "serial-hardware", module: "MOTORCYCLE WORKSHOP", runtime: "NOT CONFIGURED", execution: "HARDWARE · SIMULATION ONLY", permissions: "Read-only diagnostic scope; no ECU programming or flashing", provider: "Not configured (K-Line adapter)", fallback: "Not configured", description: "Catalog K-Line communication interface for future safe diagnostic integration — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
+    "ftdi": { code: "TB-023", name: "FTDI Adapter", category: "serial-hardware", module: "MOTORCYCLE WORKSHOP", runtime: "NOT CONFIGURED", execution: "HARDWARE · SIMULATION ONLY", permissions: "Explicit USB device selection; no firmware or ECU write operations", provider: "Not configured (FTDI adapter)", fallback: "Not configured", description: "Identify FTDI adapter metadata after a device bridge is implemented — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
+    "ch340": { code: "TB-024", name: "CH340 Adapter", category: "serial-hardware", module: "MOTORCYCLE WORKSHOP", runtime: "NOT CONFIGURED", execution: "HARDWARE · SIMULATION ONLY", permissions: "Explicit USB device selection; no firmware or ECU write operations", provider: "Not configured (CH340 adapter)", fallback: "Not configured", description: "Catalog CH340 USB serial adapter for future QC simulator integration — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
+    "wifi": { code: "TB-025", name: "Wi-Fi", category: "network-transfer", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "NETWORK · NOT CONNECTED", permissions: "User-approved network scope; no credential collection", provider: "Not configured (Wi-Fi adapter)", fallback: "Not configured", description: "Display planned Wi-Fi interface and connectivity metadata without changing network settings — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
+    "bluetooth": { code: "TB-026", name: "Bluetooth", category: "network-transfer", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "NETWORK · NOT CONNECTED", permissions: "Explicit paired-device selection; no hidden scanning or pairing", provider: "Not configured (Bluetooth adapter)", fallback: "Not configured", description: "Catalog Bluetooth device discovery and connection capabilities for a future adapter — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
+    "ftp": { code: "TB-027", name: "FTP / SFTP", category: "network-transfer", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "NETWORK · NOT CONNECTED", permissions: "Explicit host and path scope; no password storage; confirm uploads/deletes", provider: "Not configured (File transfer adapter)", fallback: "Not configured", description: "Plan scoped file transfers; uploads and deletes require explicit confirmation — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
+    "ssh": { code: "TB-028", name: "SSH", category: "network-transfer", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "REMOTE · NOT CONNECTED", permissions: "Host allowlist and user confirmation; no arbitrary remote command execution", provider: "Not configured (SSH adapter)", fallback: "Not configured", description: "Plan secure remote connectivity and status inspection without enabling remote shell execution — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
+    "adb": { code: "TB-029", name: "Android Debug Bridge (ADB)", category: "device-management", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "DEVICE · NOT CONNECTED", permissions: "Explicit device selection; confirm install, uninstall and data-changing actions", provider: "Not configured (ADB adapter)", fallback: "Not configured", description: "Inspect Android device metadata and prepare safe development workflows after setup — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
+    "vm": { code: "TB-030", name: "Virtual Machine (VM)", category: "device-management", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "LOCAL VIRTUALIZATION · NOT CONNECTED", permissions: "Explicit VM selection; confirm start, stop, snapshot and disk changes", provider: "Not configured (Virtualization adapter)", fallback: "Not configured", description: "Catalog virtual machine lifecycle and resource metadata; no VM is started by this registry — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } }
+  };
+
   const now = Date.now();
   const seedRepositories = [
     {
@@ -459,11 +493,15 @@
   function openSidebar() {
     $("#sidebar").classList.add("open");
     $("#sidebarBackdrop").classList.add("show");
+    $("#mobileMenu").setAttribute("aria-expanded", "true");
+    $("#sidebarClose").focus();
   }
 
-  function closeSidebar() {
+  function closeSidebar(restoreFocus = false) {
     $("#sidebar").classList.remove("open");
     $("#sidebarBackdrop").classList.remove("show");
+    $("#mobileMenu").setAttribute("aria-expanded", "false");
+    if (restoreFocus && window.matchMedia("(max-width: 960px)").matches) $("#mobileMenu").focus();
   }
 
   function updateSubcategories() {
@@ -538,6 +576,24 @@
       $(selector).textContent = core;
     });
     if (notify) showToast(`เปลี่ยน Core เป็น ${core}`);
+  }
+
+  let localClockTimer = null;
+
+  function updateLocalClock() {
+    $("#localTime").textContent = new Date().toLocaleTimeString("th-TH", { hour12: false });
+  }
+
+  function startLocalClock() {
+    if (localClockTimer !== null || document.hidden) return;
+    updateLocalClock();
+    localClockTimer = window.setInterval(updateLocalClock, 1000);
+  }
+
+  function stopLocalClock() {
+    if (localClockTimer === null) return;
+    window.clearInterval(localClockTimer);
+    localClockTimer = null;
   }
 
   function updateNetwork() {
@@ -841,6 +897,121 @@
       const haystack = [record.title, record.content, record.sku, record.source, ...(record.tags || [])].join(" ").toLowerCase();
       return haystack.includes(needle);
     }).sort((a, b) => Number(b.updatedAt) - Number(a.updatedAt));
+  }
+
+  // Provider Adapter Foundation — local mock contract only; no network or credentials.
+  const PROVIDER_ADAPTERS = Object.freeze({
+    "mock-local": Object.freeze({
+      id: "mock-local",
+      name: "Local Mock Provider",
+      mode: "SIMULATED",
+      capabilities: Object.freeze(["CHAT", "STREAMING SIMULATION", "TOOL CALL SIMULATION"]),
+      async healthCheck() {
+        return { ok: true, status: "MOCK READY", detail: "Local adapter contract responded; no external request was made." };
+      }
+    })
+  });
+  let providerAdapterId = "mock-local";
+  let providerTested = false;
+
+  function renderProviderAdapter() {
+    const adapter = PROVIDER_ADAPTERS[providerAdapterId];
+    if (!adapter) return;
+    $("#providerAdapterTitle").textContent = adapter.name;
+    $("#providerAdapterState").textContent = providerTested ? "MOCK HEALTHY" : "MOCK READY";
+    $("#providerCapabilities").replaceChildren(...adapter.capabilities.map((capability) => {
+      const tag = document.createElement("span");
+      tag.textContent = capability;
+      return tag;
+    }));
+  }
+
+  async function runProviderHealthCheck(button) {
+    const adapter = PROVIDER_ADAPTERS[providerAdapterId];
+    if (!adapter || !button) return;
+    const result = $("#providerHealthResult");
+    button.disabled = true;
+    button.textContent = "กำลังทดสอบ...";
+    result.textContent = "กำลังตรวจ Mock Adapter ภายในเครื่อง";
+    try {
+      const health = await adapter.healthCheck();
+      providerTested = health.ok;
+      $("#providerAdapterState").textContent = health.ok ? "MOCK HEALTHY" : health.status;
+      result.textContent = health.ok
+        ? "ผ่าน · Mock Adapter ตอบกลับ · ไม่มีการเชื่อมต่อเครือข่าย"
+        : "ไม่ผ่าน · Mock Adapter ไม่พร้อม";
+      result.dataset.result = health.ok ? "success" : "error";
+    } catch (error) {
+      providerTested = false;
+      $("#providerAdapterState").textContent = "MOCK ERROR";
+      result.textContent = "ทดสอบไม่สำเร็จ · " + String(error.message || error);
+      result.dataset.result = "error";
+    } finally {
+      button.disabled = false;
+      button.textContent = "ทดสอบ Mock Adapter";
+    }
+  }
+
+  // Tool Registry — local metadata filtering and detail selection only.
+  let registryFilter = "all";
+  let registryQuery = "";
+  let selectedRegistryTool = "dtc";
+
+  function renderRegistryDetail(id) {
+    const tool = REGISTRY_TOOLS[id];
+    if (!tool) return;
+    $("#registryToolId").textContent = tool.code;
+    $("#registryDetailTitle").textContent = tool.name;
+    $("#registryDetailDescription").textContent = tool.description;
+    $("#registryDetailModule").textContent = tool.module;
+    $("#registryDetailRuntime").textContent = tool.runtime;
+    $("#registryDetailExecution").textContent = tool.execution;
+    $("#registryDetailPermissions").textContent = tool.permissions;
+    $("#registryPrimaryProvider").textContent = tool.provider;
+    $("#registryFallbackProvider").textContent = tool.fallback;
+    $("#registryInputSchema").textContent = JSON.stringify(tool.input, null, 2);
+    $("#registryOutputSchema").textContent = JSON.stringify(tool.output, null, 2);
+    const status = $("#registryDetailStatus");
+    status.textContent = tool.runtime === "NOT CONFIGURED" ? "PLANNED" : "AVAILABLE";
+    status.classList.toggle("available", tool.runtime !== "NOT CONFIGURED");
+    status.classList.toggle("planned", tool.runtime === "NOT CONFIGURED");
+  }
+
+  function updateRegistry() {
+    const cards = $$(".registry-tool[data-registry-tool]");
+    const query = registryQuery.trim().toLocaleLowerCase();
+    const visible = cards.filter((card) => {
+      const categoryMatch = registryFilter === "all" || card.dataset.registryCategory === registryFilter;
+      const haystack = (card.dataset.registrySearch || card.textContent).toLocaleLowerCase();
+      const show = categoryMatch && (!query || haystack.includes(query));
+      card.hidden = !show;
+      return show;
+    });
+    const selected = visible.find((card) => card.dataset.registryTool === selectedRegistryTool) || visible[0];
+    cards.forEach((card) => {
+      const active = Boolean(selected && card === selected);
+      card.classList.toggle("selected", active);
+      card.setAttribute("aria-pressed", String(active));
+    });
+    $("#registryVisibleCount").textContent = String(visible.length).padStart(2, "0");
+    $("#registryEntryCount").textContent = String(visible.length).padStart(2, "0");
+    $("#registryEmpty").hidden = visible.length !== 0;
+    $("#registryDetail").hidden = visible.length === 0;
+    if (selected) {
+      selectedRegistryTool = selected.dataset.registryTool;
+      renderRegistryDetail(selectedRegistryTool);
+    }
+    $$("[data-registry-filter]").forEach((button) => {
+      const active = button.dataset.registryFilter === registryFilter;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+  }
+
+  function selectRegistryTool(card) {
+    if (!card || card.hidden) return;
+    selectedRegistryTool = card.dataset.registryTool;
+    updateRegistry();
   }
 
   function toolHeader(id) {
@@ -1397,6 +1568,70 @@
     terminalOutput.scrollTop = terminalOutput.scrollHeight;
   }
 
+
+  // Read-only deployment runtime probe. It never accepts commands or returns environment values.
+  async function checkDeploymentRuntime() {
+    const button = $("[data-runtime-inventory-check]");
+    const status = $("#deploymentRuntimeStatus");
+    const summary = $("#deploymentRuntimeSummary");
+    const note = $("#deploymentRuntimeNote");
+    button.disabled = true;
+    button.textContent = "กำลังตรวจสอบ...";
+    status.textContent = "CHECKING";
+    status.className = "registry-status planned";
+    try {
+      const response = await fetch("/api/runtime-inventory", {
+        method: "GET",
+        headers: { Accept: "application/json" },
+        cache: "no-store",
+        credentials: "same-origin"
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      if (data.schemaVersion !== 1 || !data.runtime || !data.capabilities) throw new Error("Invalid inventory response");
+      $("#runtimeProvider").textContent = data.provider;
+      $("#runtimeName").textContent = `${data.runtime.name} ${data.runtime.majorVersion}`;
+      $("#runtimePlatform").textContent = data.runtime.platform;
+      $("#runtimeArchitecture").textContent = data.runtime.architecture;
+      status.textContent = "RUNTIME AVAILABLE";
+      status.className = "registry-status available";
+      summary.textContent = "ตรวจพบ Node.js Runtime สำหรับ Serverless Function เท่านั้น ไม่ใช่ Shell หรือเครื่อง Server แบบถาวร";
+      note.textContent = "Shell: ไม่เปิดให้แอป · Binary inventory: ยังไม่ตรวจ · USB/Serial: ไม่รองรับผ่าน Cloud Function";
+    } catch (error) {
+      status.textContent = "UNAVAILABLE";
+      status.className = "registry-status planned";
+      summary.textContent = "ยังตรวจ Runtime ไม่สำเร็จ ตรวจว่า Deployment รองรับ API Function และลองอีกครั้ง";
+      note.textContent = error instanceof Error ? error.message : "Runtime probe failed";
+    } finally {
+      button.disabled = false;
+      button.textContent = "ตรวจสอบ Runtime";
+    }
+  }
+
+  // Tool Registry interactions (search, category filters, and detail selection).
+  $("[data-runtime-inventory-check]").addEventListener("click", checkDeploymentRuntime);
+  const registrySearch = $("#registrySearch");
+  registrySearch.addEventListener("input", () => {
+    registryQuery = registrySearch.value;
+    updateRegistry();
+  });
+  $(".registry-filters").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-registry-filter]");
+    if (!button) return;
+    registryFilter = button.dataset.registryFilter;
+    updateRegistry();
+  });
+  $(".registry-tool-list").addEventListener("click", (event) => {
+    selectRegistryTool(event.target.closest("[data-registry-tool]"));
+  });
+  $(".registry-tool-list").addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const card = event.target.closest("[data-registry-tool]");
+    if (!card) return;
+    event.preventDefault();
+    selectRegistryTool(card);
+  });
+
   // Navigation and filters
   $$("[data-scroll-target]").forEach((button) => button.addEventListener("click", () => scrollToSection(button.dataset.scrollTarget)));
   $$("[data-open-terminal]").forEach((button) => button.addEventListener("click", () => openTerminal()));
@@ -1568,6 +1803,18 @@
     if (event.target === dialog) closeDialog(dialog.id);
   }));
 
+  // Provider Adapter Foundation — simulated health check only.
+  $("#providerAdapterSelect").addEventListener("change", (event) => {
+    providerAdapterId = event.target.value;
+    providerTested = false;
+    $("#providerHealthResult").textContent = "เปลี่ยน Adapter แล้ว · ยังไม่ได้ทดสอบ";
+    delete $("#providerHealthResult").dataset.result;
+    renderProviderAdapter();
+  });
+  $("[data-provider-health-check]").addEventListener("click", (event) => {
+    runProviderHealthCheck(event.currentTarget);
+  });
+
   // Core, terminal, mobile and system status
   $("#coreSelector").addEventListener("click", () => {
     setActiveCore(CORES[(CORES.indexOf(state.core) + 1) % CORES.length]);
@@ -1581,8 +1828,8 @@
   $("#terminalClose").addEventListener("click", closeTerminal);
   $("#terminalMinimize").addEventListener("click", closeTerminal);
   $("#mobileMenu").addEventListener("click", openSidebar);
-  $("#sidebarClose").addEventListener("click", closeSidebar);
-  $("#sidebarBackdrop").addEventListener("click", closeSidebar);
+  $("#sidebarClose").addEventListener("click", () => closeSidebar(true));
+  $("#sidebarBackdrop").addEventListener("click", () => closeSidebar(true));
 
   document.addEventListener("keydown", (event) => {
     const target = event.target;
@@ -1595,19 +1842,24 @@
       focusSearch();
     } else if (event.key === "Escape") {
       closeTerminal();
-      closeSidebar();
+      closeSidebar(true);
     }
   });
 
   window.addEventListener("online", updateNetwork);
   window.addEventListener("offline", updateNetwork);
-  setInterval(() => { $("#localTime").textContent = new Date().toLocaleTimeString("th-TH", { hour12: false }); }, 1000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopLocalClock();
+    else startLocalClock();
+  });
 
   setActiveCore(state.core, false);
   updateNetwork();
-  $("#localTime").textContent = new Date().toLocaleTimeString("th-TH", { hour12: false });
+  startLocalClock();
   $("#year").textContent = new Date().getFullYear();
   updateSubcategories();
+  renderProviderAdapter();
+  updateRegistry();
   render();
   initKnowledge();
 

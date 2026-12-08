@@ -11,6 +11,7 @@ const { IDBFactory } = require("fake-indexeddb");
 const ROOT = path.resolve(__dirname, "..");
 const HTML = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 const APP = fs.readFileSync(path.join(ROOT, "assets/app.js"), "utf8");
+const CSS = fs.readFileSync(path.join(ROOT, "assets/styles.css"), "utf8");
 
 function harness(options = {}) {
   const dom = new JSDOM(HTML, {
@@ -34,6 +35,7 @@ function harness(options = {}) {
     };
   }
   window.HTMLElement.prototype.scrollIntoView = () => {};
+  window.matchMedia = (media) => ({ matches: media.includes("max-width: 960px"), media, addListener() {}, removeListener() {} });
   window.document.execCommand = () => true;
   window.URL.createObjectURL = () => "blob:motorboy-test";
   window.URL.revokeObjectURL = () => {};
@@ -41,12 +43,23 @@ function harness(options = {}) {
     window.localStorage.setItem("motorboy.studio.catalog.v1", JSON.stringify(options.repositories));
   }
   if (options.core) window.localStorage.setItem("motorboy.studio.core.v1", options.core);
-  window.eval(APP);
+  const clock = { started: 0, cleared: 0, delay: null };
+  if (options.clockSpy) {
+    window.setInterval = (_callback, delay) => { clock.started += 1; clock.delay = delay; return 77; };
+    window.clearInterval = (id) => { if (id === 77) clock.cleared += 1; };
+  }
+  try {
+    window.eval(APP);
+  } catch (error) {
+    window.close();
+    throw error;
+  }
   return {
     dom,
     window,
     indexedDB,
     document: window.document,
+    clock,
     click(selector) { window.document.querySelector(selector).click(); },
     close() { window.close(); }
   };
@@ -71,6 +84,200 @@ async function waitFor(check, message = "condition") {
   }
   assert.fail(`Timed out waiting for ${message}`);
 }
+
+
+
+test("Mobile sidebar is removed from tab order when closed and restores focus on Escape", () => {
+  const app = harness();
+  try {
+    const menu = app.document.querySelector("#mobileMenu");
+    const sidebar = app.document.querySelector("#sidebar");
+    assert.equal(menu.getAttribute("aria-controls"), "sidebar");
+    assert.equal(menu.getAttribute("aria-expanded"), "false");
+    assert.ok(CSS.includes(".sidebar.open { transform: translateX(0); visibility: visible;"));
+    assert.ok(CSS.includes(".sidebar { transform: translateX(-100%); visibility: hidden;"));
+    menu.click();
+    assert.equal(menu.getAttribute("aria-expanded"), "true");
+    assert.equal(app.document.activeElement.id, "sidebarClose");
+    assert.ok(sidebar.classList.contains("open"));
+    app.document.dispatchEvent(new app.window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    assert.equal(menu.getAttribute("aria-expanded"), "false");
+    assert.equal(app.document.activeElement.id, "mobileMenu");
+    assert.equal(sidebar.classList.contains("open"), false);
+  } finally {
+    app.close();
+  }
+});
+
+test("Local clock pauses while the document is hidden and resumes when visible", () => {
+  const app = harness({ clockSpy: true });
+  try {
+    assert.equal(app.clock.started, 1);
+    assert.equal(app.clock.delay, 1000);
+    Object.defineProperty(app.document, "hidden", { configurable: true, value: true });
+    app.document.dispatchEvent(new app.window.Event("visibilitychange"));
+    assert.equal(app.clock.cleared, 1);
+    Object.defineProperty(app.document, "hidden", { configurable: true, value: false });
+    app.document.dispatchEvent(new app.window.Event("visibilitychange"));
+    assert.equal(app.clock.started, 2);
+  } finally {
+    app.close();
+  }
+});
+
+test("Phase 4 CSS uses dynamic viewport sizing and motion-safe interaction styles", () => {
+  assert.match(CSS, /min-height: 100vh; min-height: 100dvh;/);
+  assert.ok(CSS.includes("height: min(430px, 72vh); height: min(430px, 72dvh); max-height: 72dvh;"));
+  assert.ok(CSS.includes("max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px);"));
+  assert.match(CSS, /height: 78vh; height: 78dvh; max-height: 78dvh;/);
+  assert.ok(CSS.includes("@media (prefers-reduced-motion: reduce)"));
+  assert.match(CSS, /animation-duration: \.01ms !important/);
+  assert.match(CSS, /transition: color \.18s ease, background-color \.18s ease, border-color \.18s ease;/);
+});
+
+test("AI Workbench layout exposes twelve roadmap modules without claiming they are active", () => {
+  const app = harness();
+  try {
+    const modules = app.document.querySelectorAll("#workbench .workbench-card");
+    assert.equal(modules.length, 12);
+    assert.equal(app.document.querySelectorAll("#workbench .workbench-card-bottom b").length, 12);
+    assert.ok(Array.from(modules).every((card) => card.querySelector(".workbench-card-bottom b").textContent === "PLANNED"));
+    assert.equal(app.document.querySelectorAll("#tools [data-tool]").length, 6);
+    assert.ok(app.document.querySelector('[data-scroll-target="workbench"]'));
+  } finally {
+    app.close();
+  }
+});
+
+test("module detail template separates providers, tools, I/O, and execution history", () => {
+  const app = harness();
+  try {
+    const detail = app.document.querySelector("#module-detail");
+    assert.ok(detail);
+    assert.equal(detail.querySelectorAll(".provider-row").length, 3);
+    assert.ok(Array.from(detail.querySelectorAll(".provider-state")).every((node) => node.textContent === "NOT CONFIGURED"));
+    assert.equal(detail.querySelectorAll(".module-tool-card").length, 3);
+    assert.ok(Array.from(detail.querySelectorAll(".module-tool-card > b")).every((node) => node.textContent === "PLANNED"));
+    assert.equal(detail.querySelectorAll(".module-placeholder").length, 2);
+    assert.match(detail.querySelector("#historyTitle").textContent, /Execution History/);
+    assert.match(detail.textContent, /NO RUNS YET/);
+    assert.ok(app.document.querySelector('[data-scroll-target="module-detail"]'));
+  } finally {
+    app.close();
+  }
+});
+
+
+test("Tool Registry search filters by metadata and restores the complete catalog", () => {
+  const app = harness();
+  try {
+    const search = app.document.querySelector("#registrySearch");
+    assert.ok(search && !search.disabled);
+    setValue(app.window, "#registrySearch", "checksum");
+    assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool:not([hidden])").length, 1);
+    assert.equal(app.document.querySelector("#registryDetailTitle").textContent, "SHA-256 Checksum");
+    assert.equal(app.document.querySelector("#registryVisibleCount").textContent, "01");
+
+    setValue(app.window, "#registrySearch", "no-such-tool");
+    assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool:not([hidden])").length, 0);
+    assert.equal(app.document.querySelector("#registryEmpty").hidden, false);
+    assert.equal(app.document.querySelector("#registryDetail").hidden, true);
+
+    setValue(app.window, "#registrySearch", "");
+    assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool:not([hidden])").length, 30);
+    assert.equal(app.document.querySelector("#registryVisibleCount").textContent, "30");
+  } finally {
+    app.close();
+  }
+});
+
+test("Tool Registry category filters and keyboard selection update selected tool details", () => {
+  const app = harness();
+  try {
+    app.click('[data-registry-filter="developer"]');
+    assert.equal(app.document.querySelectorAll('#tool-registry .registry-tool:not([hidden])').length, 4);
+    assert.equal(app.document.querySelector('[data-registry-filter="developer"]').getAttribute("aria-pressed"), "true");
+    const target = app.document.querySelector('[data-registry-tool="base64"]');
+    target.dispatchEvent(new app.window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    assert.equal(app.document.querySelector("#registryDetailTitle").textContent, "Text Encoder");
+    assert.equal(app.document.querySelector("#registryToolId").textContent, "TB-004");
+    assert.match(app.document.querySelector("#registryInputSchema").textContent, /base64-encode/);
+    assert.equal(app.document.querySelector("#registryPrimaryProvider").textContent, "Web Platform TextEncoder");
+  } finally {
+    app.close();
+  }
+});
+
+test("Tool Registry keeps planned tools visibly unconfigured and never enables execution", () => {
+  const app = harness();
+  try {
+    const planned = app.document.querySelector('[data-registry-tool="agent"]');
+    planned.click();
+    assert.equal(app.document.querySelector("#registryDetailTitle").textContent, "Agent Orchestrator");
+    assert.equal(app.document.querySelector("#registryDetailStatus").textContent, "PLANNED");
+    assert.equal(app.document.querySelector("#registryDetailRuntime").textContent, "NOT CONFIGURED");
+    assert.equal(app.document.querySelector("#registryPrimaryProvider").textContent, "Not configured");
+    assert.match(app.document.querySelector("#registryDetailExecution").textContent, /PLANNING ONLY/);
+    assert.equal(app.document.querySelectorAll("#tool-registry [data-execute]").length, 0);
+    assert.equal(app.document.querySelectorAll("#tools [data-tool]").length, 6);
+  } finally {
+    app.close();
+  }
+});
+
+
+test("Extended Tool Registry exposes all requested tool groups as planned metadata", () => {
+  const app = harness();
+  try {
+    const expected = [
+      "git", "gh", "gitlab", "python", "java", "javascript", "typescript",
+      "serial-port", "ttl", "k-line", "ftdi", "ch340", "wifi", "bluetooth",
+      "ftp", "ssh", "adb", "vm"
+    ];
+    for (const id of expected) {
+      const card = app.document.querySelector(`[data-registry-tool="${id}"]`);
+      assert.ok(card, `missing registry card: ${id}`);
+      assert.match(card.textContent, /PLANNED/);
+      card.click();
+      assert.equal(app.document.querySelector("#registryDetailStatus").textContent, "PLANNED");
+      assert.equal(app.document.querySelector("#registryDetailRuntime").textContent, "NOT CONFIGURED");
+      assert.equal(app.document.querySelector("#registryPrimaryProvider").textContent.startsWith("Not configured"), true);
+      assert.match(app.document.querySelector("#registryDetailExecution").textContent, /NOT CONNECTED|NOT CONFIGURED|SIMULATION ONLY|SANDBOX REQUIRED|CONFIRM/);
+      assert.equal(app.document.querySelectorAll("#tool-registry [data-execute]").length, 0);
+      assert.doesNotMatch(app.document.querySelector("#registryInputSchema").textContent, /password|secret|token|apiKey/i);
+    }
+    assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool").length, 30);
+    assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool.planned").length, 24);
+    assert.equal(app.document.querySelector("#registryVisibleCount").textContent, "30");
+  } finally {
+    app.close();
+  }
+});
+
+test("Extended Tool Registry category filters isolate the five new groups", () => {
+  const app = harness();
+  try {
+    const counts = {
+      "version-control": 3,
+      programming: 4,
+      "serial-hardware": 5,
+      "network-transfer": 4,
+      "device-management": 2
+    };
+    for (const [category, count] of Object.entries(counts)) {
+      app.click(`[data-registry-filter="${category}"]`);
+      assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool:not([hidden])").length, count);
+      assert.ok(Array.from(app.document.querySelectorAll("#tool-registry .registry-tool:not([hidden])")).every(card => card.dataset.registryCategory === category));
+    }
+    setValue(app.window, "#registrySearch", "K-Line");
+    assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool:not([hidden])").length, 0);
+    app.click('[data-registry-filter="serial-hardware"]');
+    assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool:not([hidden])").length, 1);
+    assert.equal(app.document.querySelector("#registryDetailTitle").textContent, "K-Line Interface");
+  } finally {
+    app.close();
+  }
+});
 
 test("initial shell renders three workspaces, nine repositories, and six sandbox tools", () => {
   const app = harness();
@@ -422,7 +629,7 @@ test("service worker installs, activates, serves cache, and falls back offline",
         put: async () => {}
       }),
       match: async (request) => cached.get(typeof request === "string" ? request : request.url),
-      keys: async () => ["motorboy-studio-v1", "motorboy-studio-v2"],
+      keys: async () => ["motorboy-studio-v1", "motorboy-studio-v2", "motorboy-studio-v3"],
       delete: async (key) => { deleted.push(key); return true; }
     },
     fetch: async () => ({ status: 200, type: "basic", clone() { return this; } })
@@ -442,7 +649,7 @@ test("service worker installs, activates, serves cache, and falls back offline",
   let activatePromise;
   handlers.activate({ waitUntil(promise) { activatePromise = promise; } });
   await activatePromise;
-  assert.deepEqual(deleted, ["motorboy-studio-v1", "motorboy-studio-v2"]);
+  assert.deepEqual(deleted, ["motorboy-studio-v1", "motorboy-studio-v2", "motorboy-studio-v3"]);
 
   let responsePromise;
   handlers.fetch({
@@ -450,6 +657,13 @@ test("service worker installs, activates, serves cache, and falls back offline",
     respondWith(promise) { responsePromise = promise; }
   });
   assert.deepEqual(await responsePromise, { cached: "root" });
+
+  let apiWasIntercepted = false;
+  handlers.fetch({
+    request: { method: "GET", url: "https://motorboy.test/api/runtime-inventory", mode: "cors" },
+    respondWith() { apiWasIntercepted = true; }
+  });
+  assert.equal(apiWasIntercepted, false, "API responses must bypass the app-shell cache");
 });
 
 test("Vercel config retains CSP and service-worker cache controls", () => {
@@ -461,4 +675,138 @@ test("Vercel config retains CSP and service-worker cache controls", () => {
   assert.match(headers["Content-Security-Policy"], /frame-ancestors 'none'/);
   assert.equal(config.headers[1].source, "/sw.js");
   assert.match(config.headers[1].headers[0].value, /no-store/);
+});
+
+test("Provider Adapter Foundation exposes a local mock contract without credentials or network access", async () => {
+  const app = harness();
+  try {
+    const panel = app.document.querySelector(".provider-adapter");
+    assert.ok(panel);
+    assert.equal(panel.querySelector("#providerAdapterTitle").textContent, "Local Mock Provider");
+    assert.equal(panel.querySelector("#providerAdapterState").textContent, "MOCK READY");
+    assert.match(panel.querySelector("#providerCapabilities").textContent, /CHAT/);
+    assert.match(panel.querySelector("#providerCapabilities").textContent, /STREAMING SIMULATION/);
+    assert.equal(panel.querySelectorAll("input[type=password], input[name*=key i], input[name*=token i]").length, 0);
+
+    let networkCalls = 0;
+    app.window.fetch = () => { networkCalls += 1; return Promise.reject(new Error("Network must not be used")); };
+    panel.querySelector("[data-provider-health-check]").click();
+    await waitFor(() => panel.querySelector("#providerHealthResult").dataset.result === "success", "mock provider health result");
+
+    assert.equal(panel.querySelector("#providerAdapterState").textContent, "MOCK HEALTHY");
+    assert.match(panel.querySelector("#providerHealthResult").textContent, /ไม่มีการเชื่อมต่อเครือข่าย/);
+    assert.equal(networkCalls, 0);
+    assert.equal(app.window.localStorage.getItem("motorboy.studio.provider.credentials.v1"), null);
+  } finally {
+    app.close();
+  }
+});
+
+
+test("Deployment Runtime panel displays only read-only serverless runtime metadata", async () => {
+  const app = harness();
+  try {
+    app.window.fetch = async (url, options) => {
+      assert.equal(url, "/api/runtime-inventory");
+      assert.equal(options.method, "GET");
+      assert.equal(options.credentials, "same-origin");
+      return {
+        ok: true,
+        async json() {
+          return {
+            schemaVersion: 1,
+            provider: "Vercel",
+            runtime: { name: "Node.js Serverless Function", majorVersion: 22, platform: "linux", architecture: "x64" },
+            capabilities: { serverlessFunction: true }
+          };
+        }
+      };
+    };
+    app.document.querySelector("[data-runtime-inventory-check]").click();
+    await waitFor(() => app.document.querySelector("#deploymentRuntimeStatus").textContent === "RUNTIME AVAILABLE", "runtime inventory state");
+    assert.equal(app.document.querySelector("#runtimeProvider").textContent, "Vercel");
+    assert.equal(app.document.querySelector("#runtimeName").textContent, "Node.js Serverless Function 22");
+    assert.equal(app.document.querySelector("#runtimePlatform").textContent, "linux");
+    assert.equal(app.document.querySelector("#runtimeArchitecture").textContent, "x64");
+    assert.match(app.document.querySelector("#deploymentRuntimeSummary").textContent, /ไม่ใช่ Shell/);
+  } finally {
+    app.close();
+  }
+});
+
+test("Deployment Runtime panel handles unavailable endpoint without claiming host tools are installed", async () => {
+  const app = harness();
+  try {
+    app.window.fetch = async () => ({ ok: false, status: 404 });
+    app.document.querySelector("[data-runtime-inventory-check]").click();
+    await waitFor(() => app.document.querySelector("#deploymentRuntimeStatus").textContent === "UNAVAILABLE", "runtime inventory error");
+    assert.equal(app.document.querySelector("#runtimeProvider").textContent, "Unknown");
+    assert.match(app.document.querySelector("#deploymentRuntimeNote").textContent, /HTTP 404/);
+  } finally {
+    app.close();
+  }
+});
+
+
+test("Deployment runtime API returns bounded read-only serverless metadata", () => {
+  const runtimeInventory = require("../api/runtime-inventory");
+  const previousVercel = process.env.VERCEL;
+  process.env.VERCEL = "1";
+  const res = {
+    headers: {},
+    statusCode: null,
+    body: null,
+    setHeader(name, value) { this.headers[name.toLowerCase()] = value; },
+    status(code) { this.statusCode = code; return this; },
+    json(value) { this.body = value; return this; }
+  };
+
+  try {
+    runtimeInventory({ method: "GET" }, res);
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.headers["content-type"], "application/json; charset=utf-8");
+    assert.equal(res.headers["cache-control"], "no-store, max-age=0");
+    assert.equal(res.headers["x-content-type-options"], "nosniff");
+    assert.equal(res.body.schemaVersion, 1);
+    assert.equal(res.body.provider, "Vercel");
+    assert.equal(res.body.runtime.name, "Node.js Serverless Function");
+    assert.equal(res.body.runtime.majorVersion, Number(process.versions.node.split(".")[0]));
+    assert.equal(res.body.runtime.platform, process.platform);
+    assert.equal(res.body.runtime.architecture, process.arch);
+    assert.ok(Number.isFinite(Date.parse(res.body.checkedAt)));
+
+    const inventory = Object.fromEntries(res.body.inventory.map((item) => [item.id, item]));
+    for (const id of ["git-cli", "python", "java", "adb"]) {
+      assert.equal(inventory[id].status, "unknown");
+      assert.equal(inventory[id].reason, "host-binary-inventory-not-exposed");
+    }
+    assert.equal(inventory["serial-usb"].status, "unknown");
+    assert.equal(inventory["serial-usb"].reason, "cloud-hardware-access-not-exposed");
+    assert.equal(res.body.capabilities.arbitraryCommandExecution, "not-exposed");
+    assert.equal(res.body.capabilities.interactiveShell, "not-exposed");
+    assert.equal(res.body.capabilities.persistentHostAccess, "not-available");
+    assert.equal(res.body.capabilities.hostBinaryInventory, "not-probed");
+    assert.equal(res.body.capabilities.usbSerialAccess, "not-available");
+    assert.equal(JSON.stringify(res.body).toLowerCase().includes("secret"), false);
+    assert.equal(JSON.stringify(res.body).toLowerCase().includes("token"), false);
+  } finally {
+    if (previousVercel === undefined) delete process.env.VERCEL;
+    else process.env.VERCEL = previousVercel;
+  }
+});
+
+test("Deployment runtime API rejects non-GET requests", () => {
+  const runtimeInventory = require("../api/runtime-inventory");
+  const res = {
+    headers: {},
+    statusCode: null,
+    body: null,
+    setHeader(name, value) { this.headers[name.toLowerCase()] = value; },
+    status(code) { this.statusCode = code; return this; },
+    json(value) { this.body = value; return this; }
+  };
+  runtimeInventory({ method: "POST" }, res);
+  assert.equal(res.statusCode, 405);
+  assert.equal(res.headers.allow, "GET");
+  assert.deepEqual(res.body, { error: "method_not_allowed" });
 });

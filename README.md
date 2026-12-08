@@ -24,6 +24,16 @@
 - PWA app shell สำหรับใช้งานออฟไลน์
 - Security headers และ CSP เมื่อ deploy ผ่าน Vercel
 
+## Deployment Runtime Inventory
+
+- Read-only endpoint: `/api/runtime-inventory`
+- ตรวจเฉพาะ Node.js Serverless Function runtime ที่กำลังให้บริการ request
+- รายงาน provider แบบกว้าง, Node.js major version, platform และ architecture
+- ไม่อ่าน Environment Variables, secrets, filesystem, shell หรือรายการ binary บน Host
+- ไม่รันคำสั่ง, ไม่ติดตั้งแพ็กเกจ และไม่เปิดช่องทาง execute code
+- USB/Serial/TTL/K-Line/FTDI/CH340 ไม่สามารถเข้าถึงผ่าน Cloud Function นี้
+- ผลตรวจ Runtime ของ Function ไม่ใช่หลักฐานว่าเครื่องมือ CLI ถูกติดตั้งบน Host
+
 ## สิ่งที่ยังเป็น UI preview
 
 - **Terminal ไม่ใช่ shell ของเซิร์ฟเวอร์จริง** และไม่มีสิทธิ์รันคำสั่งบนเครื่อง

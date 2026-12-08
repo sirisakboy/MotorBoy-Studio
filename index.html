@@ -74,6 +74,15 @@
         <button class="nav-item" data-scroll-target="categories">
           <svg class="icon"><use href="#i-layers"></use></svg><span>Workspaces</span><span class="nav-count">3</span>
         </button>
+        <button class="nav-item" data-scroll-target="workbench">
+          <svg class="icon"><use href="#i-spark"></use></svg><span>AI Workbench</span><span class="nav-count">12</span>
+        </button>
+        <button class="nav-item" data-scroll-target="module-detail">
+          <svg class="icon"><use href="#i-layers"></use></svg><span>Module Detail</span><span class="nav-key">PREVIEW</span>
+        </button>
+        <button class="nav-item" data-scroll-target="tool-registry">
+          <svg class="icon"><use href="#i-command"></use></svg><span>Tool Registry</span><span class="nav-key">CATALOG</span>
+        </button>
         <button class="nav-item" data-open-terminal>
           <svg class="icon"><use href="#i-terminal"></use></svg><span>Shop Console</span><span class="nav-key">TTY1</span>
         </button>
@@ -110,7 +119,7 @@
     <main class="main-shell" id="main-content">
       <header class="topbar">
         <div class="topbar-left">
-          <button class="icon-button mobile-menu" id="mobileMenu" aria-label="เปิดเมนู">
+          <button class="icon-button mobile-menu" id="mobileMenu" aria-label="เปิดเมนู" aria-controls="sidebar" aria-expanded="false">
             <svg class="icon"><use href="#i-menu"></use></svg>
           </button>
           <div class="breadcrumb"><span>MOTORBOY STUDIO</span><i>/</i><strong>REPOSITORY DECK</strong></div>
@@ -240,7 +249,7 @@
 
         <section class="section knowledge-section" id="shop-ai">
           <div class="section-heading">
-            <div><p class="section-index">04 / SHOP AI DATABASE</p><h2>ฐานข้อมูล AI ของร้าน</h2></div>
+            <div><p class="section-index">03 / SHOP AI DATABASE</p><h2>ฐานข้อมูล AI ของร้าน</h2></div>
             <p>เพิ่มความรู้สินค้า บริการ นโยบาย และหน่วยความจำลง IndexedDB บนเครื่อง ค้นคืนได้แม้ไม่มีอินเทอร์เน็ต พร้อมส่งออกเป็น JSON</p>
           </div>
 
@@ -286,9 +295,282 @@
           </div>
         </section>
 
+        <section class="section workbench-section" id="workbench">
+          <div class="section-heading">
+            <div><p class="section-index">04 / AI WORKBENCH</p><h2>พื้นที่ทำงาน AI แบบแยกโมดูล</h2></div>
+            <p>รวมเครื่องมือเฉพาะทางไว้ในศูนย์เดียว แต่แยกขอบเขตการทำงานและสถานะการเชื่อมต่ออย่างชัดเจน</p>
+          </div>
+
+          <div class="workbench-overview">
+            <div class="workbench-overview-copy">
+              <span class="workbench-kicker"><svg class="icon"><use href="#i-spark"></use></svg> MODULAR TOOL ENVIRONMENT</span>
+              <strong>12 workspaces · 1 unified control plane</strong>
+              <p>การ์ดด้านล่างเป็นแผนผังโมดูล ยังไม่ใช่เครื่องมือที่เชื่อมต่อหรือพร้อมใช้งานจริง</p>
+            </div>
+            <span class="workbench-status"><i></i> LAYOUT FOUNDATION</span>
+          </div>
+
+          <div class="workbench-grid" aria-label="AI Workbench modules">
+            <article class="workbench-card security">
+              <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-shield"></use></svg></span><span class="workbench-number">01</span></span>
+              <h3>Cybersecurity Lab</h3><p>ตรวจสอบความปลอดภัย วิเคราะห์ระบบ และวินิจฉัยเครือข่ายในขอบเขตที่ได้รับอนุญาต</p>
+              <span class="workbench-tags"><span>Audit</span><span>Network</span><span>Defensive</span></span>
+              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+            </article>
+            <article class="workbench-card creative">
+              <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-spark"></use></svg></span><span class="workbench-number">02</span></span>
+              <h3>Creative Studio</h3><p>สร้างภาพ วิดีโอ สื่อโฆษณา และงานออกแบบผ่านผู้ให้บริการที่เลือกเชื่อมต่อ</p>
+              <span class="workbench-tags"><span>Image</span><span>Video</span><span>Ads</span></span>
+              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+            </article>
+            <article class="workbench-card developer">
+              <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-code"></use></svg></span><span class="workbench-number">03</span></span>
+              <h3>Developer Lab</h3><p>เขียนโค้ด ตรวจโครงการ สร้าง API, CDN และ MCP Server พร้อมเครื่องมือพัฒนา</p>
+              <span class="workbench-tags"><span>Code</span><span>API</span><span>MCP</span></span>
+              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+            </article>
+            <article class="workbench-card workshop">
+              <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-wrench"></use></svg></span><span class="workbench-number">04</span></span>
+              <h3>Motorcycle Workshop</h3><p>ช่วยวิเคราะห์อาการ ซ่อมบำรุง อ่าน DTC และตรวจไฟล์ ECU ในโหมดออฟไลน์</p>
+              <span class="workbench-tags"><span>Repair AI</span><span>DTC</span><span>ECU Files</span></span>
+              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+            </article>
+            <article class="workbench-card commerce">
+              <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-box"></use></svg></span><span class="workbench-number">05</span></span>
+              <h3>Commerce & Deals</h3><p>ค้นหาสินค้า เปรียบเทียบราคา และรวบรวมโปรโมชันจากแหล่งข้อมูลที่เชื่อมต่อ</p>
+              <span class="workbench-tags"><span>Search</span><span>Compare</span><span>Promotions</span></span>
+              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+            </article>
+            <article class="workbench-card crypto">
+              <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-hard-drive"></use></svg></span><span class="workbench-number">06</span></span>
+              <h3>Crypto Lab</h3><p>ติดตามข้อมูลเครือข่ายและจำลองผลตอบแทนหรือประสิทธิภาพการประมวลผล</p>
+              <span class="workbench-tags"><span>Monitor</span><span>Hashrate</span><span>Simulator</span></span>
+              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+            </article>
+            <article class="workbench-card news">
+              <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-search"></use></svg></span><span class="workbench-number">07</span></span>
+              <h3>News Intelligence</h3><p>รวบรวมข่าว จัดหมวดหมู่ ตรวจแหล่งที่มา และสรุปประเด็นที่เกี่ยวข้อง</p>
+              <span class="workbench-tags"><span>Feeds</span><span>Analysis</span><span>Sources</span></span>
+              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+            </article>
+            <article class="workbench-card finance">
+              <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-database"></use></svg></span><span class="workbench-number">08</span></span>
+              <h3>Finance & Trading</h3><p>แดชบอร์ดข้อมูลตลาด กราฟ การวิเคราะห์ และระบบทดลอง Paper Trading</p>
+              <span class="workbench-tags"><span>Market Data</span><span>Charts</span><span>Paper</span></span>
+              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+            </article>
+            <article class="workbench-card database">
+              <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-database"></use></svg></span><span class="workbench-number">09</span></span>
+              <h3>Database Studio</h3><p>ออกแบบ schema จัดการข้อมูล SQL, backup, search และ knowledge retrieval</p>
+              <span class="workbench-tags"><span>SQL</span><span>Schema</span><span>RAG</span></span>
+              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+            </article>
+            <article class="workbench-card live">
+              <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-command"></use></svg></span><span class="workbench-number">10</span></span>
+              <h3>Live Conversation</h3><p>สนทนาเสียงและข้อความแบบเรียลไทม์ พร้อมถอดเสียงและบริบทการสนทนา</p>
+              <span class="workbench-tags"><span>Voice</span><span>Realtime</span><span>Transcript</span></span>
+              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+            </article>
+            <article class="workbench-card evolution">
+              <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-spark"></use></svg></span><span class="workbench-number">11</span></span>
+              <h3>AI Agent Evolution</h3><p>ประเมินผล สร้างทักษะ เสนอการปรับปรุง และส่งการเปลี่ยนแปลงผ่าน PR</p>
+              <span class="workbench-tags"><span>Evaluate</span><span>Skills</span><span>PR Flow</span></span>
+              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+            </article>
+            <article class="workbench-card agents">
+              <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-grid"></use></svg></span><span class="workbench-number">12</span></span>
+              <h3>AI Agent Hub</h3><p>จัดการ Agent หลายตัว แบ่งงาน ประสาน workflow และติดตามผลการทำงาน</p>
+              <span class="workbench-tags"><span>Multi-agent</span><span>Tasks</span><span>Orchestration</span></span>
+              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+            </article>
+          </div>
+        </section>
+
+        <section class="section module-detail-section" id="module-detail">
+          <div class="section-heading">
+            <div><p class="section-index">05 / MODULE DETAIL TEMPLATE</p><h2>หน้ารายละเอียดโมดูล</h2></div>
+            <p>โครงหน้ากลางสำหรับเปิดเครื่องมือแต่ละหมวด พร้อมแยกสถานะ Provider, Tool Catalog, Input/Output และประวัติการทำงาน</p>
+          </div>
+
+          <div class="module-detail-shell">
+            <header class="module-detail-header">
+              <div class="module-detail-heading">
+                <span class="module-detail-icon"><svg class="icon"><use href="#i-code"></use></svg></span>
+                <div><div class="module-breadcrumb">AI WORKBENCH <span>/</span> MODULE 03</div><h3>Developer Lab</h3><p>พื้นที่พัฒนาโค้ดและออกแบบบริการ โดยแสดงเฉพาะเครื่องมือที่วางแผนไว้</p></div>
+              </div>
+              <div class="module-detail-state"><i></i><span>MODULE BLUEPRINT</span></div>
+            </header>
+
+            <div class="module-detail-meta">
+              <div><span>MODULE ID</span><strong>DEV-LAB-003</strong></div>
+              <div><span>RUNTIME</span><strong>NOT CONFIGURED</strong></div>
+              <div><span>TOOLS</span><strong>03 PLANNED</strong></div>
+              <div><span>LAST ACTIVITY</span><strong>NO RUNS YET</strong></div>
+            </div>
+
+            <div class="module-detail-columns">
+              <section class="module-panel provider-panel" aria-labelledby="providerTitle">
+                <div class="module-panel-heading"><div><span class="panel-eyebrow">CONNECTIONS</span><h4 id="providerTitle">Provider Status</h4></div><span class="panel-count">03</span></div>
+                <div class="provider-list">
+                  <div class="provider-row"><span class="provider-mark"><svg class="icon"><use href="#i-spark"></use></svg></span><span class="provider-copy"><strong>AI Model Provider</strong><small>สำหรับงานช่วยเขียนและวิเคราะห์โค้ด</small></span><b class="provider-state">NOT CONFIGURED</b></div>
+                  <div class="provider-row"><span class="provider-mark"><svg class="icon"><use href="#i-repo"></use></svg></span><span class="provider-copy"><strong>Source Control</strong><small>เชื่อม repository และ pull request</small></span><b class="provider-state">NOT CONFIGURED</b></div>
+                  <div class="provider-row"><span class="provider-mark"><svg class="icon"><use href="#i-box"></use></svg></span><span class="provider-copy"><strong>Build Runtime</strong><small>สภาพแวดล้อมทดสอบและ build</small></span><b class="provider-state">NOT CONFIGURED</b></div>
+                </div>
+                <div class="provider-adapter" aria-labelledby="providerAdapterTitle">
+                  <div class="provider-adapter-heading"><span class="panel-eyebrow">ADAPTER FOUNDATION</span><b id="providerAdapterState" class="adapter-state">MOCK READY</b></div>
+                  <h5 id="providerAdapterTitle">Local Mock Provider</h5>
+                  <p>ทดสอบสัญญา Adapter และ capability ภายในเบราว์เซอร์ โดยไม่เรียกเครือข่ายหรือบริการภายนอก</p>
+                  <label class="provider-select-label" for="providerAdapterSelect">เลือก Adapter</label>
+                  <select id="providerAdapterSelect" aria-label="เลือก Provider Adapter">
+                    <option value="mock-local">Mock Local Provider</option>
+                  </select>
+                  <div class="provider-capabilities" id="providerCapabilities" aria-label="Provider capabilities">
+                    <span>CHAT</span><span>STREAMING SIMULATION</span><span>TOOL CALL SIMULATION</span>
+                  </div>
+                  <div class="provider-adapter-actions">
+                    <button class="button button-small button-primary" type="button" data-provider-health-check>ทดสอบ Mock Adapter</button>
+                    <span id="providerHealthResult" role="status" aria-live="polite">ยังไม่ได้ทดสอบ · ไม่มีการเชื่อมต่อจริง</span>
+                  </div>
+                </div>
+                <p class="module-panel-note">Provider จริง, Source Control และ Build Runtime ยังคง NOT CONFIGURED · ไม่มีช่องรับ API Key และไม่มีการบันทึก credential</p>
+              </section>
+
+              <section class="module-panel catalog-panel" aria-labelledby="catalogTitle">
+                <div class="module-panel-heading"><div><span class="panel-eyebrow">AVAILABLE WORKFLOWS</span><h4 id="catalogTitle">Tool Catalog</h4></div><span class="panel-count">03</span></div>
+                <div class="module-tool-list">
+                  <article class="module-tool-card"><span class="module-tool-icon"><svg class="icon"><use href="#i-code"></use></svg></span><span><strong>Code Workspace</strong><small>เขียน ตรวจ และจัดโครงสร้างโค้ด</small></span><b>PLANNED</b></article>
+                  <article class="module-tool-card"><span class="module-tool-icon"><svg class="icon"><use href="#i-command"></use></svg></span><span><strong>API Designer</strong><small>ออกแบบ endpoint และสัญญา API</small></span><b>PLANNED</b></article>
+                  <article class="module-tool-card"><span class="module-tool-icon"><svg class="icon"><use href="#i-layers"></use></svg></span><span><strong>MCP Server Builder</strong><small>วางโครงสร้าง server และ tool schema</small></span><b>PLANNED</b></article>
+                </div>
+              </section>
+            </div>
+
+            <div class="module-detail-columns module-detail-lower">
+              <section class="module-panel io-panel" aria-labelledby="inputTitle">
+                <div class="module-panel-heading"><div><span class="panel-eyebrow">REQUEST COMPOSER</span><h4 id="inputTitle">Input / Configuration</h4></div><span class="panel-count">INPUT</span></div>
+                <div class="module-placeholder"><svg class="icon"><use href="#i-code"></use></svg><strong>ยังไม่มีฟอร์มสำหรับโมดูลนี้</strong><span>เมื่อเพิ่ม Tool Runtime จะกำหนด input schema แยกตามเครื่องมือ</span></div>
+              </section>
+              <section class="module-panel io-panel" aria-labelledby="outputTitle">
+                <div class="module-panel-heading"><div><span class="panel-eyebrow">RESULT VIEWER</span><h4 id="outputTitle">Output / Result</h4></div><span class="panel-count">OUTPUT</span></div>
+                <div class="module-placeholder"><svg class="icon"><use href="#i-database"></use></svg><strong>ยังไม่มีผลลัพธ์</strong><span>ผลการทำงานจะปรากฏที่นี่เมื่อเชื่อม runtime และเริ่มทดสอบ</span></div>
+              </section>
+            </div>
+
+            <section class="module-panel history-panel" aria-labelledby="historyTitle">
+              <div class="module-panel-heading"><div><span class="panel-eyebrow">OBSERVABILITY</span><h4 id="historyTitle">Execution History</h4></div><span class="panel-count">0 RECORDS</span></div>
+              <div class="history-empty"><svg class="icon"><use href="#i-clock"></use></svg><span><strong>ยังไม่มีประวัติการทำงาน</strong><small>รายการงาน สถานะ ระยะเวลา และผลลัพธ์จะแสดงในตารางนี้</small></span></div>
+            </section>
+          </div>
+        </section>
+
+
+        <section class="section tool-registry-section" id="tool-registry">
+          <div class="section-heading">
+            <div><p class="section-index">06 / TOOL REGISTRY</p><h2>ศูนย์ทะเบียนเครื่องมือ</h2></div>
+            <p>รวม metadata, provider mapping และ schema ของเครื่องมือไว้ในจุดเดียว โดยแยกเครื่องมือที่ใช้ได้จริงออกจากรายการที่ยังวางแผน</p>
+          </div>
+          <div class="registry-shell">
+            <div class="registry-toolbar">
+              <label class="registry-search"><svg class="icon"><use href="#i-search"></use></svg><input id="registrySearch" type="search" placeholder="ค้นหาชื่อเครื่องมือ, module หรือ provider..." aria-label="ค้นหาเครื่องมือใน Registry" autocomplete="off" aria-describedby="registrySearchHelp"><span id="registrySearchHelp" class="sr-only">ค้นหาตามชื่อ หมวดหมู่ และ provider</span><kbd>/</kbd></label>
+              <span class="registry-count"><b>06</b> AVAILABLE <i></i> <b>24</b> PLANNED <i></i><b id="registryVisibleCount">30</b> SHOWN</span>
+            </div>
+            <section class="deployment-runtime" aria-labelledby="deploymentRuntimeTitle">
+              <div class="deployment-runtime-heading">
+                <div><span class="panel-eyebrow">DEPLOYMENT ENVIRONMENT</span><h3 id="deploymentRuntimeTitle">Server Runtime Inventory</h3></div>
+                <span id="deploymentRuntimeStatus" class="registry-status planned" role="status" aria-live="polite">NOT CHECKED</span>
+              </div>
+              <p id="deploymentRuntimeSummary">ตรวจสอบเฉพาะ Runtime ที่แอปเรียกใช้งานได้บน Deployment โดยไม่เปิด Shell หรืออ่าน Environment Secrets</p>
+              <div class="deployment-runtime-facts" id="deploymentRuntimeFacts">
+                <span>Provider <b id="runtimeProvider">Unknown</b></span>
+                <span>Runtime <b id="runtimeName">Not checked</b></span>
+                <span>Platform <b id="runtimePlatform">Not checked</b></span>
+                <span>Architecture <b id="runtimeArchitecture">Not checked</b></span>
+              </div>
+              <div class="deployment-runtime-actions">
+                <span id="deploymentRuntimeNote">Host binaries, USB/Serial และอุปกรณ์จริงยังไม่ถูกตรวจสอบ</span>
+                <button class="button button-ghost" type="button" data-runtime-inventory-check>ตรวจสอบ Runtime</button>
+              </div>
+            </section>
+            <div class="registry-filters" role="group" aria-label="กรองตามหมวดหมู่เครื่องมือ">
+              <button type="button" class="registry-filter active" data-registry-filter="all" aria-pressed="true">ALL TOOLS <b>30</b></button><button type="button" class="registry-filter" data-registry-filter="workshop" aria-pressed="false">WORKSHOP <b>02</b></button><button type="button" class="registry-filter" data-registry-filter="developer" aria-pressed="false">DEVELOPER <b>04</b></button><button type="button" class="registry-filter" data-registry-filter="security" aria-pressed="false">SECURITY <b>01</b></button><button type="button" class="registry-filter" data-registry-filter="data" aria-pressed="false">DATA <b>02</b></button><button type="button" class="registry-filter" data-registry-filter="ai" aria-pressed="false">AI / AGENTS <b>03</b></button>              <button type="button" class="registry-filter" data-registry-filter="version-control" aria-pressed="false">VERSION CONTROL <b>03</b></button><button type="button" class="registry-filter" data-registry-filter="programming" aria-pressed="false">PROGRAMMING <b>04</b></button><button type="button" class="registry-filter" data-registry-filter="serial-hardware" aria-pressed="false">SERIAL / HARDWARE <b>05</b></button><button type="button" class="registry-filter" data-registry-filter="network-transfer" aria-pressed="false">NETWORK / TRANSFER <b>04</b></button><button type="button" class="registry-filter" data-registry-filter="device-management" aria-pressed="false">DEVICE MANAGEMENT <b>02</b></button>
+            </div>
+            <div class="registry-layout">
+              <section class="registry-list-panel" aria-labelledby="registryListTitle">
+                <div class="registry-panel-heading"><div><span class="panel-eyebrow">REGISTERED TOOLS</span><h3 id="registryListTitle">Tool Catalog</h3></div><span class="panel-count"><b id="registryEntryCount">30</b> ENTRIES</span></div>
+                <div class="registry-tool-list">
+                  <article class="registry-tool selected" role="button" tabindex="0" aria-pressed="true" data-registry-tool="dtc" data-registry-category="workshop" data-registry-search="DTC Lookup Workshop Local dictionary Browser sandbox"><span class="registry-tool-mark"><svg class="icon"><use href="#i-wrench"></use></svg></span><span class="registry-tool-copy"><strong>DTC Lookup</strong><small>Workshop · Local dictionary</small></span><b class="registry-status available">AVAILABLE</b></article>
+                  <article class="registry-tool" role="button" tabindex="0" aria-pressed="false" data-registry-tool="vin" data-registry-category="workshop" data-registry-search="VIN Inspector Workshop VIN validation Browser local"><span class="registry-tool-mark"><svg class="icon"><use href="#i-search"></use></svg></span><span class="registry-tool-copy"><strong>VIN Inspector</strong><small>Workshop · VIN validation</small></span><b class="registry-status available">AVAILABLE</b></article>
+                  <article class="registry-tool" role="button" tabindex="0" aria-pressed="false" data-registry-tool="json" data-registry-category="developer" data-registry-search="JSON Workbench Developer JSON utility Browser local"><span class="registry-tool-mark"><svg class="icon"><use href="#i-code"></use></svg></span><span class="registry-tool-copy"><strong>JSON Workbench</strong><small>Developer · JSON utility</small></span><b class="registry-status available">AVAILABLE</b></article>
+                  <article class="registry-tool" role="button" tabindex="0" aria-pressed="false" data-registry-tool="base64" data-registry-category="developer" data-registry-search="Text Encoder Developer UTF-8 Base64 Browser local"><span class="registry-tool-mark"><svg class="icon"><use href="#i-command"></use></svg></span><span class="registry-tool-copy"><strong>Text Encoder</strong><small>Developer · UTF-8 / Base64</small></span><b class="registry-status available">AVAILABLE</b></article>
+                  <article class="registry-tool" role="button" tabindex="0" aria-pressed="false" data-registry-tool="hash" data-registry-category="security" data-registry-search="SHA-256 Checksum Security Integrity Browser local"><span class="registry-tool-mark"><svg class="icon"><use href="#i-shield"></use></svg></span><span class="registry-tool-copy"><strong>SHA-256 Checksum</strong><small>Security · Integrity check</small></span><b class="registry-status available">AVAILABLE</b></article>
+                  <article class="registry-tool" role="button" tabindex="0" aria-pressed="false" data-registry-tool="catalog" data-registry-category="data" data-registry-search="Catalog Health Data Local catalog Browser local"><span class="registry-tool-mark"><svg class="icon"><use href="#i-database"></use></svg></span><span class="registry-tool-copy"><strong>Catalog Health</strong><small>Data · Local catalog status</small></span><b class="registry-status available">AVAILABLE</b></article>
+                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="ai-code" data-registry-category="developer" data-registry-search="AI Code Assistant Developer Model adapter Not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-spark"></use></svg></span><span class="registry-tool-copy"><strong>AI Code Assistant</strong><small>Developer · Model adapter</small></span><b class="registry-status planned">PLANNED</b></article>
+                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="api-designer" data-registry-category="developer" data-registry-search="API Designer Developer API contracts Not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-command"></use></svg></span><span class="registry-tool-copy"><strong>API Designer</strong><small>Developer · API contracts</small></span><b class="registry-status planned">PLANNED</b></article>
+                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="security-audit" data-registry-category="security" data-registry-search="Security Audit Planner Security Defensive checks Not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-shield"></use></svg></span><span class="registry-tool-copy"><strong>Security Audit Planner</strong><small>Security · Defensive checks</small></span><b class="registry-status planned">PLANNED</b></article>
+                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="schema" data-registry-category="data" data-registry-search="Schema Explorer Data Database metadata Not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-database"></use></svg></span><span class="registry-tool-copy"><strong>Schema Explorer</strong><small>Data · Database metadata</small></span><b class="registry-status planned">PLANNED</b></article>
+                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="agent" data-registry-category="ai" data-registry-search="Agent Orchestrator AI Agents Workflow planning Not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-layers"></use></svg></span><span class="registry-tool-copy"><strong>Agent Orchestrator</strong><small>AI / Agents · Workflow planning</small></span><b class="registry-status planned">PLANNED</b></article>
+                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="git" data-registry-category="version-control" data-registry-search="Git Version Control DEVELOPER LAB Git CLI runtime LOCAL COMMAND · CONFIRM REMOTE WRITES planned not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-branch"></use></svg></span><span class="registry-tool-copy"><strong>Git</strong><small>Version Control · Git CLI runtime</small></span><b class="registry-status planned">PLANNED</b></article>
+                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="gh" data-registry-category="version-control" data-registry-search="GitHub CLI (gh) Version Control DEVELOPER LAB GitHub CLI runtime LOCAL COMMAND · CONFIRM REMOTE WRITES planned not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-branch"></use></svg></span><span class="registry-tool-copy"><strong>GitHub CLI (gh)</strong><small>Version Control · GitHub CLI runtime</small></span><b class="registry-status planned">PLANNED</b></article>
+                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="gitlab" data-registry-category="version-control" data-registry-search="GitLab Version Control DEVELOPER LAB GitLab API / CLI adapter REMOTE API · CONFIRM EACH WRITE planned not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-branch"></use></svg></span><span class="registry-tool-copy"><strong>GitLab</strong><small>Version Control · GitLab API / CLI adapter</small></span><b class="registry-status planned">PLANNED</b></article>
+                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="python" data-registry-category="programming" data-registry-search="Python Programming Languages DEVELOPER LAB Python interpreter LOCAL RUNTIME · SANDBOX REQUIRED planned not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-code"></use></svg></span><span class="registry-tool-copy"><strong>Python</strong><small>Programming Languages · Python interpreter</small></span><b class="registry-status planned">PLANNED</b></article>
+                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="java" data-registry-category="programming" data-registry-search="Java Programming Languages DEVELOPER LAB JDK runtime LOCAL RUNTIME · SANDBOX REQUIRED planned not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-code"></use></svg></span><span class="registry-tool-copy"><strong>Java</strong><small>Programming Languages · JDK runtime</small></span><b class="registry-status planned">PLANNED</b></article>
+                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="javascript" data-registry-category="programming" data-registry-search="JavaScript Programming Languages DEVELOPER LAB JavaScript runtime LOCAL RUNTIME · SANDBOX REQUIRED planned not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-code"></use></svg></span><span class="registry-tool-copy"><strong>JavaScript</strong><small>Programming Languages · JavaScript runtime</small></span><b class="registry-status planned">PLANNED</b></article>
+                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="typescript" data-registry-category="programming" data-registry-search="TypeScript Programming Languages DEVELOPER LAB TypeScript compiler + JS runtime LOCAL RUNTIME · SANDBOX REQUIRED planned not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-code"></use></svg></span><span class="registry-tool-copy"><strong>TypeScript</strong><small>Programming Languages · TypeScript compiler + JS runtime</small></span><b class="registry-status planned">PLANNED</b></article>
+                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="serial-port" data-registry-category="serial-hardware" data-registry-search="Serial Port Serial & Hardware MOTORCYCLE WORKSHOP OS serial driver + device permission HARDWARE · SIMULATION ONLY planned not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-hard-drive"></use></svg></span><span class="registry-tool-copy"><strong>Serial Port</strong><small>Serial & Hardware · OS serial driver + device permission</small></span><b class="registry-status planned">PLANNED</b></article>
+                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="ttl" data-registry-category="serial-hardware" data-registry-search="TTL Interface Serial & Hardware MOTORCYCLE WORKSHOP USB-TTL driver HARDWARE · SIMULATION ONLY planned not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-hard-drive"></use></svg></span><span class="registry-tool-copy"><strong>TTL Interface</strong><small>Serial & Hardware · USB-TTL driver</small></span><b class="registry-status planned">PLANNED</b></article>
+                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="k-line" data-registry-category="serial-hardware" data-registry-search="K-Line Interface Serial & Hardware MOTORCYCLE WORKSHOP K-Line interface driver HARDWARE · SIMULATION ONLY planned not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-hard-drive"></use></svg></span><span class="registry-tool-copy"><strong>K-Line Interface</strong><small>Serial & Hardware · K-Line interface driver</small></span><b class="registry-status planned">PLANNED</b></article>
+                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="ftdi" data-registry-category="serial-hardware" data-registry-search="FTDI Adapter Serial & Hardware MOTORCYCLE WORKSHOP FTDI USB driver HARDWARE · SIMULATION ONLY planned not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-hard-drive"></use></svg></span><span class="registry-tool-copy"><strong>FTDI Adapter</strong><small>Serial & Hardware · FTDI USB driver</small></span><b class="registry-status planned">PLANNED</b></article>
+                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="ch340" data-registry-category="serial-hardware" data-registry-search="CH340 Adapter Serial & Hardware MOTORCYCLE WORKSHOP CH340 USB serial driver HARDWARE · SIMULATION ONLY planned not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-hard-drive"></use></svg></span><span class="registry-tool-copy"><strong>CH340 Adapter</strong><small>Serial & Hardware · CH340 USB serial driver</small></span><b class="registry-status planned">PLANNED</b></article>
+                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="wifi" data-registry-category="network-transfer" data-registry-search="Wi-Fi Network & Transfer DEVELOPER LAB OS network adapter NETWORK · NOT CONNECTED planned not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-wifi-off"></use></svg></span><span class="registry-tool-copy"><strong>Wi-Fi</strong><small>Network & Transfer · OS network adapter</small></span><b class="registry-status planned">PLANNED</b></article>
+                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="bluetooth" data-registry-category="network-transfer" data-registry-search="Bluetooth Network & Transfer DEVELOPER LAB OS Bluetooth stack NETWORK · NOT CONNECTED planned not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-wifi-off"></use></svg></span><span class="registry-tool-copy"><strong>Bluetooth</strong><small>Network & Transfer · OS Bluetooth stack</small></span><b class="registry-status planned">PLANNED</b></article>
+                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="ftp" data-registry-category="network-transfer" data-registry-search="FTP / SFTP Network & Transfer DEVELOPER LAB Transfer client runtime NETWORK · NOT CONNECTED planned not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-wifi-off"></use></svg></span><span class="registry-tool-copy"><strong>FTP / SFTP</strong><small>Network & Transfer · Transfer client runtime</small></span><b class="registry-status planned">PLANNED</b></article>
+                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="ssh" data-registry-category="network-transfer" data-registry-search="SSH Network & Transfer DEVELOPER LAB OpenSSH client runtime REMOTE · NOT CONNECTED planned not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-wifi-off"></use></svg></span><span class="registry-tool-copy"><strong>SSH</strong><small>Network & Transfer · OpenSSH client runtime</small></span><b class="registry-status planned">PLANNED</b></article>
+                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="adb" data-registry-category="device-management" data-registry-search="Android Debug Bridge (ADB) Device Management DEVELOPER LAB Android Platform Tools DEVICE · NOT CONNECTED planned not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-box"></use></svg></span><span class="registry-tool-copy"><strong>Android Debug Bridge (ADB)</strong><small>Device Management · Android Platform Tools</small></span><b class="registry-status planned">PLANNED</b></article>
+                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="vm" data-registry-category="device-management" data-registry-search="Virtual Machine (VM) Device Management DEVELOPER LAB Hypervisor runtime LOCAL VIRTUALIZATION · NOT CONNECTED planned not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-box"></use></svg></span><span class="registry-tool-copy"><strong>Virtual Machine (VM)</strong><small>Device Management · Hypervisor runtime</small></span><b class="registry-status planned">PLANNED</b></article>
+                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="knowledge" data-registry-category="ai" data-registry-search="Knowledge Retriever AI Agents Search adapter Not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-spark"></use></svg></span><span class="registry-tool-copy"><strong>Knowledge Retriever</strong><small>AI / Agents · Search adapter</small></span><b class="registry-status planned">PLANNED</b></article>
+                </div>
+                <p id="registryEmpty" class="registry-empty" role="status" hidden>ไม่พบเครื่องมือที่ตรงกับคำค้นหานี้</p>
+              </section>
+              <div class="registry-detail" id="registryDetail" aria-live="polite">
+                <section class="module-panel registry-summary" aria-labelledby="registryDetailTitle">
+                  <div class="module-panel-heading"><div><span class="panel-eyebrow">SELECTED TOOL / <span id="registryToolId">TB-001</span></span><h4 id="registryDetailTitle">DTC Lookup</h4></div><span id="registryDetailStatus" class="registry-status available">AVAILABLE</span></div>
+                  <p id="registryDetailDescription">ค้นรหัสขัดข้องจาก local dictionary ภายใน browser sandbox โดยไม่เรียกบริการภายนอก</p>
+                  <div class="registry-meta-grid"><div><span>MODULE</span><strong id="registryDetailModule">WORKSHOP OPS</strong></div><div><span>RUNTIME</span><strong id="registryDetailRuntime">BROWSER</strong></div><div><span>EXECUTION</span><strong id="registryDetailExecution">LOCAL ONLY</strong></div><div><span>PERMISSIONS</span><strong id="registryDetailPermissions">NONE</strong></div></div>
+                </section>
+                <section class="module-panel" aria-labelledby="providerMapTitle">
+                  <div class="module-panel-heading"><div><span class="panel-eyebrow">INTEGRATION</span><h4 id="providerMapTitle">Provider Mapping</h4></div><span class="panel-count">STATIC</span></div>
+                  <div class="mapping-row"><span>Primary provider</span><strong id="registryPrimaryProvider">Built-in local dictionary</strong><b class="mapping-state local">LOCAL</b></div>
+                  <div class="mapping-row"><span>Fallback provider</span><strong id="registryFallbackProvider">Not assigned</strong><b class="mapping-state pending">UNASSIGNED</b></div>
+                  <p class="module-panel-note">Provider mapping เป็นข้อมูลกำกับเท่านั้น ยังไม่มีการเชื่อม API หรือส่งข้อมูลออก</p>
+                </section>
+                <div class="registry-schema-grid">
+                  <section class="module-panel schema-panel" aria-labelledby="inputSchemaTitle">
+                    <div class="module-panel-heading"><div><span class="panel-eyebrow">REQUEST CONTRACT</span><h4 id="inputSchemaTitle">Input Schema</h4></div><span class="panel-count">JSON</span></div>
+                    <pre class="schema-code"><code id="registryInputSchema">{
+  "code": {
+    "type": "string",
+    "required": true
+  }
+}</code></pre>
+                  </section>
+                  <section class="module-panel schema-panel" aria-labelledby="outputSchemaTitle">
+                    <div class="module-panel-heading"><div><span class="panel-eyebrow">RESPONSE CONTRACT</span><h4 id="outputSchemaTitle">Output Schema</h4></div><span class="panel-count">JSON</span></div>
+                    <pre class="schema-code"><code id="registryOutputSchema">{
+  "description": "string",
+  "system": "string",
+  "severity": "string"
+}</code></pre>
+                  </section>
+                </div>
+                <div class="registry-footnote"><svg class="icon"><use href="#i-lock"></use></svg><span>Registry นี้เป็น metadata preview · การค้นหาและเลือก Tool ทำงานใน browser เท่านั้น ยังไม่เปิดการ Execute หรือเชื่อม Provider ภายนอก</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section class="section tools-section" id="tools">
           <div class="section-heading">
-            <div><p class="section-index">05 / SANDBOX TOOLKIT</p><h2>เครื่องมือที่รันได้จริงในเบราว์เซอร์</h2></div>
+            <div><p class="section-index">07 / LOCAL TOOLKIT</p><h2>เครื่องมือที่พร้อมใช้งานในเบราว์เซอร์</h2></div>
             <p>ทุกเครื่องมือประมวลผลใน browser sandbox และใช้งานออฟไลน์ได้ ไม่มีการรัน shell หรือแตะไฟล์ระบบของโฮสต์</p>
           </div>
 
@@ -344,7 +626,7 @@
 
         <section class="section console-section" id="console">
           <div class="console-copy">
-            <p class="section-index">06 / SHOP SERVER CONSOLE</p>
+            <p class="section-index">08 / SHOP SERVER CONSOLE</p>
             <h2>ศูนย์สั่งการ<br><span>เซิร์ฟเวอร์ร้าน</span></h2>
             <p>เปิด console เพื่อตรวจสถานะร้าน, workspace, Shop AI Database และ core profile ผ่านคำสั่งที่ปลอดภัย</p>
             <div class="console-actions"><button class="button button-primary" data-open-terminal><svg class="icon"><use href="#i-terminal"></use></svg> เปิด Terminal</button><span>TTY1 · SAFE COMMAND MODE</span></div>

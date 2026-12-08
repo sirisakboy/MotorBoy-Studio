@@ -1,4 +1,4 @@
-const CACHE_NAME = "motorboy-studio-v3";
+const CACHE_NAME = "motorboy-studio-v4";
 const APP_SHELL = [
   "./",
   "./assets/styles.css",
@@ -28,7 +28,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
 
   event.respondWith(
     caches.match(request).then((cached) => {
