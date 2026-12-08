@@ -73,6 +73,7 @@ test("storage capacity is taken from the deployed platform report", () => {
     provider: "platform-a",
     volumeId: "disk-a",
     storageClass: "persistent",
+    capacityMode: "fixed",
     capacityBytes: 8 * 1024 ** 3,
     usedBytes: 3 * 1024 ** 3,
     measuredAt: new Date().toISOString()
@@ -88,6 +89,7 @@ test("missing or invalid storage capacity fails closed", () => {
     provider: "platform-a",
     volumeId: "disk-a",
     storageClass: "persistent",
+    capacityMode: "fixed",
     usedBytes: 3,
     measuredAt: new Date().toISOString()
   });
@@ -118,6 +120,7 @@ test("persistent jobs require persistent storage", async () => {
       provider: "platform-a",
       volumeId: "ephemeral-1",
       storageClass: "ephemeral",
+      capacityMode: "fixed",
       capacityBytes: 1000,
       usedBytes: 10,
       measuredAt: new Date().toISOString()
@@ -198,4 +201,27 @@ test("browser-local tools are not accepted as server-side jobs", async () => {
   assert.equal(result.accepted, false);
   assert.equal(result.reason, "browser_local_execution_is_client_side");
   assert.equal(instance.calls.submitted, 0);
+});
+
+test("unbounded object storage is represented without inventing a capacity", async () => {
+  const instance = adapter({
+    getStorageStatus: async () => ({
+      status: "ready",
+      provider: "cloudflare-r2",
+      volumeId: "bucket-main",
+      storageClass: "persistent",
+      capacityMode: "unbounded",
+      capacityBytes: null,
+      usedBytes: 2 * 1024 ** 3,
+      measuredAt: new Date().toISOString()
+    })
+  });
+  const result = await dispatcher(instance).dispatch(job({
+    tool: { id: "workspace-files", requiresLinux: true, requiresPersistentStorage: true }
+  }));
+  assert.equal(result.accepted, true);
+  assert.equal(result.storage.capacityMode, "unbounded");
+  assert.equal(result.storage.capacityBytes, null);
+  assert.equal(result.storage.availableBytes, null);
+  assert.equal(result.storage.usedBytes, 2 * 1024 ** 3);
 });
