@@ -38,10 +38,11 @@ function validateSnapshot(snapshot) {
   return { valid: true };
 }
 
-function isSnapshotStale(snapshot, now = Date.now(), maxAgeDays = 35) {
-  if (!snapshot || !snapshot.verifiedAt) return true;
+function isSnapshotStale(snapshot, now = Date.now(), maxAgeDays = 1) {
+  if (!snapshot || !snapshot.verifiedAt ||
+      !Number.isFinite(now) || !Number.isFinite(maxAgeDays) || maxAgeDays <= 0) return true;
   const verifiedAt = Date.parse(snapshot.verifiedAt);
-  if (!Number.isFinite(verifiedAt)) return true;
+  if (!Number.isFinite(verifiedAt) || verifiedAt > now) return true;
   return now - verifiedAt > maxAgeDays * 86400000;
 }
 
@@ -57,7 +58,7 @@ function calculateCaps(snapshot, limitPercent = 90) {
   return { valid: true, limitPercent, reservePercent: 100 - limitPercent, caps };
 }
 
-function evaluateQuota({ snapshot, usage, requested, now = Date.now(), maxAgeDays = 35, limitPercent = 90 }) {
+function evaluateQuota({ snapshot, usage, requested, now = Date.now(), maxAgeDays = 1, limitPercent = 90 }) {
   const validation = validateSnapshot(snapshot);
   if (!validation.valid) return { allowed: false, reason: validation.reason };
   if (isSnapshotStale(snapshot, now, maxAgeDays)) {
