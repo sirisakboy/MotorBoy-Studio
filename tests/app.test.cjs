@@ -77,10 +77,10 @@ async function waitFor(check, message = "condition") {
 
 test("Phase 4 CSS uses dynamic viewport sizing and motion-safe interaction styles", () => {
   assert.match(CSS, /min-height: 100vh; min-height: 100dvh;/);
-  assert.match(CSS, /height: min\\(430px, 72vh\\); height: min\\(430px, 72dvh\\); max-height: 72dvh;/);
-  assert.match(CSS, /max-height: calc\\(100vh - 40px\\); max-height: calc\\(100dvh - 40px\\);/);
+  assert.ok(CSS.includes("height: min(430px, 72vh); height: min(430px, 72dvh); max-height: 72dvh;"));
+  assert.ok(CSS.includes("max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px);"));
   assert.match(CSS, /height: 78vh; height: 78dvh; max-height: 78dvh;/);
-  assert.match(CSS, /@media \\(prefers-reduced-motion: reduce\\)/);
+  assert.ok(CSS.includes("@media (prefers-reduced-motion: reduce)"));
   assert.match(CSS, /animation-duration: \.01ms !important/);
   assert.match(CSS, /transition: color \.18s ease, background-color \.18s ease, border-color \.18s ease;/);
 });
