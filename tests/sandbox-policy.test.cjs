@@ -21,6 +21,9 @@ const snapshot = {
   }
 };
 
+const zeroUsage = () => Object.fromEntries(quota.RESOURCE_KEYS.map(key => [key, 0]));
+const zeroRequest = () => Object.fromEntries(quota.RESOURCE_KEYS.map(key => [key, 0]));
+
 test("quota caps at 90 percent and preserves a 10 percent reserve for every quota dimension", () => {
   const result = quota.calculateCaps(snapshot, 90);
   assert.equal(result.valid, true);
@@ -45,8 +48,8 @@ test("quota guard fails closed when provider quota is unverified", () => {
 test("quota guard blocks stale snapshots", () => {
   const result = quota.evaluateQuota({
     snapshot,
-    usage: {},
-    requested: {},
+    usage: zeroUsage(),
+    requested: zeroRequest(),
     now: Date.parse("2027-02-01T00:00:00.000Z"),
     maxAgeDays: 35
   });
@@ -55,32 +58,61 @@ test("quota guard blocks stale snapshots", () => {
 });
 
 test("quota guard blocks requests that cross the 90 percent cap", () => {
-  const result = quota.evaluateQuota({
-    snapshot,
-    usage: { activeCpuSeconds: 16000 },
-    requested: { activeCpuSeconds: 201 }
-  });
+  const usage = zeroUsage();
+  const requested = zeroRequest();
+  usage.activeCpuSeconds = 16000;
+  requested.activeCpuSeconds = 201;
+  const result = quota.evaluateQuota({ snapshot, usage, requested });
   assert.equal(result.allowed, false);
-  assert.equal(result.reason, "quota_limit_would_be_exceeded");
+  assert.equal(result.reason, "quota_limit_reached_or_would_be_exceeded");
+  assert.equal(result.resource, "activeCpuSeconds");
+});
+
+test("quota guard blocks exactly at the 90 percent cap", () => {
+  const usage = zeroUsage();
+  usage.activeCpuSeconds = 16200;
+  const result = quota.evaluateQuota({ snapshot, usage, requested: zeroRequest() });
+  assert.equal(result.allowed, false);
   assert.equal(result.resource, "activeCpuSeconds");
 });
 
 test("quota guard independently blocks lifetime drive storage usage", () => {
-  const result = quota.evaluateQuota({
-    snapshot,
-    usage: { driveStorageGb: 13.4 },
-    requested: { driveStorageGb: 0.2 }
-  });
+  const usage = zeroUsage();
+  const requested = zeroRequest();
+  usage.driveStorageGb = 13.4;
+  requested.driveStorageGb = 0.1;
+  const result = quota.evaluateQuota({ snapshot, usage, requested });
   assert.equal(result.allowed, false);
   assert.equal(result.resource, "driveStorageGb");
 });
 
-test("quota guard allows work that remains within every cap", () => {
-  const result = quota.evaluateQuota({
-    snapshot,
-    usage: { activeCpuSeconds: 100 },
-    requested: { activeCpuSeconds: 200 }
+test("quota guard fails closed when any usage dimension is missing", () => {
+  const usage = zeroUsage();
+  delete usage.driveReadsGb;
+  const result = quota.evaluateQuota({ snapshot, usage, requested: zeroRequest() });
+  assert.deepEqual(result, {
+    allowed: false,
+    reason: "quota_usage_missing_or_invalid",
+    resource: "driveReadsGb"
   });
+});
+
+test("quota guard rejects malformed usage and request estimates", () => {
+  const usage = zeroUsage();
+  usage.memoryGbHours = Number.NaN;
+  assert.equal(quota.evaluateQuota({ snapshot, usage, requested: zeroRequest() }).allowed, false);
+  const validUsage = zeroUsage();
+  const requested = zeroRequest();
+  requested.creations = -1;
+  assert.equal(quota.evaluateQuota({ snapshot, usage: validUsage, requested }).allowed, false);
+});
+
+test("quota guard allows work that remains strictly below every cap", () => {
+  const usage = zeroUsage();
+  const requested = zeroRequest();
+  usage.activeCpuSeconds = 100;
+  requested.activeCpuSeconds = 200;
+  const result = quota.evaluateQuota({ snapshot, usage, requested });
   assert.equal(result.allowed, true);
 });
 
