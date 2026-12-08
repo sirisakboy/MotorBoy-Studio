@@ -20,6 +20,17 @@ const snapshot = {
   }
 };
 
+const zeroUsage = () => ({
+  activeCpuSeconds: 0,
+  memoryGbHours: 0,
+  creations: 0,
+  dataTransferGb: 0,
+  snapshotStorageGb: 0,
+  driveStorageGb: 0,
+  driveReadsGb: 0,
+  driveWritesGb: 0
+});
+
 function dependencies(overrides = {}) {
   const calls = {
     created: 0, ran: 0, stopped: 0, recorded: 0, released: 0,
@@ -28,7 +39,7 @@ function dependencies(overrides = {}) {
   const deps = {
     isEnabled: () => true,
     readQuotaSnapshot: async () => snapshot,
-    readUsage: async () => ({}),
+    readUsage: async () => zeroUsage(),
     recordUsage: async (entry) => { calls.recorded += 1; calls.usageRecord = entry; },
     acquireLease: async () => { calls.acquired += 1; return { leaseId: "test-lease" }; },
     releaseLease: async () => { calls.released += 1; },
@@ -74,6 +85,14 @@ test("adapter releases lease when quota snapshot is unverified", async () => {
   assert.equal(calls.created, 0);
   assert.equal(calls.released, 1);
   assert.equal(calls.recorded, 0);
+});
+
+test("adapter releases lease and does not create a VM when any usage dimension is missing", async () => {
+  const { deps, calls } = dependencies({ readUsage: async () => ({ activeCpuSeconds: 0 }) });
+  const result = await createVercelSandboxAdapter(deps).run("node-version");
+  assert.equal(result.reason, "quota_usage_missing_or_invalid");
+  assert.equal(calls.created, 0);
+  assert.equal(calls.released, 1);
 });
 
 test("adapter does not create a VM when the distributed lease is unavailable", async () => {
