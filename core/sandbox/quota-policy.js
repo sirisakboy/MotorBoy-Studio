@@ -5,7 +5,10 @@ const RESOURCE_KEYS = Object.freeze([
   "memoryGbHours",
   "creations",
   "dataTransferGb",
-  "snapshotStorageGb"
+  "snapshotStorageGb",
+  "driveStorageGb",
+  "driveReadsGb",
+  "driveWritesGb"
 ]);
 
 function finiteNonNegative(value) {
