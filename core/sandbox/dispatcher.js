@@ -4,6 +4,7 @@ const { selectSandbox, SANDBOX_IDS } = require("./router");
 
 const HEALTH_MAX_AGE_MS = 60_000;
 const STORAGE_MAX_AGE_MS = 5 * 60_000;
+const FUTURE_CLOCK_SKEW_MS = 5_000;
 
 function finiteNonNegative(value) {
   return typeof value === "number" && Number.isFinite(value) && value >= 0;
@@ -15,7 +16,7 @@ function validateHealth(report, now = Date.now()) {
     return { valid: false, reason: "executor_health_unavailable" };
   }
   const checkedAt = Date.parse(report.checkedAt);
-  if (!Number.isFinite(checkedAt) || checkedAt > now || now - checkedAt > HEALTH_MAX_AGE_MS) {
+  if (!Number.isFinite(checkedAt) || checkedAt > now + FUTURE_CLOCK_SKEW_MS || now - checkedAt > HEALTH_MAX_AGE_MS) {
     return { valid: false, reason: "executor_health_stale" };
   }
   return { valid: true };
@@ -38,7 +39,7 @@ function normalizeStorageReport(report, now = Date.now()) {
   }
 
   const measuredAt = Date.parse(report.measuredAt);
-  if (!Number.isFinite(measuredAt) || measuredAt > now ||
+  if (!Number.isFinite(measuredAt) || measuredAt > now + FUTURE_CLOCK_SKEW_MS ||
       now - measuredAt > STORAGE_MAX_AGE_MS) {
     return { valid: false, reason: "storage_capacity_stale" };
   }
@@ -208,6 +209,7 @@ function createSandboxDispatcher({
 module.exports = {
   HEALTH_MAX_AGE_MS,
   STORAGE_MAX_AGE_MS,
+  FUTURE_CLOCK_SKEW_MS,
   validateHealth,
   normalizeStorageReport,
   createSandboxDispatcher
