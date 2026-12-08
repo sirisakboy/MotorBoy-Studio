@@ -44,6 +44,8 @@
     "blockWhenLimitReached": true,
     "allowPaidOverage": false,
     "allowPlanUpgrade": false,
-    "allowFallbackForLinuxRequiredJobs": false
+    "allowFallbackForLinuxRequiredJobs": false,
+    "requirePlanTermsCompliance": true,
+    "commercialUseRequiresEligiblePlan": true
   }
 }
