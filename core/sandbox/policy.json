@@ -1,51 +1,55 @@
 {
-  "schemaVersion": 2,
-  "policy": "dual-sandbox",
-  "monthlyQuotaLimitPercent": 90,
+  "schemaVersion": 3,
+  "policy": "three-sandbox-cloudflare-first",
+  "quotaLimitPercent": 90,
   "reservePercent": 10,
   "reviewIntervalDays": 30,
-  "maxSnapshotAgeDays": 35,
-  "existingSandbox": {
-    "id": "browser-local",
-    "enabled": true,
-    "default": true
+  "maxQuotaSnapshotAgeHours": 24,
+  "sandboxes": {
+    "browserLocal": {
+      "id": "browser-local",
+      "enabled": true,
+      "default": true,
+      "provider": "browser"
+    },
+    "cloudflareDynamicWorkers": {
+      "id": "cloudflare-dynamic-workers",
+      "enabled": false,
+      "provider": "cloudflare-workers",
+      "entitlementStatus": "unverified",
+      "requiresVerifiedQuota": true,
+      "networkPolicy": "deny-by-default",
+      "maxRetries": 0
+    },
+    "cloudflareContainers": {
+      "id": "cloudflare-containers",
+      "enabled": false,
+      "provider": "cloudflare-containers",
+      "entitlementStatus": "unverified",
+      "requiresVerifiedQuota": true,
+      "maxConcurrent": 1,
+      "jobTimeoutSeconds": 600,
+      "maxRetries": 0,
+      "stopWhenIdle": true,
+      "networkPolicy": "deny-by-default"
+    }
   },
-  "vercelSandbox": {
-    "id": "vercel-linux",
-    "enabled": false,
-    "requiresVerifiedAccountQuota": true,
-    "maxConcurrent": 1,
-    "jobTimeoutSeconds": 600,
-    "maxRetries": 0,
-    "stopWhenIdle": true,
-    "networkPolicy": "deny-all"
-  },
-  "quotaResourcePeriods": {
-    "activeCpuSeconds": "monthly",
-    "memoryGbHours": "monthly",
-    "creations": "monthly",
-    "dataTransferGb": "monthly",
-    "snapshotStorageGb": "lifetime",
-    "driveStorageGb": "lifetime",
-    "driveReadsGb": "monthly",
-    "driveWritesGb": "monthly"
-  },
-  "quotaSnapshot": {
-    "status": "unverified",
-    "verifiedAt": null,
-    "sourceUrl": null,
-    "periodStart": null,
-    "periodEnd": null,
-    "limits": null
+  "legacyProviders": {
+    "vercelSandbox": {
+      "id": "vercel-linux",
+      "enabled": false,
+      "reason": "not_selected_for_cloudflare_first_runtime"
+    }
   },
   "hardStops": {
+    "blockWhenEntitlementUnknown": true,
     "blockWhenQuotaUnknown": true,
-    "blockWhenSnapshotStale": true,
-    "blockWhenLimitReached": true,
+    "blockWhenQuotaSnapshotStale": true,
+    "blockWhenAnyResourceCapReached": true,
     "allowPaidOverage": false,
     "allowPlanUpgrade": false,
-    "allowFallbackForLinuxRequiredJobs": false,
-    "requirePlanTermsCompliance": true,
-    "commercialUseRequiresEligiblePlan": true
+    "allowAutomaticResourceProvisioning": false,
+    "allowFallbackForIsolationRequiredJobs": false,
+    "requirePlanTermsCompliance": true
   }
 }
