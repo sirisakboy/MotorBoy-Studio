@@ -27,6 +27,23 @@ The web/API control plane may be request-driven. Long-running work must be accep
 
 Availability is not guaranteed by this contract. Production readiness additionally requires a deployed queue/worker, durable job state, persistent storage, authentication, authorization, rate limits, audit events, retries with idempotency, recovery/dead-letter handling, monitoring, and tested backups.
 
+## Recommended Cloudflare deployment profile
+
+This is the preferred edge/control-plane layout, subject to fresh account-level entitlement and quota verification:
+
+- **Workers + Static Assets:** serve the web console and API entrypoint. This is request-driven infrastructure, not an always-running Linux host.
+- **Queues:** accept bounded background jobs and decouple browser requests from execution. Consumers must be idempotent because delivery is at-least-once; configure retry and dead-letter handling. Keep each consumer invocation within the current platform wall-time limit.
+- **Workflows:** use for multi-step jobs that must persist progress, retry individual steps, wait, and resume. A workflow step can have unlimited wall time, but CPU and other runtime limits still apply.
+- **D1:** store job metadata, state transitions, ownership, and audit references. Treat its plan limits as a separate database quota, not as the workspace disk.
+- **R2:** store persistent project files, artifacts, and backups. Model it as `capacityMode: "unbounded"` rather than inventing a fixed bucket capacity. Enforce its included GB-month and operation allowances through a separate provider quota snapshot.
+- **Cloudflare Sandbox SDK / Containers:** use only for Linux shell, filesystem, and container workloads after account-level entitlement, current limits, and storage bindings have been verified. It remains disabled in the current policy until that check passes.
+
+Current published Free-plan reference values are not account telemetry. The provider adapter must read the user's actual plan and usage before enabling a route. In particular, R2's included GB-month allowance is a billing metric, not a hard physical bucket size. D1's database storage is a separate quota. Never combine these units into one generic storage number.
+
+## Runtime duration is not uptime
+
+A website can be served continuously while individual execution environments start on demand. Queue consumers have a bounded invocation duration; multi-step jobs should use Workflows or an always-on external runner when their lifecycle exceeds that bound. A browser tab, open HTTP request, or `waitUntil()` must never be the only mechanism keeping important work alive.
+
 ## Current implementation boundary
 
 This change introduces a fail-closed dispatcher and contracts only. It does not register a production executor, provision a queue, create storage volumes, or claim 24/7 availability. Browser Local remains a browser execution environment and is not a persistent server runtime.
