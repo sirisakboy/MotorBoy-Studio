@@ -44,6 +44,7 @@ function createVercelSandboxAdapter(dependencies = {}) {
     let quotaApproved = false;
     let stopError = null;
     let usageRecorded = false;
+    let creationAttempted = false;
     const startedAt = now();
     const estimate = {
       activeCpuSeconds: 600,
@@ -68,6 +69,7 @@ function createVercelSandboxAdapter(dependencies = {}) {
       }
       quotaApproved = true;
 
+      creationAttempted = true;
       sandbox = await createSandbox({
         resources: { vcpus: 1 },
         timeout: 10 * 60 * 1000,
@@ -115,7 +117,7 @@ function createVercelSandboxAdapter(dependencies = {}) {
         }
       } finally {
         // Keep the lease until its TTL if stop or usage accounting failed.
-        if (!stopError && usageRecorded) await releaseLease(lease);
+        if (!creationAttempted || (!stopError && usageRecorded)) await releaseLease(lease);
       }
     }
   }
