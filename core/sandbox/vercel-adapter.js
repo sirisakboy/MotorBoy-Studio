@@ -37,12 +37,13 @@ function createVercelSandboxAdapter(dependencies = {}) {
     const job = JOBS[jobId];
     if (!job) return { ok: false, reason: "job_not_allowlisted" };
 
-    const lease = await acquireLease({ resource: "vercel-sandbox", ttlSeconds: 660 });
+    const lease = await acquireLease({ resource: "vercel-sandbox", ttlSeconds: 2700 });
     if (!lease) return { ok: false, reason: "sandbox_busy" };
 
     let sandbox;
     let quotaApproved = false;
     let stopError = null;
+    let usageRecorded = false;
     const startedAt = now();
     const estimate = {
       activeCpuSeconds: 600,
@@ -110,9 +111,11 @@ function createVercelSandboxAdapter(dependencies = {}) {
             } : null,
             stopFailed: Boolean(stopError)
           });
+          usageRecorded = true;
         }
       } finally {
-        await releaseLease(lease);
+        // Keep the lease until its TTL if stop or usage accounting failed.
+        if (!stopError && usageRecorded) await releaseLease(lease);
       }
     }
   }
