@@ -9,14 +9,29 @@
 
 ## Quota policy
 
-- Operational ceiling: 90% of each provider-reported monthly quota.
+- Operational ceiling: 90% of each provider-reported quota, including separate monthly and lifetime dimensions.
 - Reserved headroom: 10%; it is never available to jobs.
-- Quotas are tracked independently by resource; no resource can borrow another resource's unused allowance.
+- Quotas are tracked independently by resource; no resource can borrow another resource's unused allowance. Monthly counters reset only at the provider billing-cycle boundary; lifetime storage counters do not reset monthly.
 - Unknown, invalid, or stale quota snapshots fail closed.
 - Monthly review target: every 30 days. Snapshots older than 35 days are stale and block new Linux jobs.
-- No paid overage, automatic plan upgrade, or billing fallback.
+- Hobby usage beyond included quotas is paused by Vercel until the next cycle; MotorBoy independently stops at 90%. No paid overage, automatic plan upgrade, or billing fallback is permitted.
 - One concurrent Linux sandbox, 10-minute job timeout, no automatic retries, stop when idle.
 - The adapter reserves conservatively for the full 10-minute maximum: 600 active CPU seconds, 1/3 GB-hour of 2 GB provisioned memory, one creation, and 0.01 GB transfer.
+
+### Current published Hobby quota dimensions (verify against the account before activation)
+
+| Resource | Provider allowance | Period | MotorBoy ceiling |
+|---|---:|---|---:|
+| Active CPU | 5 hours | Monthly | 4.5 hours |
+| Provisioned Memory | 420 GB-hours | Monthly | 378 GB-hours |
+| Sandbox Creations | 5,000 | Monthly | 4,500 |
+| Sandbox Data Transfer | 20 GB | Monthly | 18 GB |
+| Snapshot Storage | 15 GB | Lifetime | 13.5 GB |
+| Drive Storage | 15 GB | Lifetime | 13.5 GB |
+| Drive Reads | 30 GB | Monthly | 27 GB |
+| Drive Writes | 30 GB | Monthly | 27 GB |
+
+Hobby also documents a 45-minute maximum session, 10 concurrent sandboxes, 4-vCPU/8-GB resource ceiling, and 1,000 control-plane requests per minute. MotorBoy's internal caps remain one concurrent sandbox, one vCPU, and ten minutes per job. The quota guard tracks the monthly/lifetime dimensions; concurrency and runtime are enforced as separate hard limits.
 
 ## Adapter contract
 
@@ -38,7 +53,7 @@ The current implementation is an isolated, mock-testable adapter contract. It is
 A verified snapshot must include:
 - `status: "verified"`
 - `verifiedAt`: ISO-8601 timestamp
-- `limits`: provider-confirmed values for `activeCpuSeconds`, `memoryGbHours`, `creations`, `dataTransferGb`, and `snapshotStorageGb`
+- `limits`: provider-confirmed values for `activeCpuSeconds`, `memoryGbHours`, `creations`, `dataTransferGb`, `snapshotStorageGb`, `driveStorageGb`, `driveReadsGb`, and `driveWritesGb`
 - `sourceUrl` and billing period metadata for auditability
 
 Do not copy historical or estimated plan values into production configuration. Populate the snapshot only after checking the current account dashboard and official Vercel limits/pricing documentation. If Vercel changes the quota model, update the resource mapping and tests before enabling the adapter.
