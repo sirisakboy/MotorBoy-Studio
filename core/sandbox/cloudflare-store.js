@@ -23,6 +23,13 @@ function toFiniteNonNegative(value, fallback = 0) {
     : fallback;
 }
 
+function toIsoTimestamp(value, fallback) {
+  const date = value === undefined || value === null ? new Date(fallback) :
+    typeof value === "number" ? new Date(value) : new Date(value);
+  if (!Number.isFinite(date.getTime())) throw new TypeError("usage timestamps must be valid");
+  return date.toISOString();
+}
+
 function normalizeSnapshot(snapshot) {
   if (!snapshot || typeof snapshot !== "object") throw new TypeError("quota snapshot is required");
   if (snapshot.status !== "verified") throw new TypeError("only verified quota snapshots may be stored");
@@ -113,8 +120,8 @@ function createD1SandboxStore(db, options = {}) {
       uuid(),
       entry.idempotencyKey,
       entry.jobId,
-      entry.startedAt || now(),
-      entry.finishedAt || now(),
+      toIsoTimestamp(entry.startedAt, now()),
+      toIsoTimestamp(entry.finishedAt, now()),
       values.activeCpuSeconds,
       values.memoryGbHours,
       values.creations,
@@ -202,6 +209,7 @@ function createCloudflareSandboxDependencies(env, options = {}) {
 module.exports = {
   RESOURCE_KEYS,
   normalizeSnapshot,
+  toIsoTimestamp,
   createD1SandboxStore,
   createDurableLeaseClient,
   createCloudflareSandboxDependencies
