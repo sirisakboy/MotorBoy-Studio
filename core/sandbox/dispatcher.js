@@ -26,9 +26,13 @@ function normalizeStorageReport(report, now = Date.now()) {
       typeof report.provider !== "string" || !report.provider.trim() ||
       typeof report.volumeId !== "string" || !report.volumeId.trim() ||
       !["persistent", "ephemeral"].includes(report.storageClass) ||
-      !finiteNonNegative(report.capacityBytes) || report.capacityBytes <= 0 ||
+      !["fixed", "unbounded"].includes(report.capacityMode) ||
       !finiteNonNegative(report.usedBytes) ||
-      report.usedBytes > report.capacityBytes ||
+      (report.capacityMode === "fixed" &&
+        (!finiteNonNegative(report.capacityBytes) || report.capacityBytes <= 0 ||
+          report.usedBytes > report.capacityBytes)) ||
+      (report.capacityMode === "unbounded" &&
+        report.capacityBytes !== null && report.capacityBytes !== undefined) ||
       typeof report.measuredAt !== "string") {
     return { valid: false, reason: "storage_capacity_unavailable" };
   }
@@ -45,9 +49,10 @@ function normalizeStorageReport(report, now = Date.now()) {
       provider: report.provider,
       volumeId: report.volumeId,
       storageClass: report.storageClass,
-      capacityBytes: report.capacityBytes,
+      capacityMode: report.capacityMode,
+      capacityBytes: report.capacityMode === "fixed" ? report.capacityBytes : null,
       usedBytes: report.usedBytes,
-      availableBytes: report.capacityBytes - report.usedBytes,
+      availableBytes: report.capacityMode === "fixed" ? report.capacityBytes - report.usedBytes : null,
       measuredAt: new Date(measuredAt).toISOString()
     })
   };
@@ -117,6 +122,11 @@ function createSandboxDispatcher({
       return { accepted: false, sandbox: decision.sandbox, reason: health.reason };
     }
 
+    const minimumStorageBytes = job.tool.minimumStorageBytes === undefined ? 0 : job.tool.minimumStorageBytes;
+    if (!finiteNonNegative(minimumStorageBytes)) {
+      return { accepted: false, sandbox: decision.sandbox, reason: "storage_requirement_invalid" };
+    }
+
     let storage = null;
     if (job.tool.requiresPersistentStorage === true || typeof adapter.getStorageStatus === "function") {
       if (typeof adapter.getStorageStatus !== "function") {
@@ -135,8 +145,7 @@ function createSandboxDispatcher({
       if (job.tool.requiresPersistentStorage === true && storage.storageClass !== "persistent") {
         return { accepted: false, sandbox: decision.sandbox, reason: "persistent_storage_required" };
       }
-      const minimum = job.tool.minimumStorageBytes === undefined ? 0 : job.tool.minimumStorageBytes;
-      if (!finiteNonNegative(minimum) || storage.availableBytes < minimum) {
+      if (storage.capacityMode === "fixed" && storage.availableBytes < minimumStorageBytes) {
         return { accepted: false, sandbox: decision.sandbox, reason: "storage_capacity_insufficient" };
       }
     }
@@ -150,7 +159,8 @@ function createSandboxDispatcher({
         payload: job.payload === undefined ? null : job.payload,
         requirements: {
           requiresPersistentStorage: job.tool.requiresPersistentStorage === true,
-          minimumStorageBytes: job.tool.minimumStorageBytes || 0
+          minimumStorageBytes,
+          storageCapacityMode: storage ? storage.capacityMode : "unknown"
         }
       }, { sandbox: decision.sandbox, storage });
     } catch {
