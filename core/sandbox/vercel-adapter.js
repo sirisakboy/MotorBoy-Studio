@@ -15,6 +15,8 @@ function createVercelSandboxAdapter(dependencies = {}) {
     readQuotaSnapshot,
     readUsage,
     recordUsage,
+    acquireLease,
+    releaseLease,
     isEnabled = () => false,
     now = () => Date.now()
   } = dependencies;
@@ -26,41 +28,43 @@ function createVercelSandboxAdapter(dependencies = {}) {
     if (typeof createSandbox !== "function" ||
         typeof readQuotaSnapshot !== "function" ||
         typeof readUsage !== "function" ||
-        typeof recordUsage !== "function") {
+        typeof recordUsage !== "function" ||
+        typeof acquireLease !== "function" ||
+        typeof releaseLease !== "function") {
       return { ok: false, reason: "adapter_dependencies_missing" };
     }
 
     const job = JOBS[jobId];
     if (!job) return { ok: false, reason: "job_not_allowlisted" };
 
-    const [snapshot, usage] = await Promise.all([readQuotaSnapshot(), readUsage()]);
-    if (!snapshot || snapshot.status !== "verified") {
-      return { ok: false, reason: "quota_snapshot_unverified" };
-    }
+    const lease = await acquireLease({ resource: "vercel-sandbox", ttlSeconds: 660 });
+    if (!lease) return { ok: false, reason: "sandbox_busy" };
 
+    let sandbox;
+    let stopError = null;
+    let startedAt = now();
     const estimate = {
       activeCpuSeconds: 600,
-      memoryGbHours: 2 / 3600 * 10,
+      memoryGbHours: 2 * (600 / 3600),
       creations: 1,
       dataTransferGb: 0.01,
       snapshotStorageGb: 0
     };
-    const decision = evaluateQuota({
-      snapshot,
-      usage,
-      requested: estimate,
-      now: now(),
-      maxAgeDays: 35,
-      limitPercent: 90
-    });
-    if (!decision.allowed) return { ok: false, reason: decision.reason, resource: decision.resource };
-
-    let sandbox;
-    let result;
-    let stopError = null;
-    const startedAt = now();
 
     try {
+      const [snapshot, usage] = await Promise.all([readQuotaSnapshot(), readUsage()]);
+      const decision = evaluateQuota({
+        snapshot,
+        usage,
+        requested: estimate,
+        now: now(),
+        maxAgeDays: 35,
+        limitPercent: 90
+      });
+      if (!decision.allowed) {
+        return { ok: false, reason: decision.reason, resource: decision.resource };
+      }
+
       sandbox = await createSandbox({
         resources: { vcpus: 1 },
         timeout: 10 * 60 * 1000,
@@ -68,7 +72,7 @@ function createVercelSandboxAdapter(dependencies = {}) {
         persistent: false,
         tags: { app: "motorboy-studio", purpose: "bounded-tool-job" }
       });
-      result = await sandbox.runCommand({
+      const result = await sandbox.runCommand({
         cmd: job.cmd,
         args: [...job.args],
         cwd: "/vercel/sandbox",
@@ -89,19 +93,23 @@ function createVercelSandboxAdapter(dependencies = {}) {
           stopError = error;
         }
       }
-      await recordUsage({
-        jobId,
-        startedAt,
-        finishedAt: now(),
-        estimated: estimate,
-        actual: sandbox ? {
-          activeCpuSeconds: Number.isFinite(sandbox.activeCpuUsageMs) ? sandbox.activeCpuUsageMs / 1000 : null,
-          dataTransferGb: sandbox.networkTransfer
-            ? (sandbox.networkTransfer.ingress + sandbox.networkTransfer.egress) / (1024 ** 3)
-            : null
-        } : null,
-        stopFailed: Boolean(stopError)
-      });
+      try {
+        await recordUsage({
+          jobId,
+          startedAt,
+          finishedAt: now(),
+          estimated: estimate,
+          actual: sandbox ? {
+            activeCpuSeconds: Number.isFinite(sandbox.activeCpuUsageMs) ? sandbox.activeCpuUsageMs / 1000 : null,
+            dataTransferGb: sandbox.networkTransfer
+              ? (sandbox.networkTransfer.ingress + sandbox.networkTransfer.egress) / (1024 ** 3)
+              : null
+          } : null,
+          stopFailed: Boolean(stopError)
+        });
+      } finally {
+        await releaseLease(lease);
+      }
     }
   }
 
