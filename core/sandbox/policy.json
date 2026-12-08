@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "policy": "dual-sandbox",
   "monthlyQuotaLimitPercent": 90,
   "reservePercent": 10,
@@ -16,9 +16,19 @@
     "requiresVerifiedAccountQuota": true,
     "maxConcurrent": 1,
     "jobTimeoutSeconds": 600,
-    "maxRetries": 1,
+    "maxRetries": 0,
     "stopWhenIdle": true,
-    "networkPolicy": "allowlist-only"
+    "networkPolicy": "deny-all"
+  },
+  "quotaResourcePeriods": {
+    "activeCpuSeconds": "monthly",
+    "memoryGbHours": "monthly",
+    "creations": "monthly",
+    "dataTransferGb": "monthly",
+    "snapshotStorageGb": "lifetime",
+    "driveStorageGb": "lifetime",
+    "driveReadsGb": "monthly",
+    "driveWritesGb": "monthly"
   },
   "quotaSnapshot": {
     "status": "unverified",
@@ -33,6 +43,7 @@
     "blockWhenSnapshotStale": true,
     "blockWhenLimitReached": true,
     "allowPaidOverage": false,
+    "allowPlanUpgrade": false,
     "allowFallbackForLinuxRequiredJobs": false
   }
 }
