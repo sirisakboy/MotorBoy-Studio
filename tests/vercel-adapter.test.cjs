@@ -166,3 +166,15 @@ test("adapter records usage and stops VM after command failure", async () => {
   assert.equal(calls.recorded, 1);
   assert.equal(calls.released, 1);
 });
+
+test("adapter blocks snapshots older than the 24-hour policy window", async () => {
+  const staleSnapshot = {
+    ...snapshot,
+    verifiedAt: new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString()
+  };
+  const { deps, calls } = dependencies({ readQuotaSnapshot: async () => staleSnapshot });
+  const result = await createVercelSandboxAdapter(deps).run("node-version");
+  assert.equal(result.reason, "quota_snapshot_stale");
+  assert.equal(calls.created, 0);
+  assert.equal(calls.released, 1);
+});
