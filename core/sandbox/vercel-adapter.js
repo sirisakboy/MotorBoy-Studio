@@ -39,6 +39,7 @@ function createVercelSandboxAdapter(dependencies = {}) {
     let creationAttempted = false;
     let reservationOutcomeUnknown = false;
     let stopError = null;
+    let stopSucceeded = false;
     let usageRecorded = false;
     const startedAt = now();
     const estimate = {
@@ -112,6 +113,7 @@ function createVercelSandboxAdapter(dependencies = {}) {
       if (sandbox && typeof sandbox.stop === "function") {
         try {
           await sandbox.stop();
+          stopSucceeded = true;
         } catch (error) {
           stopError = error;
         }
@@ -135,7 +137,7 @@ function createVercelSandboxAdapter(dependencies = {}) {
       } finally {
         // Retain the lease after ambiguous reservation, VM creation, stop, or accounting failures.
         if (lease && !reservationOutcomeUnknown &&
-            (!creationAttempted || (!stopError && usageRecorded))) {
+            (!creationAttempted || (sandbox && stopSucceeded && !stopError && usageRecorded))) {
           await controlPlane.releaseLease(lease.leaseId);
         }
       }
