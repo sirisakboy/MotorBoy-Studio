@@ -77,6 +77,9 @@
         <button class="nav-item" data-scroll-target="workbench">
           <svg class="icon"><use href="#i-spark"></use></svg><span>AI Workbench</span><span class="nav-count">12</span>
         </button>
+        <button class="nav-item" data-scroll-target="module-detail">
+          <svg class="icon"><use href="#i-layers"></use></svg><span>Module Detail</span><span class="nav-key">PREVIEW</span>
+        </button>
         <button class="nav-item" data-open-terminal>
           <svg class="icon"><use href="#i-terminal"></use></svg><span>Shop Console</span><span class="nav-key">TTY1</span>
         </button>
@@ -332,9 +335,70 @@
           </div>
         </section>
 
+        <section class="section module-detail-section" id="module-detail">
+          <div class="section-heading">
+            <div><p class="section-index">04 / MODULE DETAIL TEMPLATE</p><h2>หน้ารายละเอียดโมดูล</h2></div>
+            <p>โครงหน้ากลางสำหรับเปิดเครื่องมือแต่ละหมวด พร้อมแยกสถานะ Provider, Tool Catalog, Input/Output และประวัติการทำงาน</p>
+          </div>
+
+          <div class="module-detail-shell">
+            <header class="module-detail-header">
+              <div class="module-detail-heading">
+                <span class="module-detail-icon"><svg class="icon"><use href="#i-code"></use></svg></span>
+                <div><div class="module-breadcrumb">AI WORKBENCH <span>/</span> MODULE 03</div><h3>Developer Lab</h3><p>พื้นที่พัฒนาโค้ดและออกแบบบริการ โดยแสดงเฉพาะเครื่องมือที่วางแผนไว้</p></div>
+              </div>
+              <div class="module-detail-state"><i></i><span>MODULE BLUEPRINT</span></div>
+            </header>
+
+            <div class="module-detail-meta">
+              <div><span>MODULE ID</span><strong>DEV-LAB-003</strong></div>
+              <div><span>RUNTIME</span><strong>NOT CONFIGURED</strong></div>
+              <div><span>TOOLS</span><strong>03 PLANNED</strong></div>
+              <div><span>LAST ACTIVITY</span><strong>NO RUNS YET</strong></div>
+            </div>
+
+            <div class="module-detail-columns">
+              <section class="module-panel provider-panel" aria-labelledby="providerTitle">
+                <div class="module-panel-heading"><div><span class="panel-eyebrow">CONNECTIONS</span><h4 id="providerTitle">Provider Status</h4></div><span class="panel-count">03</span></div>
+                <div class="provider-list">
+                  <div class="provider-row"><span class="provider-mark"><svg class="icon"><use href="#i-spark"></use></svg></span><span class="provider-copy"><strong>AI Model Provider</strong><small>สำหรับงานช่วยเขียนและวิเคราะห์โค้ด</small></span><b class="provider-state">NOT CONFIGURED</b></div>
+                  <div class="provider-row"><span class="provider-mark"><svg class="icon"><use href="#i-repo"></use></svg></span><span class="provider-copy"><strong>Source Control</strong><small>เชื่อม repository และ pull request</small></span><b class="provider-state">NOT CONFIGURED</b></div>
+                  <div class="provider-row"><span class="provider-mark"><svg class="icon"><use href="#i-box"></use></svg></span><span class="provider-copy"><strong>Build Runtime</strong><small>สภาพแวดล้อมทดสอบและ build</small></span><b class="provider-state">NOT CONFIGURED</b></div>
+                </div>
+                <p class="module-panel-note">สถานะนี้เป็นค่าเริ่มต้นของหน้าตัวอย่าง ไม่ได้ตรวจหรือเชื่อมบัญชีผู้ให้บริการ</p>
+              </section>
+
+              <section class="module-panel catalog-panel" aria-labelledby="catalogTitle">
+                <div class="module-panel-heading"><div><span class="panel-eyebrow">AVAILABLE WORKFLOWS</span><h4 id="catalogTitle">Tool Catalog</h4></div><span class="panel-count">03</span></div>
+                <div class="module-tool-list">
+                  <article class="module-tool-card"><span class="module-tool-icon"><svg class="icon"><use href="#i-code"></use></svg></span><span><strong>Code Workspace</strong><small>เขียน ตรวจ และจัดโครงสร้างโค้ด</small></span><b>PLANNED</b></article>
+                  <article class="module-tool-card"><span class="module-tool-icon"><svg class="icon"><use href="#i-command"></use></svg></span><span><strong>API Designer</strong><small>ออกแบบ endpoint และสัญญา API</small></span><b>PLANNED</b></article>
+                  <article class="module-tool-card"><span class="module-tool-icon"><svg class="icon"><use href="#i-layers"></use></svg></span><span><strong>MCP Server Builder</strong><small>วางโครงสร้าง server และ tool schema</small></span><b>PLANNED</b></article>
+                </div>
+              </section>
+            </div>
+
+            <div class="module-detail-columns module-detail-lower">
+              <section class="module-panel io-panel" aria-labelledby="inputTitle">
+                <div class="module-panel-heading"><div><span class="panel-eyebrow">REQUEST COMPOSER</span><h4 id="inputTitle">Input / Configuration</h4></div><span class="panel-count">INPUT</span></div>
+                <div class="module-placeholder"><svg class="icon"><use href="#i-code"></use></svg><strong>ยังไม่มีฟอร์มสำหรับโมดูลนี้</strong><span>เมื่อเพิ่ม Tool Runtime จะกำหนด input schema แยกตามเครื่องมือ</span></div>
+              </section>
+              <section class="module-panel io-panel" aria-labelledby="outputTitle">
+                <div class="module-panel-heading"><div><span class="panel-eyebrow">RESULT VIEWER</span><h4 id="outputTitle">Output / Result</h4></div><span class="panel-count">OUTPUT</span></div>
+                <div class="module-placeholder"><svg class="icon"><use href="#i-database"></use></svg><strong>ยังไม่มีผลลัพธ์</strong><span>ผลการทำงานจะปรากฏที่นี่เมื่อเชื่อม runtime และเริ่มทดสอบ</span></div>
+              </section>
+            </div>
+
+            <section class="module-panel history-panel" aria-labelledby="historyTitle">
+              <div class="module-panel-heading"><div><span class="panel-eyebrow">OBSERVABILITY</span><h4 id="historyTitle">Execution History</h4></div><span class="panel-count">0 RECORDS</span></div>
+              <div class="history-empty"><svg class="icon"><use href="#i-clock"></use></svg><span><strong>ยังไม่มีประวัติการทำงาน</strong><small>รายการงาน สถานะ ระยะเวลา และผลลัพธ์จะแสดงในตารางนี้</small></span></div>
+            </section>
+          </div>
+        </section>
+
         <section class="section tools-section" id="tools">
           <div class="section-heading">
-            <div><p class="section-index">04 / LOCAL TOOLKIT</p><h2>เครื่องมือที่พร้อมใช้งานในเบราว์เซอร์</h2></div>
+            <div><p class="section-index">05 / LOCAL TOOLKIT</p><h2>เครื่องมือที่พร้อมใช้งานในเบราว์เซอร์</h2></div>
             <p>ทุกเครื่องมือประมวลผลใน browser sandbox และใช้งานออฟไลน์ได้ ไม่มีการรัน shell หรือแตะไฟล์ระบบของโฮสต์</p>
           </div>
 
@@ -390,7 +454,7 @@
 
         <section class="section console-section" id="console">
           <div class="console-copy">
-            <p class="section-index">05 / SHOP SERVER CONSOLE</p>
+            <p class="section-index">06 / SHOP SERVER CONSOLE</p>
             <h2>ศูนย์สั่งการ<br><span>เซิร์ฟเวอร์ร้าน</span></h2>
             <p>เปิด console เพื่อตรวจสถานะร้าน, workspace, Shop AI Database และ core profile ผ่านคำสั่งที่ปลอดภัย</p>
             <div class="console-actions"><button class="button button-primary" data-open-terminal><svg class="icon"><use href="#i-terminal"></use></svg> เปิด Terminal</button><span>TTY1 · SAFE COMMAND MODE</span></div>
