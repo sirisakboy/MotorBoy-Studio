@@ -8,16 +8,23 @@ const policy = {
   sandboxes: {
     browserLocal: { enabled: true },
     cloudflareDynamicWorkers: { enabled: false },
-    cloudflareContainers: { enabled: false },
+    cloudflareContainers: {
+      enabled: true,
+      entitlementStatus: "verified"
+    },
     githubCodespaces: { enabled: false }
   }
+};
+
+const quotaState = {
+  containers: { verified: true, fresh: true, available: true }
 };
 
 function job(overrides = {}) {
   return {
     id: "job-001",
     idempotencyKey: "idem-001",
-    tool: { id: "project-build" },
+    tool: { id: "project-build", requiresLinux: true },
     payload: { revision: "abc123" },
     ...overrides
   };
@@ -52,11 +59,11 @@ function adapter(overrides = {}) {
   };
 }
 
-function dispatcher(instance, readQuotaState = async () => ({})) {
+function dispatcher(instance, readQuotaState) {
   return createSandboxDispatcher({
     policy,
-    adapterRegistry: { "browser-local": instance },
-    readQuotaState
+    adapterRegistry: { "cloudflare-containers": instance },
+    readQuotaState: readQuotaState || (async () => quotaState)
   });
 }
 
@@ -148,10 +155,10 @@ test("storage minimum cannot exceed platform-reported available capacity", async
 
 test("job status is retrieved from the same registered executor", async () => {
   const instance = adapter();
-  const result = await dispatcher(instance).getJobStatus("browser-local", "job-001");
+  const result = await dispatcher(instance).getJobStatus("cloudflare-containers", "job-001");
   assert.deepEqual(result, {
     available: true,
-    sandbox: "browser-local",
+    sandbox: "cloudflare-containers",
     jobId: "job-001",
     status: "running"
   });
@@ -181,4 +188,14 @@ test("executor cannot override normalized job status metadata", async () => {
     jobId: "job-001",
     status: "running"
   });
+});
+
+test("browser-local tools are not accepted as server-side jobs", async () => {
+  const instance = adapter();
+  const result = await dispatcher(instance).dispatch(job({
+    tool: { id: "client-only-tool" }
+  }));
+  assert.equal(result.accepted, false);
+  assert.equal(result.reason, "browser_local_execution_is_client_side");
+  assert.equal(instance.calls.submitted, 0);
 });
