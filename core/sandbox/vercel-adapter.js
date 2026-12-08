@@ -119,6 +119,7 @@ function createVercelSandboxAdapter(dependencies = {}) {
         // Keep the lease until its TTL if stop or usage accounting failed.
         if (!creationAttempted || (!stopError && usageRecorded)) await releaseLease(lease);
       }
+      if (stopError) throw stopError;
     }
   }
 
