@@ -124,7 +124,7 @@ test("persistent jobs require persistent storage", async () => {
     })
   });
   const result = await dispatcher(instance).dispatch(job({
-    tool: { id: "workspace", requiresPersistentStorage: true }
+    tool: { id: "workspace", requiresLinux: true, requiresPersistentStorage: true }
   }));
   assert.equal(result.accepted, false);
   assert.equal(result.reason, "persistent_storage_required");
@@ -134,7 +134,7 @@ test("persistent jobs require persistent storage", async () => {
 test("persistent jobs are queued with platform-reported capacity", async () => {
   const instance = adapter();
   const result = await dispatcher(instance).dispatch(job({
-    tool: { id: "workspace", requiresPersistentStorage: true, minimumStorageBytes: 500 }
+    tool: { id: "workspace", requiresLinux: true, requiresPersistentStorage: true, minimumStorageBytes: 500 }
   }));
   assert.equal(result.accepted, true);
   assert.equal(result.status, "queued");
@@ -146,7 +146,7 @@ test("persistent jobs are queued with platform-reported capacity", async () => {
 test("storage minimum cannot exceed platform-reported available capacity", async () => {
   const instance = adapter();
   const result = await dispatcher(instance).dispatch(job({
-    tool: { id: "workspace", requiresPersistentStorage: true, minimumStorageBytes: 751 }
+    tool: { id: "workspace", requiresLinux: true, requiresPersistentStorage: true, minimumStorageBytes: 751 }
   }));
   assert.equal(result.accepted, false);
   assert.equal(result.reason, "storage_capacity_insufficient");
@@ -181,10 +181,10 @@ test("executor cannot override normalized job status metadata", async () => {
       sandbox: "untrusted-provider"
     })
   });
-  const result = await dispatcher(instance).getJobStatus("browser-local", "job-001");
+  const result = await dispatcher(instance).getJobStatus("cloudflare-containers", "job-001");
   assert.deepEqual(result, {
     available: true,
-    sandbox: "browser-local",
+    sandbox: "cloudflare-containers",
     jobId: "job-001",
     status: "running"
   });
