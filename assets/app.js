@@ -529,7 +529,7 @@
     try {
       const health = await adapter.healthCheck();
       providerTested = health.ok;
-      $("#providerAdapterState").textContent = health.status;
+      $("#providerAdapterState").textContent = health.ok ? "MOCK HEALTHY" : health.status;
       result.textContent = health.ok
         ? "ผ่าน · Mock Adapter ตอบกลับ · ไม่มีการเชื่อมต่อเครือข่าย"
         : "ไม่ผ่าน · Mock Adapter ไม่พร้อม";
