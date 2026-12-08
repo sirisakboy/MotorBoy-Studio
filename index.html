@@ -426,6 +426,23 @@
               <label class="registry-search"><svg class="icon"><use href="#i-search"></use></svg><input id="registrySearch" type="search" placeholder="ค้นหาชื่อเครื่องมือ, module หรือ provider..." aria-label="ค้นหาเครื่องมือใน Registry" autocomplete="off" aria-describedby="registrySearchHelp"><span id="registrySearchHelp" class="sr-only">ค้นหาตามชื่อ หมวดหมู่ และ provider</span><kbd>/</kbd></label>
               <span class="registry-count"><b>06</b> AVAILABLE <i></i> <b>24</b> PLANNED <i></i><b id="registryVisibleCount">30</b> SHOWN</span>
             </div>
+            <section class="deployment-runtime" aria-labelledby="deploymentRuntimeTitle">
+              <div class="deployment-runtime-heading">
+                <div><span class="panel-eyebrow">DEPLOYMENT ENVIRONMENT</span><h3 id="deploymentRuntimeTitle">Server Runtime Inventory</h3></div>
+                <span id="deploymentRuntimeStatus" class="registry-status planned" role="status" aria-live="polite">NOT CHECKED</span>
+              </div>
+              <p id="deploymentRuntimeSummary">ตรวจสอบเฉพาะ Runtime ที่แอปเรียกใช้งานได้บน Deployment โดยไม่เปิด Shell หรืออ่าน Environment Secrets</p>
+              <div class="deployment-runtime-facts" id="deploymentRuntimeFacts">
+                <span>Provider <b id="runtimeProvider">Unknown</b></span>
+                <span>Runtime <b id="runtimeName">Not checked</b></span>
+                <span>Platform <b id="runtimePlatform">Not checked</b></span>
+                <span>Architecture <b id="runtimeArchitecture">Not checked</b></span>
+              </div>
+              <div class="deployment-runtime-actions">
+                <span id="deploymentRuntimeNote">Host binaries, USB/Serial และอุปกรณ์จริงยังไม่ถูกตรวจสอบ</span>
+                <button class="button button-secondary" type="button" data-runtime-inventory-check>ตรวจสอบ Runtime</button>
+              </div>
+            </section>
             <div class="registry-filters" role="group" aria-label="กรองตามหมวดหมู่เครื่องมือ">
               <button type="button" class="registry-filter active" data-registry-filter="all" aria-pressed="true">ALL TOOLS <b>30</b></button><button type="button" class="registry-filter" data-registry-filter="workshop" aria-pressed="false">WORKSHOP <b>02</b></button><button type="button" class="registry-filter" data-registry-filter="developer" aria-pressed="false">DEVELOPER <b>04</b></button><button type="button" class="registry-filter" data-registry-filter="security" aria-pressed="false">SECURITY <b>01</b></button><button type="button" class="registry-filter" data-registry-filter="data" aria-pressed="false">DATA <b>02</b></button><button type="button" class="registry-filter" data-registry-filter="ai" aria-pressed="false">AI / AGENTS <b>03</b></button>              <button type="button" class="registry-filter" data-registry-filter="version-control" aria-pressed="false">VERSION CONTROL <b>03</b></button><button type="button" class="registry-filter" data-registry-filter="programming" aria-pressed="false">PROGRAMMING <b>04</b></button><button type="button" class="registry-filter" data-registry-filter="serial-hardware" aria-pressed="false">SERIAL / HARDWARE <b>05</b></button><button type="button" class="registry-filter" data-registry-filter="network-transfer" aria-pressed="false">NETWORK / TRANSFER <b>04</b></button><button type="button" class="registry-filter" data-registry-filter="device-management" aria-pressed="false">DEVICE MANAGEMENT <b>02</b></button>
             </div>
