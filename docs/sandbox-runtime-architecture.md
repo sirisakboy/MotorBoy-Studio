@@ -19,7 +19,7 @@ A registered executor must implement:
 - `getJobStatus(jobId) -> { jobId, status }`
 - `getStorageStatus() -> platform-measured storage report` when storage is used or exposed.
 
-Storage reports identify `provider`, `volumeId`, `storageClass` (`persistent` or `ephemeral`), `capacityBytes`, `usedBytes`, and `measuredAt`. Available capacity is calculated by the common layer. Unknown, stale, inconsistent, or missing reports fail closed.
+Storage reports identify `provider`, `volumeId`, `storageClass` (`persistent` or `ephemeral`), `capacityMode` (`fixed` or `unbounded`), `usedBytes`, and `measuredAt`. Fixed-capacity providers must report `capacityBytes`; the common layer calculates available bytes. Unbounded object stores report no fabricated capacity and leave `availableBytes` null. Their metered billing allowances must be enforced separately by the provider quota adapter (for example, GB-month usage is not the same as free disk bytes). Unknown, stale, inconsistent, or missing reports fail closed.
 
 ## 24/7 behavior
 
