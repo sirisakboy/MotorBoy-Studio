@@ -32,6 +32,7 @@ function harness(options = {}) {
     };
   }
   window.HTMLElement.prototype.scrollIntoView = () => {};
+  window.matchMedia = (media) => ({ matches: media.includes("max-width: 960px"), media, addListener() {}, removeListener() {} });
   window.document.execCommand = () => true;
   window.URL.createObjectURL = () => "blob:motorboy-test";
   window.URL.revokeObjectURL = () => {};
@@ -39,6 +40,11 @@ function harness(options = {}) {
     window.localStorage.setItem("motorboy.studio.catalog.v1", JSON.stringify(options.repositories));
   }
   if (options.core) window.localStorage.setItem("motorboy.studio.core.v1", options.core);
+  const clock = { started: 0, cleared: 0, delay: null };
+  if (options.clockSpy) {
+    window.setInterval = (_callback, delay) => { clock.started += 1; clock.delay = delay; return 77; };
+    window.clearInterval = (id) => { if (id === 77) clock.cleared += 1; };
+  }
   try {
     window.eval(APP);
   } catch (error) {
@@ -49,6 +55,7 @@ function harness(options = {}) {
     dom,
     window,
     document: window.document,
+    clock,
     click(selector) { window.document.querySelector(selector).click(); },
     close() { window.close(); }
   };
@@ -74,6 +81,45 @@ async function waitFor(check, message = "condition") {
   assert.fail(`Timed out waiting for ${message}`);
 }
 
+
+
+test("Mobile sidebar is removed from tab order when closed and restores focus on Escape", () => {
+  const app = harness();
+  try {
+    const menu = app.document.querySelector("#mobileMenu");
+    const sidebar = app.document.querySelector("#sidebar");
+    assert.equal(menu.getAttribute("aria-controls"), "sidebar");
+    assert.equal(menu.getAttribute("aria-expanded"), "false");
+    assert.ok(CSS.includes(".sidebar.open { transform: translateX(0); visibility: visible;"));
+    assert.ok(CSS.includes(".sidebar { transform: translateX(-100%); visibility: hidden;"));
+    menu.click();
+    assert.equal(menu.getAttribute("aria-expanded"), "true");
+    assert.equal(app.document.activeElement.id, "sidebarClose");
+    assert.ok(sidebar.classList.contains("open"));
+    app.document.dispatchEvent(new app.window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    assert.equal(menu.getAttribute("aria-expanded"), "false");
+    assert.equal(app.document.activeElement.id, "mobileMenu");
+    assert.equal(sidebar.classList.contains("open"), false);
+  } finally {
+    app.close();
+  }
+});
+
+test("Local clock pauses while the document is hidden and resumes when visible", () => {
+  const app = harness({ clockSpy: true });
+  try {
+    assert.equal(app.clock.started, 1);
+    assert.equal(app.clock.delay, 1000);
+    Object.defineProperty(app.document, "hidden", { configurable: true, value: true });
+    app.document.dispatchEvent(new app.window.Event("visibilitychange"));
+    assert.equal(app.clock.cleared, 1);
+    Object.defineProperty(app.document, "hidden", { configurable: true, value: false });
+    app.document.dispatchEvent(new app.window.Event("visibilitychange"));
+    assert.equal(app.clock.started, 2);
+  } finally {
+    app.close();
+  }
+});
 
 test("Phase 4 CSS uses dynamic viewport sizing and motion-safe interaction styles", () => {
   assert.match(CSS, /min-height: 100vh; min-height: 100dvh;/);
