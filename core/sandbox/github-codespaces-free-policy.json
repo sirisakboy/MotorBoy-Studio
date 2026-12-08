@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "provider": "github-codespaces",
+  "plan": "github-free-personal",
+  "policy": "free-first-hard-cap",
+  "limitPercent": 90,
+  "reservePercent": 10,
+  "snapshotStatus": "official-reference-limits-account-usage-unverified",
+  "snapshotVerifiedAt": null,
+  "eligibility": {
+    "scope": "personal-account-only",
+    "organizationOwnedCodespacesIncluded": false,
+    "accountPlanMustBeVerified": true
+  },
+  "resources": {
+    "computeCoreHours": {
+      "limit": 120,
+      "period": "monthly-billing-cycle",
+      "cap": 108,
+      "notes": "Core hours are active time multiplied by machine core count. A 2-core machine uses 2 core-hours per active hour."
+    },
+    "storageGbMonth": {
+      "limit": 15,
+      "period": "monthly-billing-cycle",
+      "cap": 13.5,
+      "notes": "Storage is accrued hourly as GB-months. Deleting a codespace reduces future accrual but does not subtract already accrued usage in the current billing cycle."
+    }
+  },
+  "runtimePolicy": {
+    "defaultMachineCores": 2,
+    "maximumMachineCores": 2,
+    "maximumActiveHoursAtDefaultMachine": 54,
+    "idleTimeoutMinutes": 15,
+    "prebuildsEnabled": false,
+    "retentionDays": 7,
+    "maxConcurrentCodespaces": 1,
+    "stopWhenIdle": true
+  },
+  "guardRules": {
+    "evaluateComputeAndStorageIndependently": true,
+    "respectMonthlyBillingCycle": true,
+    "blockAtOrAboveEitherCap": true,
+    "failClosedOnMissingTelemetry": true,
+    "requirePersonalAccountOwnership": true,
+    "blockPaidOverage": true,
+    "blockPaidMachineTypes": true,
+    "doNotAssumeDeletingStorageRefundsCurrentCycle": true
+  }
+}
