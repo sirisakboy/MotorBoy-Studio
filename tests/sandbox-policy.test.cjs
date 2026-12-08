@@ -6,6 +6,9 @@ const { selectSandbox } = require("../core/sandbox/router");
 const snapshot = {
   status: "verified",
   verifiedAt: "2026-12-08T00:00:00.000Z",
+  sourceUrl: "https://vercel.com/docs/sandbox/pricing",
+  periodStart: "2026-12-01T00:00:00.000Z",
+  periodEnd: "2026-12-31T00:00:00.000Z",
   limits: {
     activeCpuSeconds: 18000,
     memoryGbHours: 420,
