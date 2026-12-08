@@ -189,7 +189,11 @@ function createCloudflareSandboxDependencies(env, options = {}) {
     readQuotaSnapshot: store.readQuotaSnapshot,
     saveQuotaSnapshot: store.saveQuotaSnapshot,
     recordUsage: store.recordUsage,
-    readUsage: store.readUsage,
+    readUsage: async () => {
+      const snapshot = await store.readQuotaSnapshot();
+      if (!snapshot.periodStart || !snapshot.periodEnd) return {};
+      return store.readUsage({ periodStart: snapshot.periodStart, periodEnd: snapshot.periodEnd });
+    },
     acquireLease: leases.acquireLease,
     releaseLease: leases.releaseLease
   });
