@@ -1,4 +1,4 @@
-const CACHE_NAME = "motorboy-studio-v9";
+const CACHE_NAME = "motorboy-studio-v10";
 const APP_SHELL = [
   "./",
   "./assets/styles.css",
@@ -22,7 +22,10 @@ const APP_SHELL = [
   "./assets/fonts/barlow-condensed-latin-900-normal.woff2",
   "./assets/app.js",
   "./manifest.webmanifest",
-  "./icons/icon.svg"
+  "./icons/icon.svg",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/icon-maskable-512.png"
 ];
 
 self.addEventListener("install", (event) => {

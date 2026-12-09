@@ -47,7 +47,7 @@
   <div class="app-shell">
     <button class="sidebar-backdrop" id="sidebarBackdrop" aria-label="ปิดเมนู"></button>
 
-    <aside class="sidebar" id="sidebar">
+    <aside class="sidebar" id="sidebar" aria-label="เมนูด้านข้าง">
       <div class="brand">
         <span class="brand-mark"><svg class="icon"><use href="#i-terminal"></use></svg></span>
         <span class="brand-copy">
@@ -121,7 +121,7 @@
       </div>
     </aside>
 
-    <main class="main-shell" id="main-content">
+    <main class="main-shell" id="main-content" tabindex="-1">
       <header class="topbar">
         <div class="topbar-left">
           <button class="icon-button mobile-menu" id="mobileMenu" aria-label="เปิดเมนู" aria-controls="sidebar" aria-expanded="false">
@@ -328,7 +328,7 @@
                   <div><dt>Transport</dt><dd id="mascotEndpointStatus">/api/mascot/chat</dd></div>
                   <div><dt>Offline</dt><dd>Local-0.1 / อีสาน</dd></div>
                   <div><dt>Safety</dt><dd>Action confirmation</dd></div>
-                  <div><dt>Privacy</dt><dd id="mascotPrivacyStatus">Public AI when online</dd></div>
+                  <div><dt>Privacy</dt><dd id="mascotPrivacyStatus">Public AI status unknown</dd></div>
                 </dl>
               </div>
             </aside>
@@ -357,7 +357,7 @@
               <div class="mascot-messages" id="mascotMessages" role="log" aria-live="polite" aria-relevant="additions"></div>
 
               <form class="mascot-composer" id="mascotForm">
-                <div class="mascot-image-row" id="mascotImageRow">
+                <div class="mascot-image-row" id="mascotImageRow" hidden>
                   <img id="mascotImagePreview" alt="ภาพที่เลือกสำหรับวิเคราะห์" hidden>
                   <span id="mascotImageName"></span>
                   <button type="button" id="mascotImageClear" aria-label="ลบภาพที่แนบ">ลบภาพ</button>
@@ -370,7 +370,7 @@
                   <button type="button" class="mascot-attach" id="mascotAttach">
                     <svg class="icon"><use href="#i-plus"></use></svg> แนบภาพ <small>JPEG / PNG / WebP · 2 MB</small>
                   </button>
-                  <span id="mascotPrivacyNote">ออนไลน์อาจใช้ Public AI — อย่าส่งข้อมูลลับ · AI อาจคลาดเคลื่อน ต้องตรวจหน้างานจริง</span>
+                  <span id="mascotPrivacyNote">กำลังตรวจสอบนโยบายความเป็นส่วนตัว — อย่าส่งข้อมูลลับจนกว่าจะยืนยันการตั้งค่า Public AI ได้</span>
                   <button class="button button-primary" id="mascotSend" type="submit">
                     <svg class="icon"><use href="#i-arrow-right"></use></svg><span>ส่งถึง RCMB</span>
                   </button>
@@ -824,7 +824,7 @@
     </main>
   </div>
 
-  <section class="terminal-drawer" id="terminalDrawer" aria-label="Terminal Console" aria-hidden="true">
+  <section class="terminal-drawer" id="terminalDrawer" role="dialog" aria-modal="true" aria-label="Terminal Console" aria-hidden="true">
     <div class="terminal-head">
       <div class="terminal-title"><span class="terminal-lights"><i></i><i></i><i></i></span><svg class="icon"><use href="#i-terminal"></use></svg><span>operator@mb-node: ~/shop-server</span></div>
       <div class="terminal-head-actions"><button id="terminalTools" aria-label="เปิด Sandbox Tools" title="Sandbox Tools"><svg class="icon"><use href="#i-command"></use></svg></button><span id="terminalCore">antiX-core</span><button id="terminalMinimize" aria-label="ย่อ Terminal">—</button><button id="terminalClose" aria-label="ปิด Terminal"><svg class="icon"><use href="#i-x"></use></svg></button></div>

@@ -293,8 +293,9 @@ function catalogHealth(args) {
   let invalid = 0;
   for (const repo of args.repositories) {
     if (!repo || typeof repo !== "object") { invalid += 1; continue; }
-    if (!repo.id || !repo.name || !categories[repo.category] && categories[repo.category] !== 0 || !repo.subcategory || !repo.core) invalid += 1;
-    if (Object.hasOwn(categories, repo.category)) categories[repo.category] += 1;
+    const validCategory = typeof repo.category === "string" && Object.hasOwn(categories, repo.category);
+    if (!repo.id || !repo.name || !validCategory || !repo.subcategory || !repo.core) invalid += 1;
+    if (validCategory) categories[repo.category] += 1;
     const key = String(repo.name || "").toLowerCase();
     if (key) names.set(key, (names.get(key) || 0) + 1);
   }

@@ -3,8 +3,11 @@
 // Same-origin Vercel adapter for the vendored motorboy-shop mascot backend.
 // The upstream Cloudflare handler is bundled by `npm run build:mascot`.
 const { onRequestPost } = require("../../core/mascot/chat-backend.cjs");
+const { requestIp } = require("../../core/agent/http");
 
 const DEFAULT_MAX_BODY_BYTES = 4 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+const ALLOWED_IMAGE_MIME = new Set(["image/jpeg", "image/png", "image/webp"]);
 const DEFAULT_RATE_LIMIT = 30;
 const DEFAULT_RATE_WINDOW_MS = 10 * 60 * 1000;
 const MAX_RATE_BUCKETS = 2000;
@@ -18,11 +21,6 @@ function positiveInt(value, fallback, min, max) {
 
 function maxBodyBytes() {
   return positiveInt(process.env.MOTORBOY_MASCOT_MAX_BODY_BYTES, DEFAULT_MAX_BODY_BYTES, 64 * 1024, 8 * 1024 * 1024);
-}
-
-function clientIp(req) {
-  const forwarded = String(req.headers?.["x-forwarded-for"] || "").split(",")[0].trim();
-  return (forwarded || req.socket?.remoteAddress || "unknown").slice(0, 80);
 }
 
 function consumeRateLimit(key) {
@@ -79,6 +77,42 @@ async function readRequestBody(req, maxBytes) {
     chunks.push(chunk);
   }
   return { ok: true, text: Buffer.concat(chunks).toString("utf8") };
+}
+
+function validatePayload(text) {
+  let body;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    return { ok: false, status: 400, error: "request_body_invalid" };
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return { ok: false, status: 400, error: "request_body_invalid" };
+  }
+  if ((Array.isArray(body.audios) && body.audios.length) || (Array.isArray(body.videos) && body.videos.length)) {
+    return { ok: false, status: 400, error: "audio_video_not_supported" };
+  }
+  if (body.images !== undefined && !Array.isArray(body.images)) {
+    return { ok: false, status: 400, error: "images_invalid" };
+  }
+  const images = Array.isArray(body.images) ? body.images : [];
+  if (images.length > 1) {
+    return { ok: false, status: 400, error: "too_many_images", message: "Studio accepts one image per request" };
+  }
+  for (const image of images) {
+    if (typeof image !== "string") return { ok: false, status: 400, error: "image_invalid" };
+    const match = /^data:([a-zA-Z0-9.+-]+\/[a-zA-Z0-9.+-]+);base64,([A-Za-z0-9+/=]+)$/.exec(image);
+    if (!match || !ALLOWED_IMAGE_MIME.has(match[1].toLowerCase())) {
+      return { ok: false, status: 400, error: "image_type_not_supported", message: "Use JPEG, PNG, or WebP" };
+    }
+    const base64 = match[2];
+    const padding = base64.endsWith("==") ? 2 : base64.endsWith("=") ? 1 : 0;
+    const bytes = Math.floor((base64.length * 3) / 4) - padding;
+    if (bytes > MAX_IMAGE_BYTES) {
+      return { ok: false, status: 413, error: "image_too_large", message: "Image exceeds 2 MB" };
+    }
+  }
+  return { ok: true, value: body };
 }
 
 function requestBody(req, text, ip) {
@@ -147,7 +181,7 @@ module.exports = async function mascotChat(req, res) {
     return;
   }
 
-  const ip = clientIp(req);
+  const ip = requestIp(req);
   const rate = consumeRateLimit(ip);
   if (!rate.allowed) {
     sendJson(res, 429, {
@@ -161,6 +195,16 @@ module.exports = async function mascotChat(req, res) {
   const body = await readRequestBody(req, maxBodyBytes());
   if (!body.ok) {
     sendJson(res, body.status, { ok: false, error: body.error });
+    return;
+  }
+
+  const payload = validatePayload(body.text);
+  if (!payload.ok) {
+    sendJson(res, payload.status, {
+      ok: false,
+      error: payload.error,
+      ...(payload.message ? { message: payload.message } : {})
+    });
     return;
   }
 
@@ -191,3 +235,5 @@ module.exports = async function mascotChat(req, res) {
 
 module.exports.consumeRateLimit = consumeRateLimit;
 module.exports.maxBodyBytes = maxBodyBytes;
+module.exports.validatePayload = validatePayload;
+module.exports.MAX_IMAGE_BYTES = MAX_IMAGE_BYTES;

@@ -72,6 +72,11 @@ test("mascot health reports the MotorBoy Studio AI backend without exposing secr
     assert.equal(payload.ai.workersAiReady, false);
     assert.equal(payload.ai.offline.model, "Local-0.1");
     assert.equal(payload.chat.protocol, "sse");
+    assert.deepEqual(payload.chat.imageLimits, {
+      maxImages: 1,
+      maxBytes: 2 * 1024 * 1024,
+      mimeTypes: ["image/jpeg", "image/png", "image/webp"]
+    });
     assert.equal(res.body.includes("AIza-test-secret"), false);
   } finally {
     if (previous === undefined) delete process.env.GEMINI_API_KEY;
@@ -237,4 +242,140 @@ test("browser offline bundle exposes the same Local-0.1 responder", () => {
   const answer = context.MotorBoyOfflineAI.answerOfflineIsan("จักรยานไฟฟ้าชาร์จไม่เข้า", { mediaAttached: false });
   assert.match(answer, /Local-0\.1/);
   assert.match(answer, /ที่ชาร์จ\/พอร์ต\/BMS/);
+});
+
+
+test("mascot chat validates request bodies, image types, and image size before backend execution", () => {
+  const { validatePayload, MAX_IMAGE_BYTES } = chatHandler;
+  assert.equal(MAX_IMAGE_BYTES, 2 * 1024 * 1024);
+  assert.equal(validatePayload("{bad json").ok, false);
+  assert.equal(validatePayload("[]").status, 400);
+  assert.equal(validatePayload(JSON.stringify({ message: "hi", audios: ["data:audio/wav;base64,AA=="] })).error, "audio_video_not_supported");
+  assert.equal(validatePayload(JSON.stringify({ message: "hi", videos: ["data:video/mp4;base64,AA=="] })).error, "audio_video_not_supported");
+  assert.equal(validatePayload(JSON.stringify({ message: "hi", images: "data:image/png;base64,AA==" })).error, "images_invalid");
+  assert.equal(validatePayload(JSON.stringify({ message: "hi", images: ["data:image/png;base64,AA==", "data:image/png;base64,AA=="] })).error, "too_many_images");
+  assert.equal(validatePayload(JSON.stringify({ message: "hi", images: ["data:image/gif;base64,R0lGODlhAQABAIAAAAUEBA=="] })).error, "image_type_not_supported");
+  assert.equal(validatePayload(JSON.stringify({ message: "hi", images: ["not a data url"] })).error, "image_type_not_supported");
+
+  const tiny = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+  assert.equal(validatePayload(JSON.stringify({ message: "ดูภาพนี้", images: [tiny] })).ok, true);
+
+  const oversized = `data:image/jpeg;base64,${Buffer.alloc(MAX_IMAGE_BYTES + 1).toString("base64")}`;
+  const rejected = validatePayload(JSON.stringify({ message: "ภาพใหญ่", images: [oversized] }));
+  assert.equal(rejected.ok, false);
+  assert.equal(rejected.status, 413);
+  assert.equal(rejected.error, "image_too_large");
+});
+
+test("shared request IP helper is exported and prefers platform-provided addresses", () => {
+  const { requestIp } = require(path.join(ROOT, "core/agent/http.js"));
+  assert.equal(typeof requestIp, "function");
+  assert.equal(requestIp({ headers: { "x-real-ip": "198.51.100.1", "x-forwarded-for": "203.0.113.9" } }), "198.51.100.1");
+  assert.equal(requestIp({ headers: { "x-forwarded-for": "203.0.113.1, 198.51.100.2" } }), "198.51.100.2");
+  assert.equal(requestIp({ headers: {}, socket: { remoteAddress: "127.0.0.1" } }), "127.0.0.1");
+  assert.equal(requestIp({ headers: {} }), "anonymous");
+});
+
+test("mascot sends Studio IndexedDB knowledge into the upstream reasoning context", async () => {
+  const previousKey = process.env.GEMINI_API_KEY;
+  const previousPublicAi = process.env.MOTORBOY_MASCOT_DISABLE_PUBLIC_AI;
+  const originalFetch = global.fetch;
+  const requests = [];
+  process.env.GEMINI_API_KEY = "AIza-test-context-key";
+  process.env.MOTORBOY_MASCOT_DISABLE_PUBLIC_AI = "1";
+  global.fetch = async (url, init = {}) => {
+    requests.push({ url: String(url), body: JSON.parse(String(init.body || "{}")) });
+    const payload = {
+      candidates: [{ content: { parts: [{ text: "รับทราบข้อมูลจากคลังร้าน" }] } }]
+    };
+    return new Response(`data: ${JSON.stringify(payload)}\n\n`, {
+      status: 200,
+      headers: { "content-type": "text/event-stream" }
+    });
+  };
+  const app = await listen(chatHandler);
+  try {
+    const response = await request(`${app.url}/api/mascot/chat`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-forwarded-for": "10.77.0.8" },
+      body: JSON.stringify({
+        message: "เช็กข้อมูลอะไหล่ QA-BIKE-MARKER หน่อย",
+        centralKnowledge: [{
+          bikeModel: "QA-BIKE-MARKER",
+          symptomPattern: "QA-SYMPTOM-MARKER",
+          recommendedParts: ["QA-PART-MARKER"]
+        }],
+        memories: [{ type: "product", text: "QA-MEMORY-MARKER" }],
+        storeContext: {
+          centralKnowledge: [{ title: "QA-STORE-MARKER", content: "รายละเอียดจาก IndexedDB" }],
+          partsKnowledge: [{
+            q: "QA-LEARNED-MARKER",
+            names: ["QA-LEARNED-MARKER", "QA-SKU-MARKER"],
+            source: "user"
+          }],
+          inventoryStats: { totalItems: 1, lowStock: [] }
+        }
+      })
+    });
+    assert.equal(response.status, 200);
+    assert.match(response.text, /รับทราบข้อมูลจากคลังร้าน/);
+    const gemini = requests.find((entry) => entry.url.includes("generativelanguage.googleapis.com"));
+    assert.ok(gemini, "the upstream reasoning provider should be called");
+    const prompt = gemini.body.systemInstruction.parts[0].text;
+    for (const marker of [
+      "QA-BIKE-MARKER",
+      "QA-SYMPTOM-MARKER",
+      "QA-PART-MARKER",
+      "QA-MEMORY-MARKER",
+      "QA-STORE-MARKER",
+      "QA-LEARNED-MARKER"
+    ]) {
+      assert.ok(prompt.includes(marker), `missing ${marker} in upstream context`);
+    }
+  } finally {
+    global.fetch = originalFetch;
+    if (previousKey === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = previousKey;
+    if (previousPublicAi === undefined) delete process.env.MOTORBOY_MASCOT_DISABLE_PUBLIC_AI;
+    else process.env.MOTORBOY_MASCOT_DISABLE_PUBLIC_AI = previousPublicAi;
+    await app.close();
+  }
+});
+
+test("mascot Local-0.1 answers from the selected Studio knowledge records", async () => {
+  const previousKey = process.env.GEMINI_API_KEY;
+  const previousPublicAi = process.env.MOTORBOY_MASCOT_DISABLE_PUBLIC_AI;
+  delete process.env.GEMINI_API_KEY;
+  process.env.MOTORBOY_MASCOT_DISABLE_PUBLIC_AI = "1";
+  const app = await listen(chatHandler);
+  try {
+    const response = await request(`${app.url}/api/mascot/chat`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-forwarded-for": "10.77.0.9" },
+      body: JSON.stringify({
+        message: "QA-OFFLINE-BIKE มีข้อมูลไหม",
+        centralKnowledge: [{
+          bikeModel: "QA-OFFLINE-BIKE",
+          symptomPattern: "QA-OFFLINE-SYMPTOM",
+          recommendedParts: ["QA-OFFLINE-PART"]
+        }],
+        storeContext: { inventoryStats: { totalItems: 1, lowStock: [] } }
+      })
+    });
+    assert.equal(response.status, 200);
+    const events = parseSse(response.text);
+    const meta = events.find((event) => event.meta)?.meta;
+    const answer = events.filter((event) => event.response).map((event) => event.response).join("");
+    assert.equal(meta.source, "offline_isan");
+    assert.match(answer, /QA-OFFLINE-BIKE/);
+    assert.match(answer, /QA-OFFLINE-SYMPTOM/);
+    assert.match(answer, /QA-OFFLINE-PART/);
+    assert.match(answer, /Shop AI Database/);
+  } finally {
+    if (previousKey === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = previousKey;
+    if (previousPublicAi === undefined) delete process.env.MOTORBOY_MASCOT_DISABLE_PUBLIC_AI;
+    else process.env.MOTORBOY_MASCOT_DISABLE_PUBLIC_AI = previousPublicAi;
+    await app.close();
+  }
 });

@@ -180,9 +180,12 @@
     "usb": { code: "TB-031", name: "USB Device Inspector", category: "device-management", module: "DEVELOPER LAB", runtime: "WEBUSB · BROWSER API", execution: "DESCRIPTOR READ · USER SELECTS DEVICE", permissions: "Explicit device chooser; descriptor metadata only; no control transfers or writes", provider: "WebUSB API (Chromium / secure context)", fallback: "Unavailable when WebUSB is absent or the device is protected", description: "เลือกอุปกรณ์ USB และอ่าน descriptor เช่น vendor, product, serial และ configuration โดยไม่ claim interface หรือส่ง control transfer", input: {}, output: { vendorId: "string", productId: "string", product: "string", configurations: "array" } }
   };
 
-  const RUNNABLE_REGISTRY_TOOLS = new Set([
+  const CORE_REGISTRY_TOOLS = new Set([
     "dtc", "vin", "json", "base64", "hash", "catalog",
-    "knowledge", "javascript", "typescript",
+    "knowledge", "javascript", "typescript"
+  ]);
+  const RUNNABLE_REGISTRY_TOOLS = new Set([
+    ...CORE_REGISTRY_TOOLS,
     "usb", "serial-port", "ttl", "ftdi", "ch340", "bluetooth"
   ]);
   const HARDWARE_TOOL_API = Object.freeze({
@@ -202,6 +205,11 @@
   function canRunRegistryTool(id) {
     const hardwareApi = HARDWARE_TOOL_API[id];
     if (hardwareApi) return Boolean(hardwareAvailability()[hardwareApi]);
+    if (id === "knowledge") {
+      // Until IndexedDB initialization settles, expose the browser capability;
+      // the tool still refuses to run until the database actually opened.
+      return knowledgeResolved ? knowledgeReady : "indexedDB" in window;
+    }
     return RUNNABLE_REGISTRY_TOOLS.has(id);
   }
 
@@ -395,9 +403,14 @@
   const terminalDrawer = $("#terminalDrawer");
   const terminalOutput = $("#terminalOutput");
   const terminalInput = $("#terminalInput");
+  const mainShell = $("#main-content");
   let toastTimer;
   let terminalBooted = false;
+  let terminalReturnFocus = null;
+  let terminalReturnNavigation = "overview";
+  let activeNavigation = "overview";
   let knowledgeReady = false;
+  let knowledgeResolved = false;
 
   function timeAgo(timestamp) {
     const seconds = Math.max(1, Math.floor((Date.now() - Number(timestamp)) / 1000));
@@ -447,7 +460,7 @@
     $("#repoHeadingCount").textContent = state.repositories.length;
     $("#navToolCount").textContent = String(Object.keys(TOOLS).length).padStart(2, "0");
     $("#toolCount").textContent = String(Object.keys(TOOLS).length).padStart(2, "0");
-    $("#systemRuntime").textContent = `${Object.keys(TOOLS).length} tools ready`;
+    $("#systemRuntime").textContent = `${CORE_REGISTRY_TOOLS.size} callable tools`;
     Object.keys(CATEGORIES).forEach((category) => {
       $$(`[data-category-count="${category}"]`).forEach((element) => {
         element.textContent = state.repositories.filter((repo) => repo.category === category).length;
@@ -502,9 +515,26 @@
     renderRepositories();
   }
 
+  function setActiveNavigation(id) {
+    if (id && id !== "console") activeNavigation = id;
+    $$(".nav-item").forEach((item) => {
+      const active = item.dataset.scrollTarget === id || (id === "console" && item.hasAttribute("data-open-terminal"));
+      item.classList.toggle("active", active);
+      if (active) item.setAttribute("aria-current", "location");
+      else item.removeAttribute("aria-current");
+    });
+  }
+
   function scrollToSection(id) {
+    const sidebar = $("#sidebar");
+    const sidebarWasOpen = sidebar.classList.contains("open");
+    const mobileNavigation = sidebarWasOpen && window.matchMedia("(max-width: 960px)").matches;
+    setActiveNavigation(id);
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
     closeSidebar();
+    if (mobileNavigation && mainShell) {
+      try { mainShell.focus({ preventScroll: true }); } catch { mainShell.focus(); }
+    }
   }
 
   function showToast(message, error = false) {
@@ -516,17 +546,53 @@
     toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
   }
 
+  function syncMainInert() {
+    const modalOpen = $("#sidebar").classList.contains("open") || terminalDrawer.classList.contains("open");
+    mainShell.inert = modalOpen;
+    if (modalOpen) mainShell.setAttribute("inert", "");
+    else mainShell.removeAttribute("inert");
+  }
+
+  function focusableIn(container) {
+    return $$("a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])", container)
+      .filter((element) => !element.hidden && element.getAttribute("aria-hidden") !== "true" && !element.closest("[hidden]"));
+  }
+
+  function trapTab(container, event) {
+    const focusable = focusableIn(container);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && (document.activeElement === first || !container.contains(document.activeElement))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || !container.contains(document.activeElement))) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
   function openSidebar() {
-    $("#sidebar").classList.add("open");
+    const sidebar = $("#sidebar");
+    sidebar.classList.add("open");
     $("#sidebarBackdrop").classList.add("show");
     $("#mobileMenu").setAttribute("aria-expanded", "true");
+    if (window.matchMedia("(max-width: 960px)").matches) {
+      sidebar.setAttribute("role", "dialog");
+      sidebar.setAttribute("aria-modal", "true");
+    }
+    syncMainInert();
     $("#sidebarClose").focus();
   }
 
   function closeSidebar(restoreFocus = false) {
-    $("#sidebar").classList.remove("open");
+    const sidebar = $("#sidebar");
+    sidebar.classList.remove("open");
+    sidebar.removeAttribute("role");
+    sidebar.removeAttribute("aria-modal");
     $("#sidebarBackdrop").classList.remove("show");
     $("#mobileMenu").setAttribute("aria-expanded", "false");
+    syncMainInert();
     if (restoreFocus && window.matchMedia("(max-width: 960px)").matches) $("#mobileMenu").focus();
   }
 
@@ -538,6 +604,7 @@
   }
 
   function openRepositoryDialog() {
+    closeTerminal();
     updateSubcategories();
     if (typeof repoDialog.showModal === "function") repoDialog.showModal();
     else repoDialog.setAttribute("open", "");
@@ -555,6 +622,7 @@
   function openRepositoryDetail(id) {
     const repo = state.repositories.find((item) => item.id === id);
     if (!repo) return;
+    closeTerminal();
     const category = CATEGORIES[repo.category] || CATEGORIES.developer;
     $("#detailContent").innerHTML = `
       <div class="detail-wrap">
@@ -769,7 +837,10 @@
       state.knowledge = [];
       knowledgeReady = false;
     }
+    knowledgeResolved = true;
+    if (typeof document === "undefined" || !document.documentElement) return;
     renderKnowledge();
+    updateRegistry();
   }
 
   function openKnowledgeDialog(id = "") {
@@ -777,6 +848,7 @@
       showToast("IndexedDB ไม่พร้อมใช้งานในเบราว์เซอร์นี้", true);
       return;
     }
+    closeTerminal();
     const record = state.knowledge.find((item) => item.id === id);
     $("#knowledgeForm").reset();
     $("#knowledgeId").value = record?.id || "";
@@ -809,7 +881,7 @@
     const record = {
       id,
       title: $("#knowledgeTitle").value.trim(),
-      type: KNOWLEDGE_TYPES[$("#knowledgeRecordType").value] ? $("#knowledgeRecordType").value : "memory",
+      type: Object.hasOwn(KNOWLEDGE_TYPES, $("#knowledgeRecordType").value) ? $("#knowledgeRecordType").value : "memory",
       sku: $("#knowledgeSku").value.trim(),
       price: priceValue === "" ? null : Math.max(0, Number(priceValue)),
       stock: stockValue === "" ? null : Math.max(0, Math.floor(Number(stockValue))),
@@ -870,7 +942,7 @@
       id,
       title,
       content,
-      type: KNOWLEDGE_TYPES[raw.type] ? raw.type : "memory",
+      type: Object.hasOwn(KNOWLEDGE_TYPES, raw.type) ? raw.type : "memory",
       sku: String(raw.sku || "").trim().slice(0, 48),
       price: raw.price === null || raw.price === "" || raw.price === undefined ? null : Math.max(0, Number(raw.price) || 0),
       stock: raw.stock === null || raw.stock === "" || raw.stock === undefined ? null : Math.max(0, Math.floor(Number(raw.stock) || 0)),
@@ -1105,6 +1177,7 @@
 
   function openTool(id) {
     if (!TOOLS[id] && !canRunRegistryTool(id)) return;
+    closeTerminal();
     const templates = {
       dtc: `
         <form id="dtcForm">
@@ -1239,11 +1312,6 @@ total;</textarea></label>
     result.textContent = message;
   }
 
-  function openToolsFromConsole() {
-    closeTerminal();
-    scrollToSection("tools");
-    showToast("Sandbox Tools พร้อมใช้งานแบบออฟไลน์");
-  }
   function openToolsFromConsole() {
     closeTerminal();
     scrollToSection("tools");
@@ -1402,7 +1470,15 @@ total;</textarea></label>
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ tool: `${language}_execute`, arguments: { source } })
       });
-      const payload = await response.json();
+      const responseType = typeof response.headers?.get === "function"
+        ? String(response.headers.get("content-type") || "").toLowerCase()
+        : "";
+      if (response.ok && responseType && !responseType.includes("json")) {
+        status.textContent = "RUNTIME UNAVAILABLE · /api/tools/execute is not a JSON endpoint";
+        output.value = "This static host returned a web page instead of executing code. Open the deployed Studio API or run the local API server.";
+        return;
+      }
+      const payload = await response.json().catch(() => ({}));
       const result = payload.result || payload;
       output.value = formatCodeToolResult(result);
       status.textContent = response.ok && payload.ok
@@ -1437,6 +1513,9 @@ total;</textarea></label>
       title: record.title,
       content: record.content,
       sku: record.sku,
+      price: record.price,
+      stock: record.stock,
+      source: record.source,
       tags: record.tags,
       updatedAt: record.updatedAt
     }));
@@ -1562,7 +1641,7 @@ total;</textarea></label>
   function base64ToUTF8(value) {
     const binary = atob(value.replace(/\s+/g, ""));
     const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
-    return new TextDecoder().decode(bytes);
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   }
 
   function runEncoder(action) {
@@ -1702,7 +1781,9 @@ total;</textarea></label>
       names.set(key, (names.get(key) || 0) + 1);
     });
     const duplicates = Array.from(names.values()).filter((count) => count > 1).length;
-    const invalid = state.repositories.filter((repo) => !repo.id || !repo.name || !CATEGORIES[repo.category] || !repo.subcategory || !repo.core).length;
+    const invalid = state.repositories.filter((repo) => (
+      !repo || !repo.id || !repo.name || !Object.hasOwn(CATEGORIES, repo.category) || !repo.subcategory || !repo.core
+    )).length;
     let storage = "seed only";
     let storageBytes = 0;
     try {
@@ -1746,8 +1827,8 @@ total;</textarea></label>
       else {
         const helper = document.createElement("textarea");
         helper.value = value;
-        helper.style.position = "fixed";
-        helper.style.opacity = "0";
+        helper.className = "sr-only copy-helper";
+        helper.setAttribute("aria-hidden", "true");
         document.body.appendChild(helper);
         helper.select();
         document.execCommand("copy");
@@ -1760,8 +1841,17 @@ total;</textarea></label>
   }
 
   function openTerminal(initialCommand = "") {
+    if (!terminalDrawer.classList.contains("open")) {
+      terminalReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      if (terminalReturnFocus?.closest("#sidebar")) terminalReturnFocus = $("#mobileMenu");
+      terminalReturnNavigation = activeNavigation;
+    }
+    closeSidebar();
+    setActiveNavigation("console");
     terminalDrawer.classList.add("open");
     terminalDrawer.setAttribute("aria-hidden", "false");
+    document.body.classList.add("terminal-open");
+    syncMainInert();
     if (!terminalBooted) {
       terminalBooted = true;
       [
@@ -1771,13 +1861,24 @@ total;</textarea></label>
         ["", "muted"]
       ].forEach(([text, type]) => printTerminal(text, type));
     }
-    setTimeout(() => terminalInput.focus(), 180);
+    setTimeout(() => {
+      if (terminalDrawer.classList.contains("open")) terminalInput.focus();
+    }, 180);
     if (initialCommand) runCommand(initialCommand);
   }
 
   function closeTerminal() {
+    if (!terminalDrawer.classList.contains("open")) return;
     terminalDrawer.classList.remove("open");
     terminalDrawer.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("terminal-open");
+    syncMainInert();
+    setActiveNavigation(terminalReturnNavigation);
+    const returnFocus = terminalReturnFocus;
+    terminalReturnFocus = null;
+    if (returnFocus?.isConnected && typeof returnFocus.focus === "function") {
+      try { returnFocus.focus({ preventScroll: true }); } catch { returnFocus.focus(); }
+    }
   }
 
   function printTerminal(text = "", type = "") {
@@ -1868,14 +1969,26 @@ total;</textarea></label>
         printTerminal("Run 'tools' to use browser-side tools with this profile.", "muted");
       }
     } else if (cmd === "tools") {
-      printTerminal("Browser Sandbox Tools / local execution:", "success");
-      Object.entries(TOOLS).forEach(([id, tool]) => printTerminal(`  ${id.padEnd(9)} ${tool.name} — ${tool.eyebrow}`));
-      printTerminal("Open: tool <id> | UI: Sandbox Tools section", "muted");
+      printTerminal("Browser Sandbox Tools / callable core:", "success");
+      Object.entries(TOOLS).forEach(([id, tool]) => printTerminal(`  ${id.padEnd(12)} ${tool.name} — ${tool.eyebrow}`));
+      [
+        ["knowledge", "Knowledge Retriever", "SHOP AI / INDEXEDDB"],
+        ["javascript", "JavaScript", "QUICKJS WASM ISOLATE"],
+        ["typescript", "TypeScript", "SUCRASE + QUICKJS WASM"]
+      ].forEach(([id, name, runtime]) => {
+        const available = canRunRegistryTool(id) ? "READY" : "UNAVAILABLE";
+        printTerminal(`  ${id.padEnd(12)} ${name} — ${runtime} [${available}]`);
+      });
+      printTerminal("Open: tool <id> | UI: Sandbox Tools / Tool Registry", "muted");
     } else if (cmd === "tool") {
       const id = String(args[0] || "").toLowerCase();
-      if (!TOOLS[id]) printTerminal("ไม่พบเครื่องมือ — ใช้ tools เพื่อดูรายการ", "error");
-      else {
-        printTerminal(`Opening ${TOOLS[id].name} in browser sandbox`, "success");
+      const tool = TOOLS[id] || REGISTRY_TOOLS[id];
+      if (!tool || (!TOOLS[id] && !CORE_REGISTRY_TOOLS.has(id))) {
+        printTerminal("ไม่พบเครื่องมือ — ใช้ tools เพื่อดูรายการ", "error");
+      } else if (!TOOLS[id] && !canRunRegistryTool(id)) {
+        printTerminal(`${tool.name} ยังไม่พร้อมใน runtime นี้`, "error");
+      } else {
+        printTerminal(`Opening ${tool.name} in browser sandbox`, "success");
         openTool(id);
       }
     } else if (cmd === "export") {
@@ -2201,10 +2314,28 @@ total;</textarea></label>
       event.preventDefault();
       focusSearch();
     } else if (event.key === "Escape") {
-      closeTerminal();
+      if (document.querySelector("dialog[open]")) return;
+      if (terminalDrawer.classList.contains("open")) {
+        closeTerminal();
+        return;
+      }
       closeSidebar(true);
+    } else if (event.key === "Tab") {
+      if (document.querySelector("dialog[open]")) return;
+      if (terminalDrawer.classList.contains("open")) trapTab(terminalDrawer, event);
+      else if ($("#sidebar").classList.contains("open")) trapTab($("#sidebar"), event);
     }
   });
+
+  const mobileViewport = window.matchMedia("(max-width: 960px)");
+  const closeDrawerForDesktop = (event) => {
+    if (!event.matches) closeSidebar(false);
+  };
+  if (typeof mobileViewport.addEventListener === "function") {
+    mobileViewport.addEventListener("change", closeDrawerForDesktop);
+  } else if (typeof mobileViewport.addListener === "function") {
+    mobileViewport.addListener(closeDrawerForDesktop);
+  }
 
   window.addEventListener("online", updateNetwork);
   window.addEventListener("offline", updateNetwork);
@@ -2214,6 +2345,7 @@ total;</textarea></label>
   });
 
   setActiveCore(state.core, false);
+  setActiveNavigation("overview");
   updateNetwork();
   startLocalClock();
   $("#year").textContent = new Date().getFullYear();
@@ -2222,6 +2354,20 @@ total;</textarea></label>
   updateRegistry();
   render();
   initKnowledge();
+
+  if (typeof IntersectionObserver === "function") {
+    const sectionIds = [...new Set($$(".nav-item[data-scroll-target]").map((item) => item.dataset.scrollTarget))];
+    const sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
+    if (sections.length) {
+      const ratios = new Map();
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => ratios.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0));
+        const current = [...ratios.entries()].sort((a, b) => b[1] - a[1])[0];
+        if (current && current[1] > 0) setActiveNavigation(current[0]);
+      }, { rootMargin: "-18% 0px -65% 0px", threshold: [0, 0.1, 0.25, 0.5] });
+      sections.forEach((section) => observer.observe(section));
+    }
+  }
 
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
     window.addEventListener("load", () => {

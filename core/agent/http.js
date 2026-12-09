@@ -11,6 +11,18 @@ function sha256(value) {
   return crypto.createHash("sha256").update(value).digest();
 }
 
+function requestIp(req) {
+  // Prefer addresses supplied by the hosting platform. A caller-controlled
+  // X-Forwarded-For value must not be able to mint unlimited rate-limit keys.
+  const direct = header(req, "x-real-ip").trim() ||
+    header(req, "x-vercel-forwarded-for").split(",")[0].trim();
+  if (direct) return direct.slice(0, 128);
+  const forwarded = header(req, "x-forwarded-for").split(",").map((part) => part.trim()).filter(Boolean);
+  if (forwarded.length) return forwarded[forwarded.length - 1].slice(0, 128);
+  const socket = String(req?.socket?.remoteAddress || req?.connection?.remoteAddress || "").trim();
+  return (socket || "anonymous").slice(0, 128);
+}
+
 function header(req, name) {
   if (!req || !req.headers) return "";
   if (typeof req.headers.get === "function") return req.headers.get(name) || "";
@@ -131,6 +143,7 @@ module.exports = {
   RATE_LIMIT,
   authorizeAgentRequest,
   authorizeWorkerRequest,
+  requestIp,
   requestOidcToken,
   consumeRateLimit,
   resetRateLimits,
