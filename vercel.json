@@ -45,6 +45,48 @@
     {
       "path": "/api/agent/worker",
       "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/study/worker",
+      "schedule": "15 0 * * *"
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/atlas",
+      "destination": "/api/catalog?route=atlas"
+    },
+    {
+      "source": "/api/market-data",
+      "destination": "/api/catalog?route=market-data"
+    },
+    {
+      "source": "/api/plugins",
+      "destination": "/api/catalog?route=plugins"
+    },
+    {
+      "source": "/api/mcp/health",
+      "destination": "/api/mcp?route=health"
+    },
+    {
+      "source": "/api/study/status",
+      "destination": "/api/study?route=status"
+    },
+    {
+      "source": "/api/study/sources",
+      "destination": "/api/study?route=sources"
+    },
+    {
+      "source": "/api/study/run",
+      "destination": "/api/study?route=run"
+    },
+    {
+      "source": "/api/study/knowledge",
+      "destination": "/api/study?route=knowledge"
+    },
+    {
+      "source": "/api/study/worker",
+      "destination": "/api/study?route=worker"
     }
   ]
 }

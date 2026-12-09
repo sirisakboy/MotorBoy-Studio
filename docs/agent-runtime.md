@@ -55,10 +55,14 @@ Data-changing tools require `requiresApproval` and cannot be claimed until an au
 - `text_encode`
 - `sha256_checksum`
 - `catalog_health`
+- `project_index`
+- `project_search`
+- `study_knowledge_search`
+- `study_source_list`
 - `javascript_execute`
 - `typescript_execute`
 
-The first six are deterministic read-only helpers. The two code tools execute only inside a fresh QuickJS WebAssembly runtime with no guest `process`, `require`, `fetch`, browser globals, filesystem, timers, or host bridge. Limits are 20,000 source bytes, 500 ms CPU time, 16 MiB memory, 100 log entries, and bounded output. TypeScript is transpiled by Sucrase; types are not checked and imports/module resolution are not supported. Code execution is computational and does not mutate host or stored data.
+The first six are deterministic read-only helpers. `project_index` and `project_search` read the generated allowlisted Project Atlas inventory. `study_knowledge_search` and `study_source_list` read durable Study Library knowledge compiled from owner-allowlisted pages; they do not fetch the internet, search the web, or discover links. The two code tools execute only inside a fresh QuickJS WebAssembly runtime with no guest `process`, `require`, `fetch`, browser globals, filesystem, timers, or host bridge. Limits are 20,000 source bytes, 500 ms CPU time, 16 MiB memory, 100 log entries, and bounded output. TypeScript is transpiled by Sucrase; types are not checked and imports/module resolution are not supported. Code execution is computational and does not mutate host or stored data.
 
 Knowledge Retriever is a ninth callable Tool Registry entry, but it is browser-only: it searches the local IndexedDB Shop AI Database and is not part of the server-side model tool allowlist.
 
@@ -112,6 +116,7 @@ The scheduler setup is in `migrations/0003_agent_scheduler.sql`. Replace the Vau
 - OIDC tokens are never returned by status APIs or written to logs
 - The service-role key stays server-side
 - No arbitrary shell, package install, SSH, host filesystem, or container execution is exposed
+- Study Library fetches only exact owner-allowlisted HTTPS URLs; it does not search the web, follow links, crawl, submit forms, or use browser cookies
 - Code tools use a fresh QuickJS runtime per call, an explicit host-call allowlist limited to console output, interrupt-based CPU limits, and WebAssembly memory limits
 - The public code endpoint accepts only `javascript_execute` and `typescript_execute`; unknown tool names fail closed
 
@@ -131,4 +136,4 @@ Before treating the production runtime as operational, verify:
 
 ## Validation
 
-`npm test` covers the provider adapter, runtime tool loop, allowlisted tools, durable queue/store adapter, authentication, approval, worker behavior, Tool Registry invocation, QuickJS/TypeScript isolation and limits, the public code endpoint, browser-hardware feature detection and mocked USB/serial/Bluetooth flows, and a full mocked end-to-end run where the agent receives work, calls `json_validate`, stores the result, and reports success. Live Supabase SQL probes verified enqueue, claim, completion, and privilege boundaries.
+`npm test` covers the provider adapter, runtime tool loop, allowlisted tools, durable queue/store adapter, authentication, approval, worker behavior, Tool Registry invocation, QuickJS/TypeScript isolation and limits, the public code endpoint, browser-hardware feature detection and mocked USB/serial/Bluetooth flows, Project Atlas and allowlisted Study Library boundaries/durable retrieval, and a full mocked end-to-end run where the agent receives work, calls `json_validate`, stores the result, and reports success. Live Supabase SQL probes verified enqueue, claim, completion, and privilege boundaries.

@@ -1,0 +1,2313 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "id": "motorboy-studio",
+    "name": "MotorBoy Studio",
+    "description": "Local-first workshop, AI model lab, tool registry, and shop knowledge console.",
+    "entrypoints": {
+      "ui": "index.html",
+      "docs": "README.md",
+      "organization": "docs/project-organization.md",
+      "atlas": "/api/atlas",
+      "mcp": "/api/mcp",
+      "plugins": "/api/plugins"
+    }
+  },
+  "categories": [
+    {
+      "id": "file",
+      "label": "Files"
+    },
+    {
+      "id": "data",
+      "label": "Data"
+    },
+    {
+      "id": "skill",
+      "label": "Skills"
+    },
+    {
+      "id": "tool",
+      "label": "Tools"
+    },
+    {
+      "id": "memory",
+      "label": "Memory"
+    }
+  ],
+  "resources": [
+    {
+      "id": "file.index",
+      "category": "file",
+      "title": "Application shell",
+      "description": "Main UI, section IDs, dialogs, and script load order.",
+      "tags": [
+        "ui",
+        "pwa",
+        "sections"
+      ],
+      "runtime": "browser",
+      "modelUse": "Start here to locate UI sections and browser modules.",
+      "path": "index.html"
+    },
+    {
+      "id": "file.readme",
+      "category": "file",
+      "title": "Project README",
+      "description": "Product capabilities, setup, deployment, and operational boundaries.",
+      "tags": [
+        "docs",
+        "setup",
+        "architecture"
+      ],
+      "runtime": "static",
+      "modelUse": "Read first for a human/model project overview.",
+      "path": "README.md"
+    },
+    {
+      "id": "file.styles",
+      "category": "file",
+      "title": "Design system",
+      "description": "Responsive neon UI styles and accessibility states.",
+      "tags": [
+        "css",
+        "ui",
+        "responsive"
+      ],
+      "runtime": "browser",
+      "modelUse": "Use when changing layout or visual states.",
+      "path": "assets/styles.css"
+    },
+    {
+      "id": "file.app",
+      "category": "file",
+      "title": "Core browser application",
+      "description": "Repository catalog, Shop AI IndexedDB, tool registry, terminal, and UI state.",
+      "tags": [
+        "catalog",
+        "indexeddb",
+        "tools",
+        "terminal"
+      ],
+      "runtime": "browser",
+      "modelUse": "Primary integration point for files, data, tools, and local knowledge.",
+      "path": "assets/app.js"
+    },
+    {
+      "id": "file.intent-lab",
+      "category": "file",
+      "title": "Intent Model Lab",
+      "description": "Naive Bayes text classifier, dataset storage, MCP check, and plugin UI.",
+      "tags": [
+        "ai",
+        "intent",
+        "training",
+        "mcp"
+      ],
+      "runtime": "browser",
+      "modelUse": "Entry for shop intent training behavior.",
+      "path": "assets/model-lab.js"
+    },
+    {
+      "id": "file.finance-lab",
+      "category": "file",
+      "title": "Finance Model Lab",
+      "description": "Ridge time-series forecasting, CSV parsing, paper backtest, and market-data UI.",
+      "tags": [
+        "ai",
+        "finance",
+        "forecast",
+        "backtest"
+      ],
+      "runtime": "browser",
+      "modelUse": "Entry for finance and revenue model behavior.",
+      "path": "assets/finance-lab.js"
+    },
+    {
+      "id": "file.vision-lab",
+      "category": "file",
+      "title": "Video Teacher",
+      "description": "Local video frame sampling, visual features, centroid training, and prediction.",
+      "tags": [
+        "ai",
+        "video",
+        "vision",
+        "training"
+      ],
+      "runtime": "browser",
+      "modelUse": "Entry for video-frame teaching; no audio or deep semantics.",
+      "path": "assets/vision-lab.js"
+    },
+    {
+      "id": "file.game-lab",
+      "category": "file",
+      "title": "Grid Runner Q-learning",
+      "description": "Built-in reinforcement-learning game, Q-table, manual play, and policy export.",
+      "tags": [
+        "ai",
+        "game",
+        "q-learning",
+        "training"
+      ],
+      "runtime": "browser",
+      "modelUse": "Entry for reinforcement-learning behavior.",
+      "path": "assets/game-lab.js"
+    },
+    {
+      "id": "file.hardware",
+      "category": "file",
+      "title": "Browser Hardware Tools",
+      "description": "Feature-detected WebUSB, Web Serial, and Web Bluetooth read-only adapters.",
+      "tags": [
+        "hardware",
+        "webusb",
+        "serial",
+        "bluetooth"
+      ],
+      "runtime": "browser",
+      "modelUse": "Inspect before using or extending device access.",
+      "path": "assets/hardware-tools.js"
+    },
+    {
+      "id": "file.mascot",
+      "category": "file",
+      "title": "RCMB Mascot client",
+      "description": "Mascot chat, SSE, shop knowledge grounding, and local-offline bridge.",
+      "tags": [
+        "ai",
+        "mascot",
+        "chat",
+        "knowledge"
+      ],
+      "runtime": "browser",
+      "modelUse": "Entry for assistant context and offline behavior.",
+      "path": "assets/mascot.js"
+    },
+    {
+      "id": "file.mascot-offline",
+      "category": "file",
+      "title": "Offline mascot runtime",
+      "description": "Bundled deterministic local fallback from the pinned upstream.",
+      "tags": [
+        "ai",
+        "offline",
+        "mascot"
+      ],
+      "runtime": "browser",
+      "modelUse": "Use for offline answer behavior.",
+      "path": "assets/mascot-offline.js"
+    },
+    {
+      "id": "file.agent-runtime",
+      "category": "file",
+      "title": "Agent Runtime",
+      "description": "Server-side model/tool loop, provider calls, and bounded execution.",
+      "tags": [
+        "agent",
+        "runtime",
+        "server"
+      ],
+      "runtime": "serverless",
+      "modelUse": "Entry for agent execution and tool orchestration.",
+      "path": "core/agent/runtime.js"
+    },
+    {
+      "id": "file.agent-tools",
+      "category": "file",
+      "title": "Agent tool allowlist",
+      "description": "Read-only/local-compute tool definitions and implementations.",
+      "tags": [
+        "agent",
+        "tools",
+        "allowlist"
+      ],
+      "runtime": "serverless",
+      "modelUse": "Source of truth for model-callable server tools.",
+      "path": "core/agent/tools.js"
+    },
+    {
+      "id": "file.quickjs",
+      "category": "file",
+      "title": "QuickJS Code Runtime",
+      "description": "Bounded JavaScript/TypeScript execution in WebAssembly.",
+      "tags": [
+        "quickjs",
+        "sandbox",
+        "javascript",
+        "typescript"
+      ],
+      "runtime": "serverless",
+      "modelUse": "Entry for code isolation limits and behavior.",
+      "path": "core/sandbox/code-runtime.js"
+    },
+    {
+      "id": "file.mcp",
+      "category": "file",
+      "title": "MCP server",
+      "description": "Read-only JSON-RPC Model Context Protocol endpoint and tools.",
+      "tags": [
+        "mcp",
+        "api",
+        "model",
+        "tools"
+      ],
+      "runtime": "serverless",
+      "modelUse": "Model-facing discovery and tool endpoint.",
+      "path": "api/mcp.js"
+    },
+    {
+      "id": "file.plugins",
+      "category": "file",
+      "title": "Plugin inventory API",
+      "description": "Built-in extension manifests and explicit external-runtime status.",
+      "tags": [
+        "plugins",
+        "api",
+        "extensions"
+      ],
+      "runtime": "serverless",
+      "modelUse": "Read-only plugin discovery endpoint.",
+      "path": "core/http/plugins.js"
+    },
+    {
+      "id": "file.market-data",
+      "category": "file",
+      "title": "Market data connectors",
+      "description": "Fixed-host read-only CoinGecko, Binance, Alpha Vantage, and Twelve Data connectors.",
+      "tags": [
+        "finance",
+        "api",
+        "market-data"
+      ],
+      "runtime": "serverless",
+      "modelUse": "Only supported market-data egress path.",
+      "path": "core/http/market-data.js"
+    },
+    {
+      "id": "file.atlas",
+      "category": "file",
+      "title": "Project Atlas manifest",
+      "description": "Curated machine-readable map of files, data, skills, tools, memory, and conventions.",
+      "tags": [
+        "atlas",
+        "index",
+        "metadata",
+        "model"
+      ],
+      "runtime": "static",
+      "modelUse": "Primary machine-readable project map.",
+      "path": "atlas/project-index.json"
+    },
+    {
+      "id": "file.plugin-registry",
+      "category": "file",
+      "title": "Plugin manifest registry",
+      "description": "Built-in extension metadata and permissions.",
+      "tags": [
+        "plugins",
+        "metadata"
+      ],
+      "runtime": "static",
+      "modelUse": "Source for /api/plugins.",
+      "path": "plugins/registry.json"
+    },
+    {
+      "id": "file.agent-docs",
+      "category": "file",
+      "title": "Agent Runtime documentation",
+      "description": "Agent architecture, tool allowlist, auth, queue, and operational limits.",
+      "tags": [
+        "docs",
+        "agent",
+        "security"
+      ],
+      "runtime": "static",
+      "modelUse": "Read before modifying agent behavior.",
+      "path": "docs/agent-runtime.md"
+    },
+    {
+      "id": "file.organization-docs",
+      "category": "file",
+      "title": "Organization guide",
+      "description": "File, data, skill, tool, and memory naming conventions plus model retrieval guidance.",
+      "tags": [
+        "docs",
+        "organization",
+        "memory",
+        "search"
+      ],
+      "runtime": "static",
+      "modelUse": "Read before adding new resources or storage.",
+      "path": "docs/project-organization.md"
+    },
+    {
+      "id": "file.migrations",
+      "category": "file",
+      "title": "Agent database migration",
+      "description": "Durable queue, usage, tool trace, and audit schema.",
+      "tags": [
+        "database",
+        "supabase",
+        "agent"
+      ],
+      "runtime": "postgres",
+      "modelUse": "Inspect for server-side durable data structures.",
+      "path": "migrations/0002_agent_runtime.sql"
+    },
+    {
+      "id": "file.service-worker",
+      "category": "file",
+      "title": "PWA service worker",
+      "description": "Offline app-shell cache and API bypass rules.",
+      "tags": [
+        "pwa",
+        "offline",
+        "cache"
+      ],
+      "runtime": "browser",
+      "modelUse": "Update cache version and app-shell assets together.",
+      "path": "sw.js"
+    },
+    {
+      "id": "file.vercel",
+      "category": "file",
+      "title": "Deployment policy",
+      "description": "Security headers, CSP, clean URLs, and cron configuration.",
+      "tags": [
+        "deployment",
+        "security",
+        "csp"
+      ],
+      "runtime": "vercel",
+      "modelUse": "Inspect before adding browser egress or API routes.",
+      "path": "vercel.json"
+    },
+    {
+      "id": "file.tests-app",
+      "category": "file",
+      "title": "Browser regression tests",
+      "description": "JSDOM coverage for UI, storage, model labs, PWA, and accessibility.",
+      "tags": [
+        "tests",
+        "browser",
+        "regression"
+      ],
+      "runtime": "node",
+      "modelUse": "Primary browser regression suite.",
+      "path": "tests/app.test.cjs"
+    },
+    {
+      "id": "file.tests-mcp",
+      "category": "file",
+      "title": "MCP and plugin tests",
+      "description": "MCP protocol, model inventory, plugin inventory, and rate-limit tests.",
+      "tags": [
+        "tests",
+        "mcp",
+        "plugins"
+      ],
+      "runtime": "node",
+      "modelUse": "Run after changing model-facing discovery.",
+      "path": "tests/mcp-api.test.cjs"
+    },
+    {
+      "id": "file.tests-market",
+      "category": "file",
+      "title": "Market data API tests",
+      "description": "Fixed-host connector normalization and fail-closed tests.",
+      "tags": [
+        "tests",
+        "finance",
+        "api"
+      ],
+      "runtime": "node",
+      "modelUse": "Run after changing market-data connectors.",
+      "path": "tests/market-data-api.test.cjs"
+    },
+    {
+      "id": "file.vendor-source",
+      "category": "file",
+      "title": "Vendored mascot source pin",
+      "description": "Pinned upstream repository and commit for mascot provenance.",
+      "tags": [
+        "vendor",
+        "provenance",
+        "mascot"
+      ],
+      "runtime": "static",
+      "modelUse": "Check before updating the mascot backend.",
+      "path": "vendor/motorboy-shop/SOURCE.json"
+    },
+    {
+      "id": "tool.registry",
+      "category": "tool",
+      "title": "Tool Registry",
+      "description": "31 browser/server tool entries with runtime and permission metadata.",
+      "tags": [
+        "tools",
+        "registry",
+        "permissions"
+      ],
+      "runtime": "browser",
+      "modelUse": "Use to discover runnable and planned tools.",
+      "endpoint": "#tool-registry"
+    },
+    {
+      "id": "tool.knowledge",
+      "category": "tool",
+      "title": "Knowledge Retriever",
+      "description": "Keyword retrieval over the local Shop AI IndexedDB knowledge store.",
+      "tags": [
+        "knowledge",
+        "search",
+        "indexeddb"
+      ],
+      "runtime": "browser",
+      "modelUse": "Use for local product, service, policy, and customer-memory lookup.",
+      "endpoint": "#shop-ai"
+    },
+    {
+      "id": "tool.atlas-api",
+      "category": "tool",
+      "title": "Project Atlas API",
+      "description": "Search curated project resources, storage, skills, and memory locations.",
+      "tags": [
+        "atlas",
+        "search",
+        "api"
+      ],
+      "runtime": "serverless",
+      "modelUse": "Model-facing project discovery endpoint.",
+      "endpoint": "/api/atlas"
+    },
+    {
+      "id": "tool.mcp-api",
+      "category": "tool",
+      "title": "MCP JSON-RPC API",
+      "description": "Model Context Protocol initialize, tools/list, and read-only tools/call.",
+      "tags": [
+        "mcp",
+        "api",
+        "model"
+      ],
+      "runtime": "serverless",
+      "modelUse": "Connect MCP clients here.",
+      "endpoint": "/api/mcp"
+    },
+    {
+      "id": "tool.market-api",
+      "category": "tool",
+      "title": "Market Data API",
+      "description": "Read-only fixed-host market data for Finance Lab.",
+      "tags": [
+        "finance",
+        "api",
+        "market-data"
+      ],
+      "runtime": "serverless",
+      "modelUse": "Use for market/revenue time-series data, never orders.",
+      "endpoint": "/api/market-data"
+    },
+    {
+      "id": "tool.quickjs-api",
+      "category": "tool",
+      "title": "Public code execution API",
+      "description": "Allowlisted JavaScript/TypeScript execution in QuickJS.",
+      "tags": [
+        "quickjs",
+        "api",
+        "code"
+      ],
+      "runtime": "serverless",
+      "modelUse": "Use for bounded computation only.",
+      "endpoint": "/api/tools/execute"
+    },
+    {
+      "id": "tool.mascot-api",
+      "category": "tool",
+      "title": "Mascot chat API",
+      "description": "SSE mascot chat with optional server/public AI cascade and offline client fallback.",
+      "tags": [
+        "mascot",
+        "chat",
+        "sse"
+      ],
+      "runtime": "serverless",
+      "modelUse": "Use for assistant responses, not direct model training.",
+      "endpoint": "/api/mascot/chat"
+    },
+    {
+      "id": "tool.agent-api",
+      "category": "tool",
+      "title": "Agent run API",
+      "description": "Authenticated agent execution endpoint with durable job support.",
+      "tags": [
+        "agent",
+        "api",
+        "jobs"
+      ],
+      "runtime": "serverless",
+      "modelUse": "Use for approved server-side agent workflows.",
+      "endpoint": "/api/agent/run"
+    },
+    {
+      "id": "file.atlas-api",
+      "category": "file",
+      "title": "Project Atlas API",
+      "description": "Read-only search over curated metadata, repository file paths, and storage inventory.",
+      "tags": [
+        "atlas",
+        "api",
+        "search",
+        "model"
+      ],
+      "runtime": "serverless",
+      "modelUse": "Use for model-facing project discovery without host filesystem access.",
+      "path": "core/http/atlas.js"
+    },
+    {
+      "id": "file.atlas-ui",
+      "category": "file",
+      "title": "Project Atlas browser client",
+      "description": "Atlas search UI, local Project Memory, model inventory, and context-pack export.",
+      "tags": [
+        "atlas",
+        "memory",
+        "context",
+        "indexeddb"
+      ],
+      "runtime": "browser",
+      "modelUse": "Entry for browser-local memory and context-pack behavior.",
+      "path": "assets/atlas.js"
+    },
+    {
+      "id": "file.atlas-builder",
+      "category": "file",
+      "title": "Atlas inventory builder",
+      "description": "Deterministic generator for repository paths, sizes, and browser storage-key inventory.",
+      "tags": [
+        "atlas",
+        "build",
+        "inventory"
+      ],
+      "runtime": "node",
+      "modelUse": "Run after adding files or browser storage keys.",
+      "path": "scripts/build-atlas.mjs"
+    },
+    {
+      "id": "file.agent-http",
+      "category": "file",
+      "title": "Agent HTTP boundary",
+      "description": "Request parsing, rate limiting, response, and authentication helper boundaries.",
+      "tags": [
+        "agent",
+        "http",
+        "security"
+      ],
+      "runtime": "serverless",
+      "modelUse": "Inspect before changing API limits or request handling.",
+      "path": "core/agent/http.js"
+    },
+    {
+      "id": "file.agent-store",
+      "category": "file",
+      "title": "Agent durable store",
+      "description": "Optional Supabase persistence for jobs, runs, traces, usage, and audit events.",
+      "tags": [
+        "agent",
+        "memory",
+        "supabase",
+        "audit"
+      ],
+      "runtime": "serverless",
+      "modelUse": "Inspect for durable server-side memory and job persistence.",
+      "path": "core/agent/store.js"
+    },
+    {
+      "id": "file.agent-run",
+      "category": "file",
+      "title": "Agent run endpoint",
+      "description": "Authenticated agent execution endpoint with bounded model/tool loop.",
+      "tags": [
+        "agent",
+        "api",
+        "runtime"
+      ],
+      "runtime": "serverless",
+      "modelUse": "Entry for agent execution API behavior.",
+      "path": "api/agent/run.js"
+    },
+    {
+      "id": "file.tool-execute",
+      "category": "file",
+      "title": "Public tool execution endpoint",
+      "description": "Allowlisted JavaScript and TypeScript execution API with request and rate limits.",
+      "tags": [
+        "tools",
+        "api",
+        "quickjs"
+      ],
+      "runtime": "serverless",
+      "modelUse": "Entry for public code-execution API behavior.",
+      "path": "api/tools/execute.js"
+    },
+    {
+      "id": "file.runtime-inventory",
+      "category": "file",
+      "title": "Runtime inventory API",
+      "description": "Reports configured browser/server runtime readiness without claiming unavailable execution.",
+      "tags": [
+        "runtime",
+        "api",
+        "inventory"
+      ],
+      "runtime": "serverless",
+      "modelUse": "Use to distinguish available and planned runtimes.",
+      "path": "api/runtime-inventory.js"
+    },
+    {
+      "id": "file.tests-atlas",
+      "category": "file",
+      "title": "Atlas API tests",
+      "description": "Coverage for search, file inventory, storage metadata, rate limits, and failure behavior.",
+      "tags": [
+        "tests",
+        "atlas",
+        "api"
+      ],
+      "runtime": "node",
+      "modelUse": "Run after changing Atlas metadata, search, or endpoints.",
+      "path": "tests/atlas-api.test.cjs"
+    },
+    {
+      "id": "file.package",
+      "category": "file",
+      "title": "Node package and scripts",
+      "description": "Test command, Atlas inventory build command, and runtime dependencies.",
+      "tags": [
+        "package",
+        "scripts",
+        "dependencies"
+      ],
+      "runtime": "node",
+      "modelUse": "Check available maintenance and validation commands.",
+      "path": "package.json"
+    },
+    {
+      "id": "file.ci",
+      "category": "file",
+      "title": "Continuous integration workflow",
+      "description": "GitHub Actions validation workflow for tests and checks.",
+      "tags": [
+        "ci",
+        "tests",
+        "github"
+      ],
+      "runtime": "github-actions",
+      "modelUse": "Check which validations run on repository changes.",
+      "path": ".github/workflows/ci.yml"
+    },
+    {
+      "id": "tool.agent-project-search",
+      "category": "tool",
+      "title": "Agent project discovery tools",
+      "description": "project_index and project_search let the server-side Agent Runtime locate project context.",
+      "tags": [
+        "agent",
+        "atlas",
+        "search",
+        "model"
+      ],
+      "runtime": "serverless",
+      "modelUse": "Use these allowlisted read-only tools before guessing file, data, skill, tool, or memory locations.",
+      "endpoint": "project_search"
+    },
+    {
+      "id": "tool.context-pack-export",
+      "category": "tool",
+      "title": "Context Pack Exporter",
+      "description": "Exports bounded Atlas metadata, Project Memory, model inventory, and optional Shop AI Knowledge.",
+      "tags": [
+        "atlas",
+        "context",
+        "export",
+        "memory"
+      ],
+      "runtime": "browser",
+      "modelUse": "Use when a model needs an explicit snapshot of browser-local project context.",
+      "endpoint": "#atlas"
+    },
+    {
+      "id": "tool.plugins-api",
+      "category": "tool",
+      "title": "Plugin Inventory API",
+      "description": "Read-only built-in extension inventory and external-runtime status.",
+      "tags": [
+        "plugins",
+        "api",
+        "extensions"
+      ],
+      "runtime": "serverless",
+      "modelUse": "Use to inspect built-in extension metadata without loading third-party code.",
+      "endpoint": "/api/plugins"
+    },
+    {
+      "id": "file.study-allowlist",
+      "category": "file",
+      "title": "Study allowlist",
+      "description": "Owner-controlled HTTPS origins and path prefixes for user-supplied study URLs.",
+      "tags": [
+        "study",
+        "allowlist",
+        "security"
+      ],
+      "runtime": "static",
+      "modelUse": "Read to know which websites may be studied; no web search or crawling.",
+      "path": "study/allowlist.json"
+    },
+    {
+      "id": "file.study-ui",
+      "category": "file",
+      "title": "Study Library browser client",
+      "description": "URL submission, study queue, compiled notes, local fallback, and JSON export.",
+      "tags": [
+        "study",
+        "ui",
+        "knowledge"
+      ],
+      "runtime": "browser",
+      "modelUse": "Entry for Study Library UI behavior.",
+      "path": "assets/study.js"
+    },
+    {
+      "id": "file.study-fetch",
+      "category": "file",
+      "title": "Allowlisted study fetcher",
+      "description": "Read-only GET of exact allowlisted URLs with redirect blocking, size limits, and text extraction.",
+      "tags": [
+        "study",
+        "fetch",
+        "read-only",
+        "allowlist"
+      ],
+      "runtime": "serverless",
+      "modelUse": "Inspect before changing network or extraction boundaries.",
+      "path": "core/study/fetch-page.js"
+    },
+    {
+      "id": "file.study-compiler",
+      "category": "file",
+      "title": "Study knowledge compiler",
+      "description": "Source-grounded model synthesis with deterministic extractive fallback and knowledge search.",
+      "tags": [
+        "study",
+        "summary",
+        "knowledge",
+        "model"
+      ],
+      "runtime": "serverless",
+      "modelUse": "Entry for summary, citation, and fallback behavior.",
+      "path": "core/study/summarize.js"
+    },
+    {
+      "id": "file.study-scheduler",
+      "category": "file",
+      "title": "Study scheduler worker",
+      "description": "Claims due allowlisted sources, skips unchanged content, and stores compiled knowledge.",
+      "tags": [
+        "study",
+        "scheduler",
+        "worker",
+        "24x7"
+      ],
+      "runtime": "serverless",
+      "modelUse": "Entry for continuous background study behavior.",
+      "path": "core/study/scheduler.js"
+    },
+    {
+      "id": "file.study-worker-api",
+      "category": "file",
+      "title": "Study worker endpoint",
+      "description": "Authenticated worker endpoint for Vercel Cron or Supabase pg_cron.",
+      "tags": [
+        "study",
+        "api",
+        "cron",
+        "worker"
+      ],
+      "runtime": "serverless",
+      "modelUse": "Invoke only with worker authentication; no arbitrary URL input.",
+      "path": "core/http/study/worker.js"
+    },
+    {
+      "id": "file.study-migration",
+      "category": "file",
+      "title": "Study knowledge migration",
+      "description": "Durable sources, compiled knowledge, run history, RLS, and service-role RPCs.",
+      "tags": [
+        "study",
+        "database",
+        "supabase",
+        "memory"
+      ],
+      "runtime": "postgres",
+      "modelUse": "Inspect for durable study knowledge schema and access control.",
+      "path": "migrations/0004_study_knowledge.sql"
+    },
+    {
+      "id": "file.study-scheduler-migration",
+      "category": "file",
+      "title": "Study pg_cron scheduler",
+      "description": "Optional 15-minute scheduler for due allowlisted study sources.",
+      "tags": [
+        "study",
+        "cron",
+        "scheduler",
+        "supabase"
+      ],
+      "runtime": "postgres",
+      "modelUse": "Apply only after configuring the worker URL and Vault secret.",
+      "path": "migrations/0005_study_scheduler.sql"
+    },
+    {
+      "id": "tool.study-api",
+      "category": "tool",
+      "title": "Study Library API",
+      "description": "Submit exact allowlisted URLs, run one-page study, and read compiled knowledge.",
+      "tags": [
+        "study",
+        "api",
+        "knowledge",
+        "allowlist"
+      ],
+      "runtime": "serverless",
+      "modelUse": "Use for user-supplied allowlisted study; never for web search or arbitrary fetching.",
+      "endpoint": "/api/study/status"
+    },
+    {
+      "id": "tool.study-knowledge-api",
+      "category": "tool",
+      "title": "Study Knowledge API",
+      "description": "Search durable knowledge compiled from allowlisted pages.",
+      "tags": [
+        "study",
+        "knowledge",
+        "search",
+        "api"
+      ],
+      "runtime": "serverless",
+      "modelUse": "Use to retrieve previously compiled notes with source URLs.",
+      "endpoint": "/api/study/knowledge"
+    },
+    {
+      "id": "tool.agent-study-tools",
+      "category": "tool",
+      "title": "Agent study knowledge tools",
+      "description": "study_knowledge_search and study_source_list expose durable study notes to the Agent Runtime and MCP.",
+      "tags": [
+        "study",
+        "agent",
+        "mcp",
+        "memory"
+      ],
+      "runtime": "serverless",
+      "modelUse": "Use for model retrieval of compiled knowledge; no internet access.",
+      "endpoint": "study_knowledge_search"
+    }
+  ],
+  "storage": [
+    {
+      "id": "data.catalog",
+      "backend": "localStorage",
+      "key": "motorboy.studio.catalog.v1",
+      "owner": "assets/app.js",
+      "contains": "Repository catalog metadata",
+      "privacy": "local-only",
+      "modelAccess": "browser context export"
+    },
+    {
+      "id": "data.core",
+      "backend": "localStorage",
+      "key": "motorboy.studio.core.v1",
+      "owner": "assets/app.js",
+      "contains": "Selected Core profile preference",
+      "privacy": "local-only",
+      "modelAccess": "not normally needed"
+    },
+    {
+      "id": "data.knowledge-seed",
+      "backend": "localStorage",
+      "key": "motorboy.studio.knowledgeSeeded.v1",
+      "owner": "assets/app.js",
+      "contains": "Shop AI seed marker",
+      "privacy": "local-only",
+      "modelAccess": "not normally needed"
+    },
+    {
+      "id": "data.intent-dataset",
+      "backend": "localStorage",
+      "key": "motorboy.studio.modelLab.dataset.v1",
+      "owner": "assets/model-lab.js",
+      "contains": "Labelled shop intent examples",
+      "privacy": "local-only; may contain shop/customer text",
+      "modelAccess": "dataset export"
+    },
+    {
+      "id": "data.intent-model",
+      "backend": "localStorage",
+      "key": "motorboy.studio.modelLab.model.v1",
+      "owner": "assets/model-lab.js",
+      "contains": "Naive Bayes model artifact",
+      "privacy": "local-only",
+      "modelAccess": "model export"
+    },
+    {
+      "id": "data.intent-history",
+      "backend": "localStorage",
+      "key": "motorboy.studio.modelLab.history.v1",
+      "owner": "assets/model-lab.js",
+      "contains": "Intent training history",
+      "privacy": "local-only",
+      "modelAccess": "browser context export"
+    },
+    {
+      "id": "data.finance-series",
+      "backend": "localStorage",
+      "key": "motorboy.studio.financeLab.dataset.v1",
+      "owner": "assets/finance-lab.js",
+      "contains": "Finance or revenue time-series points",
+      "privacy": "local-only; may contain business data",
+      "modelAccess": "dataset export"
+    },
+    {
+      "id": "data.finance-model",
+      "backend": "localStorage",
+      "key": "motorboy.studio.financeLab.model.v1",
+      "owner": "assets/finance-lab.js",
+      "contains": "Ridge forecast model and validation metrics",
+      "privacy": "local-only",
+      "modelAccess": "model export"
+    },
+    {
+      "id": "data.finance-history",
+      "backend": "localStorage",
+      "key": "motorboy.studio.financeLab.history.v1",
+      "owner": "assets/finance-lab.js",
+      "contains": "Finance training history",
+      "privacy": "local-only",
+      "modelAccess": "browser context export"
+    },
+    {
+      "id": "data.vision-frames",
+      "backend": "localStorage",
+      "key": "motorboy.studio.visionLab.frames.v1",
+      "owner": "assets/vision-lab.js",
+      "contains": "Labelled frame features and thumbnails",
+      "privacy": "local-only; images may be sensitive",
+      "modelAccess": "dataset export is not currently provided"
+    },
+    {
+      "id": "data.vision-model",
+      "backend": "localStorage",
+      "key": "motorboy.studio.visionLab.model.v1",
+      "owner": "assets/vision-lab.js",
+      "contains": "Visual centroid model",
+      "privacy": "local-only",
+      "modelAccess": "model export"
+    },
+    {
+      "id": "data.game-model",
+      "backend": "localStorage",
+      "key": "motorboy.studio.gameLab.model.v1",
+      "owner": "assets/game-lab.js",
+      "contains": "Q-table and training statistics",
+      "privacy": "local-only",
+      "modelAccess": "model export"
+    },
+    {
+      "id": "data.project-memory",
+      "backend": "IndexedDB",
+      "database": "motorboy-project-memory",
+      "store": "memories",
+      "version": 1,
+      "owner": "assets/atlas.js",
+      "contains": "User-authored project notes, decisions, and lessons",
+      "privacy": "local-only; may contain sensitive text",
+      "modelAccess": "Atlas context pack export",
+      "fallbackKey": "motorboy.studio.projectMemory.v1",
+      "fallbackBackend": "localStorage"
+    },
+    {
+      "id": "data.shop-knowledge",
+      "backend": "IndexedDB",
+      "database": "motorboy-shop-ai",
+      "store": "knowledge",
+      "version": 1,
+      "owner": "assets/app.js",
+      "contains": "Products, services, policies, and Customer Memory",
+      "privacy": "local-only; may contain customer data",
+      "modelAccess": "Shop AI export or explicit Atlas opt-in"
+    },
+    {
+      "id": "data.agent-durable",
+      "backend": "Supabase Postgres",
+      "owner": "core/agent/store.js",
+      "contains": "Agent jobs, leases, usage, traces, and audit events",
+      "privacy": "server-side; requires configured auth",
+      "modelAccess": "authenticated agent APIs only",
+      "database": "postgres",
+      "store": "agent_*",
+      "location": "migrations/0002_agent_runtime.sql and migrations/0003_agent_scheduler.sql"
+    },
+    {
+      "id": "data.study-library",
+      "backend": "localStorage",
+      "key": "motorboy.studio.studyLibrary.v1",
+      "owner": "assets/study.js",
+      "contains": "Local-only study source queue and compiled notes when Supabase is unavailable",
+      "privacy": "local-only; may contain summarized page content",
+      "modelAccess": "JSON export only; not server-side model memory"
+    },
+    {
+      "id": "data.study-durable",
+      "backend": "Supabase Postgres",
+      "database": "postgres",
+      "store": "study_sources + study_knowledge + study_runs",
+      "owner": "core/agent/store.js",
+      "contains": "Allowlisted study sources, durable compiled knowledge, and run history",
+      "privacy": "server-side; allowlisted public pages; no raw HTML or credentials",
+      "modelAccess": "study_knowledge_search, study_source_list, MCP, and authenticated server APIs"
+    }
+  ],
+  "skills": [
+    {
+      "id": "skill.intent-training",
+      "title": "Train shop intent classifier",
+      "entry": "assets/model-lab.js",
+      "ui": "#model-lab",
+      "runtime": "browser",
+      "inputs": [
+        "label + text examples"
+      ],
+      "outputs": [
+        "motorboy-intent-naive-bayes JSON"
+      ],
+      "permissions": [
+        "localStorage"
+      ],
+      "steps": [
+        "Add at least two labels",
+        "Train",
+        "Review leave-one-out accuracy",
+        "Export model"
+      ],
+      "tags": [
+        "ai",
+        "intent",
+        "training"
+      ]
+    },
+    {
+      "id": "skill.finance-forecast",
+      "title": "Forecast finance or revenue series",
+      "entry": "assets/finance-lab.js",
+      "ui": "#finance-lab",
+      "runtime": "browser",
+      "inputs": [
+        "daily time series or read-only market data"
+      ],
+      "outputs": [
+        "motorboy-finance-ridge-v1 JSON"
+      ],
+      "permissions": [
+        "localStorage",
+        "same-origin market-data API"
+      ],
+      "steps": [
+        "Import CSV/JSON or fetch public data",
+        "Train walk-forward model",
+        "Review MAE/RMSE and paper test",
+        "Export model"
+      ],
+      "tags": [
+        "ai",
+        "finance",
+        "forecast"
+      ]
+    },
+    {
+      "id": "skill.video-teaching",
+      "title": "Teach a visual frame classifier",
+      "entry": "assets/vision-lab.js",
+      "ui": "#vision-lab",
+      "runtime": "browser",
+      "inputs": [
+        "local video + frame labels"
+      ],
+      "outputs": [
+        "motorboy-visual-centroid-v1 JSON"
+      ],
+      "permissions": [
+        "local video file",
+        "canvas 2d",
+        "localStorage"
+      ],
+      "steps": [
+        "Open video",
+        "Capture/sample labelled frames",
+        "Train",
+        "Classify current frame"
+      ],
+      "tags": [
+        "ai",
+        "video",
+        "vision"
+      ]
+    },
+    {
+      "id": "skill.game-qlearning",
+      "title": "Train and evaluate a game agent",
+      "entry": "assets/game-lab.js",
+      "ui": "#game-lab",
+      "runtime": "browser",
+      "inputs": [
+        "episode count"
+      ],
+      "outputs": [
+        "motorboy-grid-qlearning-v1 JSON"
+      ],
+      "permissions": [
+        "localStorage"
+      ],
+      "steps": [
+        "Train Q-learning",
+        "Watch greedy policy",
+        "Play manually",
+        "Export Q-table"
+      ],
+      "tags": [
+        "ai",
+        "game",
+        "reinforcement-learning",
+        "q-learning"
+      ]
+    },
+    {
+      "id": "skill.knowledge-search",
+      "title": "Search Shop AI knowledge",
+      "entry": "assets/app.js",
+      "ui": "#shop-ai",
+      "runtime": "browser IndexedDB",
+      "inputs": [
+        "keyword query"
+      ],
+      "outputs": [
+        "matching knowledge records"
+      ],
+      "permissions": [
+        "read local IndexedDB"
+      ],
+      "steps": [
+        "Open Shop AI Database",
+        "Enter query or use Knowledge Retriever",
+        "Review source and updated time"
+      ],
+      "tags": [
+        "knowledge",
+        "search",
+        "memory"
+      ]
+    },
+    {
+      "id": "skill.quickjs-compute",
+      "title": "Run bounded JavaScript or TypeScript",
+      "entry": "core/sandbox/code-runtime.js",
+      "ui": "#tool-registry",
+      "runtime": "QuickJS WebAssembly",
+      "inputs": [
+        "source code"
+      ],
+      "outputs": [
+        "bounded execution result"
+      ],
+      "permissions": [
+        "no host/network/filesystem"
+      ],
+      "steps": [
+        "Select JavaScript or TypeScript tool",
+        "Submit computation",
+        "Inspect result and limits"
+      ],
+      "tags": [
+        "code",
+        "quickjs",
+        "sandbox"
+      ]
+    },
+    {
+      "id": "skill.project-discovery",
+      "title": "Discover project context for a model",
+      "entry": "core/http/atlas.js",
+      "ui": "#atlas",
+      "runtime": "static manifest + optional API",
+      "inputs": [
+        "query and category"
+      ],
+      "outputs": [
+        "ranked resources, storage, skills, and memory locations"
+      ],
+      "permissions": [
+        "public metadata only"
+      ],
+      "steps": [
+        "Search Atlas",
+        "Read stable IDs and modelUse hints",
+        "Export context pack when browser memory is needed"
+      ],
+      "tags": [
+        "atlas",
+        "search",
+        "model",
+        "context"
+      ]
+    },
+    {
+      "id": "skill.project-memory",
+      "title": "Maintain reusable project memory",
+      "entry": "assets/atlas.js",
+      "ui": "#atlas",
+      "runtime": "browser IndexedDB",
+      "inputs": [
+        "title, kind, tags, and content"
+      ],
+      "outputs": [
+        "searchable Project Memory records and motorboy.project-context.v1 JSON"
+      ],
+      "permissions": [
+        "IndexedDB or localStorage fallback"
+      ],
+      "steps": [
+        "Write a durable note, decision, lesson, model, or data record",
+        "Search it through Atlas",
+        "Export a context pack for explicit model handoff",
+        "Exclude Shop AI Knowledge unless customer-data sharing is intended"
+      ],
+      "tags": [
+        "memory",
+        "context",
+        "handoff",
+        "indexeddb"
+      ]
+    },
+    {
+      "id": "skill.atlas-maintenance",
+      "title": "Refresh and validate Project Atlas",
+      "entry": "scripts/build-atlas.mjs",
+      "ui": "#atlas",
+      "runtime": "node",
+      "inputs": [
+        "repository file and storage changes"
+      ],
+      "outputs": [
+        "updated path/storage-key inventory and regression evidence"
+      ],
+      "permissions": [
+        "repository file metadata read"
+      ],
+      "steps": [
+        "Run npm run atlas:build",
+        "Curate new resources, skills, tools, or storage in atlas/project-index.json",
+        "Run npm test",
+        "Update sw.js when browser-loaded assets change"
+      ],
+      "tags": [
+        "atlas",
+        "maintenance",
+        "index",
+        "validation"
+      ]
+    },
+    {
+      "id": "skill.website-study",
+      "title": "Study an allowlisted web page",
+      "entry": "core/http/study/run.js",
+      "ui": "#study",
+      "runtime": "serverless",
+      "inputs": [
+        "exact user-supplied HTTPS URL in the owner allowlist"
+      ],
+      "outputs": [
+        "source-grounded study notes with URL, content hash, and summary"
+      ],
+      "permissions": [
+        "read-only GET to allowlisted origin; no cookies, forms, redirects, link following, or web search"
+      ],
+      "steps": [
+        "Validate URL against owner allowlist",
+        "Fetch one page with strict limits",
+        "Extract readable text",
+        "Compile model synthesis or extractive fallback",
+        "Store durable knowledge when Supabase is configured"
+      ],
+      "tags": [
+        "study",
+        "web",
+        "allowlist",
+        "knowledge"
+      ]
+    },
+    {
+      "id": "skill.study-scheduler",
+      "title": "Refresh due study sources continuously",
+      "entry": "core/http/study/worker.js",
+      "ui": "#study",
+      "runtime": "serverless cron",
+      "inputs": [
+        "due study_sources rows"
+      ],
+      "outputs": [
+        "updated durable knowledge or unchanged status"
+      ],
+      "permissions": [
+        "authenticated worker; allowlisted read-only fetch"
+      ],
+      "steps": [
+        "Claim due sources with a lease",
+        "Skip unchanged content hashes",
+        "Compile changed pages",
+        "Schedule the next refresh"
+      ],
+      "tags": [
+        "study",
+        "cron",
+        "24x7",
+        "scheduler"
+      ]
+    }
+  ],
+  "memory": [
+    {
+      "id": "memory.project-notes",
+      "title": "Project Memory",
+      "backend": "IndexedDB",
+      "location": "motorboy-project-memory/memories",
+      "owner": "assets/atlas.js",
+      "contains": "Decisions, notes, lessons, and reusable context authored in Atlas",
+      "privacy": "local-only",
+      "export": "Atlas context pack"
+    },
+    {
+      "id": "memory.shop-knowledge",
+      "title": "Shop AI Knowledge",
+      "backend": "IndexedDB",
+      "location": "motorboy-shop-ai/knowledge",
+      "owner": "assets/app.js",
+      "contains": "Products, services, policies, and Customer Memory",
+      "privacy": "local-only; customer data possible",
+      "export": "Shop AI export or explicit Atlas opt-in"
+    },
+    {
+      "id": "memory.model-artifacts",
+      "title": "Model artifacts and training history",
+      "backend": "localStorage",
+      "location": "motorboy.studio.*Lab.*",
+      "owner": "Model Lab modules",
+      "contains": "Intent, finance, vision, and game models plus history",
+      "privacy": "local-only",
+      "export": "Per-model JSON export"
+    },
+    {
+      "id": "memory.agent-durable",
+      "title": "Agent durable memory and audit",
+      "backend": "Supabase Postgres",
+      "location": "agent_* tables from migrations/0002_agent_runtime.sql",
+      "owner": "core/agent/store.js",
+      "contains": "Jobs, runs, tool traces, usage, and audit events",
+      "privacy": "server-side; authenticated access",
+      "export": "No public bulk export"
+    },
+    {
+      "id": "memory.mascot-context",
+      "title": "Mascot session and shop grounding",
+      "backend": "browser memory + same-origin request",
+      "location": "assets/mascot.js and api/mascot/chat.js",
+      "owner": "RCMB Mascot",
+      "contains": "Current chat context and selected shop knowledge excerpts",
+      "privacy": "May leave browser only when configured AI cascade allows it",
+      "export": "No automatic durable chat export"
+    },
+    {
+      "id": "memory.study-knowledge",
+      "title": "Durable Study Knowledge",
+      "backend": "Supabase Postgres",
+      "location": "study_sources + study_knowledge + study_runs",
+      "owner": "core/study and api/study",
+      "contains": "Model-readable summaries, key points, facts, glossary, review questions, source URLs, and content hashes from allowlisted pages",
+      "privacy": "server-side; allowlisted public pages; no raw HTML",
+      "export": "JSON export and study_knowledge_search / MCP retrieval"
+    }
+  ],
+  "conventions": {
+    "ids": "Use stable kebab-case IDs prefixed by category, for example file.app or skill.video-teaching.",
+    "storageKeys": "Use motorboy.studio.<domain>.<entity>.v<version>; document owner, privacy, and model access in atlas/project-index.json.",
+    "exports": "Include schemaVersion, exportedAt, and records; never include secrets.",
+    "search": "Deterministic keyword search over title, tags, path, description, and explicitly exported memory. No vector index is claimed.",
+    "modelAccess": "Static project metadata is available through /api/atlas and MCP. Browser memory stays local until the user exports a context pack.",
+    "newResourceChecklist": [
+      "Choose a stable ID",
+      "Place the file in the domain directory",
+      "Add an Atlas entry",
+      "Document storage and permissions",
+      "Add tests and update the service-worker cache if browser-loaded",
+      "Run npm run atlas:build after adding a file or browser storage key"
+    ],
+    "coverage": "Curated resources describe important behavior; inventory.files covers repository paths; inventory.storageKeys tracks browser storage keys. Neither indexes file contents or browser memory."
+  },
+  "inventory": {
+    "generatedBy": "scripts/build-atlas.mjs",
+    "mode": "curated-metadata-plus-file-and-storage-inventory",
+    "privacy": "Paths, byte sizes, and public browser storage keys only; no file contents, browser memory contents, environment values, or credentials.",
+    "files": [
+      {
+        "path": ".env.example",
+        "bytes": 3444,
+        "extension": "example"
+      },
+      {
+        "path": ".github/workflows/ci.yml",
+        "bytes": 2650,
+        "extension": "yml"
+      },
+      {
+        "path": ".github/workflows/sync-studio-catalogs.yml",
+        "bytes": 3581,
+        "extension": "yml"
+      },
+      {
+        "path": ".gitignore",
+        "bytes": 93,
+        "extension": "none"
+      },
+      {
+        "path": "api/agent/jobs.js",
+        "bytes": 5719,
+        "extension": "js"
+      },
+      {
+        "path": "api/agent/run.js",
+        "bytes": 3184,
+        "extension": "js"
+      },
+      {
+        "path": "api/agent/status.js",
+        "bytes": 1156,
+        "extension": "js"
+      },
+      {
+        "path": "api/agent/worker.js",
+        "bytes": 4983,
+        "extension": "js"
+      },
+      {
+        "path": "api/catalog.js",
+        "bytes": 1115,
+        "extension": "js"
+      },
+      {
+        "path": "api/mascot/chat.js",
+        "bytes": 8574,
+        "extension": "js"
+      },
+      {
+        "path": "api/mascot/health.js",
+        "bytes": 2218,
+        "extension": "js"
+      },
+      {
+        "path": "api/mcp.js",
+        "bytes": 23305,
+        "extension": "js"
+      },
+      {
+        "path": "api/runtime-inventory.js",
+        "bytes": 2200,
+        "extension": "js"
+      },
+      {
+        "path": "api/study.js",
+        "bytes": 1338,
+        "extension": "js"
+      },
+      {
+        "path": "api/tools/execute.js",
+        "bytes": 1972,
+        "extension": "js"
+      },
+      {
+        "path": "assets/app.js",
+        "bytes": 143951,
+        "extension": "js"
+      },
+      {
+        "path": "assets/atlas.js",
+        "bytes": 28980,
+        "extension": "js"
+      },
+      {
+        "path": "assets/finance-lab.js",
+        "bytes": 30840,
+        "extension": "js"
+      },
+      {
+        "path": "assets/fonts/barlow-condensed-latin-700-normal.woff2",
+        "bytes": 22444,
+        "extension": "woff2"
+      },
+      {
+        "path": "assets/fonts/barlow-condensed-latin-800-italic.woff2",
+        "bytes": 23780,
+        "extension": "woff2"
+      },
+      {
+        "path": "assets/fonts/barlow-condensed-latin-800-normal.woff2",
+        "bytes": 22464,
+        "extension": "woff2"
+      },
+      {
+        "path": "assets/fonts/barlow-condensed-latin-900-italic.woff2",
+        "bytes": 23212,
+        "extension": "woff2"
+      },
+      {
+        "path": "assets/fonts/barlow-condensed-latin-900-normal.woff2",
+        "bytes": 21968,
+        "extension": "woff2"
+      },
+      {
+        "path": "assets/fonts/OFL.txt",
+        "bytes": 6167,
+        "extension": "txt"
+      },
+      {
+        "path": "assets/game-lab.js",
+        "bytes": 14952,
+        "extension": "js"
+      },
+      {
+        "path": "assets/hardware-tools.js",
+        "bytes": 9131,
+        "extension": "js"
+      },
+      {
+        "path": "assets/mascot-offline.js",
+        "bytes": 19633,
+        "extension": "js"
+      },
+      {
+        "path": "assets/mascot.js",
+        "bytes": 38160,
+        "extension": "js"
+      },
+      {
+        "path": "assets/mascot/ai-poses/pose-gemini.webp",
+        "bytes": 50256,
+        "extension": "webp"
+      },
+      {
+        "path": "assets/mascot/ai-poses/pose-offline-media.webp",
+        "bytes": 48514,
+        "extension": "webp"
+      },
+      {
+        "path": "assets/mascot/ai-poses/pose-offline.webp",
+        "bytes": 27400,
+        "extension": "webp"
+      },
+      {
+        "path": "assets/mascot/ai-poses/pose-public.webp",
+        "bytes": 30462,
+        "extension": "webp"
+      },
+      {
+        "path": "assets/mascot/ai-poses/pose-workers.webp",
+        "bytes": 40416,
+        "extension": "webp"
+      },
+      {
+        "path": "assets/mascot/rcmb_idle.webp",
+        "bytes": 20594,
+        "extension": "webp"
+      },
+      {
+        "path": "assets/mascot/rcmb_think.webp",
+        "bytes": 21122,
+        "extension": "webp"
+      },
+      {
+        "path": "assets/mascot/rcmb-avatar.jpg",
+        "bytes": 28156,
+        "extension": "jpg"
+      },
+      {
+        "path": "assets/model-lab.js",
+        "bytes": 30975,
+        "extension": "js"
+      },
+      {
+        "path": "assets/motorboy-neon-city.jpg",
+        "bytes": 420506,
+        "extension": "jpg"
+      },
+      {
+        "path": "assets/motorboy-neon-rider.jpg",
+        "bytes": 339172,
+        "extension": "jpg"
+      },
+      {
+        "path": "assets/study.js",
+        "bytes": 15435,
+        "extension": "js"
+      },
+      {
+        "path": "assets/styles.css",
+        "bytes": 138551,
+        "extension": "css"
+      },
+      {
+        "path": "assets/vision-lab.js",
+        "bytes": 23002,
+        "extension": "js"
+      },
+      {
+        "path": "atlas/project-index.json",
+        "bytes": 63611,
+        "extension": "json"
+      },
+      {
+        "path": "cloudflare/sandbox-lease.js",
+        "bytes": 1718,
+        "extension": "js"
+      },
+      {
+        "path": "core/agent/http.js",
+        "bytes": 5936,
+        "extension": "js"
+      },
+      {
+        "path": "core/agent/provider.js",
+        "bytes": 10573,
+        "extension": "js"
+      },
+      {
+        "path": "core/agent/runtime.js",
+        "bytes": 5471,
+        "extension": "js"
+      },
+      {
+        "path": "core/agent/store.js",
+        "bytes": 16779,
+        "extension": "js"
+      },
+      {
+        "path": "core/agent/tools.js",
+        "bytes": 35510,
+        "extension": "js"
+      },
+      {
+        "path": "core/catalogs/ecu-catalog.js",
+        "bytes": 8657,
+        "extension": "js"
+      },
+      {
+        "path": "core/catalogs/skill-catalog.js",
+        "bytes": 16953,
+        "extension": "js"
+      },
+      {
+        "path": "core/http/atlas.js",
+        "bytes": 7731,
+        "extension": "js"
+      },
+      {
+        "path": "core/http/market-data.js",
+        "bytes": 9533,
+        "extension": "js"
+      },
+      {
+        "path": "core/http/plugins.js",
+        "bytes": 1016,
+        "extension": "js"
+      },
+      {
+        "path": "core/http/study/knowledge.js",
+        "bytes": 1247,
+        "extension": "js"
+      },
+      {
+        "path": "core/http/study/run.js",
+        "bytes": 3331,
+        "extension": "js"
+      },
+      {
+        "path": "core/http/study/sources.js",
+        "bytes": 2287,
+        "extension": "js"
+      },
+      {
+        "path": "core/http/study/status.js",
+        "bytes": 1936,
+        "extension": "js"
+      },
+      {
+        "path": "core/http/study/worker.js",
+        "bytes": 1941,
+        "extension": "js"
+      },
+      {
+        "path": "core/mascot/chat-backend.cjs",
+        "bytes": 161794,
+        "extension": "cjs"
+      },
+      {
+        "path": "core/sandbox/cloudflare-free-policy.json",
+        "bytes": 2812,
+        "extension": "json"
+      },
+      {
+        "path": "core/sandbox/cloudflare-store.js",
+        "bytes": 8586,
+        "extension": "js"
+      },
+      {
+        "path": "core/sandbox/code-runtime.js",
+        "bytes": 9555,
+        "extension": "js"
+      },
+      {
+        "path": "core/sandbox/codespaces-quota.js",
+        "bytes": 3379,
+        "extension": "js"
+      },
+      {
+        "path": "core/sandbox/dispatcher.js",
+        "bytes": 8238,
+        "extension": "js"
+      },
+      {
+        "path": "core/sandbox/github-codespaces-free-policy.json",
+        "bytes": 1615,
+        "extension": "json"
+      },
+      {
+        "path": "core/sandbox/policy.json",
+        "bytes": 2436,
+        "extension": "json"
+      },
+      {
+        "path": "core/sandbox/quota-policy.js",
+        "bytes": 3827,
+        "extension": "js"
+      },
+      {
+        "path": "core/sandbox/router.js",
+        "bytes": 3940,
+        "extension": "js"
+      },
+      {
+        "path": "core/sandbox/vercel-adapter.js",
+        "bytes": 4191,
+        "extension": "js"
+      },
+      {
+        "path": "core/study/allowlist.js",
+        "bytes": 3812,
+        "extension": "js"
+      },
+      {
+        "path": "core/study/engine.js",
+        "bytes": 547,
+        "extension": "js"
+      },
+      {
+        "path": "core/study/extract.js",
+        "bytes": 2337,
+        "extension": "js"
+      },
+      {
+        "path": "core/study/fetch-page.js",
+        "bytes": 3952,
+        "extension": "js"
+      },
+      {
+        "path": "core/study/http.js",
+        "bytes": 3450,
+        "extension": "js"
+      },
+      {
+        "path": "core/study/scheduler.js",
+        "bytes": 1778,
+        "extension": "js"
+      },
+      {
+        "path": "core/study/summarize.js",
+        "bytes": 8827,
+        "extension": "js"
+      },
+      {
+        "path": "docs/agent-runtime.md",
+        "bytes": 9705,
+        "extension": "md"
+      },
+      {
+        "path": "docs/catalog-sync.md",
+        "bytes": 5500,
+        "extension": "md"
+      },
+      {
+        "path": "docs/cloudflare-sandbox-control-plane.md",
+        "bytes": 2647,
+        "extension": "md"
+      },
+      {
+        "path": "docs/dual-sandbox-architecture.md",
+        "bytes": 5960,
+        "extension": "md"
+      },
+      {
+        "path": "docs/github-codespaces-quota-telemetry.md",
+        "bytes": 1983,
+        "extension": "md"
+      },
+      {
+        "path": "docs/project-organization.md",
+        "bytes": 8848,
+        "extension": "md"
+      },
+      {
+        "path": "docs/provider-readiness.md",
+        "bytes": 1914,
+        "extension": "md"
+      },
+      {
+        "path": "docs/sandbox-runtime-architecture.md",
+        "bytes": 4928,
+        "extension": "md"
+      },
+      {
+        "path": "icons/icon-192.png",
+        "bytes": 10669,
+        "extension": "png"
+      },
+      {
+        "path": "icons/icon-512.png",
+        "bytes": 30118,
+        "extension": "png"
+      },
+      {
+        "path": "icons/icon-maskable-512.png",
+        "bytes": 25399,
+        "extension": "png"
+      },
+      {
+        "path": "icons/icon.svg",
+        "bytes": 1114,
+        "extension": "svg"
+      },
+      {
+        "path": "index.html",
+        "bytes": 133591,
+        "extension": "html"
+      },
+      {
+        "path": "manifest.webmanifest",
+        "bytes": 979,
+        "extension": "webmanifest"
+      },
+      {
+        "path": "migrations/0001_sandbox_control_plane.sql",
+        "bytes": 1426,
+        "extension": "sql"
+      },
+      {
+        "path": "migrations/0002_agent_runtime.sql",
+        "bytes": 11540,
+        "extension": "sql"
+      },
+      {
+        "path": "migrations/0003_agent_scheduler.sql",
+        "bytes": 1334,
+        "extension": "sql"
+      },
+      {
+        "path": "migrations/0004_study_knowledge.sql",
+        "bytes": 12562,
+        "extension": "sql"
+      },
+      {
+        "path": "migrations/0005_study_scheduler.sql",
+        "bytes": 1062,
+        "extension": "sql"
+      },
+      {
+        "path": "migrations/0006_studio_catalogs.sql",
+        "bytes": 9599,
+        "extension": "sql"
+      },
+      {
+        "path": "migrations/0007_catalog_repository_sync.sql",
+        "bytes": 9307,
+        "extension": "sql"
+      },
+      {
+        "path": "migrations/0008_skill_mcp.sql",
+        "bytes": 8289,
+        "extension": "sql"
+      },
+      {
+        "path": "migrations/0009_catalog_sync_scheduler.sql",
+        "bytes": 2586,
+        "extension": "sql"
+      },
+      {
+        "path": "package-lock.json",
+        "bytes": 44019,
+        "extension": "json"
+      },
+      {
+        "path": "package.json",
+        "bytes": 607,
+        "extension": "json"
+      },
+      {
+        "path": "plugins/registry.json",
+        "bytes": 4719,
+        "extension": "json"
+      },
+      {
+        "path": "README.md",
+        "bytes": 41353,
+        "extension": "md"
+      },
+      {
+        "path": "scripts/build-atlas.mjs",
+        "bytes": 2967,
+        "extension": "mjs"
+      },
+      {
+        "path": "scripts/build-mascot-backend.mjs",
+        "bytes": 1341,
+        "extension": "mjs"
+      },
+      {
+        "path": "scripts/import-studio-catalogs.mjs",
+        "bytes": 13115,
+        "extension": "mjs"
+      },
+      {
+        "path": "study/allowlist.json",
+        "bytes": 139,
+        "extension": "json"
+      },
+      {
+        "path": "supabase/functions/studio-catalog-sync/index.ts",
+        "bytes": 34110,
+        "extension": "ts"
+      },
+      {
+        "path": "sw.js",
+        "bytes": 2496,
+        "extension": "js"
+      },
+      {
+        "path": "tests/agent-api.test.cjs",
+        "bytes": 10435,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/agent-provider.test.cjs",
+        "bytes": 5279,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/agent-runtime.test.cjs",
+        "bytes": 5833,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/agent-store.test.cjs",
+        "bytes": 5504,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/agent-tools.test.cjs",
+        "bytes": 12008,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/app.test.cjs",
+        "bytes": 102469,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/atlas-api.test.cjs",
+        "bytes": 8306,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/catalog-sync-parser.test.cjs",
+        "bytes": 6174,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/cloudflare-store.test.cjs",
+        "bytes": 5374,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/codespaces-quota.test.cjs",
+        "bytes": 3448,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/deployment-config.test.cjs",
+        "bytes": 1853,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/hardware-tools.test.cjs",
+        "bytes": 6987,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/market-data-api.test.cjs",
+        "bytes": 9059,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/mascot-api.test.cjs",
+        "bytes": 16306,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/mcp-api.test.cjs",
+        "bytes": 18937,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/provider-readiness.test.cjs",
+        "bytes": 1547,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/runtime-inventory.test.cjs",
+        "bytes": 2471,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/sandbox-dispatcher.test.cjs",
+        "bytes": 7505,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/sandbox-policy.test.cjs",
+        "bytes": 5550,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/sandbox-three-router.test.cjs",
+        "bytes": 6826,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/study-api.test.cjs",
+        "bytes": 11563,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/study-core.test.cjs",
+        "bytes": 9186,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/study-store.test.cjs",
+        "bytes": 3783,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/tool-execution-api.test.cjs",
+        "bytes": 2867,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/vercel-adapter.test.cjs",
+        "bytes": 6913,
+        "extension": "cjs"
+      },
+      {
+        "path": "vendor/motorboy-shop/functions/_shared.ts",
+        "bytes": 13765,
+        "extension": "ts"
+      },
+      {
+        "path": "vendor/motorboy-shop/functions/api/chat.ts",
+        "bytes": 69951,
+        "extension": "ts"
+      },
+      {
+        "path": "vendor/motorboy-shop/README.md",
+        "bytes": 841,
+        "extension": "md"
+      },
+      {
+        "path": "vendor/motorboy-shop/SOURCE.json",
+        "bytes": 1399,
+        "extension": "json"
+      },
+      {
+        "path": "vendor/motorboy-shop/src/data/shopDictionary.ts",
+        "bytes": 36800,
+        "extension": "ts"
+      },
+      {
+        "path": "vendor/motorboy-shop/src/lib/aiDepartments.ts",
+        "bytes": 50526,
+        "extension": "ts"
+      },
+      {
+        "path": "vendor/motorboy-shop/src/lib/aiModelCatalog.ts",
+        "bytes": 13227,
+        "extension": "ts"
+      },
+      {
+        "path": "vendor/motorboy-shop/src/lib/offlineIsanAi.ts",
+        "bytes": 30258,
+        "extension": "ts"
+      },
+      {
+        "path": "vendor/motorboy-shop/src/lib/partsKnowledge.ts",
+        "bytes": 82180,
+        "extension": "ts"
+      },
+      {
+        "path": "vendor/motorboy-shop/src/lib/shopBinary.ts",
+        "bytes": 9634,
+        "extension": "ts"
+      },
+      {
+        "path": "vendor/motorboy-shop/src/lib/shopInventoryPin.ts",
+        "bytes": 2644,
+        "extension": "ts"
+      },
+      {
+        "path": "vendor/motorboy-shop/src/lib/shopKnowledgeBridge.ts",
+        "bytes": 13654,
+        "extension": "ts"
+      },
+      {
+        "path": "vendor/motorboy-shop/src/lib/shopSpeak.ts",
+        "bytes": 18540,
+        "extension": "ts"
+      },
+      {
+        "path": "vendor/motorboy-shop/src/services/publicAiService.ts",
+        "bytes": 22889,
+        "extension": "ts"
+      },
+      {
+        "path": "vercel.json",
+        "bytes": 2221,
+        "extension": "json"
+      }
+    ],
+    "storageKeys": [
+      {
+        "key": "motorboy.studio.catalog.v1",
+        "owners": [
+          "assets/app.js"
+        ]
+      },
+      {
+        "key": "motorboy.studio.core.v1",
+        "owners": [
+          "assets/app.js"
+        ]
+      },
+      {
+        "key": "motorboy.studio.financeLab.dataset.v1",
+        "owners": [
+          "assets/finance-lab.js"
+        ]
+      },
+      {
+        "key": "motorboy.studio.financeLab.history.v1",
+        "owners": [
+          "assets/finance-lab.js"
+        ]
+      },
+      {
+        "key": "motorboy.studio.financeLab.model.v1",
+        "owners": [
+          "assets/atlas.js",
+          "assets/finance-lab.js"
+        ]
+      },
+      {
+        "key": "motorboy.studio.gameLab.model.v1",
+        "owners": [
+          "assets/atlas.js",
+          "assets/game-lab.js"
+        ]
+      },
+      {
+        "key": "motorboy.studio.knowledgeSeeded.v1",
+        "owners": [
+          "assets/app.js"
+        ]
+      },
+      {
+        "key": "motorboy.studio.modelLab.dataset.v1",
+        "owners": [
+          "assets/model-lab.js"
+        ]
+      },
+      {
+        "key": "motorboy.studio.modelLab.history.v1",
+        "owners": [
+          "assets/model-lab.js"
+        ]
+      },
+      {
+        "key": "motorboy.studio.modelLab.model.v1",
+        "owners": [
+          "assets/atlas.js",
+          "assets/model-lab.js"
+        ]
+      },
+      {
+        "key": "motorboy.studio.projectMemory.v1",
+        "owners": [
+          "assets/atlas.js"
+        ]
+      },
+      {
+        "key": "motorboy.studio.studyLibrary.v1",
+        "owners": [
+          "assets/study.js"
+        ]
+      },
+      {
+        "key": "motorboy.studio.visionLab.frames.v1",
+        "owners": [
+          "assets/vision-lab.js"
+        ]
+      },
+      {
+        "key": "motorboy.studio.visionLab.model.v1",
+        "owners": [
+          "assets/atlas.js",
+          "assets/vision-lab.js"
+        ]
+      }
+    ]
+  }
+}

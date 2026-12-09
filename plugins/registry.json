@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "runtime": "builtin-manifests",
+  "externalPluginRuntime": "not-installed",
+  "plugins": [
+    {
+      "id": "motorboy.local-model-lab",
+      "name": "Local Model Lab",
+      "version": "1.2.0",
+      "kind": "builtin",
+      "status": "available",
+      "description": "Train intent and finance/revenue models, evaluate them, and export artifacts in the browser.",
+      "entry": "assets/model-lab.js",
+      "permissions": [
+        "local-storage:model-lab",
+        "network:same-origin:market-data"
+      ],
+      "modules": [
+        "assets/model-lab.js",
+        "assets/finance-lab.js"
+      ]
+    },
+    {
+      "id": "motorboy.market-data-connectors",
+      "name": "Market Data Connectors",
+      "version": "1.0.0",
+      "kind": "builtin",
+      "status": "available",
+      "description": "Read-only allowlisted CoinGecko, Binance, Alpha Vantage, and Twelve Data market data. No trading or payment execution.",
+      "entry": "core/http/market-data.js",
+      "permissions": [
+        "network:fixed-public-market-data-hosts",
+        "server-env:optional-market-data-keys"
+      ]
+    },
+    {
+      "id": "motorboy.video-game-learning",
+      "name": "Video + Game Learning Labs",
+      "version": "1.0.0",
+      "kind": "builtin",
+      "status": "available",
+      "description": "Teach a small visual centroid classifier from local video frames and train a Q-learning agent in a built-in grid game.",
+      "entry": "assets/vision-lab.js",
+      "modules": [
+        "assets/vision-lab.js",
+        "assets/game-lab.js"
+      ],
+      "permissions": [
+        "local-storage:vision-game-lab",
+        "canvas:2d",
+        "video:local-file"
+      ]
+    },
+    {
+      "id": "motorboy.quickjs-sandbox",
+      "name": "QuickJS Sandbox",
+      "version": "1.0.0",
+      "kind": "builtin",
+      "status": "available",
+      "description": "Run allowlisted JavaScript and TypeScript in a bounded WebAssembly isolate.",
+      "entry": "core/sandbox/code-runtime.js",
+      "permissions": [
+        "wasm:execute"
+      ]
+    },
+    {
+      "id": "motorboy.rcmb-mascot",
+      "name": "RCMB Mascot",
+      "version": "1.0.0",
+      "kind": "builtin",
+      "status": "available",
+      "description": "Department-routed shop assistant with local knowledge and offline fallback.",
+      "entry": "assets/mascot.js",
+      "permissions": [
+        "network:same-origin",
+        "indexeddb:knowledge:read"
+      ]
+    },
+    {
+      "id": "motorboy.project-atlas",
+      "name": "Project Atlas",
+      "version": "1.0.0",
+      "kind": "builtin",
+      "status": "available",
+      "description": "Search curated files, data, skills, tools, and memory; keep local Project Memory and export bounded context packs.",
+      "entry": "assets/atlas.js",
+      "modules": [
+        "assets/atlas.js",
+        "core/http/atlas.js",
+        "scripts/build-atlas.mjs"
+      ],
+      "permissions": [
+        "indexeddb:project-memory",
+        "local-storage:fallback",
+        "network:same-origin:atlas-manifest"
+      ]
+    },
+    {
+      "id": "motorboy.study-library",
+      "name": "Allowlisted Study Library",
+      "version": "1.0.0",
+      "kind": "builtin",
+      "status": "available",
+      "description": "Read exact user-supplied allowlisted web pages, compile durable study notes, and retrieve them through model tools. No web search or crawling.",
+      "entry": "core/http/study/run.js",
+      "modules": [
+        "assets/study.js",
+        "core/http/study/run.js",
+        "core/http/study/worker.js",
+        "core/study/scheduler.js"
+      ],
+      "permissions": [
+        "network:owner-allowlisted-https-read-only",
+        "supabase:study-knowledge",
+        "local-storage:study-library-fallback"
+      ]
+    },
+    {
+      "id": "motorboy.git-catalog-sync",
+      "name": "Git-backed Skill + ECU Catalog",
+      "version": "1.0.0",
+      "kind": "builtin",
+      "status": "available",
+      "description": "Sync skill metadata/instructions and ECU file metadata from canonical GitHub repositories into Supabase, then expose them as read-only MCP tools, prompts, and resources. No skill script or ECU binary is executed.",
+      "entry": "supabase/functions/studio-catalog-sync/index.ts",
+      "modules": [
+        "core/catalogs/skill-catalog.js",
+        "core/catalogs/ecu-catalog.js",
+        "scripts/import-studio-catalogs.mjs",
+        "supabase/functions/studio-catalog-sync/index.ts",
+        ".github/workflows/sync-studio-catalogs.yml"
+      ],
+      "permissions": [
+        "network:fixed-github-repositories-read-only",
+        "supabase:service-role-catalog-write",
+        "cron:daily-catalog-sync"
+      ]
+    }
+  ],
+  "externalPlugins": []
+}

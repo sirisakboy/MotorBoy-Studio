@@ -1,0 +1,375 @@
+/* MotorBoy Studio — allowlisted Study Library.
+ * User supplies exact URLs. The server reads only owner-allowlisted pages.
+ * There is no web search, crawler, link following, or arbitrary URL proxy.
+ */
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "motorboy.studio.studyLibrary.v1";
+  const $ = (selector) => document.querySelector(selector);
+  const state = {
+    apiAvailable: false,
+    durable: false,
+    allowlist: { sources: [] },
+    sources: [],
+    knowledge: []
+  };
+
+  function text(value, max = 0) {
+    const result = String(value ?? "").normalize("NFKC").trim();
+    return max > 0 ? result.slice(0, max) : result;
+  }
+
+  function normalizeKnowledge(record) {
+    if (!record || typeof record !== "object") return null;
+    const url = text(record.url || record.source?.url, 2048);
+    const summary = text(record.summary, 4000);
+    if (!url || !summary) return null;
+    return {
+      sourceId: text(record.sourceId || record.source_id, 80),
+      url,
+      title: text(record.title, 300) || url,
+      summary,
+      keyPoints: (Array.isArray(record.keyPoints) ? record.keyPoints : record.key_points || [])
+        .map((point) => text(point, 700)).filter(Boolean).slice(0, 8),
+      facts: Array.isArray(record.facts) ? record.facts.slice(0, 10) : [],
+      glossary: Array.isArray(record.glossary) ? record.glossary.slice(0, 12) : [],
+      reviewQuestions: (Array.isArray(record.reviewQuestions) ? record.reviewQuestions : record.review_questions || [])
+        .map((question) => text(question, 400)).filter(Boolean).slice(0, 6),
+      contentHash: text(record.contentHash || record.content_hash, 64),
+      method: record.method === "model-synthesis" ? "model-synthesis" : "extractive-local",
+      model: text(record.model, 200) || null,
+      version: Number(record.version) || 1,
+      createdAt: text(record.createdAt || record.created_at, 80),
+      updatedAt: text(record.updatedAt || record.updated_at, 80)
+    };
+  }
+
+  function loadLocal() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      state.sources = (Array.isArray(parsed.sources) ? parsed.sources : []).slice(0, 100);
+      state.knowledge = (Array.isArray(parsed.knowledge) ? parsed.knowledge : [])
+        .map(normalizeKnowledge).filter(Boolean).slice(0, 100);
+    } catch {
+      state.sources = [];
+      state.knowledge = [];
+    }
+  }
+
+  function saveLocal() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        schemaVersion: 1,
+        sources: state.sources.slice(0, 100),
+        knowledge: state.knowledge.slice(0, 100)
+      }));
+      return true;
+    } catch {
+      setStatus("error", "บันทึก local study library ไม่สำเร็จ — พื้นที่ browser อาจเต็ม");
+      return false;
+    }
+  }
+
+  async function api(path, options = {}) {
+    try {
+      const response = await fetch(path, {
+        ...options,
+        headers: {
+          ...(options.body ? { "Content-Type": "application/json" } : {}),
+          ...(options.headers || {})
+        },
+        credentials: "same-origin",
+        cache: "no-store"
+      });
+      const payload = await response.json().catch(() => ({}));
+      return { ok: response.ok, status: response.status, payload };
+    } catch {
+      return { ok: false, status: 0, payload: {} };
+    }
+  }
+
+  function setStatus(mode, message) {
+    const element = $("#studyStatus");
+    if (!element) return;
+    element.dataset.state = mode;
+    element.textContent = message;
+  }
+
+  function renderAllowlist() {
+    const list = $("#studyAllowlist");
+    const count = $("#studyAllowlistCount");
+    const enabled = state.allowlist.sources.filter((source) => source.enabled !== false);
+    if (count) count.textContent = String(enabled.length).padStart(2, "0");
+    if (!list) return;
+    list.replaceChildren();
+    if (!enabled.length) {
+      const empty = document.createElement("p");
+      empty.className = "model-empty";
+      empty.textContent = "ยังไม่มีเว็บที่อนุญาต — เจ้าของ Studio ต้องเพิ่ม origin ใน study/allowlist.json หรือ MOTORBOY_STUDY_ALLOWLIST_JSON";
+      list.append(empty);
+    } else {
+      for (const source of enabled) {
+        const item = document.createElement("div");
+        item.className = "study-allowlist-item";
+        const title = document.createElement("strong");
+        title.textContent = source.name;
+        const origins = document.createElement("code");
+        origins.textContent = `${source.origins.join(", ")} · ${source.pathPrefixes.join(", ")}`;
+        item.append(title, origins);
+        list.append(item);
+      }
+    }
+    const submit = $("#studySubmit");
+    if (submit) submit.disabled = !enabled.length || !state.apiAvailable;
+  }
+
+  function renderSources() {
+    const list = $("#studySources");
+    const count = $("#studySourceCount");
+    if (count) count.textContent = `${state.sources.length} SOURCES`;
+    if (!list) return;
+    list.replaceChildren();
+    if (!state.sources.length) {
+      const empty = document.createElement("p");
+      empty.className = "model-empty";
+      empty.textContent = "ยังไม่มีลิงก์ — ส่ง URL ที่อยู่ใน allowlist เพื่อให้โมเดลศึกษา";
+      list.append(empty);
+      return;
+    }
+    for (const source of state.sources) {
+      const article = document.createElement("article");
+      article.className = "study-source-item";
+      const head = document.createElement("div");
+      const title = document.createElement("strong");
+      title.textContent = source.title || source.url;
+      const badge = document.createElement("b");
+      badge.textContent = String(source.status || (state.durable ? "queued" : "local-only")).toUpperCase();
+      head.append(title, badge);
+      const url = document.createElement("code");
+      url.textContent = source.url;
+      const meta = document.createElement("small");
+      const interval = source.refresh_interval_minutes || source.refreshIntervalMinutes;
+      const last = source.last_studied_at || source.lastStudiedAt;
+      meta.textContent = [
+        interval ? `ทบทวนทุก ${Math.round(interval / 60)} ชม.` : "", 
+        last ? `ล่าสุด ${new Date(last).toLocaleString("th-TH")}` : "ยังไม่ได้ศึกษา"
+      ].filter(Boolean).join(" · ");
+      const actions = document.createElement("div");
+      actions.className = "atlas-memory-actions";
+      const run = document.createElement("button");
+      run.type = "button";
+      run.textContent = "ศึกษาเดี๋ยวนี้";
+      run.dataset.studyRun = source.id || source.url;
+      run.dataset.studyKind = source.id ? "id" : "url";
+      actions.append(run);
+      article.append(head, url, meta, actions);
+      list.append(article);
+    }
+  }
+
+  function renderKnowledge() {
+    const list = $("#studyKnowledge");
+    const count = $("#studyKnowledgeCount");
+    if (count) count.textContent = `${state.knowledge.length} NOTES`;
+    if (!list) return;
+    list.replaceChildren();
+    if (!state.knowledge.length) {
+      const empty = document.createElement("p");
+      empty.className = "model-empty";
+      empty.textContent = state.durable
+        ? "ยังไม่มี study notes — ส่งลิงก์แล้วกดศึกษาเดี๋ยวนี้"
+        : "ยังไม่มี local study notes — ตั้งค่า Supabase เพื่อให้เป็นความรู้ถาวรของโมเดล";
+      list.append(empty);
+      return;
+    }
+    for (const note of state.knowledge) {
+      const article = document.createElement("article");
+      article.className = "study-knowledge-item";
+      const head = document.createElement("div");
+      const title = document.createElement("strong");
+      title.textContent = note.title;
+      const method = document.createElement("b");
+      method.textContent = note.method === "model-synthesis" ? "MODEL SYNTHESIS" : "EXTRACTIVE LOCAL";
+      head.append(title, method);
+      const summary = document.createElement("p");
+      summary.textContent = note.summary;
+      const points = document.createElement("ul");
+      for (const point of note.keyPoints.slice(0, 5)) {
+        const item = document.createElement("li");
+        item.textContent = point;
+        points.append(item);
+      }
+      const link = document.createElement("a");
+      link.href = note.url;
+      link.target = "_blank";
+      link.rel = "noreferrer noopener";
+      link.textContent = note.url;
+      const meta = document.createElement("small");
+      meta.textContent = [
+        `v${note.version}`,
+        note.updatedAt ? new Date(note.updatedAt).toLocaleString("th-TH") : "",
+        state.durable ? "DURABLE MODEL KNOWLEDGE" : "LOCAL ONLY — NOT MODEL-WIDE MEMORY"
+      ].filter(Boolean).join(" · ");
+      article.append(head, summary);
+      if (note.keyPoints.length) article.append(points);
+      article.append(link, meta);
+      list.append(article);
+    }
+  }
+
+  function renderAll() {
+    renderAllowlist();
+    renderSources();
+    renderKnowledge();
+    const durable = $("#studyDurable");
+    if (durable) durable.textContent = state.durable ? "SUPABASE" : "LOCAL / EXPORT";
+  }
+
+  async function refresh() {
+    const status = await api("./api/study/status");
+    if (!status.ok) {
+      state.apiAvailable = false;
+      try {
+        const response = await fetch("./study/allowlist.json", { cache: "no-store" });
+        if (response.ok) state.allowlist = await response.json();
+      } catch {
+        state.allowlist = { sources: [] };
+      }
+      state.durable = false;
+      loadLocal();
+      renderAll();
+      setStatus("error", "Study API ไม่พร้อม — เปิดผ่าน serverless deployment และตั้งค่า allowlist เพื่อดึงเว็บ");
+      return;
+    }
+    state.apiAvailable = true;
+    state.allowlist = status.payload.allowlist || { sources: [] };
+    state.durable = status.payload.store?.durable === true;
+    if (state.durable) {
+      const [sources, knowledge] = await Promise.all([
+        api("./api/study/sources"),
+        api("./api/study/knowledge?limit=50")
+      ]);
+      state.sources = sources.payload.sources || [];
+      state.knowledge = (knowledge.payload.results || []).map(normalizeKnowledge).filter(Boolean);
+      setStatus("ready", `ALLOWLIST ONLY · ${state.knowledge.length} durable notes · ไม่มี web search/crawler`);
+    } else {
+      loadLocal();
+      setStatus("ready", "ALLOWLIST ONLY · Supabase ยังไม่พร้อม — notes จะเป็น local/export เท่านั้น");
+    }
+    renderAll();
+  }
+
+  async function runStudy(body) {
+    setStatus("loading", "กำลังอ่านเฉพาะ URL ที่อนุญาตและcompile study notes…");
+    const response = await api("./api/study/run", {
+      method: "POST",
+      body: JSON.stringify(body)
+    });
+    if (!response.ok) {
+      const error = response.payload.error || `http_${response.status}`;
+      const message = error === "url_not_allowlisted"
+        ? "URL นี้ไม่อยู่ใน allowlist ของเจ้าของ Studio"
+        : error === "study_store_not_configured"
+          ? "ยังไม่ได้ตั้งค่า Supabase"
+          : `ศึกษาไม่สำเร็จ: ${error}`;
+      setStatus("error", message);
+      return null;
+    }
+    const note = normalizeKnowledge(response.payload.knowledge);
+    if (!note) {
+      setStatus("error", "เซิร์ฟเวอร์ส่ง study notes กลับมาไม่ถูกต้อง");
+      return null;
+    }
+    if (response.payload.durable) {
+      await refresh();
+    } else {
+      const sourceUrl = response.payload.source?.url || note.url;
+      const source = {
+        url: sourceUrl,
+        title: note.title,
+        status: "local-only",
+        refreshIntervalMinutes: Number($("#studyRefresh")?.value || 24) * 60,
+        lastStudiedAt: note.updatedAt
+      };
+      state.sources = [source, ...state.sources.filter((entry) => entry.url !== sourceUrl)].slice(0, 100);
+      state.knowledge = [note, ...state.knowledge.filter((entry) => entry.url !== note.url)].slice(0, 100);
+      saveLocal();
+      state.durable = false;
+      renderAll();
+      setStatus("ready", `compile แล้ว · ${note.method === "model-synthesis" ? "model synthesis" : "extractive local"} · local/export only`);
+    }
+    return note;
+  }
+
+  async function submitStudy(event) {
+    event.preventDefault();
+    const url = text($("#studyUrl")?.value, 2048);
+    const refreshHours = Number($("#studyRefresh")?.value || 24);
+    if (!url) {
+      setStatus("error", "วาง URL ที่ต้องการให้ศึกษา");
+      return;
+    }
+    setStatus("loading", "กำลังตรวจ allowlist…");
+    const submitted = await api("./api/study/sources", {
+      method: "POST",
+      body: JSON.stringify({ url, refreshHours })
+    });
+    if (submitted.payload.error === "study_store_not_configured") {
+      await runStudy({ url, refreshHours });
+      return;
+    }
+    if (!submitted.ok) {
+      const error = submitted.payload.error || `http_${submitted.status}`;
+      setStatus("error", error === "url_not_allowlisted"
+        ? "URL นี้ไม่อยู่ใน allowlist ของเจ้าของ Studio"
+        : `ส่งลิงก์ไม่สำเร็จ: ${error}`);
+      return;
+    }
+    await runStudy({ sourceId: submitted.payload.source?.id, refreshHours });
+  }
+
+  function exportKnowledge() {
+    const payload = {
+      schema: "motorboy.study-library.v1",
+      schemaVersion: 1,
+      exportedAt: new Date().toISOString(),
+      durable: state.durable,
+      sources: state.sources,
+      knowledge: state.knowledge
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `motorboy-study-library-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+    setStatus("ready", `Export ${state.knowledge.length} study notes แล้ว`);
+  }
+
+  function bind() {
+    if (!$("#study")) return;
+    loadLocal();
+    renderAll();
+    refresh();
+    $("#studyForm")?.addEventListener("submit", submitStudy);
+    $("#studyExport")?.addEventListener("click", exportKnowledge);
+    $("#studyRefreshButton")?.addEventListener("click", refresh);
+    $("#studySources")?.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-study-run]");
+      if (!button) return;
+      if (button.dataset.studyKind === "id") runStudy({ sourceId: button.dataset.studyRun });
+      else runStudy({ url: button.dataset.studyRun, refreshHours: Number($("#studyRefresh")?.value || 24) });
+    });
+  }
+
+  window.MotorBoyStudy = Object.freeze({
+    normalizeKnowledge,
+    constants: Object.freeze({ storageKey: STORAGE_KEY })
+  });
+
+  bind();
+})();

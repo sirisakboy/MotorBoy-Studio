@@ -14,7 +14,17 @@ test("agent exposes only bounded allowlisted tool definitions", () => {
     "sha256_checksum",
     "catalog_health",
     "javascript_execute",
-    "typescript_execute"
+    "typescript_execute",
+    "project_index",
+    "project_search",
+    "study_knowledge_search",
+    "study_source_list",
+    "studio_skill_search",
+    "studio_skill_menu",
+    "studio_skill_get",
+    "studio_ecu_search",
+    "studio_ecu_get",
+    "studio_catalog_status"
   ]);
   for (const tool of TOOL_DEFINITIONS) {
     assert.equal(tool.type, "function");
@@ -70,6 +80,76 @@ test("catalog health detects duplicates and missing metadata", () => {
   assert.equal(result.duplicateNames, 1);
   assert.equal(result.invalid, 1);
   assert.deepEqual(result.categories, { workshop: 1, developer: 1, ai: 1 });
+});
+
+test("project discovery tools locate files, data, skills, tools, and memory without browser access", () => {
+  const index = executeTool("project_index", {});
+  assert.equal(index.ok, true);
+  assert.equal(index.project.id, "motorboy-studio");
+  assert.equal(index.browserMemoryAccess, false);
+  assert.ok(index.inventory.files > 50);
+  assert.ok(index.inventory.browserStorageKeys >= 10);
+  assert.ok(index.resources.some((entry) => entry.id === "skill.project-discovery"));
+  assert.ok(index.resources.every((entry) => entry.id && !entry.id.startsWith("path:")));
+  assert.match(index.inventory.note, /project_search/);
+
+  const search = executeTool("project_search", {
+    query: "q-learning",
+    category: "skill",
+    limit: 5
+  });
+  assert.equal(search.ok, true);
+  assert.equal(search.browserMemoryAccess, false);
+  assert.ok(search.results.some((entry) => entry.id === "skill.game-qlearning"));
+  assert.ok(search.results.every((entry) => entry.category === "skill"));
+
+  const filePath = executeTool("project_search", {
+    query: "cloudflare sandbox",
+    category: "file",
+    limit: 10
+  });
+  assert.equal(filePath.ok, true);
+  assert.ok(filePath.results.some((entry) => entry.path === "docs/cloudflare-sandbox-control-plane.md"));
+
+  const invalid = executeTool("project_search", { query: "x", category: "unknown" });
+  assert.deepEqual(invalid, { ok: false, error: "invalid_category" });
+  assert.deepEqual(
+    executeTool("project_search", { query: "x", limit: 1.5 }),
+    { ok: false, error: "project_search_arguments_invalid" }
+  );
+});
+
+test("study tools are read-only and fail closed without durable storage", async () => {
+  const knowledge = await executeTool("study_knowledge_search", { query: "atlas", limit: 5 });
+  assert.equal(knowledge.ok, false);
+  assert.equal(knowledge.error, "study_store_not_configured");
+  const sources = await executeTool("study_source_list", { limit: 5 });
+  assert.equal(sources.ok, false);
+  assert.equal(sources.error, "study_store_not_configured");
+  assert.deepEqual(
+    await executeTool("study_knowledge_search", { query: "atlas", limit: 0 }),
+    { ok: false, error: "study_search_arguments_invalid" }
+  );
+});
+
+test("studio catalog tools are read-only and fail closed without durable storage", async () => {
+  const search = await executeTool("studio_skill_search", { query: "malware", limit: 5 });
+  assert.equal(search.ok, false);
+  assert.equal(search.error, "studio_catalog_store_not_configured");
+  const menu = await executeTool("studio_skill_menu", {});
+  assert.equal(menu.error, "studio_catalog_store_not_configured");
+  const ecu = await executeTool("studio_ecu_search", { query: "K0F", limit: 5 });
+  assert.equal(ecu.error, "studio_catalog_store_not_configured");
+  const status = await executeTool("studio_catalog_status", {});
+  assert.equal(status.error, "studio_catalog_store_not_configured");
+  assert.deepEqual(await executeTool("studio_skill_get", { id: "not-a-uuid" }), {
+    ok: false,
+    error: "studio_skill_get_arguments_invalid"
+  });
+  assert.deepEqual(await executeTool("studio_ecu_get", { id: "not-a-uuid" }), {
+    ok: false,
+    error: "studio_ecu_get_arguments_invalid"
+  });
 });
 
 test("unknown tools and invalid arguments fail closed", () => {

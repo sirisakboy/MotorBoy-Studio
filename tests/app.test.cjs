@@ -15,6 +15,13 @@ const APP = fs.readFileSync(path.join(ROOT, "assets/app.js"), "utf8");
 const HARDWARE = fs.readFileSync(path.join(ROOT, "assets/hardware-tools.js"), "utf8");
 const MASCOT_OFFLINE = fs.readFileSync(path.join(ROOT, "assets/mascot-offline.js"), "utf8");
 const MASCOT = fs.readFileSync(path.join(ROOT, "assets/mascot.js"), "utf8");
+const MODEL_LAB = fs.readFileSync(path.join(ROOT, "assets/model-lab.js"), "utf8");
+const FINANCE_LAB = fs.readFileSync(path.join(ROOT, "assets/finance-lab.js"), "utf8");
+const VISION_LAB = fs.readFileSync(path.join(ROOT, "assets/vision-lab.js"), "utf8");
+const GAME_LAB = fs.readFileSync(path.join(ROOT, "assets/game-lab.js"), "utf8");
+const ATLAS = fs.readFileSync(path.join(ROOT, "assets/atlas.js"), "utf8");
+const STUDY = fs.readFileSync(path.join(ROOT, "assets/study.js"), "utf8");
+const ATLAS_MANIFEST = JSON.parse(fs.readFileSync(path.join(ROOT, "atlas/project-index.json"), "utf8"));
 const CSS = fs.readFileSync(path.join(ROOT, "assets/styles.css"), "utf8");
 
 function harness(options = {}) {
@@ -41,6 +48,7 @@ function harness(options = {}) {
   window.HTMLElement.prototype.scrollIntoView = () => {};
   window.matchMedia = (media) => ({ matches: media.includes("max-width: 960px"), media, addListener() {}, removeListener() {} });
   window.document.execCommand = () => true;
+  window.HTMLCanvasElement.prototype.getContext = () => null;
   window.URL.createObjectURL = () => "blob:motorboy-test";
   window.URL.revokeObjectURL = () => {};
   if (options.fetch) window.fetch = options.fetch;
@@ -52,6 +60,12 @@ function harness(options = {}) {
   if (options.repositories) {
     window.localStorage.setItem("motorboy.studio.catalog.v1", JSON.stringify(options.repositories));
   }
+  if (options.visionFrames) {
+    window.localStorage.setItem("motorboy.studio.visionLab.frames.v1", JSON.stringify({ frames: options.visionFrames }));
+  }
+  if (options.gameModel) {
+    window.localStorage.setItem("motorboy.studio.gameLab.model.v1", JSON.stringify(options.gameModel));
+  }
   if (options.core) window.localStorage.setItem("motorboy.studio.core.v1", options.core);
   const clock = { started: 0, cleared: 0, delay: null };
   if (options.clockSpy) {
@@ -62,6 +76,12 @@ function harness(options = {}) {
     window.eval(HARDWARE);
     window.eval(MASCOT_OFFLINE);
     window.eval(APP);
+    window.eval(MODEL_LAB);
+    window.eval(FINANCE_LAB);
+    window.eval(VISION_LAB);
+    window.eval(GAME_LAB);
+    if (options.atlas) window.eval(ATLAS);
+    if (options.study) window.eval(STUDY);
     window.eval(MASCOT);
   } catch (error) {
     window.close();
@@ -531,7 +551,11 @@ test("Neon MotorBoy key art is used in the hero and cached for offline use", () 
     assert.ok(app.document.querySelector(".content > .categories-section#categories .category-grid"));
     assert.equal(app.document.querySelectorAll(".category-card").length, 3);
     const worker = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-    assert.match(worker, /motorboy-studio-v10/);
+    assert.match(worker, /motorboy-studio-v\d+/);
+    assert.match(worker, /\.\/assets\/model-lab\.js/);
+    assert.match(worker, /\.\/assets\/finance-lab\.js/);
+    assert.match(worker, /\.\/assets\/vision-lab\.js/);
+    assert.match(worker, /\.\/assets\/game-lab\.js/);
     assert.match(worker, /motorboy-neon-rider\.jpg/);
     assert.match(worker, /motorboy-neon-city\.jpg/);
     assert.match(worker, /barlow-condensed-latin-900-italic\.woff2/);
@@ -1488,7 +1512,7 @@ test("PWA manifest ships raster and maskable icons for installability", () => {
     assert.equal(fs.existsSync(path.join(ROOT, icon.src)), true, `missing ${icon.src}`);
   }
   const worker = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  assert.match(worker, /motorboy-studio-v10/);
+  assert.match(worker, /motorboy-studio-v\d+/);
   for (const icon of icons) assert.match(worker, new RegExp(icon.src.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
 });
 
@@ -1532,6 +1556,616 @@ test("mascot local fallback includes matching IndexedDB price and stock", async 
     assert.match(message.textContent, /แบตเตอรี่ 12V 60Ah/);
     assert.match(message.textContent, /ราคา 2890 บาท/);
     assert.match(message.textContent, /สต็อก 8/);
+  } finally {
+    app.close();
+  }
+});
+
+test("AI Model Lab trains a local intent model, evaluates it, and persists the artifact", async () => {
+  const app = harness();
+  try {
+    assert.equal(app.document.querySelector("#modelDatasetCount").textContent, "15");
+    assert.equal(app.document.querySelector("#modelLabelCount").textContent, "05");
+    assert.equal(app.document.querySelector("#modelExport").disabled, true);
+
+    setValue(app.window, "#modelExampleLabel", "parts");
+    setValue(app.window, "#modelExampleText", "เช็คราคาผ้าเบรกและสต็อก");
+    submit(app.window, "#modelExampleForm");
+    assert.equal(app.document.querySelector("#modelDatasetCount").textContent, "16");
+
+    app.click("#modelTrain");
+    await waitFor(() => app.document.querySelector("#modelTrainStatus").textContent.includes("TRAINED"), "model training");
+    assert.equal(app.document.querySelector("#modelType").textContent, "NAIVE BAYES");
+    assert.notEqual(app.document.querySelector("#modelAccuracy").textContent, "—");
+    assert.equal(app.document.querySelector("#modelExport").disabled, false);
+    const saved = JSON.parse(app.window.localStorage.getItem(app.window.MotorBoyModelLab.storageKeys.model));
+    assert.equal(saved.type, "motorboy-intent-naive-bayes");
+    assert.equal(saved.totalDocs, 16);
+    assert.ok(saved.vocabularySize > 0);
+
+    setValue(app.window, "#modelTestInput", "ผ้าเบรก Wave 125i ราคาเท่าไหร่");
+    submit(app.window, "#modelTestForm");
+    const predictions = [...app.document.querySelectorAll("#modelPredictionList li")];
+    assert.ok(predictions.length >= 2);
+    assert.match(predictions[0].textContent, /parts/);
+    assert.match(predictions[0].textContent, /%/);
+    assert.equal(app.document.querySelector("#modelTestEcho").textContent, "ผ้าเบรก Wave 125i ราคาเท่าไหร่");
+  } finally {
+    app.close();
+  }
+});
+
+test("Model Lab parser and trainer handle prototype-like labels without losing data", () => {
+  const app = harness();
+  try {
+    const lab = app.window.MotorBoyModelLab;
+    const examples = [
+      { id: "a", label: "__proto__", text: "alpha one" },
+      { id: "b", label: "__proto__", text: "alpha two" },
+      { id: "c", label: "constructor", text: "beta one" },
+      { id: "d", label: "constructor", text: "beta two" }
+    ];
+    const model = lab.buildModel(examples);
+    assert.deepEqual(Object.keys(model.labels).sort(), ["__proto__", "constructor"]);
+    const prediction = lab.predict(model, "alpha")[0];
+    assert.equal(prediction.label, "__proto__");
+    const restored = lab.normalizeModel(JSON.parse(JSON.stringify(model)));
+    assert.deepEqual(Object.keys(restored.labels).sort(), ["__proto__", "constructor"]);
+    assert.equal(lab.predict(restored, "beta")[0].label, "constructor");
+    const normalized = lab.normalizeExamples({ examples: [
+      { label: "safe", text: "one" },
+      { label: "safe", text: "one" },
+      { label: "", text: "missing" },
+      { label: "bad", text: "" }
+    ] });
+    assert.equal(normalized.examples.length, 1);
+    assert.equal(normalized.skipped, 3);
+  } finally {
+    app.close();
+  }
+});
+
+test("MCP and plugin checks render live read-only inventories", async () => {
+  const app = harness({
+    fetch: async (url, init = {}) => {
+      const target = String(url);
+      if (target === "/api/mcp/health") {
+        return {
+          ok: true,
+          json: async () => ({
+            ok: true,
+            endpoint: "/api/mcp",
+            protocolVersion: "2025-03-26",
+            transport: "http-json-rpc",
+            readOnly: true
+          })
+        };
+      }
+      if (target === "/api/mcp" && init.method === "POST") {
+        return {
+          ok: true,
+          json: async () => ({
+            jsonrpc: "2.0",
+            id: "studio-check",
+            result: {
+              tools: [
+                { name: "motorboy_studio_status", description: "Status" },
+                { name: "motorboy_dtc_lookup", description: "DTC" }
+              ]
+            }
+          })
+        };
+      }
+      if (target === "/api/plugins") {
+        return {
+          ok: true,
+          json: async () => ({
+            ok: true,
+            externalPluginRuntime: "not-installed",
+            plugins: [{
+              id: "motorboy.local-model-lab",
+              name: "Local Model Lab",
+              version: "1.0.0",
+              kind: "builtin",
+              status: "available",
+              description: "Train in browser",
+              permissions: ["local-storage:model-lab"]
+            }],
+            externalPlugins: []
+          })
+        };
+      }
+      throw new Error(`unexpected ${target}`);
+    }
+  });
+  try {
+    app.click("#mcpCheck");
+    await waitFor(() => app.document.querySelector("#mcpStatus").textContent.includes("ONLINE"), "MCP check");
+    assert.match(app.document.querySelector("#mcpStatus").textContent, /2 TOOLS/);
+    assert.match(app.document.querySelector("#mcpToolList").textContent, /motorboy_dtc_lookup/);
+    assert.match(app.document.querySelector("#mcpTransport").textContent, /2025-03-26/);
+
+    app.click("#pluginCheck");
+    await waitFor(() => app.document.querySelector("#pluginStatus").textContent.includes("BUILT-IN"), "plugin check");
+    assert.match(app.document.querySelector("#pluginStatus").textContent, /1 BUILT-IN · 0 EXTERNAL/);
+    assert.match(app.document.querySelector("#pluginList").textContent, /Local Model Lab/);
+    assert.match(app.document.querySelector("#pluginRuntime").textContent, /ไม่มี external plugin runtime/);
+  } finally {
+    app.close();
+  }
+});
+
+test("Finance Lab trains a ridge time-series model and renders a browser-local forecast", async () => {
+  const app = harness();
+  try {
+    const lab = app.window.MotorBoyFinanceLab;
+    const points = lab.syntheticPoints(180);
+    const model = lab.trainModel(points, { costBps: 15, asset: "DEMO", provider: "synthetic" });
+    assert.equal(model.type, "motorboy-finance-ridge-v1");
+    assert.equal(model.pointCount, 180);
+    assert.ok(model.metrics.trainSamples >= 15);
+    assert.ok(model.metrics.samples >= 5);
+    assert.ok(Number.isFinite(model.metrics.mae));
+    assert.ok(Number.isFinite(model.metrics.rmse));
+    assert.ok(model.metrics.directionalAccuracy >= 0 && model.metrics.directionalAccuracy <= 1);
+    assert.equal(model.metrics.backtest.costBps, 15);
+    const forecast = lab.forecastNext(model);
+    assert.ok(forecast.close > 0);
+    assert.ok(forecast.low > 0 && forecast.low <= forecast.close && forecast.high >= forecast.close);
+
+    assert.equal(app.document.querySelector("#financePointCount").textContent, "180");
+    setValue(app.window, "#financeCostBps", "20");
+    app.click("#financeTrain");
+    await waitFor(() => app.document.querySelector("#financeTrainStatus").textContent.includes("TRAINED"), "finance training");
+    assert.notEqual(app.document.querySelector("#financeForecastClose").textContent, "—");
+    assert.notEqual(app.document.querySelector("#financeMae").textContent, "—");
+    assert.notEqual(app.document.querySelector("#financePaperReturn").textContent, "—");
+    assert.equal(app.document.querySelector("#financeExport").disabled, false);
+    const saved = JSON.parse(app.window.localStorage.getItem("motorboy.studio.financeLab.model.v1"));
+    assert.equal(saved.type, "motorboy-finance-ridge-v1");
+    assert.equal(saved.metrics.backtest.costBps, 20);
+    assert.equal(saved.provider, "synthetic");
+  } finally {
+    app.close();
+  }
+});
+
+test("Finance Lab parses revenue CSV and keeps paper backtests long-flat and cost-aware", () => {
+  const app = harness();
+  try {
+    const lab = app.window.MotorBoyFinanceLab;
+    const parsed = lab.parseCsv("date,revenue\n2026-01-03,\"13,500\"\n2026-01-01,12000\n2026-01-02,12500\nbad,nope\n2026-01-03,13500");
+    assert.deepEqual([...parsed.points].map((point) => point.close), [12000, 12500, 13500]);
+    assert.equal(parsed.skipped, 1);
+    assert.equal(parsed.points[0].t, "2026-01-01T00:00:00.000Z");
+
+    const thai = lab.parseCsv("วันที่,ยอดขาย\n20260101,100\n20260102,105");
+    assert.deepEqual([...thai.points].map((point) => point.close), [100, 105]);
+    assert.equal(thai.points[0].t, "2026-01-01T00:00:00.000Z");
+
+    const normalized = lab.normalizePoints({ points: [
+      { timestamp: "2026-02-01", value: "100.5" },
+      { timestamp: "2026-02-02", value: 102 },
+      { timestamp: "bad", value: 999 },
+      { timestamp: "2026-02-03", value: -1 }
+    ] });
+    assert.equal(normalized.points.length, 2);
+    assert.equal(normalized.skipped, 2);
+
+    const flat = lab.paperBacktest([
+      { predictedReturn: 0, actualReturn: 0.01 },
+      { predictedReturn: -0.01, actualReturn: 0.02 },
+      { predictedReturn: 0, actualReturn: -0.01 }
+    ], 15);
+    assert.equal(flat.totalReturn, 0);
+    assert.equal(flat.trades, 0);
+    assert.equal(flat.exposure, 0);
+    assert.ok(Number.isFinite(flat.buyHoldReturn));
+  } finally {
+    app.close();
+  }
+});
+
+test("Finance Lab loads supported market providers through the same-origin read-only API", async () => {
+  const points = Array.from({ length: 60 }, (_unused, index) => ({
+    t: new Date(Date.UTC(2026, 0, 1 + index)).toISOString(),
+    close: 100 + index
+  }));
+  const app = harness({
+    fetch: async (url) => {
+      const target = String(url);
+      if (target.includes("providers=1")) {
+        return {
+          ok: true,
+          headers: { get: () => "application/json" },
+          json: async () => ({
+            ok: true,
+            providers: [
+              { id: "coingecko", name: "CoinGecko", auth: "none", configured: true },
+              { id: "binance", name: "Binance", auth: "none", configured: true }
+            ]
+          })
+        };
+      }
+      assert.match(target, /provider=binance/);
+      assert.match(target, /symbol=BTCUSDT/);
+      return {
+        ok: true,
+        headers: { get: () => "application/json" },
+        json: async () => ({
+          ok: true,
+          provider: "binance",
+          providerName: "Binance",
+          symbol: "BTCUSDT",
+          fetchedAt: new Date().toISOString(),
+          points
+        })
+      };
+    }
+  });
+  try {
+    setValue(app.window, "#financeProvider", "binance");
+    assert.equal(app.document.querySelector("#financeSymbol").value, "BTCUSDT");
+    app.click("#financeFetch");
+    await waitFor(() => app.document.querySelector("#financeDataStatus").textContent.includes("โหลด 60 จุดจาก Binance"), "market fetch");
+    assert.match(app.document.querySelector("#financeDataSource").textContent, /BINANCE · BTCUSDT/);
+    const saved = JSON.parse(app.window.localStorage.getItem("motorboy.studio.financeLab.dataset.v1"));
+    assert.equal(saved.points.length, 60);
+    assert.equal(saved.source, "binance");
+  } finally {
+    app.close();
+  }
+});
+
+test("Video Teacher learns visual labels from frame features and reports honest validation", () => {
+  const frames = [];
+  for (let index = 0; index < 6; index += 1) {
+    for (const [label, value] of [["red", 0.9], ["blue", 0.1]]) {
+      const features = Array(56).fill(0).map((_unused, feature) => (
+        feature === 0 ? value + (index % 2) * 0.01 : ((index + feature) % 7) / 100
+      ));
+      frames.push({
+        id: `${label}-${index}`,
+        label,
+        features,
+        thumb: "",
+        time: index,
+        source: "test"
+      });
+    }
+  }
+  const app = harness({ visionFrames: frames });
+  try {
+    const lab = app.window.MotorBoyVisionLab;
+    assert.equal(lab.FEATURE_COUNT, 56);
+    const pixels = new Uint8ClampedArray(64 * 64 * 4);
+    for (let index = 0; index < pixels.length; index += 4) {
+      pixels[index] = 255;
+      pixels[index + 3] = 255;
+    }
+    const extracted = [...lab.featuresFromRgba(pixels)];
+    assert.equal(extracted.length, 56);
+    assert.deepEqual(extracted.slice(0, 3), [1, 0, 0]);
+    assert.ok(Math.abs(extracted.slice(48).reduce((sum, value) => sum + value, 0) - 1) < 1e-9);
+    const model = lab.trainVisualModel(frames);
+    assert.equal(model.type, "motorboy-visual-centroid-v1");
+    assert.equal(model.metrics.samples, 12);
+    assert.equal(model.metrics.accuracy, 1);
+    assert.deepEqual([...model.labels], ["blue", "red"]);
+    const predictions = [...lab.predictVisual(model, frames[0].features)];
+    assert.equal(predictions[0].label, "red");
+    assert.ok(Math.abs(predictions.reduce((sum, prediction) => sum + prediction.score, 0) - 1) < 1e-9);
+    assert.equal(lab.normalizeFrames({ frames: [{ label: "bad", features: [1, 2] }] }).frames.length, 0);
+
+    assert.equal(app.document.querySelector("#visionFrameCount").textContent, "12");
+    assert.equal(app.document.querySelector("#visionLabelCount").textContent, "02");
+    app.click("#visionTrain");
+    assert.match(app.document.querySelector("#visionTrainStatus").textContent, /TRAINED · 12 เฟรม · 2 labels · LOOCV 100%/);
+    assert.equal(app.document.querySelector("#visionAccuracy").textContent, "100%");
+    assert.equal(app.document.querySelector("#visionExport").disabled, false);
+    const saved = JSON.parse(app.window.localStorage.getItem("motorboy.studio.visionLab.model.v1"));
+    assert.equal(saved.type, "motorboy-visual-centroid-v1");
+  } finally {
+    app.close();
+  }
+});
+
+test("Grid Runner Q-learning trains a policy that solves the built-in game", async () => {
+  const app = harness();
+  try {
+    const lab = app.window.MotorBoyGameLab;
+    const trained = lab.trainBatch(lab.createModel(), 1000);
+    assert.equal(trained.episodes, 1000);
+    assert.equal(trained.q.length, lab.ROWS * lab.COLS * 4);
+    assert.ok(trained.epsilon >= 0.03 && trained.epsilon < 0.04);
+    const result = lab.greedyPath(trained);
+    assert.equal(result.success, true);
+    assert.ok(result.steps <= lab.MAX_STEPS);
+    assert.equal(result.path[0], lab.START);
+    assert.equal(result.path[result.path.length - 1], lab.GOAL);
+    assert.equal(lab.stepState(lab.START, 0).blocked, true);
+    assert.equal(lab.stepState(lab.START, 0).state, lab.START);
+
+    setValue(app.window, "#gameEpisodesInput", "100");
+    app.click("#gameTrain");
+    await waitFor(() => app.document.querySelector("#gameStatus").textContent.includes("TRAINED"), "game training");
+    assert.equal(app.document.querySelector("#gameEpisodes").textContent, "100");
+    assert.equal(app.document.querySelector("#gameExport").disabled, false);
+    const saved = JSON.parse(app.window.localStorage.getItem("motorboy.studio.gameLab.model.v1"));
+    assert.equal(saved.type, "motorboy-grid-qlearning-v1");
+    assert.equal(saved.episodes, 100);
+    app.click('[data-game-action="down"]');
+    assert.match(app.document.querySelector("#gamePlayState").textContent, /STEP 1/);
+  } finally {
+    app.close();
+  }
+});
+
+function atlasFetch(url) {
+  if (String(url).includes("atlas/project-index.json")) {
+    return Promise.resolve({
+      ok: true,
+      json: async () => ATLAS_MANIFEST
+    });
+  }
+  return Promise.resolve({
+    ok: true,
+    json: async () => ({ ok: true, ai: {} })
+  });
+}
+
+test("Project Atlas searches curated resources and the complete file path inventory", async () => {
+  const app = harness({ fetch: atlasFetch, atlas: true });
+  try {
+    await waitFor(() => app.document.querySelector("#atlasStatus").textContent.includes("INDEX READY"), "Atlas index");
+    const atlas = app.window.MotorBoyAtlas;
+    assert.ok(atlas);
+    assert.equal(atlas.constants.memoryDb, "motorboy-project-memory");
+    assert.equal(atlas.constants.memoryStore, "memories");
+    assert.match(app.document.querySelector("#atlasResourceCount").textContent, /^\d+$/);
+    assert.match(app.document.querySelector("#atlasStatus").textContent, /keyword search/);
+    assert.match(app.document.querySelector("#atlasStatus").textContent, /ไม่มี vector index/);
+    await waitFor(() => app.document.body.dataset.atlasKnowledgeReady === "true", "Atlas knowledge scan");
+
+    const docs = atlas.flattenManifest(ATLAS_MANIFEST);
+    assert.ok(docs.some((doc) => doc.id === "file.app"));
+    assert.ok(docs.some((doc) => doc.id === "data.project-memory"));
+    assert.ok(docs.some((doc) => doc.id === "skill.project-discovery"));
+    assert.ok(docs.some((doc) => doc.id === "tool.mcp-api"));
+    assert.ok(docs.some((doc) => doc.id === "memory.agent-durable"));
+    assert.ok(docs.some((doc) => doc.id === "path:cloudflare/sandbox-lease.js"));
+    assert.equal(docs.some((doc) => doc.path === "node_modules"), false);
+
+    const skills = atlas.searchDocuments(docs, "q-learning", "skill");
+    assert.ok(skills.some((doc) => doc.id === "skill.game-qlearning"));
+    const files = atlas.searchDocuments(docs, "cloudflare", "file");
+    assert.ok(files.some((doc) => doc.path === "docs/cloudflare-sandbox-control-plane.md"));
+    const data = atlas.searchDocuments(docs, "supabase", "data");
+    assert.ok(data.some((doc) => doc.id === "data.agent-durable"));
+
+    setValue(app.window, "#atlasSearch", "q-learning");
+    app.click('[data-atlas-filter="skill"]');
+    await waitFor(() => app.document.querySelector("#atlasResultCount").textContent === "1 RESULTS", "skill filter");
+    const result = app.document.querySelector("#atlasResults [data-atlas-id]");
+    assert.equal(result.dataset.atlasId, "skill.game-qlearning");
+    result.click();
+    assert.match(app.document.querySelector("#atlasDetail").textContent, /skill.game-qlearning/);
+    assert.equal(app.document.querySelector('[data-atlas-filter="skill"]').getAttribute("aria-pressed"), "true");
+  } finally {
+    app.close();
+  }
+});
+
+test("Project Memory persists locally and context packs are explicit model handoffs", async () => {
+  const app = harness({ fetch: atlasFetch, atlas: true });
+  try {
+    await waitFor(() => app.document.querySelector("#atlasStorageBackend").textContent === "INDEXEDDB", "Project Memory backend");
+    await waitFor(() => app.document.body.dataset.atlasKnowledgeReady === "true", "Atlas knowledge scan");
+    setValue(app.window, "#atlasMemoryTitle", "Q-learning stays in the built-in game");
+    setValue(app.window, "#atlasMemoryKind", "decision");
+    setValue(app.window, "#atlasMemoryTags", "game, safety");
+    setValue(app.window, "#atlasMemoryContent", "Grid Runner must not claim control of external or gambling games.");
+    submit(app.window, "#atlasMemoryForm");
+    await waitFor(() => app.document.querySelector("#atlasMemoryCount").textContent === "01", "saved Project Memory");
+    assert.match(app.document.querySelector("#atlasMemoryList").textContent, /Q-learning stays in the built-in game/);
+
+    const database = await new Promise((resolve, reject) => {
+      const request = app.indexedDB.open("motorboy-project-memory", 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const records = await new Promise((resolve, reject) => {
+      const tx = database.transaction("memories", "readonly");
+      const request = tx.objectStore("memories").getAll();
+      request.onsuccess = () => resolve(request.result || []);
+      request.onerror = () => reject(request.error);
+    });
+    database.close();
+    assert.equal(records.length, 1);
+    assert.equal(records[0].kind, "decision");
+    assert.deepEqual([...records[0].tags], ["game", "safety"]);
+
+    app.window.localStorage.setItem("motorboy.studio.gameLab.model.v1", JSON.stringify({
+      type: "motorboy-grid-qlearning-v1",
+      trainedAt: "2026-12-09T00:00:00.000Z"
+    }));
+    const memoryRecords = records.map((record) => app.window.MotorBoyAtlas.normalizeMemory(record));
+    const privateKnowledge = [{
+      id: "shop-knowledge:customer-1",
+      category: "memory",
+      title: "Customer private Q-learning note",
+      description: "private customer content",
+      source: "shop-knowledge"
+    }];
+    const pack = app.window.MotorBoyAtlas.makeContextPack({
+      index: ATLAS_MANIFEST,
+      documents: [...app.window.MotorBoyAtlas.flattenManifest(ATLAS_MANIFEST), ...privateKnowledge],
+      memoryRecords,
+      knowledgeRecords: [{ id: "customer-1", title: "Customer Q-learning", content: "private" }],
+      query: "Q-learning",
+      category: "all",
+      includeShop: false
+    });
+    assert.equal(pack.schema, "motorboy.project-context.v1");
+    assert.equal(pack.memories.length, 1);
+    assert.equal(pack.shopKnowledge.length, 0);
+    assert.equal(pack.privacy.shopKnowledgeIncluded, false);
+    assert.equal(pack.resources.some((resource) => resource.source === "shop-knowledge"), false);
+    assert.equal(pack.modelInventory.find((entry) => entry.key === "motorboy.studio.gameLab.model.v1").present, true);
+    assert.ok(pack.resources.some((resource) => resource.id === "skill.game-qlearning"));
+
+    const withShop = app.window.MotorBoyAtlas.makeContextPack({
+      index: ATLAS_MANIFEST,
+      documents: privateKnowledge,
+      memoryRecords: [],
+      knowledgeRecords: [{ id: "customer-1", title: "Customer Q-learning", content: "private" }],
+      query: "Q-learning",
+      category: "all",
+      includeShop: true
+    });
+    assert.equal(withShop.shopKnowledge.length, 1);
+    assert.equal(withShop.privacy.shopKnowledgeIncluded, true);
+    assert.equal(withShop.resources.some((resource) => resource.source === "shop-knowledge"), true);
+  } finally {
+    app.close();
+  }
+});
+
+const STUDY_ALLOWLIST = {
+  schemaVersion: 1,
+  mode: "allowlist-only",
+  webSearch: false,
+  crawling: false,
+  linkFollowing: false,
+  sources: [{
+    id: "test-docs",
+    name: "Test Docs",
+    origins: ["https://docs.example.com"],
+    pathPrefixes: ["/"]
+  }]
+};
+
+const STUDY_NOTE = {
+  sourceId: "local-1",
+  url: "https://docs.example.com/guide",
+  title: "Allowlisted study notes",
+  summary: "The Study Library reads one allowlisted page and compiles reusable notes without searching the internet.",
+  keyPoints: ["No web search", "No link following", "Durable only with Supabase"],
+  facts: [],
+  glossary: [],
+  reviewQuestions: ["What is not allowed?"],
+  contentHash: "b".repeat(64),
+  method: "extractive-local",
+  model: null,
+  version: 1,
+  updatedAt: "2026-12-09T00:00:00.000Z"
+};
+
+function studyFetch(url, init = {}, durable = false) {
+  const target = String(url);
+  if (target.includes("/api/study/status")) {
+    return Promise.resolve({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        ok: true,
+        allowlist: STUDY_ALLOWLIST,
+        store: { durable, missing: durable ? [] : ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"] },
+        ai: { configured: false, model: null },
+        counts: { sources: durable ? 1 : 0, knowledge: durable ? 1 : 0 }
+      })
+    });
+  }
+  if (target.includes("/api/study/sources") && init.method === "POST") {
+    return Promise.resolve({
+      ok: false,
+      status: 503,
+      json: async () => ({ ok: false, error: "study_store_not_configured" })
+    });
+  }
+  if (target.includes("/api/study/sources")) {
+    return Promise.resolve({
+      ok: true,
+      status: 200,
+      json: async () => ({ ok: true, durable: true, sources: [{
+        id: "source-1",
+        url: STUDY_NOTE.url,
+        title: STUDY_NOTE.title,
+        status: "ready",
+        refresh_interval_minutes: 1440,
+        last_studied_at: STUDY_NOTE.updatedAt
+      }] })
+    });
+  }
+  if (target.includes("/api/study/knowledge")) {
+    return Promise.resolve({
+      ok: true,
+      status: 200,
+      json: async () => ({ ok: true, durable: true, results: [{
+        source_id: "source-1",
+        url: STUDY_NOTE.url,
+        title: STUDY_NOTE.title,
+        summary: STUDY_NOTE.summary,
+        key_points: STUDY_NOTE.keyPoints,
+        facts: [],
+        glossary: [],
+        review_questions: STUDY_NOTE.reviewQuestions,
+        content_hash: STUDY_NOTE.contentHash,
+        method: STUDY_NOTE.method,
+        version: 1,
+        updated_at: STUDY_NOTE.updatedAt
+      }] })
+    });
+  }
+  if (target.includes("/api/study/run")) {
+    return Promise.resolve({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        ok: true,
+        durable,
+        source: { url: STUDY_NOTE.url },
+        knowledge: STUDY_NOTE
+      })
+    });
+  }
+  return Promise.resolve({ ok: true, status: 200, json: async () => ({ ok: true, ai: {} }) });
+}
+
+test("Study Library keeps URL study allowlisted and stores local notes without claiming durable memory", async () => {
+  const app = harness({ study: true, fetch: (url, init) => studyFetch(url, init, false) });
+  try {
+    await waitFor(() => app.document.querySelector("#studyStatus").textContent.includes("Supabase"), "study status");
+    assert.equal(app.document.querySelector("#studyAllowlistCount").textContent, "01");
+    assert.equal(app.document.querySelector("#studyDurable").textContent, "LOCAL / EXPORT");
+    assert.match(app.document.querySelector("#studyAllowlist").textContent, /docs.example.com/);
+    assert.equal(app.document.querySelector("#studySubmit").disabled, false);
+
+    setValue(app.window, "#studyUrl", "https://docs.example.com/guide");
+    submit(app.window, "#studyForm");
+    await waitFor(() => app.document.querySelector("#studyKnowledge").textContent.includes("Allowlisted study notes"), "study note");
+    assert.match(app.document.querySelector("#studyKnowledge").textContent, /No web search/);
+    assert.match(app.document.querySelector("#studyKnowledge").textContent, /LOCAL ONLY/);
+    assert.match(app.document.querySelector("#studySources").textContent, /LOCAL-ONLY/);
+    const stored = JSON.parse(app.window.localStorage.getItem("motorboy.studio.studyLibrary.v1"));
+    assert.equal(stored.knowledge.length, 1);
+    assert.equal(stored.knowledge[0].url, "https://docs.example.com/guide");
+    assert.equal(stored.knowledge[0].method, "extractive-local");
+    assert.equal(app.window.MotorBoyStudy.normalizeKnowledge({ url: "", summary: "x" }), null);
+  } finally {
+    app.close();
+  }
+});
+
+test("Study Library shows durable server notes when Supabase is configured", async () => {
+  const app = harness({ study: true, fetch: (url, init) => studyFetch(url, init, true) });
+  try {
+    await waitFor(() => app.document.querySelector("#studyKnowledge").textContent.includes("Allowlisted study notes"), "durable study note");
+    assert.equal(app.document.querySelector("#studyDurable").textContent, "SUPABASE");
+    assert.match(app.document.querySelector("#studyStatus").textContent, /durable notes/);
+    assert.match(app.document.querySelector("#studySources").textContent, /READY/);
+    assert.match(app.document.querySelector("#studyKnowledge").textContent, /DURABLE MODEL KNOWLEDGE/);
+    assert.equal(app.window.localStorage.getItem("motorboy.studio.studyLibrary.v1"), null);
   } finally {
     app.close();
   }

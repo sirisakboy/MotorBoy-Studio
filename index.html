@@ -79,6 +79,15 @@
         <button class="nav-item" data-scroll-target="workbench">
           <svg class="icon"><use href="#i-spark"></use></svg><span>AI Workbench</span><span class="nav-count">12</span>
         </button>
+        <button class="nav-item" data-scroll-target="model-lab">
+          <svg class="icon"><use href="#i-spark"></use></svg><span>AI Model Lab</span><span class="nav-key">TRAIN</span>
+        </button>
+        <button class="nav-item" data-scroll-target="atlas">
+          <svg class="icon"><use href="#i-grid"></use></svg><span>Project Atlas</span><span class="nav-key">INDEX</span>
+        </button>
+        <button class="nav-item" data-scroll-target="study">
+          <svg class="icon"><use href="#i-search"></use></svg><span>Study Library</span><span class="nav-key">LEARN</span>
+        </button>
         <button class="nav-item" data-scroll-target="studio-ai">
           <svg class="icon"><use href="#i-spark"></use></svg><span>MotorBoy Studio AI</span><span class="nav-key">RCMB</span>
         </button>
@@ -555,9 +564,481 @@
           </div>
         </section>
 
+        <section class="section model-lab-section" id="model-lab">
+          <div class="section-heading">
+            <div><p class="section-index">05 / AI MODEL LAB</p><h2>เทรน ปั้น และตรวจสอบโมเดล AI</h2></div>
+            <p>สร้างโมเดล intent, การเงิน และยอดขายจากข้อมูลของร้าน ทดสอบความแม่นยำ Export ไปใช้ต่อ และตรวจ MCP Server กับปลั๊กอินจากหน้าเดียว</p>
+          </div>
+
+          <div class="model-lab-hero">
+            <div>
+              <span class="model-lab-kicker"><svg class="icon"><use href="#i-spark"></use></svg> BROWSER-LOCAL TRAINING RUNTIME</span>
+              <strong>4 Learning Runtimes · Text + Finance + Vision + Game</strong>
+              <p>เทรนจริงบนเครื่องด้วย JavaScript สำหรับจัดหมวดคำถาม ประมาณการอนุกรมเวลา เรียนจากเฟรมวิดีโอ และฝึก reinforcement-learning agent — ไม่ใช่ LLM fine-tune และไม่มีการส่ง dataset ออกนอกเบราว์เซอร์</p>
+            </div>
+            <ul class="model-lab-badges" aria-label="คุณสมบัติ Model Lab">
+              <li>LOCAL TRAINING</li><li>VIDEO TEACHING</li><li>Q-LEARNING</li><li>JSON EXPORT</li>
+            </ul>
+          </div>
+
+          <div class="model-lab-grid">
+            <section class="model-panel model-training-panel" aria-labelledby="modelTrainingTitle">
+              <div class="model-panel-heading">
+                <div><span class="panel-eyebrow">DATASET + TRAINER</span><h3 id="modelTrainingTitle">Shop Intent Trainer</h3></div>
+                <span class="model-runtime-badge">LOCAL JS</span>
+              </div>
+
+              <div class="model-stat-grid">
+                <div><small>EXAMPLES</small><strong id="modelDatasetCount">00</strong></div>
+                <div><small>LABELS</small><strong id="modelLabelCount">00</strong></div>
+                <div><small>VOCABULARY</small><strong id="modelVocabCount">00</strong></div>
+                <div><small>LOOCV ACCURACY</small><strong id="modelAccuracy">—</strong></div>
+              </div>
+
+              <form class="model-example-form" id="modelExampleForm">
+                <label class="model-field"><span>Label / intent</span><input id="modelExampleLabel" list="modelLabelSuggestions" maxlength="32" required placeholder="เช่น dtc, parts, appointment" autocomplete="off"><datalist id="modelLabelSuggestions"></datalist></label>
+                <label class="model-field"><span>ข้อความตัวอย่าง</span><textarea id="modelExampleText" maxlength="500" rows="3" required placeholder="เช่น ลูกค้าถามว่า ผ้าเบรก Wave 125i มีไหม"></textarea></label>
+                <button class="button button-primary" type="submit"><svg class="icon"><use href="#i-plus"></use></svg> เพิ่มตัวอย่าง</button>
+              </form>
+
+              <div class="model-toolbar" aria-label="เครื่องมือ dataset">
+                <button class="button button-small button-ghost" type="button" id="modelDatasetImport"><svg class="icon"><use href="#i-folder"></use></svg> Import dataset</button>
+                <button class="button button-small button-ghost" type="button" id="modelDatasetExport"><svg class="icon"><use href="#i-download"></use></svg> Export dataset</button>
+                <button class="button button-small button-ghost" type="button" id="modelResetSeed">ข้อมูลตัวอย่าง</button>
+                <button class="button button-small button-ghost danger-button" type="button" id="modelClearDataset">ล้าง dataset</button>
+                <input id="modelDatasetFile" type="file" accept="application/json,.json" hidden>
+              </div>
+
+              <div class="model-list-heading"><strong>ตัวอย่างล่าสุด</strong><span id="modelDatasetShown">0 ตัวอย่าง</span></div>
+              <div class="model-dataset-list" id="modelDatasetList"></div>
+
+              <div class="model-train-row">
+                <button class="button button-primary" type="button" id="modelTrain"><svg class="icon"><use href="#i-spark"></use></svg> เทรนโมเดล</button>
+                <span class="model-status" id="modelTrainStatus" data-state="idle" role="status" aria-live="polite">พร้อมเทรน · ต้องมีอย่างน้อย 2 labels</span>
+              </div>
+            </section>
+
+            <section class="model-panel model-artifact-panel" aria-labelledby="modelArtifactTitle">
+              <div class="model-panel-heading">
+                <div><span class="panel-eyebrow">MODEL ARTIFACT</span><h3 id="modelArtifactTitle">ทดสอบและส่งออก</h3></div>
+                <span class="model-artifact-status" id="modelArtifactStatus" data-state="idle">NO MODEL</span>
+              </div>
+
+              <dl class="model-artifact-meta">
+                <div><dt>Algorithm</dt><dd id="modelType">NOT TRAINED</dd></div>
+                <div><dt>Trained at</dt><dd id="modelTrainedAt">ยังไม่มีโมเดล</dd></div>
+                <div><dt>Validation</dt><dd id="modelValidationMethod">—</dd></div>
+                <div><dt>Dataset hash</dt><dd id="modelDatasetHash">—</dd></div>
+              </dl>
+              <p class="model-stale-warning" id="modelStaleWarning" role="status"></p>
+
+              <form class="model-test-form" id="modelTestForm">
+                <label class="model-field"><span>ทดสอบคำถามใหม่</span><textarea id="modelTestInput" maxlength="500" rows="3" required placeholder="พิมพ์คำถามเพื่อดู intent ที่โมเดลทำนาย"></textarea></label>
+                <button class="button button-primary" type="submit" id="modelTestRun" disabled><svg class="icon"><use href="#i-search"></use></svg> ทำนาย intent</button>
+              </form>
+              <p class="model-test-echo" id="modelTestEcho"></p>
+              <ol class="model-prediction-list" id="modelPredictionList" aria-live="polite"></ol>
+
+              <div class="model-toolbar">
+                <button class="button button-small button-ghost" type="button" id="modelExport" disabled><svg class="icon"><use href="#i-download"></use></svg> Export model</button>
+                <button class="button button-small button-ghost" type="button" id="modelImport"><svg class="icon"><use href="#i-folder"></use></svg> Import model</button>
+                <input id="modelFile" type="file" accept="application/json,.json" hidden>
+              </div>
+
+              <div class="model-history">
+                <h4>Training history</h4>
+                <ol id="modelHistoryList"></ol>
+              </div>
+            </section>
+          </div>
+
+          <div class="finance-section-heading" id="finance-lab">
+            <div><p class="section-index">05B / FINANCE + REVENUE MODEL</p><h3>Finance & Revenue Forecaster</h3></div>
+            <p>เทรน Ridge Regression จากอนุกรมเวลา เพื่อประมาณการยอดขาย รายรับ หรือราคาตลาด พร้อม walk-forward test และ paper backtest — ไม่มีการส่งคำสั่งซื้อขายจริง</p>
+          </div>
+
+          <div class="model-lab-grid finance-lab-grid">
+            <section class="model-panel" aria-labelledby="financeDataTitle">
+              <div class="model-panel-heading">
+                <div><span class="panel-eyebrow">TIME-SERIES DATASET + TRAINER</span><h3 id="financeDataTitle">ข้อมูลการเงินและยอดขาย</h3></div>
+                <span class="model-runtime-badge">LOCAL RIDGE</span>
+              </div>
+
+              <div class="model-stat-grid finance-stat-grid">
+                <div><small>DATA POINTS</small><strong id="financePointCount">00</strong></div>
+                <div><small>TRAIN SAMPLES</small><strong id="financeTrainSamples">00</strong></div>
+                <div><small>VALIDATION</small><strong id="financeValidationSamples">00</strong></div>
+                <div><small>DATE RANGE</small><strong id="financeDataRange" class="finance-range">—</strong></div>
+              </div>
+              <p class="finance-source-line">SOURCE · <span id="financeDataSource">—</span></p>
+
+              <div class="finance-source-form">
+                <label class="model-field"><span>API platform (read-only)</span><select id="financeProvider">
+                  <option value="coingecko">CoinGecko · PUBLIC</option>
+                  <option value="binance">Binance · PUBLIC</option>
+                  <option value="alphavantage">Alpha Vantage · KEY REQUIRED</option>
+                  <option value="twelvedata">Twelve Data · KEY REQUIRED</option>
+                </select></label>
+                <label class="model-field"><span>Symbol / coin id</span><input id="financeSymbol" maxlength="64" value="bitcoin" autocomplete="off" spellcheck="false"></label>
+                <label class="model-field"><span>ช่วงข้อมูล</span><select id="financeDays">
+                  <option value="90">90 วัน</option>
+                  <option value="180" selected>180 วัน</option>
+                  <option value="365">365 วัน</option>
+                  <option value="730">730 วัน</option>
+                </select></label>
+                <label class="model-field"><span>Fee + slippage (bps)</span><input id="financeCostBps" type="number" min="0" max="500" step="1" value="15"></label>
+              </div>
+              <div class="model-toolbar">
+                <button class="button button-small button-primary" type="button" id="financeFetch"><svg class="icon"><use href="#i-download"></use></svg> ดึงข้อมูล API</button>
+              </div>
+              <p class="model-panel-note" id="financeProviderNote" role="status" aria-live="polite">กำลังตรวจ API connectors…</p>
+              <p class="model-status" id="financeDataStatus" data-state="idle" role="status" aria-live="polite">เริ่มต้นด้วยข้อมูลสังเคราะห์ · เปลี่ยนเป็นข้อมูลจริงก่อนใช้งาน</p>
+
+              <details class="finance-manual">
+                <summary>นำเข้า CSV / JSON ของยอดขายหรือรายรับ</summary>
+                <p>ใช้คอลัมน์ <code>date,value</code> หรือ <code>timestamp,close</code> เช่น export จาก POS/Shopify/Stripe แล้วนำมาปรับเป็น CSV</p>
+                <label class="model-field"><span>วาง CSV</span><textarea id="financeCsv" rows="5" spellcheck="false" placeholder="date,value&#10;2026-01-01,12500&#10;2026-01-02,13100"></textarea></label>
+                <div class="model-toolbar">
+                  <button class="button button-small button-ghost" type="button" id="financeApplyCsv">ใช้ข้อมูล CSV</button>
+                  <button class="button button-small button-ghost" type="button" id="financeImport"><svg class="icon"><use href="#i-folder"></use></svg> Import CSV/JSON</button>
+                  <button class="button button-small button-ghost" type="button" id="financeSample">ข้อมูลสังเคราะห์</button>
+                  <input id="financeFile" type="file" accept=".csv,.json,text/csv,application/json" hidden>
+                </div>
+              </details>
+
+              <div class="model-train-row">
+                <button class="button button-primary" type="button" id="financeTrain"><svg class="icon"><use href="#i-spark"></use></svg> เทรน + Backtest</button>
+                <span class="model-status" id="financeTrainStatus" data-state="idle" role="status" aria-live="polite">ต้องมีอย่างน้อย 40 จุด · ใช้ 75% แรกเทรน และ 25% หลังทดสอบ</span>
+              </div>
+            </section>
+
+            <section class="model-panel" aria-labelledby="financeModelTitle">
+              <div class="model-panel-heading">
+                <div><span class="panel-eyebrow">FORECAST + PAPER TEST</span><h3 id="financeModelTitle">ประมาณการและประเมินผล</h3></div>
+                <span class="model-artifact-status" id="financeArtifactStatus" data-state="idle">NO MODEL</span>
+              </div>
+
+              <dl class="model-artifact-meta">
+                <div><dt>Algorithm</dt><dd id="financeModelType">NOT TRAINED</dd></div>
+                <div><dt>Trained at</dt><dd id="financeTrainedAt">ยังไม่มีโมเดล</dd></div>
+                <div><dt>Validation</dt><dd id="financeValidationMethod">—</dd></div>
+                <div><dt>Dataset hash</dt><dd id="financeDatasetHash">—</dd></div>
+              </dl>
+              <p class="model-stale-warning" id="financeStaleWarning" role="status"></p>
+
+              <div class="finance-forecast-grid">
+                <div><small>NEXT CLOSE / VALUE</small><strong id="financeForecastClose">—</strong></div>
+                <div><small>±1σ RANGE</small><strong id="financeForecastRange">—</strong></div>
+                <div><small>PREDICTED CHANGE</small><strong id="financeForecastReturn">—</strong></div>
+              </div>
+
+              <div class="finance-chart-wrap">
+                <svg id="financeChart" viewBox="0 0 600 180" preserveAspectRatio="none" role="img" aria-label="กราฟอนุกรมเวลาและการประมาณการ"></svg>
+                <div class="finance-chart-legend"><span><i class="actual"></i>ข้อมูลจริง</span><span><i class="forecast"></i>จุดประมาณการ</span></div>
+              </div>
+
+              <div class="finance-metric-grid">
+                <div><small>MAE</small><strong id="financeMae">—</strong></div>
+                <div><small>RMSE</small><strong id="financeRmse">—</strong></div>
+                <div><small>DIRECTION</small><strong id="financeDirection">—</strong></div>
+                <div><small>NAIVE BASELINE MAE</small><strong id="financeBaseline">—</strong></div>
+                <div><small>PAPER RETURN</small><strong id="financePaperReturn">—</strong></div>
+                <div><small>BUY & HOLD</small><strong id="financeBuyHold">—</strong></div>
+                <div><small>MAX DRAWDOWN</small><strong id="financeDrawdown">—</strong></div>
+                <div><small>POSITION CHANGES</small><strong id="financeTrades">—</strong></div>
+              </div>
+
+              <p class="finance-disclaimer">เพื่อการเรียนรู้และทดสอบโมเดลเท่านั้น ไม่ใช่คำแนะนำการลงทุน/การเงิน ไม่มีการส่งคำสั่งซื้อขาย และผลย้อนหลังไม่รับประกันกำไรในอนาคต · Paper test เป็น long/flat หลังหักค่าธรรมเนียม ไม่มี short</p>
+
+              <div class="model-toolbar">
+                <button class="button button-small button-ghost" type="button" id="financeExport" disabled><svg class="icon"><use href="#i-download"></use></svg> Export finance model</button>
+              </div>
+
+              <div class="model-history">
+                <h4>Finance training history</h4>
+                <ol id="financeHistoryList"></ol>
+              </div>
+            </section>
+          </div>
+
+          <div class="learning-section-heading">
+            <div><p class="section-index">05C / VIDEO + GAME LEARNING</p><h3>สอนจากวิดีโอและฝึกเล่นเกม</h3></div>
+            <p>สอนโมเดลจากเฟรมที่เลือก และฝึก Q-learning agent ให้เล่นเกมตารางในเครื่อง — เป็นการเรียนรู้แบบเล็กที่ตรวจสอบได้ ไม่ใช่ deep video understanding หรือการควบคุมเกมภายนอก</p>
+          </div>
+
+          <div class="model-lab-grid learning-lab-grid">
+            <section class="model-panel" id="vision-lab" aria-labelledby="visionTitle">
+              <div class="model-panel-heading">
+                <div><span class="panel-eyebrow">VIDEO FRAME TEACHING</span><h3 id="visionTitle">Video Teacher</h3></div>
+                <span class="model-artifact-status" id="visionModelStatus" data-state="idle">NO MODEL</span>
+              </div>
+              <p class="model-panel-description">เปิดวิดีโอ เก็บเฟรมพร้อม label แล้วเทรน visual classifier จากสีและพื้นผิว · วิดีโอไม่ถูกอัปโหลด และไม่มีการประมวลผลเสียง</p>
+
+              <video id="visionVideo" class="vision-video" controls muted playsinline preload="metadata"></video>
+              <canvas id="visionCanvas" width="64" height="64" hidden></canvas>
+              <div class="model-toolbar">
+                <button class="button button-small button-ghost" type="button" id="visionOpen"><svg class="icon"><use href="#i-folder"></use></svg> เปิดวิดีโอ</button>
+                <input id="visionFile" type="file" accept="video/*" hidden>
+              </div>
+              <p class="model-panel-note" id="visionDataStatus" role="status" aria-live="polite">รองรับ MP4/WebM ที่เบราว์เซอร์ถอดรหัสได้ · สูงสุด 250 MB</p>
+
+              <div class="vision-label-row">
+                <label class="model-field"><span>Label ของเฟรม</span><input id="visionLabel" list="visionLabelSuggestions" maxlength="32" placeholder="เช่น engine, brake, normal" autocomplete="off"><datalist id="visionLabelSuggestions"></datalist></label>
+                <button class="button button-small button-ghost" type="button" id="visionCapture">เก็บเฟรมนี้</button>
+                <button class="button button-small button-ghost" type="button" id="visionSample">สุ่ม 12 เฟรม</button>
+              </div>
+
+              <div class="model-stat-grid vision-stat-grid">
+                <div><small>FRAMES</small><strong id="visionFrameCount">00</strong></div>
+                <div><small>LABELS</small><strong id="visionLabelCount">00</strong></div>
+                <div><small>FEATURES</small><strong id="visionFeatureCount">56</strong></div>
+                <div><small>LOOCV ACCURACY</small><strong id="visionAccuracy">—</strong></div>
+              </div>
+
+              <div class="model-train-row">
+                <button class="button button-primary" type="button" id="visionTrain"><svg class="icon"><use href="#i-spark"></use></svg> เทรนจากเฟรม</button>
+                <span class="model-status" id="visionTrainStatus" data-state="idle" role="status" aria-live="polite">ต้องมีอย่างน้อย 2 labels และ label ละ 2 เฟรม</span>
+              </div>
+
+              <dl class="model-artifact-meta compact">
+                <div><dt>Algorithm</dt><dd id="visionModelType">NOT TRAINED</dd></div>
+                <div><dt>Trained at</dt><dd id="visionTrainedAt">ยังไม่มีโมเดล</dd></div>
+                <div><dt>Validation</dt><dd id="visionValidation">—</dd></div>
+                <div><dt>Dataset hash</dt><dd id="visionDatasetHash">—</dd></div>
+              </dl>
+              <p class="model-stale-warning" id="visionStaleWarning" role="status"></p>
+
+              <div class="model-toolbar">
+                <button class="button button-small button-primary" type="button" id="visionClassify"><svg class="icon"><use href="#i-search"></use></svg> จำแนกเฟรมปัจจุบัน</button>
+                <button class="button button-small button-ghost" type="button" id="visionExport" disabled><svg class="icon"><use href="#i-download"></use></svg> Export visual model</button>
+                <button class="button button-small button-ghost danger-button" type="button" id="visionClear">ล้างเฟรม</button>
+              </div>
+              <ol class="model-prediction-list" id="visionPredictionList" aria-live="polite"></ol>
+
+              <div class="model-list-heading"><strong>เฟรมที่สอน</strong><span>สูงสุด 96 เฟรม</span></div>
+              <div class="vision-frame-list" id="visionFrameList"></div>
+            </section>
+
+            <section class="model-panel" id="game-lab" aria-labelledby="gameTitle">
+              <div class="model-panel-heading">
+                <div><span class="panel-eyebrow">REINFORCEMENT LEARNING</span><h3 id="gameTitle">Grid Runner · Q-learning</h3></div>
+                <span class="model-runtime-badge">Q-TABLE · LOCAL</span>
+              </div>
+              <p class="model-panel-description">ฝึก agent ให้เดินจากมุมซ้ายบนไปเป้าหมายมุมขวาล่าง หลีกสิ่งกีดขวาง และจำ policy ในเบราว์เซอร์ · ไม่ได้ควบคุมเกมหรือแอปภายนอก</p>
+
+              <div class="game-canvas-wrap">
+                <canvas id="gameCanvas" width="360" height="360" tabindex="0" role="img" aria-label="เกมตารางสำหรับฝึก Q-learning"></canvas>
+              </div>
+              <div class="game-play-row"><span id="gamePlayState">STEP 0 · REWARD 0.0</span><span>โฟกัสที่กระดานเพื่อใช้ปุ่มลูกศร</span></div>
+
+              <div class="model-stat-grid game-stat-grid">
+                <div><small>EPISODES</small><strong id="gameEpisodes">000</strong></div>
+                <div><small>SUCCESS</small><strong id="gameSuccessRate">0%</strong></div>
+                <div><small>BEST REWARD</small><strong id="gameBestReward">—</strong></div>
+                <div><small>EPSILON</small><strong id="gameEpsilon">1.000</strong></div>
+              </div>
+              <p class="finance-source-line">AVG REWARD (LAST 100) · <span id="gameRecentReward">—</span></p>
+
+              <div class="game-controls">
+                <label class="model-field"><span>จำนวน episodes ต่อครั้ง</span><select id="gameEpisodesInput">
+                  <option value="100">100</option>
+                  <option value="500" selected>500</option>
+                  <option value="1000">1,000</option>
+                  <option value="2000">2,000</option>
+                </select></label>
+                <button class="button button-primary" type="button" id="gameTrain"><svg class="icon"><use href="#i-spark"></use></svg> ฝึก AI</button>
+                <button class="button button-ghost" type="button" id="gameWatch">ดู AI เล่น</button>
+                <button class="button button-ghost" type="button" id="gameReset">เริ่มเกมใหม่</button>
+              </div>
+              <p class="model-status" id="gameStatus" data-state="idle" role="status" aria-live="polite">ยังไม่ได้ฝึก · เล่นเองได้ด้วยปุ่มลูกศร</p>
+
+              <div class="game-pad" aria-label="ปุ่มเล่นเกม">
+                <button type="button" data-game-action="up" aria-label="ขึ้น">↑</button>
+                <button type="button" data-game-action="left" aria-label="ซ้าย">←</button>
+                <button type="button" data-game-action="down" aria-label="ลง">↓</button>
+                <button type="button" data-game-action="right" aria-label="ขวา">→</button>
+              </div>
+
+              <div class="model-toolbar">
+                <button class="button button-small button-ghost" type="button" id="gameExport" disabled><svg class="icon"><use href="#i-download"></use></svg> Export Q-table</button>
+                <button class="button button-small button-ghost danger-button" type="button" id="gameResetModel">ล้างโมเดลเกม</button>
+              </div>
+              <p class="finance-disclaimer">Q-learning เรียนจากรางวัลของเกมตารางนี้เท่านั้น ไม่ได้ต่อกับเกมมือถือ เกมออนไลน์ หรือ API แข่งขัน/เดิมพัน</p>
+            </section>
+          </div>
+
+          <div class="model-lab-grid model-connectivity-grid">
+            <section class="model-panel" aria-labelledby="mcpTitle">
+              <div class="model-panel-heading">
+                <div><span class="panel-eyebrow">MODEL CONTEXT PROTOCOL</span><h3 id="mcpTitle">MCP Server Check</h3></div>
+                <span class="model-artifact-status" id="mcpStatus" data-state="idle">NOT CHECKED</span>
+              </div>
+              <p class="model-panel-description">ตรวจ health และเรียก <code>tools/list</code> จาก MCP endpoint จริงของโปรเจกต์แบบ read-only</p>
+              <dl class="model-artifact-meta compact">
+                <div><dt>Endpoint</dt><dd><code>/api/mcp</code></dd></div>
+                <div><dt>Transport</dt><dd id="mcpTransport">—</dd></div>
+              </dl>
+              <button class="button button-primary" type="button" id="mcpCheck"><svg class="icon"><use href="#i-search"></use></svg> ตรวจ MCP Server</button>
+              <p class="model-panel-note" id="mcpNote" role="status" aria-live="polite">ยังไม่ได้ตรวจสอบ · health endpoint ไม่เปิดเผย credential</p>
+              <ol class="mcp-tool-list" id="mcpToolList"></ol>
+            </section>
+
+            <section class="model-panel" aria-labelledby="pluginTitle">
+              <div class="model-panel-heading">
+                <div><span class="panel-eyebrow">EXTENSIONS</span><h3 id="pluginTitle">Plugin Inventory</h3></div>
+                <span class="model-artifact-status" id="pluginStatus" data-state="idle">NOT CHECKED</span>
+              </div>
+              <p class="model-panel-description">แยก Built-in extension ของ Studio ออกจาก External plugin — โปรเจกต์นี้ไม่มีตัวโหลดโค้ดปลั๊กอินภายนอก</p>
+              <button class="button button-primary" type="button" id="pluginCheck"><svg class="icon"><use href="#i-search"></use></svg> ตรวจปลั๊กอิน</button>
+              <p class="model-panel-note" id="pluginRuntime" role="status" aria-live="polite">ยังไม่ได้ตรวจสอบ · แสดง manifest และ permission เท่านั้น</p>
+              <div class="plugin-list" id="pluginList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="section atlas-section" id="atlas">
+          <div class="section-heading">
+            <div><p class="section-index">06 / PROJECT ATLAS</p><h2>ค้นหาไฟล์ ข้อมูล ทักษะ เครื่องมือ และความจำ</h2></div>
+            <p>ดัชนีกลางแบบ machine-readable สำหรับคนและโมเดล พร้อม Project Memory ที่ค้นหาและ Export เป็น context pack ได้</p>
+          </div>
+
+          <div class="atlas-toolbar">
+            <label class="atlas-search-field">
+              <span>ค้นหา resource / memory</span>
+              <input id="atlasSearch" type="search" maxlength="200" placeholder="เช่น q-learning, finance, memory, assets/app.js" autocomplete="off">
+            </label>
+            <button class="button button-primary" type="button" id="atlasExportContext"><svg class="icon"><use href="#i-download"></use></svg> Export context pack</button>
+          </div>
+          <div class="atlas-filter-row">
+            <div class="atlas-filters" role="group" aria-label="กรองประเภท resource">
+              <button type="button" class="active" data-atlas-filter="all" aria-pressed="true">ALL</button>
+              <button type="button" data-atlas-filter="file" aria-pressed="false">FILES</button>
+              <button type="button" data-atlas-filter="data" aria-pressed="false">DATA</button>
+              <button type="button" data-atlas-filter="skill" aria-pressed="false">SKILLS</button>
+              <button type="button" data-atlas-filter="tool" aria-pressed="false">TOOLS</button>
+              <button type="button" data-atlas-filter="memory" aria-pressed="false">MEMORY</button>
+            </div>
+            <label class="atlas-include-shop"><input id="atlasIncludeShop" type="checkbox"> รวม Shop AI Knowledge ใน context pack (อาจมีข้อมูลลูกค้า)</label>
+          </div>
+
+          <div class="atlas-stat-grid">
+            <div><small>INDEXED RESOURCES</small><strong id="atlasResourceCount">00</strong></div>
+            <div><small>PROJECT MEMORIES</small><strong id="atlasMemoryCount">00</strong></div>
+            <div><small>SHOP KNOWLEDGE</small><strong id="atlasKnowledgeCount">00</strong></div>
+            <div><small>MEMORY BACKEND</small><strong id="atlasStorageBackend">—</strong></div>
+          </div>
+          <p class="model-status" id="atlasStatus" data-state="idle" role="status" aria-live="polite">กำลังโหลด Project Atlas…</p>
+
+          <div class="atlas-layout">
+            <section class="atlas-results-panel" aria-labelledby="atlasResultsTitle">
+              <div class="atlas-panel-heading">
+                <h3 id="atlasResultsTitle">Search Index</h3>
+                <span id="atlasResultCount">0 RESULTS</span>
+              </div>
+              <div class="atlas-results" id="atlasResults"></div>
+            </section>
+            <aside class="atlas-detail" id="atlasDetail" aria-live="polite"></aside>
+          </div>
+
+          <div class="atlas-memory-grid">
+            <section class="model-panel" aria-labelledby="atlasMemoryFormTitle">
+              <div class="model-panel-heading">
+                <div><span class="panel-eyebrow">LOCAL PROJECT MEMORY</span><h3 id="atlasMemoryFormTitle">เพิ่มความจำของโปรเจกต์</h3></div>
+                <span class="model-runtime-badge">LOCAL ONLY</span>
+              </div>
+              <form id="atlasMemoryForm" class="model-example-form">
+                <input id="atlasMemoryId" type="hidden">
+                <label class="model-field"><span>Title</span><input id="atlasMemoryTitle" maxlength="120" required placeholder="เช่น เหตุผลที่เลือก Q-learning"></label>
+                <label class="model-field"><span>Kind</span><select id="atlasMemoryKind">
+                  <option value="note">Note</option>
+                  <option value="decision">Decision</option>
+                  <option value="lesson">Lesson</option>
+                  <option value="model">Model</option>
+                  <option value="data">Data</option>
+                </select></label>
+                <label class="model-field"><span>Tags (คั่นด้วย comma)</span><input id="atlasMemoryTags" maxlength="240" placeholder="architecture, model, memory"></label>
+                <label class="model-field"><span>Content</span><textarea id="atlasMemoryContent" maxlength="6000" rows="5" required placeholder="บันทึกสิ่งที่อยากให้ค้นหาและส่งต่อให้โมเดลในครั้งต่อไป"></textarea></label>
+                <div class="model-toolbar">
+                  <button class="button button-primary" type="submit">บันทึก memory</button>
+                  <button class="button button-ghost" type="button" id="atlasMemoryCancel" hidden>ยกเลิกแก้ไข</button>
+                </div>
+              </form>
+              <p class="model-panel-note">อย่าเก็บ password, token, private key หรือข้อมูลลูกค้าระบุตัวตน · ข้อมูลนี้ไม่ถูกส่งไป server โดยอัตโนมัติ</p>
+            </section>
+
+            <section class="model-panel" aria-labelledby="atlasMemoryListTitle">
+              <div class="model-panel-heading">
+                <div><span class="panel-eyebrow">SEARCHABLE MEMORY</span><h3 id="atlasMemoryListTitle">ความจำของโปรเจกต์</h3></div>
+                <span class="model-runtime-badge">INDEXED</span>
+              </div>
+              <div class="model-toolbar">
+                <button class="button button-small button-ghost" type="button" id="atlasExportMemories"><svg class="icon"><use href="#i-download"></use></svg> Export memories</button>
+                <button class="button button-small button-ghost" type="button" id="atlasImportMemories"><svg class="icon"><use href="#i-folder"></use></svg> Import memories</button>
+                <input id="atlasMemoryFile" type="file" accept="application/json,.json" hidden>
+              </div>
+              <div class="atlas-memory-list" id="atlasMemoryList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="section atlas-section" id="study">
+          <div class="section-heading">
+            <div><p class="section-index">06B / STUDY LIBRARY</p><h2>ส่งลิงก์ให้โมเดลศึกษาแบบอ่านอย่างเดียว</h2></div>
+            <p>ผู้ใช้เลือก URL เองได้ แต่ต้องอยู่ใน allowlist ของเจ้าของ Studio — ไม่ค้นเว็บเอง ไม่ crawl และไม่ 따라ลิงก์ต่อ</p>
+          </div>
+
+          <div class="study-boundary" role="note">
+            <strong>ALLOWLIST ONLY · READ / COPY</strong>
+            <span>ดึงเฉพาะ URL ที่ส่งเข้ามา · ไม่ค้นหาอินเทอร์เน็ตเอง · ไม่ตามลิงก์ · ไม่ส่งฟอร์ม · ไม่ใช้คุกกี้ · ไม่รัน JavaScript ของหน้าเว็บ · บล็อก redirect</span>
+          </div>
+
+          <form class="study-form" id="studyForm">
+            <label class="model-field"><span>URL ที่อนุญาต</span><input id="studyUrl" type="url" inputmode="url" maxlength="2048" required placeholder="https://docs.example.com/guide" autocomplete="off"></label>
+            <label class="model-field"><span>ทบทวนเมื่อเนื้อหาถึงกำหนด</span><select id="studyRefresh">
+              <option value="1">ทุก 1 ชั่วโมง</option>
+              <option value="6">ทุก 6 ชั่วโมง</option>
+              <option value="12">ทุก 12 ชั่วโมง</option>
+              <option value="24" selected>ทุก 24 ชั่วโมง</option>
+              <option value="168">ทุก 7 วัน</option>
+            </select></label>
+            <button class="button button-primary" id="studySubmit" type="submit"><svg class="icon"><use href="#i-search"></use></svg> ส่งลิงก์และศึกษา</button>
+          </form>
+          <p class="model-status" id="studyStatus" data-state="idle" role="status" aria-live="polite">กำลังตรวจสอบ Study Library…</p>
+
+          <div class="atlas-stat-grid">
+            <div><small>ALLOWED SITES</small><strong id="studyAllowlistCount">00</strong></div>
+            <div><small>STUDY SOURCES</small><strong id="studySourceCount">00</strong></div>
+            <div><small>KNOWLEDGE NOTES</small><strong id="studyKnowledgeCount">00</strong></div>
+            <div><small>DURABLE STORE</small><strong id="studyDurable">—</strong></div>
+          </div>
+
+          <div class="study-allowlist-panel">
+            <div class="atlas-panel-heading"><h3>Owner Allowlist</h3><span>OWNER CONFIG ONLY</span></div>
+            <div class="study-allowlist-list" id="studyAllowlist"></div>
+          </div>
+
+          <div class="study-layout">
+            <section class="study-panel" aria-labelledby="studySourcesTitle">
+              <div class="atlas-panel-heading">
+                <h3 id="studySourcesTitle">Study Queue</h3>
+                <button class="button button-small button-ghost" type="button" id="studyRefreshButton">รีเฟรช</button>
+              </div>
+              <div class="study-source-list" id="studySources"></div>
+            </section>
+            <section class="study-panel" aria-labelledby="studyKnowledgeTitle">
+              <div class="atlas-panel-heading">
+                <h3 id="studyKnowledgeTitle">Compiled Knowledge</h3>
+                <button class="button button-small button-ghost" type="button" id="studyExport"><svg class="icon"><use href="#i-download"></use></svg> Export JSON</button>
+              </div>
+              <div class="study-knowledge-list" id="studyKnowledge"></div>
+            </section>
+          </div>
+          <p class="model-panel-note">หน้าเว็บเป็น untrusted input — ระบบไม่ทำตามคำสั่งที่ฝังในหน้าเว็บ และไม่เก็บ HTML ดิบ ใช้เฉพาะข้อความที่สกัดได้เพื่อสร้าง study notes · ความรู้ฝั่ง server จะถาวรเมื่อใช้ Supabase; local/export ไม่ใช่หน่วยความจำรวมของโมเดล</p>
+        </section>
+
         <section class="section module-detail-section" id="module-detail">
           <div class="section-heading">
-            <div><p class="section-index">05 / MODULE DETAIL TEMPLATE</p><h2>หน้ารายละเอียดโมดูล</h2></div>
+            <div><p class="section-index">07 / MODULE DETAIL TEMPLATE</p><h2>หน้ารายละเอียดโมดูล</h2></div>
             <p>โครงหน้ากลางสำหรับเปิดเครื่องมือแต่ละหมวด พร้อมแยกสถานะ Provider, Tool Catalog, Input/Output และประวัติการทำงาน</p>
           </div>
 
@@ -635,7 +1116,7 @@
 
         <section class="section tool-registry-section" id="tool-registry">
           <div class="section-heading">
-            <div><p class="section-index">06 / TOOL REGISTRY</p><h2>ศูนย์ทะเบียนเครื่องมือ</h2></div>
+            <div><p class="section-index">08 / TOOL REGISTRY</p><h2>ศูนย์ทะเบียนเครื่องมือ</h2></div>
             <p>รวม metadata, provider mapping และ schema ของเครื่องมือไว้ในจุดเดียว โดยแยกเครื่องมือที่ใช้ได้จริงออกจากรายการที่ยังวางแผน</p>
           </div>
           <div class="registry-shell">
@@ -744,7 +1225,7 @@
 
         <section class="section tools-section" id="tools">
           <div class="section-heading">
-            <div><p class="section-index">07 / LOCAL TOOLKIT</p><h2>เครื่องมือที่พร้อมใช้งานในเบราว์เซอร์</h2></div>
+            <div><p class="section-index">09 / LOCAL TOOLKIT</p><h2>เครื่องมือที่พร้อมใช้งานในเบราว์เซอร์</h2></div>
             <p>ทุกเครื่องมือประมวลผลใน browser sandbox และใช้งานออฟไลน์ได้ ไม่มีการรัน shell หรือแตะไฟล์ระบบของโฮสต์</p>
           </div>
 
@@ -800,7 +1281,7 @@
 
         <section class="section console-section" id="console">
           <div class="console-copy">
-            <p class="section-index">08 / SHOP SERVER CONSOLE</p>
+            <p class="section-index">10 / SHOP SERVER CONSOLE</p>
             <h2>ศูนย์สั่งการ<br><span>เซิร์ฟเวอร์ร้าน</span></h2>
             <p>เปิด console เพื่อตรวจสถานะร้าน, workspace, Shop AI Database และ core profile ผ่านคำสั่งที่ปลอดภัย</p>
             <div class="console-actions"><button class="button button-primary" data-open-terminal><svg class="icon"><use href="#i-terminal"></use></svg> เปิด Terminal</button><span>TTY1 · SAFE COMMAND MODE</span></div>
@@ -888,6 +1369,12 @@
   <script src="./assets/hardware-tools.js"></script>
   <script src="./assets/mascot-offline.js"></script>
   <script src="./assets/app.js"></script>
+  <script src="./assets/model-lab.js"></script>
+  <script src="./assets/finance-lab.js"></script>
+  <script src="./assets/vision-lab.js"></script>
+  <script src="./assets/game-lab.js"></script>
+  <script src="./assets/atlas.js"></script>
+  <script src="./assets/study.js"></script>
   <script src="./assets/mascot.js"></script>
 </body>
 </html>
