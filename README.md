@@ -6,7 +6,7 @@
 2. **Developer Lab** — เว็บแอป, API และเครื่องมือสำหรับนักพัฒนา
 3. **Shop AI Database** — ฐานข้อมูลความรู้ สต็อก หน่วยความจำลูกค้า และ AI agent ของร้าน
 
-หน้าตาเป็น static web app/PWA ไม่มี framework หรือ build step ฝั่งเบราว์เซอร์ เปิดผ่าน LAN ได้โดยไม่ต้องต่ออินเทอร์เน็ต ส่วน Serverless API ใช้ dependency ที่ประกาศใน `package.json`
+หน้าตาเป็น static web app/PWA สไตล์ neon open-world garage พร้อมภาพ MotorBoy ไม่มี framework หรือ build step ฝั่งเบราว์เซอร์ เปิดผ่าน LAN ได้โดยไม่ต้องต่ออินเทอร์เน็ต ส่วน Serverless API ใช้ dependency ที่ประกาศใน `package.json`
 
 ## สิ่งที่ใช้งานได้จริงในเวอร์ชันนี้
 
@@ -132,9 +132,11 @@ npm test
 
 ```text
 index.html              หน้า Dashboard, dialogs และ terminal drawer
-assets/styles.css       responsive UI และ cyber console theme
+assets/styles.css       responsive neon open-world garage theme
 assets/app.js            catalog, filters, localStorage และ safe console
 assets/hardware-tools.js  WebUSB, Web Serial และ Web Bluetooth adapters
+assets/motorboy-neon-*.jpg MotorBoy neon key art สำหรับ hero และ gallery
+assets/fonts/          Barlow Condensed แบบ self-hosted พร้อม SIL OFL license
 manifest.webmanifest    PWA metadata
 sw.js                   offline app-shell cache
 icons/icon.svg          ไอคอนแอป

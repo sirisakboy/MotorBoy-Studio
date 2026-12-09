@@ -490,6 +490,33 @@ test("JavaScript and TypeScript registry tools call the isolated execution endpo
   }
 });
 
+test("Neon MotorBoy key art is used in the hero and cached for offline use", () => {
+  const app = harness();
+  try {
+    const hero = app.document.querySelector(".hero-art img");
+    const poster = app.document.querySelector(".showcase-poster img");
+    assert.equal(hero.getAttribute("src"), "./assets/motorboy-neon-rider.jpg");
+    assert.equal(poster.getAttribute("src"), "./assets/motorboy-neon-city.jpg");
+    assert.equal(poster.getAttribute("alt"), "MotorBoy neon city artwork");
+    assert.equal(poster.getAttribute("loading"), "lazy");
+    assert.match(app.document.querySelector(".hero h1").textContent, /RIDE HARD/);
+    assert.match(app.document.querySelector(".hero h1").textContent, /BUILD LOUD/);
+    assert.ok(CSS.includes("--sunset: linear-gradient"));
+    assert.ok(CSS.includes("NEON OPEN-WORLD OVERHAUL"));
+    assert.ok(app.document.querySelector(".content > .neon-showcase"));
+    assert.ok(app.document.querySelector(".content > .categories-section#categories .category-grid"));
+    assert.equal(app.document.querySelectorAll(".category-card").length, 3);
+    const worker = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
+    assert.match(worker, /motorboy-studio-v8/);
+    assert.match(worker, /motorboy-neon-rider\.jpg/);
+    assert.match(worker, /motorboy-neon-city\.jpg/);
+    assert.match(worker, /barlow-condensed-latin-900-italic\.woff2/);
+    assert.ok(CSS.includes('font-family: "Barlow Condensed"'));
+  } finally {
+    app.close();
+  }
+});
+
 test("initial shell renders three workspaces, nine repositories, and six sandbox tools", () => {
   const app = harness();
   try {
