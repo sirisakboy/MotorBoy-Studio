@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "MotorBoy Studio — Shop Server Console",
-  "short_name": "MotorBoy Studio",
-  "description": "Neon motorcycle workshop, developer lab and local-first shop AI command center",
+  "name": "MotorBoy Studio AI — Shop Server Console",
+  "short_name": "Studio AI",
+  "description": "MotorBoy Studio AI with RCMB mascot, neon motorcycle workshop, developer lab and local-first shop knowledge",
   "lang": "th",
   "start_url": "./",
   "scope": "./",

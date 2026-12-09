@@ -1,0 +1,698 @@
+(() => {
+  "use strict";
+
+  // MotorBoy Studio AI — mascot client for the vendored motorboy-shop backend.
+  // The browser sends no secrets. It may pass a user-selected Gemini key only when
+  // the user explicitly enables that option; the default route uses server env/cascade.
+  const DB_NAME = "motorboy-shop-ai";
+  const DB_VERSION = 1;
+  const KNOWLEDGE_STORE = "knowledge";
+  const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+  const MAX_IMAGE_EDGE = 1280;
+  const IMAGE_JPEG_QUALITY = 0.82;
+  const MAX_HISTORY = 6;
+  const ACTION_NAMES = new Set([
+    "create_job", "create_invoice", "update_stock", "add_customer",
+    "update_job_status", "schedule_calendar", "sync_store",
+    "scan_low_stock", "open_tool"
+  ]);
+  const SOURCE_LABELS = {
+    gemini: "GEMINI",
+    workers_ai: "WORKERS AI",
+    backup_ai: "PUBLIC AI",
+    offline_isan: "OFFLINE ISAN",
+    offline_local: "LOCAL OFFLINE"
+  };
+  const POSE_SOURCES = {
+    idle: "./assets/mascot/rcmb_idle.webp",
+    thinking: "./assets/mascot/rcmb_think.webp",
+    happy: "./assets/mascot/ai-poses/pose-gemini.webp",
+    warning: "./assets/mascot/ai-poses/pose-offline.webp",
+    gemini: "./assets/mascot/ai-poses/pose-gemini.webp",
+    workers: "./assets/mascot/ai-poses/pose-workers.webp",
+    public: "./assets/mascot/ai-poses/pose-public.webp",
+    offline: "./assets/mascot/ai-poses/pose-offline.webp",
+    offlineMedia: "./assets/mascot/ai-poses/pose-offline-media.webp"
+  };
+  const CONTEXTS = {
+    home: {
+      title: "AI Home",
+      focus: "ศูนย์รวมงาน AI ของอู่ ถามงานซ่อม อะไหล่ คิวงาน หรือความรู้เทคนิคได้จากจุดเดียว",
+      prompt: "ช่วยสรุปแนวทางดูแลรถและงานที่ควรทำต่อ"
+    },
+    workshop: {
+      title: "RCMB Workshop Assistant",
+      focus: "ช่วยช่างรับรถ วินิจฉัยอาการ และวางแผนงานซ่อมโดยไม่รัน action อัตโนมัติ",
+      prompt: "ช่วยวางแผนรับรถและตรวจอาการเบื้องต้น"
+    },
+    diagnostic: {
+      title: "Vehicle Center · Diagnostic Knowledge",
+      focus: "วินิจฉัยจากอาการและค่าที่วัดได้จริง ไม่ฟันธงอะไหล่ก่อนตรวจ",
+      prompt: "ช่วยวินิจฉัยอาการรถจากข้อมูลที่วัดได้"
+    },
+    parts: {
+      title: "Parts & Inventory · Parts Knowledge",
+      focus: "แยกชื่ออะไหล่ ระบบที่ใช้ และข้อควรระวังก่อนสั่งของ โดยอิงคลังความรู้ร้าน",
+      prompt: "ช่วยระบุอะไหล่และตรวจความเข้ารุ่นก่อนสั่ง"
+    },
+    mascot: {
+      title: "RCMB Mascot",
+      focus: "คุยกับน้อง Racing MotorBoy ผู้ช่วยช่างประจำร้าน ตอบไทยกลางหรืออีสานได้",
+      prompt: "สวัสดีน้องบอย ช่วยแนะนำวิธีใช้งาน MotorBoy Studio AI"
+    },
+    assistant: {
+      title: "AI Workshop Assistant",
+      focus: "วิเคราะห์อาการ แนวตรวจ อะไหล่ และขั้นตอนงานซ่อมอย่างเป็นลำดับ",
+      prompt: "ช่วยวิเคราะห์อาการและเรียงลำดับการตรวจจากต้นทุนต่ำไปสูง"
+    },
+    technical: {
+      title: "Technical Library",
+      focus: "ค้นความรู้เทคนิคจากคลังร้าน พร้อมแยกสิ่งที่ทราบออกจากสิ่งที่ต้องวัดหน้างาน",
+      prompt: "ค้นคลังเทคนิคเรื่องการตั้งศูนย์และบำรุงรักษารถ"
+    },
+    analysis: {
+      title: "MotorBoy Studio · Analysis",
+      focus: "วิเคราะห์ภาพที่ช่างแนบพร้อมอาการที่พิมพ์ หากโมเดล vision ไม่พร้อมต้องแจ้งตรงๆ",
+      prompt: "วิเคราะห์อาการจากภาพนี้และบอกส่วนที่ต้องตรวจต่อ"
+    }
+  };
+
+  const state = {
+    context: "home",
+    history: [],
+    sending: false,
+    image: null,
+    sessionId: `studio-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+    records: []
+  };
+
+  const byId = (id) => document.getElementById(id);
+
+  function iconUse(name) {
+    return `<svg class="icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+  }
+
+  function scrollToSection(id) {
+    const target = byId(id);
+    if (!target) return;
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function setPose(mode) {
+    const image = byId("mascotPose");
+    if (!image) return;
+    const source = POSE_SOURCES[mode] || POSE_SOURCES.idle;
+    if (!image.src.endsWith(source.replace("./", ""))) image.src = source;
+  }
+
+  function setPoseForMeta(meta) {
+    if (!meta) {
+      setPose("idle");
+      return;
+    }
+    if (meta.mediaAnalyzed === false) setPose("offlineMedia");
+    else if (meta.source === "gemini") setPose("gemini");
+    else if (meta.source === "workers_ai") setPose("workers");
+    else if (meta.source === "backup_ai") setPose("public");
+    else setPose("offline");
+  }
+
+  function setHealth(mode, label) {
+    const badge = byId("mascotHealth");
+    const detail = byId("mascotBackendStatus");
+    if (badge) {
+      badge.dataset.state = mode;
+      const text = badge.querySelector("span:last-child");
+      if (text) text.textContent = label;
+    }
+    if (detail) detail.dataset.state = mode;
+  }
+
+  async function refreshHealth() {
+    setHealth("checking", "CHECKING BACKEND");
+    if (typeof window.fetch !== "function") {
+      const offlineReady = typeof window.MotorBoyOfflineAI?.answerOfflineIsan === "function";
+      setHealth(offlineReady ? "local" : "offline", offlineReady ? "LOCAL-0.1 READY" : "BACKEND UNAVAILABLE");
+      return;
+    }
+    try {
+      const response = await window.fetch("./api/mascot/health", {
+        headers: { Accept: "application/json" },
+        cache: "no-store"
+      });
+      if (!response.ok) throw new Error(`health_${response.status}`);
+      const health = await response.json();
+      if (health?.ok !== true) throw new Error("health_not_ok");
+      const cloud = health.ai?.geminiKeyConfigured ? "GEMINI READY" : "CASCADE READY";
+      setHealth("online", `${cloud} · LOCAL-0.1`);
+      const source = byId("mascotSourceCommit");
+      if (source && health.source?.commit) source.textContent = `motorboy-shop@${health.source.commit.slice(0, 7)}`;
+      const endpoint = byId("mascotEndpointStatus");
+      if (endpoint) endpoint.textContent = "SERVERLESS / SSE";
+      const publicAiEnabled = health.ai?.publicAiFallback?.enabled !== false;
+      const privacy = byId("mascotPrivacyStatus");
+      const privacyNote = byId("mascotPrivacyNote");
+      if (privacy) privacy.textContent = publicAiEnabled ? "Public AI when online" : "Public AI disabled";
+      if (privacyNote) {
+        privacyNote.textContent = publicAiEnabled
+          ? "ออนไลน์อาจใช้ Public AI — อย่าส่งข้อมูลลับ · AI อาจคลาดเคลื่อน ต้องตรวจหน้างานจริง"
+          : "ปิด Public AI แล้ว — ใช้คีย์เซิร์ฟเวอร์/Local-0.1 · ยังต้องตรวจหน้างานจริง";
+      }
+    } catch {
+      const offlineReady = typeof window.MotorBoyOfflineAI?.answerOfflineIsan === "function";
+      setHealth("local", offlineReady ? "LOCAL-0.1 READY" : "BACKEND UNAVAILABLE");
+    }
+  }
+
+  function openKnowledgeDatabase() {
+    return new Promise((resolve, reject) => {
+      if (!("indexedDB" in window)) {
+        reject(new Error("IndexedDB unavailable"));
+        return;
+      }
+      const request = window.indexedDB.open(DB_NAME, DB_VERSION);
+      request.onupgradeneeded = () => {
+        const database = request.result;
+        if (!database.objectStoreNames.contains(KNOWLEDGE_STORE)) {
+          const store = database.createObjectStore(KNOWLEDGE_STORE, { keyPath: "id" });
+          store.createIndex("type", "type", { unique: false });
+          store.createIndex("updatedAt", "updatedAt", { unique: false });
+        }
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error("IndexedDB open failed"));
+    });
+  }
+
+  async function loadKnowledgeRecords() {
+    let database;
+    try {
+      database = await openKnowledgeDatabase();
+      const records = await new Promise((resolve, reject) => {
+        const transaction = database.transaction(KNOWLEDGE_STORE, "readonly");
+        const request = transaction.objectStore(KNOWLEDGE_STORE).getAll();
+        request.onsuccess = () => resolve(Array.isArray(request.result) ? request.result : []);
+        request.onerror = () => reject(request.error || new Error("IndexedDB read failed"));
+      });
+      state.records = records;
+      return records;
+    } catch {
+      state.records = [];
+      return [];
+    } finally {
+      try { database?.close(); } catch { /* optional */ }
+    }
+  }
+
+  function scoreRecord(record, query) {
+    const needle = String(query || "").toLowerCase().trim();
+    if (!needle) return 1;
+    const fields = [record.title, record.content, record.sku, record.source, ...(record.tags || [])]
+      .map((value) => String(value || "").toLowerCase());
+    const tokens = [...new Set(needle.split(/\s+/).filter((token) => token.length > 1))];
+    return fields.reduce((score, field) => {
+      if (!field) return score;
+      if (field.includes(needle)) return score + 12;
+      return score + tokens.filter((token) => field.includes(token)).length * 2;
+    }, 0);
+  }
+
+  function relevantRecords(query, limit = 8) {
+    return state.records
+      .map((record) => ({ record, score: scoreRecord(record, query) }))
+      .filter((entry) => entry.score > 0)
+      .sort((a, b) => b.score - a.score || Number(b.record.updatedAt || 0) - Number(a.record.updatedAt || 0))
+      .slice(0, limit)
+      .map((entry) => entry.record);
+  }
+
+  function compactRecord(record) {
+    return {
+      id: String(record.id || "").slice(0, 80),
+      type: String(record.type || "").slice(0, 40),
+      title: String(record.title || "").slice(0, 160),
+      sku: String(record.sku || "").slice(0, 80),
+      price: Number.isFinite(Number(record.price)) ? Number(record.price) : undefined,
+      stock: Number.isFinite(Number(record.stock)) ? Number(record.stock) : undefined,
+      content: String(record.content || "").slice(0, 600),
+      tags: Array.isArray(record.tags) ? record.tags.slice(0, 8).map((tag) => String(tag).slice(0, 40)) : []
+    };
+  }
+
+  async function buildRequestContext(message) {
+    // Read IndexedDB per request so additions/edits in Knowledge Center are not
+    // served from a stale chat snapshot.
+    const records = await loadKnowledgeRecords();
+    const relevant = relevantRecords(message);
+    const lowStock = records
+      .filter((record) => record.type === "product" && Number.isFinite(Number(record.stock)) && Number(record.stock) <= 5)
+      .slice(0, 12)
+      .map((record) => ({
+        title: String(record.title || "").slice(0, 120),
+        stock: Number(record.stock),
+        sku: String(record.sku || "").slice(0, 60)
+      }));
+    const context = CONTEXTS[state.context] || CONTEXTS.home;
+    return {
+      storeContext: {
+        centralKnowledge: relevant.map(compactRecord),
+        inventoryStats: {
+          totalItems: records.length,
+          lowStock
+        },
+        activeKnowledgeTypes: ["product", "service", "policy", "memory"]
+      },
+      screenContext: {
+        id: state.context,
+        title: `MotorBoy Studio AI / ${context.title}`,
+        focus: context.focus,
+        facts: [
+          `Shop AI Database: ${records.length} records in this browser`,
+          `Relevant records sent: ${relevant.length}`,
+          "Studio has no job/invoice write API; suggested actions require confirmation and export"
+        ]
+      }
+    };
+  }
+
+  function parseActions(raw) {
+    const actions = [];
+    const text = String(raw || "").replace(/```garage_action\s*([\s\S]*?)```/gi, (_match, payload) => {
+      try {
+        const action = JSON.parse(payload);
+        if (action && ACTION_NAMES.has(action.action)) actions.push(action);
+      } catch { /* malformed model output stays non-executable */ }
+      return "";
+    }).replace(/\n{3,}/g, "\n\n").trim();
+    return { text, actions };
+  }
+
+  function responseMetaLabel(meta) {
+    if (!meta) return "MOTORBOY STUDIO AI";
+    const source = SOURCE_LABELS[meta.source] || String(meta.source || "AI").toUpperCase();
+    const model = meta.model ? ` · ${String(meta.model).slice(0, 40)}` : "";
+    const department = meta.departmentName ? ` · ${meta.departmentName}` : "";
+    const grounded = meta.grounded ? " · GROUNDED" : "";
+    return `${source}${model}${department}${grounded}`;
+  }
+
+  function addMessage(role, text, options = {}) {
+    const list = byId("mascotMessages");
+    if (!list) return null;
+    const article = document.createElement("article");
+    article.className = `mascot-message ${role}`;
+    if (options.pending) article.classList.add("pending");
+
+    const avatar = document.createElement("span");
+    avatar.className = "mascot-message-avatar";
+    if (role === "assistant") {
+      const image = document.createElement("img");
+      image.src = "./assets/mascot/rcmb-avatar.jpg";
+      image.alt = "";
+      image.width = 36;
+      image.height = 36;
+      avatar.append(image);
+    } else {
+      avatar.textContent = "YOU";
+    }
+
+    const body = document.createElement("div");
+    body.className = "mascot-message-body";
+    const meta = document.createElement("small");
+    meta.className = "mascot-message-meta";
+    meta.textContent = options.meta || (role === "assistant" ? "RCMB MASCOT" : "ช่าง / ผู้ใช้");
+    const bubble = document.createElement("div");
+    bubble.className = "mascot-bubble";
+    bubble.textContent = text;
+    body.append(meta, bubble);
+    article.append(avatar, body);
+    list.append(article);
+    list.scrollTop = list.scrollHeight;
+    return { article, bubble, meta, body };
+  }
+
+  function addActionCards(message, actions) {
+    if (!actions.length || !message?.body) return;
+    const wrap = document.createElement("div");
+    wrap.className = "mascot-actions";
+    for (const action of actions) {
+      const card = document.createElement("section");
+      card.className = "mascot-action-card";
+      const head = document.createElement("div");
+      head.className = "mascot-action-head";
+      const title = document.createElement("strong");
+      title.textContent = String(action.title || action.action).slice(0, 160);
+      const status = document.createElement("span");
+      status.textContent = "รอยืนยัน";
+      head.append(title, status);
+      const summary = document.createElement("p");
+      summary.textContent = String(action.summary || "AI เสนอ action นี้จากบริบทสนทนา").slice(0, 500);
+      const note = document.createElement("small");
+      note.textContent = "ยังไม่รันใน Studio — ยังไม่มี API เขียนงาน/บิล/สต็อก ส่งออก JSON เพื่อยืนยันในระบบงานได้";
+      const details = document.createElement("details");
+      const summaryLabel = document.createElement("summary");
+      summaryLabel.textContent = "ดูข้อมูล action";
+      const payload = document.createElement("pre");
+      payload.textContent = JSON.stringify(action, null, 2);
+      details.append(summaryLabel, payload);
+      const actionsRow = document.createElement("div");
+      actionsRow.className = "mascot-action-buttons";
+      const copy = document.createElement("button");
+      copy.type = "button";
+      copy.className = "button button-small button-ghost";
+      copy.textContent = "คัดลอก action JSON";
+      copy.addEventListener("click", async () => {
+        try {
+          if (!navigator.clipboard?.writeText) throw new Error("clipboard_unavailable");
+          await navigator.clipboard.writeText(JSON.stringify(action, null, 2));
+          copy.textContent = "คัดลอกแล้ว";
+        } catch {
+          copy.textContent = "เลือก JSON จากรายละเอียดด้านบน";
+          details.open = true;
+        }
+      });
+      actionsRow.append(copy);
+      card.append(head, summary, note, details, actionsRow);
+      wrap.append(card);
+    }
+    message.body.append(wrap);
+  }
+
+  function localFallback(message, context, mediaAttached) {
+    if (typeof window.MotorBoyOfflineAI?.answerOfflineIsan !== "function") return "";
+    const knowledgeText = relevantRecords(message, 4)
+      .map((record) => [record.title, record.content].filter(Boolean).join(": "))
+      .join("\n");
+    return window.MotorBoyOfflineAI.answerOfflineIsan(message, {
+      mediaAttached,
+      app: {
+        inventory: {
+          totalItems: context.storeContext.inventoryStats.totalItems,
+          lowStockCount: context.storeContext.inventoryStats.lowStock.length
+        }
+      }
+    }, knowledgeText);
+  }
+
+  async function consumeSse(response, onEvent) {
+    if (!response.body?.getReader) {
+      const text = await response.text();
+      for (const line of text.split("\n")) {
+        if (!line.startsWith("data: ")) continue;
+        const data = line.slice(6).trim();
+        if (!data || data === "[DONE]") continue;
+        onEvent(JSON.parse(data));
+      }
+      return;
+    }
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n");
+      buffer = lines.pop() || "";
+      for (const line of lines) {
+        if (!line.startsWith("data: ")) continue;
+        const data = line.slice(6).trim();
+        if (!data || data === "[DONE]") continue;
+        onEvent(JSON.parse(data));
+      }
+    }
+  }
+
+  function setSending(sending) {
+    state.sending = sending;
+    const button = byId("mascotSend");
+    const input = byId("mascotInput");
+    if (button) {
+      button.disabled = sending;
+      button.innerHTML = sending
+        ? `${iconUse("spark")}<span>กำลังคิด…</span>`
+        : `${iconUse("arrow-right")}<span>ส่งถึง RCMB</span>`;
+    }
+    if (input) input.readOnly = sending;
+    if (sending) setPose("thinking");
+  }
+
+  async function sendMessage(event) {
+    event?.preventDefault();
+    if (state.sending) return;
+    const input = byId("mascotInput");
+    const message = String(input?.value || "").trim();
+    if (!message && !state.image) return;
+
+    const outgoing = message || "ช่วยวิเคราะห์ภาพที่แนบและบอกส่วนที่ต้องตรวจต่อ";
+    const attachedImage = state.image;
+    const context = await buildRequestContext(outgoing);
+    addMessage("user", outgoing + (attachedImage ? "\n📎 แนบภาพ 1 รูป" : ""));
+    if (input) input.value = "";
+    clearImage();
+    setSending(true);
+
+    const pending = addMessage("assistant", "กำลังอ่านบริบทและเลือกแผนกที่เหมาะกับคำถาม…", {
+      pending: true,
+      meta: "RCMB · ROUTING"
+    });
+    if (!pending) return;
+
+    let raw = "";
+    let responseMeta = null;
+    try {
+      if (typeof window.fetch !== "function") throw new TypeError("fetch_unavailable");
+      const response = await window.fetch("./api/mascot/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
+        body: JSON.stringify({
+          message: outgoing,
+          images: attachedImage ? [attachedImage] : [],
+          history: state.history.slice(-MAX_HISTORY),
+          dialect: "auto",
+          sessionId: state.sessionId,
+          storeContext: context.storeContext,
+          screenContext: context.screenContext
+        })
+      });
+      if (!response.ok) {
+        const failure = await response.json().catch(() => ({}));
+        const error = new Error(failure.message || failure.error || `mascot_http_${response.status}`);
+        error.status = response.status;
+        throw error;
+      }
+      await consumeSse(response, (payload) => {
+        if (payload.response) {
+          raw += payload.response;
+          pending.bubble.textContent = raw;
+          pending.article.classList.add("streaming");
+          const list = byId("mascotMessages");
+          if (list) list.scrollTop = list.scrollHeight;
+        }
+        if (payload.meta) {
+          responseMeta = { ...responseMeta, ...payload.meta };
+          pending.meta.textContent = responseMetaLabel(responseMeta);
+        }
+        if (payload.error) throw new Error(payload.error);
+      });
+      if (!raw.trim()) throw new Error("empty_mascot_response");
+      const parsed = parseActions(raw);
+      pending.bubble.textContent = parsed.text || "RCMB เสนอ action ที่ต้องยืนยันด้านล่าง";
+      pending.meta.textContent = responseMetaLabel(responseMeta);
+      pending.article.classList.remove("pending", "streaming");
+      addActionCards(pending, parsed.actions);
+      state.history.push({ role: "user", content: outgoing });
+      state.history.push({ role: "assistant", content: parsed.text.slice(0, 4000) });
+      state.history = state.history.slice(-MAX_HISTORY);
+      setPoseForMeta(responseMeta);
+    } catch (error) {
+      // Network/static-host failure: use the exact Local-0.1 module from motorboy-shop.
+      // HTTP errors such as 429 stay visible instead of being disguised as AI success.
+      const networkFailure = !error.status;
+      const fallback = networkFailure ? localFallback(outgoing, context, Boolean(attachedImage)) : "";
+      if (fallback) {
+        pending.bubble.textContent = fallback;
+        pending.meta.textContent = "LOCAL-0.1 · OFFLINE FALLBACK · motorboy-shop";
+        pending.article.classList.remove("pending", "streaming");
+        state.history.push({ role: "user", content: outgoing });
+        state.history.push({ role: "assistant", content: fallback.slice(0, 4000) });
+        state.history = state.history.slice(-MAX_HISTORY);
+        setPose("warning");
+      } else {
+        const messageText = error.status === 429
+          ? "ส่งคำถามถี่เกินไป กรุณารอสักครู่แล้วลองใหม่"
+          : error.status === 413
+            ? "ภาพหรือข้อความมีขนาดใหญ่เกินไป กรุณาลดขนาดภาพแล้วลองใหม่"
+            : `ยังติดต่อ backend ไม่ได้: ${String(error.message || error).slice(0, 160)}`;
+        pending.bubble.textContent = messageText;
+        pending.meta.textContent = "CONNECTION / NOT ANSWERED";
+        pending.article.classList.remove("pending", "streaming");
+        pending.article.classList.add("error");
+        setPose("warning");
+      }
+    } finally {
+      setSending(false);
+    }
+  }
+
+  function clearImage() {
+    state.image = null;
+    const input = byId("mascotImageFile");
+    const preview = byId("mascotImagePreview");
+    const name = byId("mascotImageName");
+    if (input) input.value = "";
+    if (preview) {
+      preview.hidden = true;
+      preview.removeAttribute("src");
+    }
+    if (name) name.textContent = "";
+  }
+
+  async function fileToDataUrl(file) {
+    if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) {
+      throw new Error("รองรับเฉพาะภาพ JPEG, PNG หรือ WebP");
+    }
+    if (file.size > MAX_IMAGE_BYTES) throw new Error("ภาพใหญ่เกิน 2 MB — กรุณาลดขนาดก่อนแนบ");
+
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = () => reject(reader.error || new Error("อ่านไฟล์ภาพไม่สำเร็จ"));
+      reader.readAsDataURL(file);
+    });
+
+    // Keep the request under Vercel's body limit. If canvas compression is not
+    // available (or fails), the original bounded image is used unchanged.
+    if (typeof document.createElement !== "function" || typeof Image !== "function") return dataUrl;
+    try {
+      const image = await new Promise((resolve, reject) => {
+        const candidate = new Image();
+        candidate.onload = () => resolve(candidate);
+        candidate.onerror = () => reject(new Error("image_decode_failed"));
+        candidate.src = dataUrl;
+      });
+      const scale = Math.min(1, MAX_IMAGE_EDGE / Math.max(image.naturalWidth || image.width, image.naturalHeight || image.height));
+      if (scale >= 1 && file.size <= 1.5 * 1024 * 1024) return dataUrl;
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round((image.naturalWidth || image.width) * scale));
+      canvas.height = Math.max(1, Math.round((image.naturalHeight || image.height) * scale));
+      const context = canvas.getContext?.("2d");
+      if (!context) return dataUrl;
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/jpeg", IMAGE_JPEG_QUALITY);
+    } catch {
+      return dataUrl;
+    }
+  }
+
+  async function selectImage(file) {
+    const error = byId("mascotImageError");
+    if (error) error.textContent = "";
+    if (!file) {
+      clearImage();
+      return;
+    }
+    try {
+      const dataUrl = await fileToDataUrl(file);
+      state.image = dataUrl;
+      const preview = byId("mascotImagePreview");
+      const name = byId("mascotImageName");
+      if (preview) {
+        preview.src = dataUrl;
+        preview.hidden = false;
+      }
+      if (name) name.textContent = `${file.name} · ${Math.ceil(file.size / 1024)} KB`;
+    } catch (failure) {
+      clearImage();
+      if (error) error.textContent = String(failure.message || failure);
+    }
+  }
+
+  function setContext(name, { prompt = false, focus = true } = {}) {
+    if (!CONTEXTS[name]) return;
+    state.context = name;
+    const context = CONTEXTS[name];
+    document.querySelectorAll("[data-studio-context]").forEach((button) => {
+      const active = button.dataset.studioContext === name;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    const title = byId("mascotContextTitle");
+    const focusText = byId("mascotContextFocus");
+    if (title) title.textContent = context.title;
+    if (focusText) focusText.textContent = context.focus;
+    if (prompt) {
+      const input = byId("mascotInput");
+      if (input) {
+        input.value = context.prompt;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    }
+    if (focus) byId("mascotInput")?.focus();
+  }
+
+  function bind() {
+    const form = byId("mascotForm");
+    if (!form || form.dataset.bound === "true") return;
+    form.dataset.bound = "true";
+    form.addEventListener("submit", sendMessage);
+
+    byId("mascotImageFile")?.addEventListener("change", (event) => {
+      void selectImage(event.target.files?.[0]);
+    });
+    byId("mascotImageClear")?.addEventListener("click", clearImage);
+    byId("mascotAttach")?.addEventListener("click", () => byId("mascotImageFile")?.click());
+    byId("mascotRefreshHealth")?.addEventListener("click", () => void refreshHealth());
+
+    document.querySelectorAll("[data-studio-context]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const context = button.dataset.studioContext;
+        if (context === "knowledge") {
+          scrollToSection("shop-ai");
+          return;
+        }
+        if (context === "tools") {
+          scrollToSection("tools");
+          return;
+        }
+        if (context === "analysis") {
+          setContext("analysis", { prompt: true, focus: false });
+          byId("mascotImageFile")?.click();
+          return;
+        }
+        setContext(context, { prompt: button.dataset.studioPrompt === "true" });
+      });
+    });
+
+    document.querySelectorAll("[data-mascot-prompt]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const input = byId("mascotInput");
+        if (input) {
+          input.value = button.dataset.mascotPrompt || "";
+          input.focus();
+        }
+      });
+    });
+
+    addMessage("assistant",
+      "สวัสดีครับ ผม RCMB ผู้ช่วยช่างจาก motorboy-shop ถามเรื่องวินิจฉัย อะไหล่ คิวงาน หรือแนบภาพเพื่อประเมินเบื้องต้นได้เลย — action ทุกอย่างต้องให้ช่างยืนยันก่อนเสมอ",
+      { meta: "RCMB MASCOT · MOTORBOY STUDIO AI" }
+    );
+    setContext("home", { focus: false });
+    void loadKnowledgeRecords();
+    void refreshHealth();
+  }
+
+  // This file is loaded at the end of <body>, so the chat DOM is already present.
+  // Binding immediately also keeps file:// and static-host previews responsive.
+  bind();
+
+  // Small deterministic surface for the repository test harness.
+  window.MotorBoyMascot = Object.freeze({
+    parseActions,
+    responseMetaLabel,
+    scoreRecord,
+    setContext,
+    buildRequestContext
+  });
+})();
