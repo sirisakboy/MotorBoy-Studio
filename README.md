@@ -6,7 +6,7 @@
 2. **Developer Lab** — เว็บแอป, API และเครื่องมือสำหรับนักพัฒนา
 3. **Shop AI Database** — ฐานข้อมูลความรู้ สต็อก หน่วยความจำลูกค้า และ AI agent ของร้าน
 
-หน้าตาเป็น static web app/PWA ไม่มี framework หรือ build step ฝั่งเบราว์เซอร์ เปิดผ่าน LAN ได้โดยไม่ต้องต่ออินเทอร์เน็ต ส่วน Serverless API ใช้ dependency ที่ประกาศใน `package.json`
+หน้าตาเป็น static web app/PWA สไตล์ neon open-world garage พร้อมภาพ MotorBoy ไม่มี framework หรือ build step ฝั่งเบราว์เซอร์ เปิดผ่าน LAN ได้โดยไม่ต้องต่ออินเทอร์เน็ต ส่วน Serverless API ใช้ dependency ที่ประกาศใน `package.json`
 
 ## สิ่งที่ใช้งานได้จริงในเวอร์ชันนี้
 
@@ -26,6 +26,24 @@
 - แสดงสถานะ online/offline
 - PWA app shell สำหรับใช้งานออฟไลน์
 - Security headers และ CSP เมื่อ deploy ผ่าน Vercel
+- **MotorBoy Studio AI / RCMB Mascot** จาก `sirisakboy/motorboy-shop` ผ่าน `/api/mascot/chat` พร้อมแผนกคำถาม, SSE streaming, คลังความรู้ร้าน และ Local-0.1 ภาษาอีสาน
+
+## MotorBoy Studio AI / RCMB Mascot
+
+ส่วน **MotorBoy Studio AI** รวม backend มาสคอตจาก `sirisakboy/motorboy-shop` เข้ากับ Studio โดยตรง ไม่ได้ฝังหน้าเว็บของอีกระบบไว้:
+
+- **API:** `POST /api/mascot/chat` ตอบเป็น SSE และ `GET /api/mascot/health` รายงาน source/commit, ชั้น AI ที่ตั้งค่าไว้ และ offline readiness
+- **Source ที่บันทึกไว้:** upstream commit `be3a6c0e215b6242619cc39c641585433c2cdfab` ใน `vendor/motorboy-shop/SOURCE.json`; รัน `npm run build:mascot` เพื่อ bundle ใหม่หลังทบทวนการเปลี่ยนแปลงจากต้นทาง
+- **AI cascade:** Gemini ฝั่งเซิร์ฟเวอร์เมื่อตั้ง `GEMINI_API_KEY` → Public AI เมื่อแผนกและสภาพเครือข่ายอนุญาต → Local-0.1 (`offline-isan`) เสมอ ชั้น Cloudflare Workers AI ของต้นทางไม่ได้ถูกอ้างว่าทำงานบน Vercel
+- **Privacy:** เมื่อหลุดไปยังชั้น Public AI คำถามและบริบทที่จำเป็นอาจถูกส่งออกนอกเครื่อง ดังนั้น UI เตือนไม่ให้ใส่ข้อมูลลับ/ข้อมูลลูกค้าระบุตัวตน ปิดชั้นนี้ได้ด้วย `MOTORBOY_MASCOT_DISABLE_PUBLIC_AI=1` โดยไม่กระทบ Local-0.1
+- **Department router:** แยกงานเงิน/ประเมินราคา, vision, EV, ความรู้ร้าน และช่างคุย โดยใช้กติกาจาก backend ต้นทาง
+- **Knowledge grounding:** ส่งเฉพาะบันทึกที่เกี่ยวข้องจาก Shop AI Database (IndexedDB) เป็น `storeContext.centralKnowledge` พร้อมจำนวนสต็อกและรายการสต็อกต่ำ ไม่ส่งฐานข้อมูลทั้งหมด
+- **Offline:** ถ้าเบราว์เซอร์เรียก serverless API ไม่ได้และไม่มี HTTP response จะใช้ Local-0.1 ชุดเดียวกับ upstream ในเครื่อง แต่ HTTP 429/413/5xx จะแสดงข้อผิดพลาดจริง ไม่แปลงเป็นคำตอบ AI
+- **ภาพ:** JPEG/PNG/WebP ไม่เกิน 2 MB และย่อภาพฝั่งเบราว์เซอร์ก่อนส่ง หากชั้น vision ไม่พร้อม backend จะแจ้งว่าไม่ได้วิเคราะห์ภาพ ไม่สร้างผลวิเคราะห์ปลอม
+- **Action blocks:** `create_job`, `create_invoice`, `update_stock`, `schedule_calendar` และอื่น ๆ เป็นเพียงข้อเสนอที่ parse แล้วแสดงเป็น JSON ให้ช่างยืนยัน Studio ยังไม่มี API เขียนงาน/บิล/สต็อก จึงไม่มีการอ้างว่าบันทึกหรือรัน action แล้ว
+- **ข้อจำกัด:** rate limit เป็นราย serverless instance, เสียง/วิดีโอ/Workers AI binding/D1 quota ยังไม่ถูกเปิดบน adapter นี้ และ Local-0.1 ใช้ฐานราคาบิลต้นทาง ไม่ใช่การประเมินราคารถคันจริง
+
+ตั้งค่า optional ผ่าน `.env.example` และอย่าใส่ `GEMINI_API_KEY` หรือ `POLLINATIONS_API_KEY` ในไฟล์ browser
 
 ## Deployment Runtime Inventory
 
@@ -132,9 +150,18 @@ npm test
 
 ```text
 index.html              หน้า Dashboard, dialogs และ terminal drawer
-assets/styles.css       responsive UI และ cyber console theme
+assets/styles.css       responsive neon open-world garage theme
 assets/app.js            catalog, filters, localStorage และ safe console
 assets/hardware-tools.js  WebUSB, Web Serial และ Web Bluetooth adapters
+assets/mascot.js         MotorBoy Studio AI mascot chat และ context bridge
+assets/mascot-offline.js  Local-0.1 จาก upstream สำหรับ offline fallback
+assets/mascot/           RCMB avatar และท่าทางตามชั้น AI
+api/mascot/             Vercel mascot health/chat endpoints
+core/mascot/            bundled upstream mascot backend
+vendor/motorboy-shop/   pinned TypeScript source และ adapter notes
+scripts/build-mascot-backend.mjs  deterministic esbuild bundle
+assets/motorboy-neon-*.jpg MotorBoy neon key art สำหรับ hero และ gallery
+assets/fonts/          Barlow Condensed แบบ self-hosted พร้อม SIL OFL license
 manifest.webmanifest    PWA metadata
 sw.js                   offline app-shell cache
 icons/icon.svg          ไอคอนแอป

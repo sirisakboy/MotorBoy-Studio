@@ -3,12 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080b0c">
-  <meta name="description" content="MotorBoy Studio — local-first repository, workshop, developer and shop AI command center">
+  <meta name="theme-color" content="#09060d">
+  <meta name="description" content="MotorBoy Studio AI — RCMB mascot, neon motorcycle workshop, developer lab and shop AI command center">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="./assets/fonts/barlow-condensed-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./assets/styles.css">
-  <title>MotorBoy Studio — Shop Server Console</title>
+  <title>MotorBoy Studio AI — Neon Garage</title>
 </head>
 <body>
   <a class="skip-link" href="#main-content">ข้ามไปยังเนื้อหา</a>
@@ -50,7 +52,7 @@
         <span class="brand-mark"><svg class="icon"><use href="#i-terminal"></use></svg></span>
         <span class="brand-copy">
           <strong>MOTORBOY <b>STUDIO</b></strong>
-          <small>CYBER SECURITY SYSTEMS</small>
+          <small>NEON GARAGE / BANGKOK</small>
         </span>
         <button class="icon-button sidebar-close" id="sidebarClose" aria-label="ปิดเมนู">
           <svg class="icon"><use href="#i-x"></use></svg>
@@ -76,6 +78,9 @@
         </button>
         <button class="nav-item" data-scroll-target="workbench">
           <svg class="icon"><use href="#i-spark"></use></svg><span>AI Workbench</span><span class="nav-count">12</span>
+        </button>
+        <button class="nav-item" data-scroll-target="studio-ai">
+          <svg class="icon"><use href="#i-spark"></use></svg><span>MotorBoy Studio AI</span><span class="nav-key">RCMB</span>
         </button>
         <button class="nav-item" data-scroll-target="module-detail">
           <svg class="icon"><use href="#i-layers"></use></svg><span>Module Detail</span><span class="nav-key">PREVIEW</span>
@@ -122,7 +127,7 @@
           <button class="icon-button mobile-menu" id="mobileMenu" aria-label="เปิดเมนู" aria-controls="sidebar" aria-expanded="false">
             <svg class="icon"><use href="#i-menu"></use></svg>
           </button>
-          <div class="breadcrumb"><span>MOTORBOY STUDIO</span><i>/</i><strong>REPOSITORY DECK</strong></div>
+          <div class="breadcrumb"><span>MOTORBOY STUDIO</span><i>/</i><strong>NEON GARAGE 01</strong></div>
         </div>
         <div class="topbar-actions">
           <span class="network-pill" id="networkPill"><i></i><span id="networkLabel">LOCAL-FIRST / READY</span></span>
@@ -134,36 +139,42 @@
 
       <div class="content">
         <section class="hero" id="overview">
+          <div class="hero-art" aria-hidden="true">
+            <img src="./assets/motorboy-neon-rider.jpg" alt="" width="1200" height="1200" fetchpriority="high" decoding="async">
+          </div>
           <div class="hero-copy">
-            <div class="eyebrow"><span></span> LOCAL-FIRST COMMAND CENTER</div>
-            <h1>Work anywhere.<br><em>Own everything.</em></h1>
-            <p>ศูนย์รวม repository และ workspace สำหรับงานอู่ งานโปรแกรมเมอร์ และฐานข้อมูล AI ของร้าน — เริ่มจาก local/LAN และออนไลน์เมื่อคุณพร้อม</p>
+            <div class="eyebrow"><span></span> MOTORBOY STUDIO · NEON DIVISION</div>
+            <h1>RIDE HARD.<br><em>BUILD LOUD.</em></h1>
+            <p>อู่มอเตอร์บอยในเมืองนีออน — รวมงานซ่อม โค้ด และหน่วยความจำ AI ของร้านไว้ในที่เดียว ข้อมูลยังเป็นของคุณ เริ่มจาก local/LAN และออนไลน์เมื่อพร้อม</p>
+            <div class="hero-disciplines">
+              <span>WORKSHOP</span><i></i><span>CODE</span><i></i><span>SHOP AI</span>
+            </div>
             <div class="hero-actions">
-              <button class="button button-primary" data-new-repo>
-                <svg class="icon"><use href="#i-plus"></use></svg> New repository
-              </button>
+              <a class="button button-primary" href="#categories">
+                <svg class="icon"><use href="#i-arrow-right"></use></svg> Enter the garage
+              </a>
               <button class="button button-ghost" data-open-terminal>
                 <svg class="icon"><use href="#i-terminal"></use></svg> Open shop console <span>↗</span>
               </button>
             </div>
             <div class="hero-notes">
-              <span><svg class="icon"><use href="#i-check"></use></svg> NO CLOUD REQUIRED</span>
+              <span><svg class="icon"><use href="#i-check"></use></svg> LOCAL-FIRST / NO CLOUD REQUIRED</span>
               <span><svg class="icon"><use href="#i-check"></use></svg> OFFLINE APP SHELL</span>
             </div>
           </div>
 
           <article class="system-card">
-            <div class="system-head"><span>MB-NODE / 01</span><span class="operational"><i></i> OPERATIONAL</span></div>
+            <div class="system-head"><span>MB // PLAYER 01</span><span class="operational"><i></i> LOCAL LEGEND</span></div>
             <div class="core-visual">
               <span class="orbit orbit-one"></span><span class="orbit orbit-two"></span>
               <span class="core-center"><svg class="icon"><use href="#i-terminal"></use></svg></span>
-              <span class="core-coordinate coord-a">25.02°N</span><span class="core-coordinate coord-b">LOCAL / 01</span>
+              <span class="core-coordinate coord-a">13.75°N</span><span class="core-coordinate coord-b">BKK / 01</span>
             </div>
-            <div class="system-core-name"><span><small>ACTIVE CORE</small><strong id="systemCore">antiX-core</strong></span><span class="version-tag">UI 1.0</span></div>
+            <div class="system-core-name"><span><small>ACTIVE CORE</small><strong id="systemCore">antiX-core</strong></span><span class="version-tag">NEON 01</span></div>
             <dl class="system-metrics">
               <div><dt>Runtime</dt><dd id="systemRuntime">Sandbox tools</dd></div>
               <div><dt>Network</dt><dd id="systemNetwork">Local / LAN</dd></div>
-              <div><dt>Catalog</dt><dd>Browser vault</dd></div>
+              <div><dt>District</dt><dd>Bangkok / Local</dd></div>
               <div><dt>Local time</dt><dd id="localTime">--:--:--</dd></div>
             </dl>
           </article>
@@ -174,6 +185,27 @@
           <article class="stat-card"><span class="stat-icon amber"><svg class="icon"><use href="#i-layers"></use></svg></span><span><small>WORKSPACES</small><strong>3</strong></span><span class="stat-note">SEPARATED</span></article>
           <article class="stat-card"><span class="stat-icon cyan"><svg class="icon"><use href="#i-download"></use></svg></span><span><small>OFFLINE READY</small><strong id="statOffline">0</strong></span><span class="stat-note">AVAILABLE</span></article>
           <article class="stat-card"><span class="stat-icon violet"><svg class="icon"><use href="#i-spark"></use></svg></span><span><small>SHOP AI DATABASE</small><strong id="statKnowledge">00</strong></span><span class="stat-note">LOCAL RECORDS</span></article>
+        </section>
+
+        <section class="neon-showcase" aria-labelledby="showcaseTitle">
+          <figure class="showcase-poster">
+            <img src="./assets/motorboy-neon-city.jpg" alt="MotorBoy neon city artwork" width="1200" height="1200" loading="lazy" decoding="async">
+            <figcaption>
+              <span>MOTORBOY ORIGINAL / 02</span>
+              <strong>NEON CITY<br>MOTOR CLUB</strong>
+              <small>WORKSHOP × CODE × AI</small>
+            </figcaption>
+          </figure>
+          <div class="showcase-copy">
+            <p class="section-index">00 / THE CITY IS YOURS</p>
+            <h2 id="showcaseTitle">Built in the garage.<br><em>Made for the street.</em></h2>
+            <p>ภาพลักษณ์ใหม่สไตล์ neon open-world แต่ยังคงความเป็น MotorBoy — งานอู่ เทคโนโลยี และ AI ที่เจ้าของร้านควบคุมได้จริง</p>
+            <div class="showcase-meta">
+              <span><b>03</b><small>WORKSPACES</small></span>
+              <span><b>24/7</b><small>LOCAL ACCESS</small></span>
+              <span><b>01</b><small>YOUR DATA</small></span>
+            </div>
+          </div>
         </section>
 
         <section class="section categories-section" id="categories">
@@ -208,6 +240,143 @@
               <span class="tag-list"><span>Knowledge Base</span><span>Memory</span><span>AI Agents</span></span>
               <span class="category-footer"><span><b data-category-count="ai">0</b> repositories</span><svg class="icon"><use href="#i-arrow-up-right"></use></svg></span>
             </button>
+          </div>
+        </section>
+
+        <section class="section studio-ai-section" id="studio-ai" aria-labelledby="studioAiTitle">
+          <div class="section-heading studio-ai-heading">
+            <div>
+              <p class="section-index">02 / MOTORBOY STUDIO AI</p>
+              <h2 id="studioAiTitle">RCMB <em>พร้อมลงมือ.</em></h2>
+            </div>
+            <div class="studio-ai-heading-copy">
+              <p>มาสคอต AI ของ MotorBoy Studio AI จาก <code>motorboy-shop</code> เชื่อมเข้ากับคลังความรู้และเครื่องมือของ Studio — แยกแผนกตามคำถาม ตอบออฟไลน์ได้ และไม่รัน action แทนช่าง</p>
+              <span class="studio-health" id="mascotHealth" data-state="checking"><i></i><span>CHECKING BACKEND</span></span>
+            </div>
+          </div>
+
+          <div class="studio-ai-layout">
+            <aside class="studio-ai-tree" aria-label="โครงสร้าง MotorBoy Studio AI">
+              <div class="studio-tree-head">
+                <span>INFORMATION ARCHITECTURE</span>
+                <button class="icon-button" id="mascotRefreshHealth" aria-label="ตรวจสอบสถานะ AI backend" title="ตรวจสอบ backend">
+                  <svg class="icon"><use href="#i-clock"></use></svg>
+                </button>
+              </div>
+
+              <section class="studio-tree-group">
+                <h3>WORKSHOP</h3>
+                <button data-studio-context="workshop" data-studio-prompt="true">
+                  <span class="studio-tree-icon amber"><svg class="icon"><use href="#i-wrench"></use></svg></span>
+                  <span><b>RCMB Workshop Assistant</b><small>รับรถ · วางแผน · ตามงาน</small></span>
+                  <i>AI</i>
+                </button>
+              </section>
+
+              <section class="studio-tree-group">
+                <h3>VEHICLE CENTER</h3>
+                <button data-studio-context="diagnostic" data-studio-prompt="true">
+                  <span class="studio-tree-icon cyan"><svg class="icon"><use href="#i-search"></use></svg></span>
+                  <span><b>Diagnostic Knowledge</b><small>อาการ · ค่าที่วัด · แนวตรวจ</small></span>
+                  <i>AI</i>
+                </button>
+              </section>
+
+              <section class="studio-tree-group">
+                <h3>PARTS &amp; INVENTORY</h3>
+                <button data-studio-context="parts" data-studio-prompt="true">
+                  <span class="studio-tree-icon violet"><svg class="icon"><use href="#i-box"></use></svg></span>
+                  <span><b>Parts Knowledge</b><small>ชื่ออะไหล่ · ความเข้ารุ่น · สต็อก</small></span>
+                  <i>AI</i>
+                </button>
+              </section>
+
+              <section class="studio-tree-group motorboy-ai-tree">
+                <h3>MOTORBOY AI</h3>
+                <button data-studio-context="mascot" data-studio-prompt="true">
+                  <span class="studio-tree-icon pink"><svg class="icon"><use href="#i-spark"></use></svg></span>
+                  <span><b>RCMB Mascot</b><small>คุยไทยกลาง / อีสาน</small></span>
+                  <i>LIVE</i>
+                </button>
+                <button data-studio-context="assistant" data-studio-prompt="true">
+                  <span class="studio-tree-icon amber"><svg class="icon"><use href="#i-wrench"></use></svg></span>
+                  <span><b>AI Workshop Assistant</b><small>วิเคราะห์งานซ่อมเป็นลำดับ</small></span>
+                  <i>AI</i>
+                </button>
+                <button data-studio-context="knowledge">
+                  <span class="studio-tree-icon cyan"><svg class="icon"><use href="#i-database"></use></svg></span>
+                  <span><b>Knowledge Center</b><small>เปิด Shop AI Database</small></span>
+                  <i>LOCAL</i>
+                </button>
+                <button data-studio-context="technical" data-studio-prompt="true">
+                  <span class="studio-tree-icon violet"><svg class="icon"><use href="#i-repo"></use></svg></span>
+                  <span><b>Technical Library</b><small>ค้นความรู้จากคลังร้าน</small></span>
+                  <i>AI</i>
+                </button>
+                <div class="studio-subtree">
+                  <span class="studio-subtree-title">MotorBoy Studio</span>
+                  <button data-studio-context="home"><span>AI Home</span><i>READY</i></button>
+                  <button data-studio-context="analysis"><span>Analysis</span><i>IMAGE</i></button>
+                  <button data-studio-context="tools"><span>Tools</span><i>09 CORE</i></button>
+                </div>
+              </section>
+
+              <div class="studio-backend-card">
+                <span><small>MASCOT BACKEND</small><strong id="mascotBackendStatus">motorboy-shop</strong></span>
+                <dl>
+                  <div><dt>Source</dt><dd id="mascotSourceCommit">motorboy-shop</dd></div>
+                  <div><dt>Transport</dt><dd id="mascotEndpointStatus">/api/mascot/chat</dd></div>
+                  <div><dt>Offline</dt><dd>Local-0.1 / อีสาน</dd></div>
+                  <div><dt>Safety</dt><dd>Action confirmation</dd></div>
+                  <div><dt>Privacy</dt><dd id="mascotPrivacyStatus">Public AI when online</dd></div>
+                </dl>
+              </div>
+            </aside>
+
+            <section class="mascot-console" aria-label="RCMB Mascot chat">
+              <header class="mascot-console-head">
+                <div class="mascot-portrait">
+                  <img id="mascotPose" src="./assets/mascot/rcmb_idle.webp" alt="RCMB — Racing MotorBoy mascot" width="96" height="96">
+                  <span class="mascot-online-dot" aria-hidden="true"></span>
+                </div>
+                <div class="mascot-console-title">
+                  <span>RACING MOTORBOY / RCMB</span>
+                  <h3 id="mascotContextTitle">AI Home</h3>
+                  <p id="mascotContextFocus">ศูนย์รวมงาน AI ของอู่</p>
+                </div>
+                <span class="mascot-route-badge">SSE<br><small>CASCADE</small></span>
+              </header>
+
+              <div class="mascot-quick-row" aria-label="คำถามลัด">
+                <button type="button" data-mascot-prompt="ช่วยวิเคราะห์อาการไฟติดแต่บิดไม่ไป">ไฟติดแต่บิดไม่ไป</button>
+                <button type="button" data-mascot-prompt="ชาร์จไม่เข้า ควรตรวจอะไรก่อน">ชาร์จไม่เข้า</button>
+                <button type="button" data-mascot-prompt="โซ่ราวลิ้นกับโซ่ขับต่างกันอย่างไร">โซ่ราวลิ้น</button>
+                <button type="button" data-mascot-prompt="ประเมินราคาซ่อมเบื้องต้นจากอาการที่แจ้ง">ประเมินราคา</button>
+              </div>
+
+              <div class="mascot-messages" id="mascotMessages" role="log" aria-live="polite" aria-relevant="additions"></div>
+
+              <form class="mascot-composer" id="mascotForm">
+                <div class="mascot-image-row" id="mascotImageRow">
+                  <img id="mascotImagePreview" alt="ภาพที่เลือกสำหรับวิเคราะห์" hidden>
+                  <span id="mascotImageName"></span>
+                  <button type="button" id="mascotImageClear" aria-label="ลบภาพที่แนบ">ลบภาพ</button>
+                </div>
+                <p class="mascot-image-error" id="mascotImageError" role="alert"></p>
+                <label class="sr-only" for="mascotInput">ถาม RCMB Mascot</label>
+                <textarea id="mascotInput" rows="2" maxlength="3000" placeholder="ถามอาการรถ อะไหล่ คิวงาน หรือความรู้ช่าง…"></textarea>
+                <div class="mascot-composer-actions">
+                  <input id="mascotImageFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+                  <button type="button" class="mascot-attach" id="mascotAttach">
+                    <svg class="icon"><use href="#i-plus"></use></svg> แนบภาพ <small>JPEG / PNG / WebP · 2 MB</small>
+                  </button>
+                  <span id="mascotPrivacyNote">ออนไลน์อาจใช้ Public AI — อย่าส่งข้อมูลลับ · AI อาจคลาดเคลื่อน ต้องตรวจหน้างานจริง</span>
+                  <button class="button button-primary" id="mascotSend" type="submit">
+                    <svg class="icon"><use href="#i-arrow-right"></use></svg><span>ส่งถึง RCMB</span>
+                  </button>
+                </div>
+              </form>
+            </section>
           </div>
         </section>
 
@@ -717,6 +886,8 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="./assets/hardware-tools.js"></script>
+  <script src="./assets/mascot-offline.js"></script>
   <script src="./assets/app.js"></script>
+  <script src="./assets/mascot.js"></script>
 </body>
 </html>

@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "MotorBoy Studio — Shop Server Console",
-  "short_name": "MotorBoy Studio",
-  "description": "Local-first repository, workshop, developer and shop AI command center",
+  "name": "MotorBoy Studio AI — Shop Server Console",
+  "short_name": "Studio AI",
+  "description": "MotorBoy Studio AI with RCMB mascot, neon motorcycle workshop, developer lab and local-first shop knowledge",
   "lang": "th",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#080b0c",
-  "theme_color": "#080b0c",
+  "background_color": "#09060d",
+  "theme_color": "#09060d",
   "categories": ["developer", "productivity", "utilities"],
   "icons": [
     {

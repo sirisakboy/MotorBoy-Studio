@@ -4,9 +4,11 @@
   "private": true,
   "description": "Local-first MotorBoy Studio shop server console and browser sandbox tools",
   "scripts": {
-    "test": "node --test tests/*.test.cjs"
+    "test": "node --test tests/*.test.cjs",
+    "build:mascot": "node scripts/build-mascot-backend.mjs"
   },
   "devDependencies": {
+    "esbuild": "^0.25.12",
     "fake-indexeddb": "^6.2.9",
     "jsdom": "^26.1.0"
   },

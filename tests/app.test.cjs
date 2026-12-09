@@ -13,6 +13,8 @@ const ROOT = path.resolve(__dirname, "..");
 const HTML = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 const APP = fs.readFileSync(path.join(ROOT, "assets/app.js"), "utf8");
 const HARDWARE = fs.readFileSync(path.join(ROOT, "assets/hardware-tools.js"), "utf8");
+const MASCOT_OFFLINE = fs.readFileSync(path.join(ROOT, "assets/mascot-offline.js"), "utf8");
+const MASCOT = fs.readFileSync(path.join(ROOT, "assets/mascot.js"), "utf8");
 const CSS = fs.readFileSync(path.join(ROOT, "assets/styles.css"), "utf8");
 
 function harness(options = {}) {
@@ -41,6 +43,7 @@ function harness(options = {}) {
   window.document.execCommand = () => true;
   window.URL.createObjectURL = () => "blob:motorboy-test";
   window.URL.revokeObjectURL = () => {};
+  if (options.fetch) window.fetch = options.fetch;
   if (options.browserApis) {
     for (const [name, value] of Object.entries(options.browserApis)) {
       Object.defineProperty(window.navigator, name, { configurable: true, value });
@@ -57,7 +60,9 @@ function harness(options = {}) {
   }
   try {
     window.eval(HARDWARE);
+    window.eval(MASCOT_OFFLINE);
     window.eval(APP);
+    window.eval(MASCOT);
   } catch (error) {
     window.close();
     throw error;
@@ -485,6 +490,49 @@ test("JavaScript and TypeScript registry tools call the isolated execution endpo
     assert.deepEqual(requests.map((request) => request.url), ["/api/tools/execute", "/api/tools/execute"]);
     assert.deepEqual(requests.map((request) => request.body.tool), ["javascript_execute", "typescript_execute"]);
     assert.ok(requests.every((request) => typeof request.body.arguments.source === "string" && request.body.arguments.source.length > 0));
+  } finally {
+    app.close();
+  }
+});
+
+test("Neon MotorBoy key art is used in the hero and cached for offline use", () => {
+  const app = harness();
+  try {
+    const hero = app.document.querySelector(".hero-art img");
+    const poster = app.document.querySelector(".showcase-poster img");
+    assert.equal(hero.getAttribute("src"), "./assets/motorboy-neon-rider.jpg");
+    assert.equal(poster.getAttribute("src"), "./assets/motorboy-neon-city.jpg");
+    assert.equal(poster.getAttribute("alt"), "MotorBoy neon city artwork");
+    assert.equal(poster.getAttribute("loading"), "lazy");
+    assert.match(app.document.querySelector(".hero h1").textContent, /RIDE HARD/);
+    assert.match(app.document.querySelector(".hero h1").textContent, /BUILD LOUD/);
+    assert.ok(CSS.includes("--sunset: linear-gradient"));
+    assert.ok(CSS.includes("NEON OPEN-WORLD OVERHAUL"));
+    assert.ok(app.document.querySelector(".content > .neon-showcase"));
+    assert.ok(app.document.querySelector(".content > .categories-section#categories .category-grid"));
+    assert.equal(app.document.querySelectorAll(".category-card").length, 3);
+    const worker = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
+    assert.match(worker, /motorboy-studio-v9/);
+    assert.match(worker, /motorboy-neon-rider\.jpg/);
+    assert.match(worker, /motorboy-neon-city\.jpg/);
+    assert.match(worker, /barlow-condensed-latin-900-italic\.woff2/);
+    assert.match(worker, /mascot-offline\.js/);
+    assert.match(worker, /mascot\.js/);
+    assert.match(worker, /pose-offline\.webp/);
+    assert.match(worker, /rcmb-avatar\.jpg/);
+    assert.ok(CSS.includes('font-family: "Barlow Condensed"'));
+    for (const asset of [
+      "assets/mascot/rcmb_idle.webp",
+      "assets/mascot/rcmb_think.webp",
+      "assets/mascot/rcmb-avatar.jpg",
+      "assets/mascot/ai-poses/pose-gemini.webp",
+      "assets/mascot/ai-poses/pose-workers.webp",
+      "assets/mascot/ai-poses/pose-public.webp",
+      "assets/mascot/ai-poses/pose-offline.webp",
+      "assets/mascot/ai-poses/pose-offline-media.webp"
+    ]) {
+      assert.ok(fs.existsSync(path.join(ROOT, asset)), `${asset} exists`);
+    }
   } finally {
     app.close();
   }
@@ -1024,4 +1072,230 @@ test("Deployment runtime API rejects non-GET requests", () => {
   assert.equal(res.statusCode, 405);
   assert.equal(res.headers.allow, "GET");
   assert.deepEqual(res.body, { error: "method_not_allowed" });
+});
+
+test("MotorBoy Studio AI exposes the requested mascot information architecture without NEXUS naming", () => {
+  const app = harness();
+  try {
+    const section = app.document.querySelector("#studio-ai");
+    assert.ok(section);
+    assert.ok(app.document.querySelector('[data-scroll-target="studio-ai"]'));
+    assert.match(section.textContent, /MotorBoy Studio AI/);
+    assert.equal(app.document.body.textContent.includes("MOTORBOY NEXUS"), false);
+    assert.equal(app.document.body.textContent.toLowerCase().includes("motorboy nexus"), false);
+    for (const label of [
+      "WORKSHOP", "RCMB Workshop Assistant",
+      "VEHICLE CENTER", "Diagnostic Knowledge",
+      "PARTS & INVENTORY", "Parts Knowledge",
+      "MOTORBOY AI", "RCMB Mascot", "AI Workshop Assistant",
+      "Knowledge Center", "Technical Library", "MotorBoy Studio",
+      "AI Home", "Analysis", "Tools"
+    ]) {
+      assert.ok(section.textContent.includes(label), `missing ${label}`);
+    }
+    assert.equal(section.querySelectorAll("[data-studio-context]").length, 10);
+    assert.ok(section.querySelector("#mascotForm"));
+    assert.ok(section.querySelector("#mascotMessages"));
+    assert.match(section.querySelector("#mascotMessages").textContent, /motorboy-shop/);
+    assert.equal(section.querySelector("#mascotPose").getAttribute("src"), "./assets/mascot/rcmb_idle.webp");
+    const scripts = Array.from(app.document.scripts).map((script) => script.getAttribute("src"));
+    assert.ok(scripts.includes("./assets/mascot-offline.js"));
+    assert.ok(scripts.includes("./assets/mascot.js"));
+  } finally {
+    app.close();
+  }
+});
+
+test("mascot context navigation sets real prompt context and local knowledge links", () => {
+  const app = harness();
+  try {
+    const mascot = app.window.MotorBoyMascot;
+    mascot.setContext("parts", { prompt: true, focus: false });
+    assert.equal(app.document.querySelector("#mascotContextTitle").textContent, "Parts & Inventory · Parts Knowledge");
+    assert.match(app.document.querySelector("#mascotInput").value, /อะไหล่/);
+    assert.equal(app.document.querySelector('[data-studio-context="parts"]').getAttribute("aria-pressed"), "true");
+    assert.equal(app.document.querySelector('[data-studio-context="home"]').getAttribute("aria-pressed"), "false");
+
+    app.click('[data-studio-context="knowledge"]');
+    assert.equal(app.document.querySelector("#shop-ai").id, "shop-ai");
+    app.click('[data-studio-context="tools"]');
+    assert.equal(app.document.querySelector("#tools").id, "tools");
+  } finally {
+    app.close();
+  }
+});
+
+test("mascot action parser keeps suggestions inert and strips malformed action payloads", () => {
+  const app = harness();
+  try {
+    const parsed = app.window.MotorBoyMascot.parseActions([
+      "คำตอบก่อน action",
+      "```garage_action",
+      JSON.stringify({
+        action: "create_job",
+        title: "เปิดเคส Wave 125i",
+        summary: "รอยืนยัน",
+        data: { bikeModel: "Wave 125i" }
+      }),
+      "```",
+      "```garage_action",
+      JSON.stringify({ action: "drop_database", title: "ห้ามรัน" }),
+      "```",
+      "```garage_action",
+      "{not-json}",
+      "```",
+      "คำตอบหลัง action"
+    ].join("\n"));
+    assert.equal(parsed.text, "คำตอบก่อน action\n\nคำตอบหลัง action");
+    assert.equal(parsed.actions.length, 1);
+    assert.equal(parsed.actions[0].action, "create_job");
+    assert.equal(parsed.actions.some((action) => action.action === "drop_database"), false);
+    assert.match(app.window.MotorBoyMascot.responseMetaLabel({
+      source: "offline_isan",
+      model: "Local-0.1",
+      departmentName: "แผนกช่างคุย",
+      grounded: true
+    }), /OFFLINE ISAN · Local-0\.1 · แผนกช่างคุย · GROUNDED/);
+  } finally {
+    app.close();
+  }
+});
+
+test("mascot sends real Shop AI Database context and renders confirmed action cards", async () => {
+  let chatBody = null;
+  const app = harness({
+    fetch: async (url, init = {}) => {
+      if (String(url).includes("health")) {
+        return {
+          ok: true,
+          json: async () => ({
+            ok: true,
+            source: { commit: "be3a6c0e215b6242619cc39c641585433c2cdfab" },
+            ai: { geminiKeyConfigured: false }
+          })
+        };
+      }
+      chatBody = JSON.parse(init.body);
+      const events = [
+        { response: "ตรวจแบตเตอรี่ก่อน\n```garage_action\n" + JSON.stringify({
+          action: "create_job",
+          title: "เปิดเคสตรวจแบตเตอรี่",
+          summary: "รอยืนยันก่อนบันทึกงาน",
+          data: { bikeModel: "Wave 125i" }
+        }) + "\n```" },
+        { meta: {
+          source: "offline_isan",
+          model: "Local-0.1",
+          departmentName: "แผนกช่างคุย",
+          grounded: true,
+          realShopData: true,
+          mediaAnalyzed: null
+        } }
+      ];
+      return {
+        ok: true,
+        body: new ReadableStream({
+          start(controller) {
+            const encoder = new TextEncoder();
+            for (const event of events) controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
+            controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+            controller.close();
+          }
+        })
+      };
+    }
+  });
+  try {
+    await waitFor(() => app.document.querySelector("#knowledgeTotal").textContent === "04", "knowledge seed");
+    setValue(app.window, "#mascotInput", "แบตเตอรี่ yếu ต้องตรวจอะไร");
+    submit(app.window, "#mascotForm");
+    await waitFor(() => app.document.querySelector("#mascotMessages").textContent.includes("ตรวจแบตเตอรี่ก่อน"), "mascot response");
+    assert.ok(chatBody);
+    assert.match(chatBody.screenContext.title, /MotorBoy Studio AI/);
+    assert.equal(chatBody.screenContext.id, "home");
+    assert.ok(chatBody.storeContext.inventoryStats.totalItems >= 4);
+    assert.ok(chatBody.storeContext.centralKnowledge.length >= 1);
+    assert.ok(chatBody.storeContext.centralKnowledge.every((record) => record.title && record.content));
+    assert.equal(chatBody.history.length, 0);
+    const message = app.document.querySelector("#mascotMessages").lastElementChild;
+    assert.equal(message.querySelector(".mascot-action-card").hidden, false);
+    assert.match(message.textContent, /เปิดเคสตรวจแบตเตอรี่/);
+    assert.match(message.textContent, /ยังไม่รันใน Studio/);
+    assert.equal(message.querySelectorAll(".mascot-action-card").length, 1);
+    assert.equal(message.querySelector(".mascot-bubble").textContent.includes("garage_action"), false);
+    assert.match(message.querySelector(".mascot-message-meta").textContent, /OFFLINE ISAN/);
+    assert.match(message.querySelector(".mascot-message-meta").textContent, /GROUNDED/);
+    assert.equal(app.document.querySelector("#mascotInput").readOnly, false);
+  } finally {
+    app.close();
+  }
+});
+
+test("mascot falls back to bundled Local-0.1 when the server is unreachable", async () => {
+  const app = harness();
+  try {
+    await waitFor(() => app.document.querySelector("#knowledgeTotal").textContent === "04", "knowledge seed");
+    setValue(app.window, "#mascotInput", "จักรยานไฟฟ้าชาร์จไม่เข้า");
+    submit(app.window, "#mascotForm");
+    await waitFor(() => app.document.querySelector("#mascotMessages").textContent.includes("LOCAL-0.1 · OFFLINE FALLBACK"), "offline fallback");
+    const message = app.document.querySelector("#mascotMessages").lastElementChild;
+    assert.match(message.textContent, /\[AI ออฟไลน์ร้าน · ภาษาอีสาน · Local-0\.1\]/);
+    assert.match(message.textContent, /ที่ชาร์จ\/พอร์ต\/BMS/);
+    assert.match(message.querySelector(".mascot-message-meta").textContent, /OFFLINE FALLBACK/);
+    assert.match(app.document.querySelector("#mascotHealth").textContent, /LOCAL-0\.1 READY/);
+  } finally {
+    app.close();
+  }
+});
+
+test("mascot HTTP rate limits stay visible and never masquerade as offline answers", async () => {
+  const app = harness({
+    fetch: async (url) => {
+      if (String(url).includes("health")) {
+        return { ok: true, json: async () => ({ ok: true, ai: { geminiKeyConfigured: false }, source: {} }) };
+      }
+      return {
+        ok: false,
+        status: 429,
+        json: async () => ({ ok: false, error: "rate_limited" })
+      };
+    }
+  });
+  try {
+    setValue(app.window, "#mascotInput", "วันนี้วันอะไร");
+    submit(app.window, "#mascotForm");
+    await waitFor(() => app.document.querySelector("#mascotMessages").textContent.includes("ส่งคำถามถี่เกินไป"), "rate-limit message");
+    const message = app.document.querySelector("#mascotMessages").lastElementChild;
+    assert.equal(message.classList.contains("error"), true);
+    assert.match(message.querySelector(".mascot-message-meta").textContent, /NOT ANSWERED/);
+    assert.equal(message.textContent.includes("[AI ออฟไลน์ร้าน"), false);
+  } finally {
+    app.close();
+  }
+});
+
+test("mascot image attachment rejects oversized or unsupported files before upload", async () => {
+  const app = harness();
+  try {
+    const input = app.document.querySelector("#mascotImageFile");
+    const error = app.document.querySelector("#mascotImageError");
+    const large = new app.window.File(
+      [new Uint8Array(2 * 1024 * 1024 + 1)],
+      "large.png",
+      { type: "image/png" }
+    );
+    Object.defineProperty(input, "files", { configurable: true, value: [large] });
+    input.dispatchEvent(new app.window.Event("change", { bubbles: true }));
+    await waitFor(() => error.textContent.includes("2 MB"), "oversized image warning");
+    assert.equal(app.document.querySelector("#mascotImagePreview").hidden, true);
+    assert.equal(app.document.querySelector("#mascotImagePreview").hasAttribute("src"), false);
+
+    const unsupported = new app.window.File(["not an image"], "notes.txt", { type: "text/plain" });
+    Object.defineProperty(input, "files", { configurable: true, value: [unsupported] });
+    input.dispatchEvent(new app.window.Event("change", { bubbles: true }));
+    await waitFor(() => error.textContent.includes("JPEG"), "unsupported image warning");
+    assert.equal(app.document.querySelector("#mascotImagePreview").hidden, true);
+  } finally {
+    app.close();
+  }
 });

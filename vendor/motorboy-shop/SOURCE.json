@@ -1,0 +1,17 @@
+{
+  "repository": "https://github.com/sirisakboy/motorboy-shop",
+  "commit": "be3a6c0e215b6242619cc39c641585433c2cdfab",
+  "branch": "main",
+  "integratedAs": "MotorBoy Studio AI mascot backend",
+  "runtime": "Vercel Node serverless function (bundled from Cloudflare Pages Functions source)",
+  "modifications": [
+    "functions/api/chat.ts: replaced the dynamic import of the browser-bound garageActionEngine with the upstream FALLBACK_ACTIONS/FALLBACK_TOOLS lists already defined in the same file. AI cascade, department routing, safety rules, and SSE protocol are otherwise unchanged.",
+    "functions/api/chat.ts + functions/_shared.ts: added optional MOTORBOY_MASCOT_DISABLE_PUBLIC_AI=1 so an operator can prevent questions/context from leaving the deployment for public AI services.",
+    "api/mascot/chat.js: Studio-specific Vercel adapter, request-size guard, per-instance rate limit, environment mapping, and SSE response bridge."
+  ],
+  "upstreamRuntimeFeaturesNotClaimed": [
+    "Cloudflare Workers AI binding is not available on Vercel; the cascade reports workersAi=false and skips that tier.",
+    "Cloudflare D1 quota storage is not available in this adapter; health reports local/offline and server-key status without claiming D1 quota.",
+    "Audio/video upload is not exposed in the Studio UI in this increment; image attachments are supported within Vercel request limits."
+  ]
+}
