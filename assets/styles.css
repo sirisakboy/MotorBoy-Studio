@@ -699,6 +699,10 @@ kbd { padding: 2px 5px; border: 1px solid #2a332e; border-radius: 4px; color: #6
 .registry-meta-grid > div:last-child { border-right: 0; }
 .registry-meta-grid span { color: #718078; font: 7px var(--mono); }
 .registry-meta-grid strong { overflow: hidden; color: #b9c6bd; font: 8px var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+.registry-run-row { display: flex; align-items: center; gap: 9px; margin-top: 10px; }
+.registry-run-row .button { flex: 0 0 auto; }
+.registry-run-row .button:disabled { cursor: not-allowed; opacity: .48; }
+.registry-run-row span { color: #829088; font: 7px/1.55 var(--mono); }
 .mapping-row { display: flex; align-items: center; gap: 9px; padding: 8px 0; border-bottom: 1px solid #1d2926; }
 .mapping-row:last-of-type { border-bottom: 0; }
 .mapping-row > span { flex: 0 0 105px; color: #77867d; font-size: 9px; }

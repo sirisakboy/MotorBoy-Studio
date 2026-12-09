@@ -30,6 +30,9 @@ test("runtime inventory exposes only safe Node.js serverless metadata", () => {
     for (const id of ["git-cli", "python", "java", "adb", "serial-usb"]) {
       assert.equal(res.body.inventory.find((item) => item.id === id).status, "unknown");
     }
+    assert.equal(res.body.inventory.find((item) => item.id === "quickjs-wasm").status, "available");
+    assert.equal(res.body.inventory.find((item) => item.id === "sucrase-transpiler").status, "available");
+    assert.deepEqual(res.body.capabilities.isolatedCodeExecution, ["javascript", "typescript-transpile-only"]);
     assert.equal(res.body.capabilities.arbitraryCommandExecution, "not-exposed");
     assert.equal(res.body.capabilities.hostBinaryInventory, "not-probed");
     assert.equal(Object.keys(res.body).some((key) => /secret|token|environmentVariables/i.test(key)), false);

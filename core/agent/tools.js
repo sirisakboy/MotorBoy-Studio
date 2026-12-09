@@ -1,6 +1,7 @@
 "use strict";
 
 const crypto = require("node:crypto");
+const { executeSandboxedCode } = require("../sandbox/code-runtime");
 
 const MAX_TEXT = 100_000;
 const MAX_JSON = 100_000;
@@ -120,6 +121,36 @@ const TOOL_DEFINITIONS = Object.freeze([
           }
         },
         required: ["repositories"]
+      }
+    }
+  },
+  {
+    type: "function",
+    function: {
+      name: "javascript_execute",
+      description: "Execute a bounded JavaScript computation in an isolated QuickJS WebAssembly runtime with no host, network, or filesystem access.",
+      parameters: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          source: { type: "string", description: "JavaScript source, at most 20000 UTF-8 bytes" }
+        },
+        required: ["source"]
+      }
+    }
+  },
+  {
+    type: "function",
+    function: {
+      name: "typescript_execute",
+      description: "Strip TypeScript types and execute a bounded computation in isolated QuickJS. Does not type-check or resolve modules.",
+      parameters: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          source: { type: "string", description: "TypeScript source, at most 20000 UTF-8 bytes" }
+        },
+        required: ["source"]
       }
     }
   }
@@ -283,7 +314,9 @@ const TOOL_POLICIES = Object.freeze({
   json_validate: Object.freeze({ dataChanging: false, execution: "server-side-read-only" }),
   text_encode: Object.freeze({ dataChanging: false, execution: "server-side-read-only" }),
   sha256_checksum: Object.freeze({ dataChanging: false, execution: "server-side-read-only" }),
-  catalog_health: Object.freeze({ dataChanging: false, execution: "server-side-read-only" })
+  catalog_health: Object.freeze({ dataChanging: false, execution: "server-side-read-only" }),
+  javascript_execute: Object.freeze({ dataChanging: false, execution: "serverless-isolated-code" }),
+  typescript_execute: Object.freeze({ dataChanging: false, execution: "serverless-isolated-code" })
 });
 
 function toolRequiresApproval(toolNames) {
@@ -294,13 +327,27 @@ function toolRequiresApproval(toolNames) {
   });
 }
 
+function javascriptExecute(args) {
+  const source = boundedString(args.source, 20_000);
+  if (source === null) return { ok: false, error: "source_invalid_or_too_large" };
+  return executeSandboxedCode("javascript", source);
+}
+
+function typescriptExecute(args) {
+  const source = boundedString(args.source, 20_000);
+  if (source === null) return { ok: false, error: "source_invalid_or_too_large" };
+  return executeSandboxedCode("typescript", source);
+}
+
 const EXECUTORS = Object.freeze({
   dtc_lookup: dtcLookup,
   vin_inspect: vinInspect,
   json_validate: jsonValidate,
   text_encode: textEncode,
   sha256_checksum: sha256Checksum,
-  catalog_health: catalogHealth
+  catalog_health: catalogHealth,
+  javascript_execute: javascriptExecute,
+  typescript_execute: typescriptExecute
 });
 
 function executeTool(name, args) {
@@ -308,7 +355,11 @@ function executeTool(name, args) {
   if (!executor) return { ok: false, error: "tool_not_allowlisted" };
   if (!args || typeof args !== "object" || Array.isArray(args)) return { ok: false, error: "tool_arguments_invalid" };
   try {
-    return executor(args);
+    const result = executor(args);
+    if (result && typeof result.then === "function") {
+      return result.catch(() => ({ ok: false, error: "tool_execution_failed" }));
+    }
+    return result;
   } catch {
     return { ok: false, error: "tool_execution_failed" };
   }

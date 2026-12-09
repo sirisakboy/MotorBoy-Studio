@@ -96,6 +96,7 @@ test("agent status returns tool metadata but no secrets or host execution", asyn
   assert.equal(response.body.provider.authMode, "vercel-oidc");
   assert.equal(response.body.provider.model, "openai/gpt-5-mini");
   assert.deepEqual(response.body.execution.activeSandboxes, ["browser-local"]);
+  assert.deepEqual(response.body.execution.isolatedCodeRuntimes, ["quickjs-wasm"]);
   assert.equal(response.body.execution.arbitraryShell, false);
   assert.equal(JSON.stringify(response.body).includes("oidc-test-token"), false);
 });

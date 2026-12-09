@@ -158,26 +158,52 @@
     "security-audit": { code: "TB-009", name: "Security Audit Planner", category: "security", module: "SECURITY LAB", runtime: "NOT CONFIGURED", execution: "PLANNING ONLY", permissions: "NONE", provider: "Not configured", fallback: "Not configured", description: "วางแผนตรวจสอบความปลอดภัยเชิงป้องกัน — ไม่มีการสแกนหรือทดสอบระบบจริง", input: { targetDescription: { type: "string", required: true } }, output: { checklist: "array", status: "planned" } },
     schema: { code: "TB-010", name: "Schema Explorer", category: "data", module: "DATABASE STUDIO", runtime: "NOT CONFIGURED", execution: "NOT ENABLED", permissions: "NONE", provider: "Not configured", fallback: "Not configured", description: "สำรวจโครงสร้าง schema และ metadata — ยังไม่มีการเชื่อมต่อฐานข้อมูล", input: { source: { type: "string", required: true } }, output: { entities: "array", status: "planned" } },
     agent: { code: "TB-011", name: "Agent Orchestrator", category: "ai", module: "AI AGENT HUB", runtime: "NOT CONFIGURED", execution: "PLANNING ONLY", permissions: "NONE", provider: "Not configured", fallback: "Not configured", description: "วางแผนลำดับงานและการประสาน Agent — ยังไม่สั่งทำงานอัตโนมัติ", input: { workflow: { type: "object", required: true } }, output: { plan: "array", status: "planned" } },
-    knowledge: { code: "TB-012", name: "Knowledge Retriever", category: "ai", module: "AI AGENT HUB", runtime: "NOT CONFIGURED", execution: "NOT ENABLED", permissions: "NONE", provider: "Not configured", fallback: "Not configured", description: "ค้นคืนข้อมูลจาก knowledge source — ยังไม่มีการเชื่อมต่อ vector store หรือ provider", input: { query: { type: "string", required: true } }, output: { matches: "array", status: "planned" } },
+    knowledge: { code: "TB-012", name: "Knowledge Retriever", category: "ai", module: "AI AGENT HUB", runtime: "BROWSER INDEXEDDB", execution: "LOCAL KEYWORD RETRIEVAL", permissions: "READ LOCAL SHOP AI DATABASE", provider: "Shop AI Database local keyword index", fallback: "Not assigned", description: "ค้นคืนสินค้า บริการ นโยบาย และ Customer Memory จาก IndexedDB ในเครื่อง — ไม่ใช่ vector search และไม่ส่งข้อมูลออก", input: { query: { type: "string", required: true } }, output: { matches: "array", storage: "IndexedDB" } },
     "git": { code: "TB-013", name: "Git", category: "version-control", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "LOCAL COMMAND · CONFIRM REMOTE WRITES", permissions: "Repository read/write access; confirm push, merge, delete", provider: "Not configured (Git runtime adapter)", fallback: "Not configured", description: "Inspect status, diff, branches and commits; remote mutations require explicit confirmation — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
     "gh": { code: "TB-014", name: "GitHub CLI (gh)", category: "version-control", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "LOCAL COMMAND · CONFIRM REMOTE WRITES", permissions: "GitHub repository scope; confirm PR, merge and release actions", provider: "Not configured (GitHub CLI adapter)", fallback: "Not configured", description: "Plan and inspect GitHub issues, pull requests and workflows; consequential remote changes require confirmation — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
     "gitlab": { code: "TB-015", name: "GitLab", category: "version-control", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "REMOTE API · CONFIRM EACH WRITE", permissions: "Project-scoped access; no credential storage; confirm remote writes", provider: "Not configured (GitLab adapter)", fallback: "Not configured", description: "Connect GitLab projects and inspect repository metadata after an approved adapter is configured — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
     "python": { code: "TB-016", name: "Python", category: "programming", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "LOCAL RUNTIME · SANDBOX REQUIRED", permissions: "Workspace file access only; network disabled by default", provider: "Not configured (Python runtime adapter)", fallback: "Not configured", description: "Run approved Python scripts in an isolated workspace after runtime installation — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
     "java": { code: "TB-017", name: "Java", category: "programming", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "LOCAL RUNTIME · SANDBOX REQUIRED", permissions: "Workspace file access only; no unrestricted process or network access", provider: "Not configured (Java runtime adapter)", fallback: "Not configured", description: "Compile and run Java projects in a restricted JDK environment — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
-    "javascript": { code: "TB-018", name: "JavaScript", category: "programming", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "LOCAL RUNTIME · SANDBOX REQUIRED", permissions: "Workspace scope; no unrestricted filesystem or network access", provider: "Not configured (JavaScript runtime adapter)", fallback: "Not configured", description: "Run JavaScript tasks in a controlled runtime separate from the browser UI — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
-    "typescript": { code: "TB-019", name: "TypeScript", category: "programming", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "LOCAL RUNTIME · SANDBOX REQUIRED", permissions: "Workspace scope; compiler/runtime must be installed and isolated", provider: "Not configured (TypeScript runtime adapter)", fallback: "Not configured", description: "Type-check and build TypeScript projects when a compiler runtime is configured — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
-    "serial-port": { code: "TB-020", name: "Serial Port", category: "serial-hardware", module: "MOTORCYCLE WORKSHOP", runtime: "NOT CONFIGURED", execution: "HARDWARE · SIMULATION ONLY", permissions: "Explicit device selection; read-only diagnostics; no ECU write/flash commands", provider: "Not configured (Serial device adapter)", fallback: "Not configured", description: "Discover and inspect serial-port metadata; real hardware access is not configured — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
-    "ttl": { code: "TB-021", name: "TTL Interface", category: "serial-hardware", module: "MOTORCYCLE WORKSHOP", runtime: "NOT CONFIGURED", execution: "HARDWARE · SIMULATION ONLY", permissions: "Explicit device selection; voltage and pinout verification required", provider: "Not configured (TTL adapter)", fallback: "Not configured", description: "Represent TTL serial interface capabilities for future diagnostics; no live control — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
+    "javascript": { code: "TB-018", name: "JavaScript", category: "programming", module: "DEVELOPER LAB", runtime: "QUICKJS WASM ISOLATE", execution: "ALLOWLISTED · 500 MS / 16 MB", permissions: "No host, network, filesystem, timer, or process access", provider: "QuickJS WebAssembly serverless runtime", fallback: "Not configured", description: "รัน JavaScript แบบจำกัดเวลาและหน่วยความจำใน QuickJS isolate ที่แยกจากโฮสต์และเบราว์เซอร์", input: { source: { type: "string", required: true, maxBytes: 20000 } }, output: { result: "JSON value", logs: "string[]", error: "string|null" } },
+    "typescript": { code: "TB-019", name: "TypeScript", category: "programming", module: "DEVELOPER LAB", runtime: "SUCRASE + QUICKJS WASM", execution: "TRANSPILE + EXECUTE · NO TYPE CHECK", permissions: "No host, network, filesystem, module resolution, or process access", provider: "Sucrase transpiler + QuickJS WebAssembly", fallback: "Not configured", description: "ตัด type ออกจาก TypeScript แล้วรันใน QuickJS isolate — ไม่ได้ type-check และไม่รองรับ import/module resolution", input: { source: { type: "string", required: true, maxBytes: 20000 } }, output: { result: "JSON value", logs: "string[]", error: "string|null" } },
+    "serial-port": { code: "TB-020", name: "Serial Port", category: "serial-hardware", module: "MOTORCYCLE WORKSHOP", runtime: "WEB SERIAL · BROWSER API", execution: "READ-ONLY · USER SELECTS PORT", permissions: "Explicit port selection; no transmit, ECU write, or firmware commands", provider: "Web Serial API (Chromium / secure context)", fallback: "Unavailable when Web Serial or an adapter is absent", description: "เปิดพอร์ตอนุกรมที่ผู้ใช้เลือกและอ่านข้อมูลแบบ real-time โดยไม่ส่งข้อมูลออกไปยังอุปกรณ์", input: { baudRate: { enum: [9600, 19200, 38400, 57600, 115200] }, access: { enum: ["read"] } }, output: { bytes: "number", text: "string", hex: "string" } },
+    "ttl": { code: "TB-021", name: "TTL Interface", category: "serial-hardware", module: "MOTORCYCLE WORKSHOP", runtime: "WEB SERIAL · BROWSER API", execution: "READ-ONLY UART MONITOR", permissions: "Explicit adapter selection; verify voltage/pinout; no transmit", provider: "Web Serial API (USB-TTL adapter)", fallback: "Unavailable when Web Serial or an adapter is absent", description: "อ่านข้อมูล UART จากอะแดปเตอร์ USB-TTL ที่ผู้ใช้เลือก ต้องตรวจแรงดันและ pinout ก่อนต่อวงจรจริง", input: { baudRate: { enum: [9600, 19200, 38400, 57600, 115200] }, access: { enum: ["read"] } }, output: { bytes: "number", text: "string", hex: "string" } },
     "k-line": { code: "TB-022", name: "K-Line Interface", category: "serial-hardware", module: "MOTORCYCLE WORKSHOP", runtime: "NOT CONFIGURED", execution: "HARDWARE · SIMULATION ONLY", permissions: "Read-only diagnostic scope; no ECU programming or flashing", provider: "Not configured (K-Line adapter)", fallback: "Not configured", description: "Catalog K-Line communication interface for future safe diagnostic integration — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
-    "ftdi": { code: "TB-023", name: "FTDI Adapter", category: "serial-hardware", module: "MOTORCYCLE WORKSHOP", runtime: "NOT CONFIGURED", execution: "HARDWARE · SIMULATION ONLY", permissions: "Explicit USB device selection; no firmware or ECU write operations", provider: "Not configured (FTDI adapter)", fallback: "Not configured", description: "Identify FTDI adapter metadata after a device bridge is implemented — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
-    "ch340": { code: "TB-024", name: "CH340 Adapter", category: "serial-hardware", module: "MOTORCYCLE WORKSHOP", runtime: "NOT CONFIGURED", execution: "HARDWARE · SIMULATION ONLY", permissions: "Explicit USB device selection; no firmware or ECU write operations", provider: "Not configured (CH340 adapter)", fallback: "Not configured", description: "Catalog CH340 USB serial adapter for future QC simulator integration — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
+    "ftdi": { code: "TB-023", name: "FTDI Adapter", category: "serial-hardware", module: "MOTORCYCLE WORKSHOP", runtime: "WEB SERIAL · FTDI FILTER", execution: "READ-ONLY · USER SELECTS PORT", permissions: "FTDI vendor filter (0x0403); no transmit or firmware operations", provider: "Web Serial API + FTDI USB-serial adapter", fallback: "Unavailable when Web Serial or an FTDI adapter is absent", description: "เลือกพอร์ต FTDI (USB vendor 0x0403) และอ่านข้อมูลอนุกรมโดยไม่เขียนแฟลชหรือส่งคำสั่ง", input: { baudRate: { enum: [9600, 19200, 38400, 57600, 115200] }, access: { enum: ["read"] } }, output: { bytes: "number", text: "string", hex: "string" } },
+    "ch340": { code: "TB-024", name: "CH340 Adapter", category: "serial-hardware", module: "MOTORCYCLE WORKSHOP", runtime: "WEB SERIAL · CH340 FILTER", execution: "READ-ONLY · USER SELECTS PORT", permissions: "WCH vendor filter (0x1A86); no transmit or firmware operations", provider: "Web Serial API + CH340/CH341 USB-serial adapter", fallback: "Unavailable when Web Serial or a CH340 adapter is absent", description: "เลือกพอร์ต CH340/CH341 (USB vendor 0x1A86) และอ่านข้อมูลอนุกรมโดยไม่ส่งคำสั่งหรือแฟลชอุปกรณ์", input: { baudRate: { enum: [9600, 19200, 38400, 57600, 115200] }, access: { enum: ["read"] } }, output: { bytes: "number", text: "string", hex: "string" } },
     "wifi": { code: "TB-025", name: "Wi-Fi", category: "network-transfer", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "NETWORK · NOT CONNECTED", permissions: "User-approved network scope; no credential collection", provider: "Not configured (Wi-Fi adapter)", fallback: "Not configured", description: "Display planned Wi-Fi interface and connectivity metadata without changing network settings — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
-    "bluetooth": { code: "TB-026", name: "Bluetooth", category: "network-transfer", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "NETWORK · NOT CONNECTED", permissions: "Explicit paired-device selection; no hidden scanning or pairing", provider: "Not configured (Bluetooth adapter)", fallback: "Not configured", description: "Catalog Bluetooth device discovery and connection capabilities for a future adapter — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
+    "bluetooth": { code: "TB-026", name: "Bluetooth", category: "network-transfer", module: "DEVELOPER LAB", runtime: "WEB BLUETOOTH · BROWSER API", execution: "READ-ONLY GATT · USER SELECTS DEVICE", permissions: "Explicit device chooser; standard metadata reads only; disconnects after inspection", provider: "Web Bluetooth API (Chromium / secure context)", fallback: "Unavailable when Web Bluetooth or a compatible BLE device is absent", description: "เลือกอุปกรณ์ BLE และอ่านชื่อ รุ่น ผู้ผลิต แบตเตอรี่จาก GATT characteristics มาตรฐาน แล้วตัดการเชื่อมต่อ", input: { namePrefix: { type: "string", required: false, maxLength: 60 } }, output: { device: "object", services: "array", disconnected: "boolean" } },
     "ftp": { code: "TB-027", name: "FTP / SFTP", category: "network-transfer", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "NETWORK · NOT CONNECTED", permissions: "Explicit host and path scope; no password storage; confirm uploads/deletes", provider: "Not configured (File transfer adapter)", fallback: "Not configured", description: "Plan scoped file transfers; uploads and deletes require explicit confirmation — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
     "ssh": { code: "TB-028", name: "SSH", category: "network-transfer", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "REMOTE · NOT CONNECTED", permissions: "Host allowlist and user confirmation; no arbitrary remote command execution", provider: "Not configured (SSH adapter)", fallback: "Not configured", description: "Plan secure remote connectivity and status inspection without enabling remote shell execution — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
     "adb": { code: "TB-029", name: "Android Debug Bridge (ADB)", category: "device-management", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "DEVICE · NOT CONNECTED", permissions: "Explicit device selection; confirm install, uninstall and data-changing actions", provider: "Not configured (ADB adapter)", fallback: "Not configured", description: "Inspect Android device metadata and prepare safe development workflows after setup — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
-    "vm": { code: "TB-030", name: "Virtual Machine (VM)", category: "device-management", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "LOCAL VIRTUALIZATION · NOT CONNECTED", permissions: "Explicit VM selection; confirm start, stop, snapshot and disk changes", provider: "Not configured (Virtualization adapter)", fallback: "Not configured", description: "Catalog virtual machine lifecycle and resource metadata; no VM is started by this registry — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } }
+    "vm": { code: "TB-030", name: "Virtual Machine (VM)", category: "device-management", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "LOCAL VIRTUALIZATION · NOT CONNECTED", permissions: "Explicit VM selection; confirm start, stop, snapshot and disk changes", provider: "Not configured (Virtualization adapter)", fallback: "Not configured", description: "Catalog virtual machine lifecycle and resource metadata; no VM is started by this registry — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
+    "usb": { code: "TB-031", name: "USB Device Inspector", category: "device-management", module: "DEVELOPER LAB", runtime: "WEBUSB · BROWSER API", execution: "DESCRIPTOR READ · USER SELECTS DEVICE", permissions: "Explicit device chooser; descriptor metadata only; no control transfers or writes", provider: "WebUSB API (Chromium / secure context)", fallback: "Unavailable when WebUSB is absent or the device is protected", description: "เลือกอุปกรณ์ USB และอ่าน descriptor เช่น vendor, product, serial และ configuration โดยไม่ claim interface หรือส่ง control transfer", input: {}, output: { vendorId: "string", productId: "string", product: "string", configurations: "array" } }
   };
+
+  const RUNNABLE_REGISTRY_TOOLS = new Set([
+    "dtc", "vin", "json", "base64", "hash", "catalog",
+    "knowledge", "javascript", "typescript",
+    "usb", "serial-port", "ttl", "ftdi", "ch340", "bluetooth"
+  ]);
+  const HARDWARE_TOOL_API = Object.freeze({
+    usb: "webusb",
+    "serial-port": "webserial",
+    ttl: "webserial",
+    ftdi: "webserial",
+    ch340: "webserial",
+    bluetooth: "webbluetooth"
+  });
+
+  function hardwareAvailability() {
+    if (!window.MotorBoyHardware) return { webusb: false, webserial: false, webbluetooth: false };
+    return window.MotorBoyHardware.availability(window.navigator);
+  }
+
+  function canRunRegistryTool(id) {
+    const hardwareApi = HARDWARE_TOOL_API[id];
+    if (hardwareApi) return Boolean(hardwareAvailability()[hardwareApi]);
+    return RUNNABLE_REGISTRY_TOOLS.has(id);
+  }
 
   const now = Date.now();
   const seedRepositories = [
@@ -521,6 +547,7 @@
   function closeDialog(id) {
     const dialog = document.getElementById(id);
     if (!dialog) return;
+    if (id === "toolDialog") stopHardwareSerial(true);
     if (typeof dialog.close === "function") dialog.close();
     else dialog.removeAttribute("open");
   }
@@ -972,9 +999,28 @@
     $("#registryInputSchema").textContent = JSON.stringify(tool.input, null, 2);
     $("#registryOutputSchema").textContent = JSON.stringify(tool.output, null, 2);
     const status = $("#registryDetailStatus");
-    status.textContent = tool.runtime === "NOT CONFIGURED" ? "PLANNED" : "AVAILABLE";
-    status.classList.toggle("available", tool.runtime !== "NOT CONFIGURED");
-    status.classList.toggle("planned", tool.runtime === "NOT CONFIGURED");
+    const runnable = canRunRegistryTool(id);
+    const hardwareApi = HARDWARE_TOOL_API[id];
+    status.textContent = tool.runtime === "NOT CONFIGURED" ? "PLANNED" : runnable ? "AVAILABLE" : "UNAVAILABLE";
+    status.classList.toggle("available", runnable);
+    status.classList.toggle("planned", !runnable);
+    const runButton = $("#registryRunTool");
+    runButton.disabled = !runnable;
+    runButton.dataset.registryRun = runnable ? id : "";
+    runButton.textContent = runnable
+      ? id === "javascript" || id === "typescript" ? "Execute code"
+        : id === "knowledge" ? "Retrieve knowledge"
+          : hardwareApi ? "Select device / connect" : "เปิดเครื่องมือ"
+      : hardwareApi ? "BROWSER API UNAVAILABLE" : "RUNTIME UNAVAILABLE";
+    $("#registryRunStatus").textContent = runnable
+      ? id === "javascript" || id === "typescript"
+        ? "Calls the allowlisted serverless isolate; no arbitrary host command is exposed"
+        : hardwareApi
+          ? "Requires a user gesture and explicit device chooser; access is read-only"
+          : "Callable through the verified browser/local runtime"
+      : hardwareApi
+        ? `Fail-closed: ${hardwareApi} is not available in this browser or context`
+        : "Fail-closed: this entry remains metadata-only until its runtime is implemented";
   }
 
   function updateRegistry() {
@@ -992,9 +1038,22 @@
       const active = Boolean(selected && card === selected);
       card.classList.toggle("selected", active);
       card.setAttribute("aria-pressed", String(active));
+      const id = card.dataset.registryTool;
+      if (HARDWARE_TOOL_API[id]) {
+        const available = canRunRegistryTool(id);
+        const badge = card.querySelector(".registry-status");
+        card.classList.toggle("planned", !available);
+        if (badge) {
+          badge.textContent = available ? "AVAILABLE" : "UNAVAILABLE";
+          badge.classList.toggle("available", available);
+          badge.classList.toggle("planned", !available);
+        }
+      }
     });
     $("#registryVisibleCount").textContent = String(visible.length).padStart(2, "0");
     $("#registryEntryCount").textContent = String(visible.length).padStart(2, "0");
+    $("#registryAvailableCount").textContent = String(cards.filter((card) => canRunRegistryTool(card.dataset.registryTool)).length).padStart(2, "0");
+    $("#registryUnavailableCount").textContent = String(cards.filter((card) => !canRunRegistryTool(card.dataset.registryTool)).length).padStart(2, "0");
     $("#registryEmpty").hidden = visible.length !== 0;
     $("#registryDetail").hidden = visible.length === 0;
     if (selected) {
@@ -1014,18 +1073,38 @@
     updateRegistry();
   }
 
+  function serialToolTemplate(id) {
+    return `
+      <div class="tool-form-row">
+        <label class="form-field"><span>Baud rate</span><select id="serialBaud">
+          <option value="9600">9600</option>
+          <option value="19200">19200</option>
+          <option value="38400">38400</option>
+          <option value="57600">57600</option>
+          <option value="115200">115200</option>
+        </select></label>
+        <button class="button button-primary" type="button" data-serial-start="${id}">Select port &amp; read</button>
+        <button class="button button-ghost" type="button" data-serial-stop disabled>Stop</button>
+      </div>
+      <p class="tool-status" id="serialStatus" aria-live="polite">Read-only Web Serial · 8 data bits · no parity · 1 stop bit</p>
+      <label class="form-field tool-stack"><span>Received data</span><textarea id="serialOutput" readonly rows="10" spellcheck="false" placeholder="ข้อมูลที่อ่านได้จะแสดงที่นี่"></textarea></label>
+      <div class="tool-actions"><button class="button button-small button-ghost" type="button" data-copy-target="serialOutput">${icon("command")} Copy received data</button></div>`;
+  }
+
   function toolHeader(id) {
-    const tool = TOOLS[id];
+    const tool = TOOLS[id] || REGISTRY_TOOLS[id];
+    if (!tool) return "";
+    const eyebrow = tool.eyebrow || tool.module || "TOOL REGISTRY";
     return `
       <div class="dialog-head">
-        <div><p class="section-index">SANDBOX / ${escapeHTML(tool.eyebrow)}</p><h2>${escapeHTML(tool.name)}</h2></div>
+        <div><p class="section-index">SANDBOX / ${escapeHTML(eyebrow)}</p><h2>${escapeHTML(tool.name)}</h2></div>
         <button class="icon-button" type="button" data-close-dialog="toolDialog" aria-label="ปิด">${icon("x")}</button>
       </div>
       <p class="tool-subtitle">${escapeHTML(tool.description)}</p>`;
   }
 
   function openTool(id) {
-    if (!TOOLS[id]) return;
+    if (!TOOLS[id] && !canRunRegistryTool(id)) return;
     const templates = {
       dtc: `
         <form id="dtcForm">
@@ -1065,6 +1144,54 @@
         <p class="tool-status" id="encoderStatus" aria-live="polite">รองรับ UTF-8 และภาษาไทย</p>
         <label class="form-field tool-stack"><span>Output</span><textarea id="encoderOutput" readonly spellcheck="false"></textarea></label>
         <div class="tool-actions"><button class="button button-small button-ghost" type="button" data-copy-target="encoderOutput">${icon("command")} Copy output</button></div>`,
+      usb: `
+        <div class="tool-actions"><button class="button button-small button-primary" type="button" data-hardware-usb>Select USB device</button></div>
+        <p class="tool-status" id="usbStatus" aria-live="polite">WebUSB descriptor read · no interface claim · no control transfer</p>
+        <label class="form-field tool-stack"><span>Descriptor</span><textarea id="usbOutput" readonly rows="12" spellcheck="false"></textarea></label>
+        <div class="tool-actions"><button class="button button-small button-ghost" type="button" data-copy-target="usbOutput">${icon("command")} Copy descriptor</button></div>`,
+      bluetooth: `
+        <div class="tool-form-row">
+          <label class="form-field"><span>Name prefix (optional)</span><input id="bluetoothNamePrefix" maxlength="60" autocomplete="off" placeholder="เว้นว่างเพื่อเปิด device chooser ทั้งหมด"></label>
+          <button class="button button-primary" type="button" data-hardware-bluetooth>Select BLE device</button>
+        </div>
+        <p class="tool-status" id="bluetoothStatus" aria-live="polite">Web Bluetooth · standard GATT metadata reads · disconnects when finished</p>
+        <label class="form-field tool-stack"><span>Device metadata</span><textarea id="bluetoothOutput" readonly rows="12" spellcheck="false"></textarea></label>
+        <div class="tool-actions"><button class="button button-small button-ghost" type="button" data-copy-target="bluetoothOutput">${icon("command")} Copy metadata</button></div>`,
+      "serial-port": serialToolTemplate("serial-port"),
+      ttl: serialToolTemplate("ttl"),
+      ftdi: serialToolTemplate("ftdi"),
+      ch340: serialToolTemplate("ch340"),
+      javascript: `
+        <label class="form-field tool-stack"><span>JavaScript source</span><textarea id="javascriptSource" rows="9" spellcheck="false">const jobs = [1200, 2450, 890];
+const total = jobs.reduce((sum, value) => sum + value, 0);
+console.log("jobs:", jobs.length);
+total;</textarea></label>
+        <div class="tool-actions"><button class="button button-small button-primary" type="button" data-code-run="javascript">Run in QuickJS</button></div>
+        <p class="tool-status" id="javascriptStatus" aria-live="polite">Serverless QuickJS isolate · 500 ms · 16 MB · no host access</p>
+        <label class="form-field tool-stack"><span>Result</span><textarea id="javascriptOutput" readonly rows="8" spellcheck="false"></textarea></label>
+        <div class="tool-actions"><button class="button button-small button-ghost" type="button" data-copy-target="javascriptOutput">${icon("command")} Copy result</button></div>`,
+      typescript: `
+        <label class="form-field tool-stack"><span>TypeScript source</span><textarea id="typescriptSource" rows="9" spellcheck="false">type Job = { id: number; amount: number };
+const jobs: Job[] = [
+  { id: 1042, amount: 1200 },
+  { id: 1043, amount: 2450 }
+];
+const total: number = jobs.reduce((sum, job) => sum + job.amount, 0);
+console.log("jobs:", jobs.length);
+total;</textarea></label>
+        <div class="tool-actions"><button class="button button-small button-primary" type="button" data-code-run="typescript">Transpile &amp; run</button></div>
+        <p class="tool-status" id="typescriptStatus" aria-live="polite">Sucrase strips types · no type-check · QuickJS isolate · 500 ms · 16 MB</p>
+        <label class="form-field tool-stack"><span>Result</span><textarea id="typescriptOutput" readonly rows="8" spellcheck="false"></textarea></label>
+        <div class="tool-actions"><button class="button button-small button-ghost" type="button" data-copy-target="typescriptOutput">${icon("command")} Copy result</button></div>`,
+      knowledge: `
+        <form id="knowledgeSearchForm">
+          <div class="tool-form-row">
+            <label class="form-field"><span>Shop AI Database query</span><input id="knowledgeToolQuery" value="แบตเตอรี่" autocomplete="off" placeholder="ค้นหาสินค้า บริการ นโยบาย หรือความจำร้าน"></label>
+            <button class="button button-primary" type="submit">${icon("search")} Retrieve</button>
+          </div>
+        </form>
+        <p class="tool-status" id="knowledgeToolStatus" aria-live="polite">ค้น keyword ใน IndexedDB ภายในเครื่องเท่านั้น</p>
+        <pre class="tool-result" id="knowledgeToolOutput" aria-live="polite">พร้อมค้นคืนจาก Shop AI Database</pre>`,
       hash: `
         <label class="form-field tool-stack"><span>ข้อความ</span><textarea id="hashInput" spellcheck="false" placeholder="พิมพ์ข้อความเพื่อคำนวณ SHA-256">MotorBoy Studio</textarea></label>
         <div class="tool-actions"><button class="button button-small button-primary" type="button" data-hash-text>คำนวณข้อความ</button></div>
@@ -1085,6 +1212,15 @@
       vin: "ผลนี้เป็น structural decode เท่านั้น ไม่ยืนยันเจ้าของ ประวัติอุบัติเหตุ หรือข้อมูลทะเบียน และไม่ส่ง VIN ออกนอกเครื่อง",
       json: "เครื่องมือไม่ใช้ eval และไม่ส่ง JSON ไปยังเซิร์ฟเวอร์ เหมาะกับข้อมูลที่ไม่ควรเปิดเผย",
       base64: "Encoding ไม่ใช่การเข้ารหัสลับ อย่าใช้ Base64 เพื่อป้องกันข้อมูลลับ",
+      usb: "ต้องใช้เบราว์เซอร์ที่รองรับ WebUSB และ HTTPS/localhost ผู้ใช้ต้องเลือกอุปกรณ์ทุกครั้ง เครื่องมืออ่าน descriptor เท่านั้นและไม่ claim interface, control transfer หรือเขียนข้อมูล",
+      bluetooth: "ต้องใช้ Web Bluetooth และอุปกรณ์ BLE ที่เปิดให้เชื่อมต่อ อ่านเฉพาะ GATT metadata มาตรฐานตามสิทธิ์ที่อุปกรณ์อนุญาต แล้วตัดการเชื่อมต่อเมื่อเสร็จ",
+      "serial-port": "Web Serial ต้องเลือกพอร์ตและ baud rate ให้ตรงกับอุปกรณ์ ต้องมีไดรเวอร์ OS และอะแดปเตอร์ เครื่องมือนี้ไม่ส่งข้อมูลออกและไม่อนุญาตคำสั่งเขียน ECU/แฟลช",
+      ttl: "ตรวจแรงดันและ pinout ของ USB-TTL ก่อนต่อวงจร เลือก baud rate ให้ตรง อ่านได้อย่างเดียวและไม่มีการ transmit",
+      ftdi: "ตัวเลือกพอร์ตถูกกรองด้วย FTDI vendor ID 0x0403 แต่ยังต้องตรวจสอบอุปกรณ์จริงก่อนเชื่อมต่อ ไม่มีการเขียน firmware หรือส่งข้อมูลออก",
+      ch340: "ตัวเลือกพอร์ตถูกกรองด้วย WCH vendor ID 0x1A86 สำหรับ CH340/CH341 ต้องติดตั้งไดรเวอร์ของระบบปฏิบัติการ และไม่มีการเขียน firmware หรือส่งข้อมูลออก",
+      javascript: "โค้ดรันใน QuickJS WebAssembly isolate บน serverless function ไม่มี host, network, filesystem, timer หรือ process access และถูกจำกัดที่ 500 ms / 16 MB",
+      typescript: "Sucrase ตัด type เท่านั้น ไม่ได้ type-check และไม่ resolve import โค้ดที่ได้รันใน QuickJS isolate เช่นเดียวกับ JavaScript",
+      knowledge: "ค้นคืนแบบ keyword จากข้อมูล Shop AI Database ใน IndexedDB ของเบราว์เซอร์นี้ ไม่ใช่ vector search และไม่มีการส่งข้อมูลออก",
       hash: "SHA-256 ใช้ตรวจความเหมือนกันของข้อมูล ไม่ใช่การรับรองตัวตนผู้ส่ง และไม่ต้องใช้อินเทอร์เน็ต",
       catalog: "การตรวจนี้ไม่แก้ไขข้อมูล การ Export เป็นไฟล์ JSON ที่คุณเลือกบันทึกเอง"
     };
@@ -1107,6 +1243,205 @@
     closeTerminal();
     scrollToSection("tools");
     showToast("Sandbox Tools พร้อมใช้งานแบบออฟไลน์");
+  }
+  function openToolsFromConsole() {
+    closeTerminal();
+    scrollToSection("tools");
+    showToast("Sandbox Tools พร้อมใช้งานแบบออฟไลน์");
+  }
+
+  let hardwareSerialSession = null;
+  let hardwareSessionGeneration = 0;
+  let hardwareSerialToken = 0;
+
+  async function runUsbInspection(button) {
+    const generation = hardwareSessionGeneration;
+    const status = $("#usbStatus");
+    const output = $("#usbOutput");
+    button.disabled = true;
+    if (status) status.textContent = "OPENING USB DEVICE CHOOSER · select a device to continue";
+    const result = await window.MotorBoyHardware.requestUsb(window.navigator);
+    if (generation !== hardwareSessionGeneration) return;
+    if (output) output.value = JSON.stringify(result, null, 2);
+    if (status) {
+      status.textContent = result.ok
+        ? "DESCRIPTOR READ · no interface claimed and no data written"
+        : result.error === "no_device_selected"
+          ? "NO DEVICE SELECTED · chooser was cancelled"
+          : `UNAVAILABLE · ${result.message || result.error}`;
+    }
+    button.disabled = false;
+  }
+
+  async function runBluetoothInspection(button) {
+    const generation = hardwareSessionGeneration;
+    const status = $("#bluetoothStatus");
+    const output = $("#bluetoothOutput");
+    const namePrefix = $("#bluetoothNamePrefix")?.value.trim() || "";
+    button.disabled = true;
+    if (status) status.textContent = "OPENING BLUETOOTH CHOOSER · selecting and reading standard GATT metadata";
+    const result = await window.MotorBoyHardware.inspectBluetooth(window.navigator, { namePrefix });
+    if (generation !== hardwareSessionGeneration) return;
+    if (output) output.value = JSON.stringify(result, null, 2);
+    if (status) {
+      status.textContent = result.ok
+        ? `${result.disconnected ? "DISCONNECTED" : "COMPLETE"} · ${result.services.length} standard service(s) read`
+        : result.error === "no_device_selected"
+          ? "NO DEVICE SELECTED · chooser was cancelled"
+          : `UNAVAILABLE · ${result.message || result.error}`;
+    }
+    button.disabled = false;
+  }
+
+  async function startHardwareSerial(id, button) {
+    if (hardwareSerialSession) return;
+    const generation = hardwareSessionGeneration;
+    const token = ++hardwareSerialToken;
+    const baudRate = Number($("#serialBaud")?.value || 9600);
+    const status = $("#serialStatus");
+    const output = $("#serialOutput");
+    if (output) output.value = "";
+    if (status) status.textContent = "SELECT SERIAL PORT · the browser will show its device chooser";
+    button.disabled = true;
+    const result = await window.MotorBoyHardware.openSerial(id, baudRate, (chunk) => {
+      if (generation !== hardwareSessionGeneration || token !== hardwareSerialToken) return;
+      const current = $("#serialOutput");
+      if (!current) return;
+      const hex = chunk.hex ? `\n[hex ${chunk.bytes.byteLength} bytes] ${chunk.hex}\n` : "";
+      current.value = `${current.value}${chunk.text}${hex}`.slice(-24_000);
+      current.scrollTop = current.scrollHeight;
+      const currentStatus = $("#serialStatus");
+      if (currentStatus) currentStatus.textContent = `READING · ${chunk.totalBytes} bytes · no transmit`;
+    }, (event) => {
+      if (generation !== hardwareSessionGeneration || token !== hardwareSerialToken) return;
+      if (event.type === "error") {
+        const currentStatus = $("#serialStatus");
+        if (currentStatus) currentStatus.textContent = `READ ERROR · ${event.message}`;
+      }
+      if (event.type === "closed") {
+        hardwareSerialSession = null;
+        const currentStatus = $("#serialStatus");
+        const start = $("[data-serial-start]");
+        const stop = $("[data-serial-stop]");
+        if (currentStatus) currentStatus.textContent = `DISCONNECTED · ${event.totalBytes} bytes received · no transmit`;
+        if (start) start.disabled = false;
+        if (stop) stop.disabled = true;
+      }
+    }, window.navigator);
+    if (generation !== hardwareSessionGeneration || token !== hardwareSerialToken) {
+      if (result.ok) await result.session.stop();
+      return;
+    }
+    if (!result.ok) {
+      if (status) {
+        status.textContent = result.error === "no_device_selected"
+          ? "NO PORT SELECTED · chooser was cancelled"
+          : `UNAVAILABLE · ${result.message || result.error}`;
+      }
+      button.disabled = false;
+      return;
+    }
+    hardwareSerialSession = result.session;
+    if (status) status.textContent = "CONNECTED · reading only · no transmit";
+    const stop = $("[data-serial-stop]");
+    if (stop) stop.disabled = false;
+  }
+
+  async function stopHardwareSerial(invalidate = false) {
+    if (invalidate) {
+      hardwareSessionGeneration += 1;
+      hardwareSerialToken += 1;
+    }
+    const session = hardwareSerialSession;
+    if (!session) return;
+    const status = $("#serialStatus");
+    if (status) status.textContent = "STOPPING · closing serial port";
+    try {
+      await session.stop();
+    } finally {
+      if (hardwareSerialSession === session) hardwareSerialSession = null;
+      const currentStatus = $("#serialStatus");
+      const start = $("[data-serial-start]");
+      const stop = $("[data-serial-stop]");
+      if (currentStatus) currentStatus.textContent = "DISCONNECTED · serial session closed";
+      if (start) start.disabled = false;
+      if (stop) stop.disabled = true;
+    }
+  }
+
+  function formatCodeToolResult(result) {
+    if (!result || typeof result !== "object") return "No result returned";
+    const lines = [];
+    if (Object.hasOwn(result, "result")) lines.push(`result: ${JSON.stringify(result.result, null, 2)}`);
+    if (Array.isArray(result.logs) && result.logs.length) lines.push(`logs:\n${result.logs.join("\n")}`);
+    if (result.error) lines.push(`error: ${result.error}`);
+    if (result.message) lines.push(`message: ${result.message}`);
+    if (result.limits) lines.push(`limits: ${result.limits.timeoutMs} ms / ${Math.round(result.limits.memoryBytes / 1024 / 1024)} MB`);
+    if (result.resultTruncated || result.outputTruncated) lines.push("output truncated by sandbox limit");
+    return lines.join("\n\n") || JSON.stringify(result, null, 2);
+  }
+
+  async function runSandboxedCodeTool(language, button) {
+    if (!["javascript", "typescript"].includes(language)) return;
+    const source = $(`#${language}Source`)?.value || "";
+    const status = $(`#${language}Status`);
+    const output = $(`#${language}Output`);
+    if (!status || !output) return;
+    if (typeof window.fetch !== "function") {
+      status.textContent = "RUNTIME UNAVAILABLE · fetch is not available in this browser";
+      output.value = "Cannot reach /api/tools/execute";
+      return;
+    }
+    button.disabled = true;
+    status.textContent = "RUNNING · isolated QuickJS WebAssembly runtime";
+    output.value = "";
+    try {
+      const response = await window.fetch("/api/tools/execute", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tool: `${language}_execute`, arguments: { source } })
+      });
+      const payload = await response.json();
+      const result = payload.result || payload;
+      output.value = formatCodeToolResult(result);
+      status.textContent = response.ok && payload.ok
+        ? `COMPLETE · ${language === "typescript" ? "types stripped, not type-checked" : "QuickJS isolate"}`
+        : `FAILED · ${result.error || payload.error || `HTTP ${response.status}`}`;
+    } catch (error) {
+      status.textContent = "RUNTIME UNAVAILABLE · this deployment did not execute the tool";
+      output.value = error instanceof Error ? error.message : "Tool request failed";
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function runKnowledgeRetrieval() {
+    const query = $("#knowledgeToolQuery")?.value.trim() || "";
+    const status = $("#knowledgeToolStatus");
+    const output = $("#knowledgeToolOutput");
+    if (!status || !output) return;
+    if (!knowledgeReady) {
+      status.textContent = "UNAVAILABLE · IndexedDB is not available";
+      output.textContent = "Shop AI Database is not ready in this browser";
+      return;
+    }
+    if (!query) {
+      status.textContent = "กรอกคำค้นก่อนค้นคืน";
+      output.textContent = "No query supplied";
+      return;
+    }
+    const matches = searchKnowledge(query).slice(0, 20).map((record) => ({
+      id: record.id,
+      type: record.type,
+      title: record.title,
+      content: record.content,
+      sku: record.sku,
+      tags: record.tags,
+      updatedAt: record.updatedAt
+    }));
+    status.textContent = `FOUND ${matches.length} · LOCAL INDEXEDDB · no model or network`;
+    output.textContent = JSON.stringify({ query, storage: "IndexedDB", matches }, null, 2);
   }
 
   function runDTCLookup() {
@@ -1595,8 +1930,11 @@
       $("#runtimeArchitecture").textContent = data.runtime.architecture;
       status.textContent = "RUNTIME AVAILABLE";
       status.className = "registry-status available";
-      summary.textContent = "ตรวจพบ Node.js Runtime สำหรับ Serverless Function เท่านั้น ไม่ใช่ Shell หรือเครื่อง Server แบบถาวร";
-      note.textContent = "Shell: ไม่เปิดให้แอป · Binary inventory: ยังไม่ตรวจ · USB/Serial: ไม่รองรับผ่าน Cloud Function";
+      const isolated = Array.isArray(data.capabilities.isolatedCodeExecution)
+        ? data.capabilities.isolatedCodeExecution.join(" + ")
+        : "not reported";
+      summary.textContent = `ตรวจพบ Node.js Serverless Function และ QuickJS isolate (${isolated}) ไม่ใช่ Shell หรือเครื่อง Server แบบถาวร`;
+      note.textContent = `Shell: ไม่เปิดให้แอป · Code isolate: ${isolated} · Binary inventory: ยังไม่ตรวจ · USB/Serial: ไม่รองรับผ่าน Cloud Function`;
     } catch (error) {
       status.textContent = "UNAVAILABLE";
       status.className = "registry-status planned";
@@ -1610,6 +1948,10 @@
 
   // Tool Registry interactions (search, category filters, and detail selection).
   $("[data-runtime-inventory-check]").addEventListener("click", checkDeploymentRuntime);
+  $("#registryRunTool").addEventListener("click", (event) => {
+    const id = event.currentTarget.dataset.registryRun;
+    if (canRunRegistryTool(id)) openTool(id);
+  });
   const registrySearch = $("#registrySearch");
   registrySearch.addEventListener("input", () => {
     registryQuery = registrySearch.value;
@@ -1711,6 +2053,9 @@
     } else if (event.target.id === "vinForm") {
       event.preventDefault();
       runVINInspection();
+    } else if (event.target.id === "knowledgeSearchForm") {
+      event.preventDefault();
+      runKnowledgeRetrieval();
     }
   });
   toolDialog.addEventListener("change", (event) => {
@@ -1757,6 +2102,20 @@
   });
 
   document.addEventListener("click", (event) => {
+    const usbButton = event.target.closest("[data-hardware-usb]");
+    if (usbButton) runUsbInspection(usbButton);
+
+    const bluetoothButton = event.target.closest("[data-hardware-bluetooth]");
+    if (bluetoothButton) runBluetoothInspection(bluetoothButton);
+
+    const serialStart = event.target.closest("[data-serial-start]");
+    if (serialStart) startHardwareSerial(serialStart.dataset.serialStart, serialStart);
+
+    if (event.target.closest("[data-serial-stop]")) stopHardwareSerial();
+
+    const codeRun = event.target.closest("[data-code-run]");
+    if (codeRun) runSandboxedCodeTool(codeRun.dataset.codeRun, codeRun);
+
     const jsonAction = event.target.closest("[data-json-action]");
     if (jsonAction) runJSONTool(jsonAction.dataset.jsonAction);
 
@@ -1802,6 +2161,7 @@
   [repoDialog, detailDialog, toolDialog, knowledgeDialog].forEach((dialog) => dialog.addEventListener("click", (event) => {
     if (event.target === dialog) closeDialog(dialog.id);
   }));
+  toolDialog.addEventListener("close", () => stopHardwareSerial(true));
 
   // Provider Adapter Foundation — simulated health check only.
   $("#providerAdapterSelect").addEventListener("change", (event) => {

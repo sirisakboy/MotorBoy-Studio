@@ -30,6 +30,8 @@ module.exports = function runtimeInventory(req, res) {
     },
     inventory: [
       { id: "nodejs-runtime", status: "available", scope: "serverless-function-runtime" },
+      { id: "quickjs-wasm", status: "available", scope: "allowlisted-javascript-isolate" },
+      { id: "sucrase-transpiler", status: "available", scope: "typescript-transpile-no-type-check" },
       { id: "git-cli", status: "unknown", reason: "host-binary-inventory-not-exposed" },
       { id: "python", status: "unknown", reason: "host-binary-inventory-not-exposed" },
       { id: "java", status: "unknown", reason: "host-binary-inventory-not-exposed" },
@@ -38,6 +40,7 @@ module.exports = function runtimeInventory(req, res) {
     ],
     capabilities: {
       serverlessFunction: true,
+      isolatedCodeExecution: Object.freeze(["javascript", "typescript-transpile-only"]),
       arbitraryCommandExecution: "not-exposed",
       interactiveShell: "not-exposed",
       persistentHostAccess: "not-available",

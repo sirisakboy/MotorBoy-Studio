@@ -9,5 +9,10 @@
   "devDependencies": {
     "fake-indexeddb": "^6.2.9",
     "jsdom": "^26.1.0"
+  },
+  "dependencies": {
+    "@jitl/quickjs-singlefile-cjs-release-sync": "^0.32.0",
+    "quickjs-emscripten": "^0.32.0",
+    "sucrase": "^3.35.1"
   }
 }

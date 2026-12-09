@@ -5,12 +5,14 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const { TextEncoder, TextDecoder } = require("node:util");
+const { ReadableStream } = require("node:stream/web");
 const { JSDOM } = require("jsdom");
 const { IDBFactory } = require("fake-indexeddb");
 
 const ROOT = path.resolve(__dirname, "..");
 const HTML = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 const APP = fs.readFileSync(path.join(ROOT, "assets/app.js"), "utf8");
+const HARDWARE = fs.readFileSync(path.join(ROOT, "assets/hardware-tools.js"), "utf8");
 const CSS = fs.readFileSync(path.join(ROOT, "assets/styles.css"), "utf8");
 
 function harness(options = {}) {
@@ -39,6 +41,11 @@ function harness(options = {}) {
   window.document.execCommand = () => true;
   window.URL.createObjectURL = () => "blob:motorboy-test";
   window.URL.revokeObjectURL = () => {};
+  if (options.browserApis) {
+    for (const [name, value] of Object.entries(options.browserApis)) {
+      Object.defineProperty(window.navigator, name, { configurable: true, value });
+    }
+  }
   if (options.repositories) {
     window.localStorage.setItem("motorboy.studio.catalog.v1", JSON.stringify(options.repositories));
   }
@@ -49,6 +56,7 @@ function harness(options = {}) {
     window.clearInterval = (id) => { if (id === 77) clock.cleared += 1; };
   }
   try {
+    window.eval(HARDWARE);
     window.eval(APP);
   } catch (error) {
     window.close();
@@ -184,8 +192,8 @@ test("Tool Registry search filters by metadata and restores the complete catalog
     assert.equal(app.document.querySelector("#registryDetail").hidden, true);
 
     setValue(app.window, "#registrySearch", "");
-    assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool:not([hidden])").length, 30);
-    assert.equal(app.document.querySelector("#registryVisibleCount").textContent, "30");
+    assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool:not([hidden])").length, 31);
+    assert.equal(app.document.querySelector("#registryVisibleCount").textContent, "31");
   } finally {
     app.close();
   }
@@ -230,9 +238,8 @@ test("Extended Tool Registry exposes all requested tool groups as planned metada
   const app = harness();
   try {
     const expected = [
-      "git", "gh", "gitlab", "python", "java", "javascript", "typescript",
-      "serial-port", "ttl", "k-line", "ftdi", "ch340", "wifi", "bluetooth",
-      "ftp", "ssh", "adb", "vm"
+      "git", "gh", "gitlab", "python", "java",
+      "k-line", "wifi", "ftp", "ssh", "adb", "vm"
     ];
     for (const id of expected) {
       const card = app.document.querySelector(`[data-registry-tool="${id}"]`);
@@ -246,9 +253,22 @@ test("Extended Tool Registry exposes all requested tool groups as planned metada
       assert.equal(app.document.querySelectorAll("#tool-registry [data-execute]").length, 0);
       assert.doesNotMatch(app.document.querySelector("#registryInputSchema").textContent, /password|secret|token|apiKey/i);
     }
-    assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool").length, 30);
-    assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool.planned").length, 24);
-    assert.equal(app.document.querySelector("#registryVisibleCount").textContent, "30");
+    for (const id of ["usb", "serial-port", "ttl", "ftdi", "ch340", "bluetooth"]) {
+      const card = app.document.querySelector(`[data-registry-tool="${id}"]`);
+      assert.ok(card, `missing browser-hardware card: ${id}`);
+      assert.match(card.textContent, /UNAVAILABLE/);
+      card.click();
+      assert.equal(app.document.querySelector("#registryDetailStatus").textContent, "UNAVAILABLE");
+      assert.notEqual(app.document.querySelector("#registryDetailRuntime").textContent, "NOT CONFIGURED");
+      assert.match(app.document.querySelector("#registryDetailExecution").textContent, /READ-ONLY|DESCRIPTOR READ/);
+      assert.equal(app.document.querySelector("#registryRunTool").disabled, true);
+      assert.equal(app.document.querySelector("#registryRunTool").textContent, "BROWSER API UNAVAILABLE");
+      assert.match(app.document.querySelector("#registryRunStatus").textContent, /webusb|webserial|webbluetooth/i);
+      assert.doesNotMatch(app.document.querySelector("#registryInputSchema").textContent, /password|secret|token|apiKey/i);
+    }
+    assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool").length, 31);
+    assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool.planned").length, 22);
+    assert.equal(app.document.querySelector("#registryVisibleCount").textContent, "31");
   } finally {
     app.close();
   }
@@ -262,7 +282,7 @@ test("Extended Tool Registry category filters isolate the five new groups", () =
       programming: 4,
       "serial-hardware": 5,
       "network-transfer": 4,
-      "device-management": 2
+      "device-management": 3
     };
     for (const [category, count] of Object.entries(counts)) {
       app.click(`[data-registry-filter="${category}"]`);
@@ -274,6 +294,197 @@ test("Extended Tool Registry category filters isolate the five new groups", () =
     app.click('[data-registry-filter="serial-hardware"]');
     assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool:not([hidden])").length, 1);
     assert.equal(app.document.querySelector("#registryDetailTitle").textContent, "K-Line Interface");
+  } finally {
+    app.close();
+  }
+});
+
+test("Browser hardware tools become available only when their APIs are exposed", async () => {
+  let usbRequests = 0;
+  const browserApis = {
+    usb: {
+      async requestDevice(options) {
+        usbRequests += 1;
+        assert.equal(options.filters.length, 0);
+        return {
+          vendorId: 0x0403,
+          productId: 0x6001,
+          manufacturerName: "FTDI",
+          productName: "USB Serial",
+          serialNumber: "A1",
+          deviceClass: 0,
+          deviceSubclass: 0,
+          deviceProtocol: 0,
+          usbVersionMajor: 2,
+          usbVersionMinor: 0,
+          usbVersionSubminor: 0,
+          configurations: [{ configurationValue: 1, configurationName: "Default", interfaces: [{}, {}] }]
+        };
+      }
+    },
+    serial: { async requestPort() { throw new Error("not used in this test"); } },
+    bluetooth: { async requestDevice() { throw new Error("not used in this test"); } }
+  };
+  const app = harness({ browserApis });
+  try {
+    assert.equal(app.document.querySelector("#registryAvailableCount").textContent, "15");
+    assert.equal(app.document.querySelector("#registryUnavailableCount").textContent, "16");
+    for (const id of ["usb", "serial-port", "ttl", "ftdi", "ch340", "bluetooth"]) {
+      const card = app.document.querySelector(`[data-registry-tool="${id}"]`);
+      assert.doesNotMatch(card.className, /planned/);
+      assert.match(card.textContent, /AVAILABLE/);
+    }
+    app.document.querySelector('[data-registry-tool="usb"]').click();
+    const run = app.document.querySelector("#registryRunTool");
+    assert.equal(run.disabled, false);
+    assert.equal(run.textContent, "Select device / connect");
+    run.click();
+    assert.ok(app.document.querySelector("#toolDialog").hasAttribute("open"));
+    app.document.querySelector("[data-hardware-usb]").click();
+    await waitFor(() => app.document.querySelector("#usbOutput").value.includes("USB Serial"), "USB descriptor result");
+    assert.equal(usbRequests, 1);
+    const result = JSON.parse(app.document.querySelector("#usbOutput").value);
+    assert.equal(result.ok, true);
+    assert.equal(result.device.vendorId, "0x0403");
+    assert.equal(result.device.productId, "0x6001");
+    assert.equal(result.device.configurations[0].interfaces, 2);
+    assert.match(app.document.querySelector("#usbStatus").textContent, /DESCRIPTOR READ/);
+    assert.equal("open" in browserApis.usb, false);
+  } finally {
+    app.close();
+  }
+});
+
+test("Web Serial UI reads data and can reopen after its dialog closes", async () => {
+  const sessions = [];
+  function createPort() {
+    let controller;
+    const session = {
+      opened: false,
+      cancelled: false,
+      closed: false,
+      port: {
+        async open() { session.opened = true; },
+        async close() { session.closed = true; },
+        getInfo() { return { usbVendorId: 0x0403, usbProductId: 0x6001 }; },
+        readable: new ReadableStream({
+          start(value) { controller = value; },
+          cancel() { session.cancelled = true; }
+        })
+      }
+    };
+    session.enqueue = (bytes) => controller.enqueue(Uint8Array.from(bytes));
+    sessions.push(session);
+    return session.port;
+  }
+  const app = harness({
+    browserApis: {
+      serial: { async requestPort() { return createPort(); } }
+    }
+  });
+  try {
+    assert.equal(app.document.querySelector("#registryAvailableCount").textContent, "13");
+    app.document.querySelector('[data-registry-tool="serial-port"]').click();
+    assert.equal(app.document.querySelector("#registryRunTool").disabled, false);
+    app.click("#registryRunTool");
+    app.click('[data-serial-start="serial-port"]');
+    await waitFor(() => sessions.length === 1 && sessions[0].opened, "first serial open");
+    await waitFor(() => app.document.querySelector("#serialStatus").textContent.includes("CONNECTED"), "serial connected");
+    sessions[0].enqueue([0x4f, 0x4b]);
+    await waitFor(() => app.document.querySelector("#serialOutput").value.includes("OK"), "serial data");
+    assert.match(app.document.querySelector("#serialOutput").value, /4f 4b/);
+
+    app.click('[data-close-dialog="toolDialog"]');
+    await waitFor(() => sessions[0].closed, "serial close on dialog close");
+    assert.equal(sessions[0].cancelled, true);
+
+    app.document.querySelector('[data-registry-tool="serial-port"]').click();
+    app.click("#registryRunTool");
+    app.click('[data-serial-start="serial-port"]');
+    await waitFor(() => sessions.length === 2, "second serial open after close");
+    await waitFor(() => sessions[1].opened, "second serial port opened");
+    assert.equal(sessions[1].opened, true);
+    app.click("[data-serial-stop]");
+    await waitFor(() => sessions[1].closed, "serial stop");
+  } finally {
+    app.close();
+  }
+});
+
+test("Tool Registry exposes callable controls only for verified runtimes", () => {
+  const app = harness();
+  try {
+    for (const id of ["dtc", "vin", "json", "base64", "hash", "catalog", "knowledge", "javascript", "typescript"]) {
+      const card = app.document.querySelector(`[data-registry-tool="${id}"]`);
+      assert.ok(card, `missing runnable tool: ${id}`);
+      assert.doesNotMatch(card.className, /planned/);
+      card.click();
+      const run = app.document.querySelector("#registryRunTool");
+      assert.equal(run.disabled, false);
+      assert.equal(run.dataset.registryRun, id);
+      assert.notEqual(run.textContent, "RUNTIME UNAVAILABLE");
+    }
+    for (const id of ["python", "git", "ssh", "vm"]) {
+      const card = app.document.querySelector(`[data-registry-tool="${id}"]`);
+      card.click();
+      const run = app.document.querySelector("#registryRunTool");
+      assert.equal(run.disabled, true);
+      assert.equal(run.dataset.registryRun, "");
+      assert.equal(run.textContent, "RUNTIME UNAVAILABLE");
+      assert.match(app.document.querySelector("#registryRunStatus").textContent, /Fail-closed/);
+    }
+    assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool.planned").length, 22);
+    assert.equal(app.document.querySelector("#registryAvailableCount").textContent, "09");
+    assert.equal(app.document.querySelector("#registryUnavailableCount").textContent, "22");
+  } finally {
+    app.close();
+  }
+});
+
+test("Knowledge Retriever executes real IndexedDB keyword retrieval from the registry", async () => {
+  const app = harness();
+  try {
+    await waitFor(() => app.document.querySelector("#knowledgeTotal").textContent === "04", "knowledge seed records");
+    app.document.querySelector('[data-registry-tool="knowledge"]').click();
+    app.click("#registryRunTool");
+    assert.ok(app.document.querySelector("#toolDialog").hasAttribute("open"));
+    setValue(app.window, "#knowledgeToolQuery", "แบตเตอรี่");
+    submit(app.window, "#knowledgeSearchForm");
+    const output = JSON.parse(app.document.querySelector("#knowledgeToolOutput").textContent);
+    assert.equal(output.storage, "IndexedDB");
+    assert.ok(output.matches.length >= 1);
+    assert.ok(output.matches.some((record) => /แบตเตอรี่ 12V 60Ah/.test(record.title)));
+    assert.match(app.document.querySelector("#knowledgeToolStatus").textContent, /LOCAL INDEXEDDB/);
+  } finally {
+    app.close();
+  }
+});
+
+test("JavaScript and TypeScript registry tools call the isolated execution endpoint", async () => {
+  const app = harness();
+  const requests = [];
+  app.window.fetch = async (url, init) => {
+    requests.push({ url, body: JSON.parse(init.body) });
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({
+        ok: true,
+        result: { ok: true, result: 42, logs: ["jobs 2"], language: init.body.includes("typescript") ? "typescript" : "javascript" }
+      })
+    };
+  };
+  try {
+    for (const id of ["javascript", "typescript"]) {
+      app.document.querySelector(`[data-registry-tool="${id}"]`).click();
+      app.click("#registryRunTool");
+      app.click(`[data-code-run="${id}"]`);
+      await waitFor(() => app.document.querySelector(`#${id}Status`).textContent.includes("COMPLETE"), `${id} execution`);
+      assert.match(app.document.querySelector(`#${id}Output`).value, /result: 42/);
+    }
+    assert.deepEqual(requests.map((request) => request.url), ["/api/tools/execute", "/api/tools/execute"]);
+    assert.deepEqual(requests.map((request) => request.body.tool), ["javascript_execute", "typescript_execute"]);
+    assert.ok(requests.every((request) => typeof request.body.arguments.source === "string" && request.body.arguments.source.length > 0));
   } finally {
     app.close();
   }
@@ -673,6 +884,10 @@ test("Vercel config retains CSP and service-worker cache controls", () => {
   assert.equal(headers["X-Content-Type-Options"], "nosniff");
   assert.match(headers["Content-Security-Policy"], /default-src 'self'/);
   assert.match(headers["Content-Security-Policy"], /frame-ancestors 'none'/);
+  assert.match(headers["Permissions-Policy"], /usb=\(self\)/);
+  assert.match(headers["Permissions-Policy"], /serial=\(self\)/);
+  assert.match(headers["Permissions-Policy"], /bluetooth=\(self\)/);
+  assert.doesNotMatch(headers["Permissions-Policy"], /(?:usb|serial|bluetooth)=\(\)/);
   assert.equal(config.headers[1].source, "/sw.js");
   assert.match(config.headers[1].headers[0].value, /no-store/);
 });

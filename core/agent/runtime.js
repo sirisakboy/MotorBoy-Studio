@@ -114,7 +114,7 @@ function createAgentRuntime({ provider, toolExecutor = executeTool, maxSteps = 4
           });
           continue;
         }
-        const result = toolExecutor(call.name, args);
+        const result = await toolExecutor(call.name, args);
         trace.push({ step, tool: call.name, arguments: args, result });
         wireMessages.push({
           role: "tool",
