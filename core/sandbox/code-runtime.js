@@ -46,7 +46,12 @@ function boundedText(value, max) {
 
 function safeResult(value) {
   if (value === undefined) return { value: null };
-  if (value === null || ["string", "boolean"].includes(typeof value)) return { value };
+  if (typeof value === "string") {
+    return value.length > MAX_OUTPUT_CHARS
+      ? { value: value.slice(0, MAX_OUTPUT_CHARS), truncated: true }
+      : { value };
+  }
+  if (value === null || typeof value === "boolean") return { value };
   if (typeof value === "number") return { value: Number.isFinite(value) ? value : String(value) };
   if (typeof value === "bigint") return { value: `${value}n` };
   const serialized = displayValue(value);
@@ -68,6 +73,35 @@ function transpileTypeScript(source) {
     disableESTransforms: true,
     preserveDynamicImport: true
   }).code;
+}
+
+function readEvaluatedResult(context, handle) {
+  // getPromiseState returns a `notAPromise` marker for ordinary values. For a
+  // real Promise it returns separate handles for the fulfilled/rejected value;
+  // never dispose the non-promise marker because it aliases `handle`.
+  const state = context.getPromiseState(handle);
+  if (state.notAPromise) return { ok: true, value: context.dump(handle) };
+  if (state.type === "fulfilled") {
+    try {
+      return { ok: true, value: context.dump(state.value) };
+    } finally {
+      if (state.value.alive) state.value.dispose();
+    }
+  }
+  if (state.type === "rejected") {
+    let detail;
+    try {
+      detail = context.dump(state.error);
+    } catch {
+      detail = { message: "Async execution failed" };
+    } finally {
+      if (state.error.alive) state.error.dispose();
+    }
+    const name = typeof detail?.name === "string" ? detail.name : "Error";
+    const message = typeof detail?.message === "string" ? detail.message : displayValue(detail);
+    return { ok: false, message: `${name}: ${boundedText(message, 1000)}` };
+  }
+  return { ok: false, message: "Promise returned by code did not settle" };
 }
 
 async function executeSandboxedCode(language, source) {
@@ -106,23 +140,31 @@ async function executeSandboxedCode(language, source) {
     const consoleObject = context.newObject();
     for (const level of ["log", "info", "warn", "error", "debug"]) {
       const fn = context.newFunction(level, (...handles) => {
-        if (logs.length >= MAX_LOG_ENTRIES) {
-          outputTruncated = true;
-          return;
-        }
-        const line = boundedText(handles.map((handle) => {
-          try {
-            return displayValue(context.dump(handle));
-          } catch {
-            return "[unserializable]";
+        try {
+          if (logs.length >= MAX_LOG_ENTRIES) {
+            outputTruncated = true;
+            return;
           }
-        }).join(" "), MAX_LOG_ENTRY_CHARS);
-        if (logCharacters + line.length + 1 > MAX_OUTPUT_CHARS) {
-          outputTruncated = true;
-          return;
+          const line = boundedText(handles.map((handle) => {
+            try {
+              return displayValue(context.dump(handle));
+            } catch {
+              return "[unserializable]";
+            }
+          }).join(" "), MAX_LOG_ENTRY_CHARS);
+          if (logCharacters + line.length + 1 > MAX_OUTPUT_CHARS) {
+            outputTruncated = true;
+            return;
+          }
+          logs.push(line);
+          logCharacters += line.length + 1;
+        } finally {
+          // Handles passed to host functions are caller-owned and must be
+          // released after inspection.
+          for (const handle of handles) {
+            try { handle.dispose(); } catch { /* already released with context */ }
+          }
         }
-        logs.push(line);
-        logCharacters += line.length + 1;
       });
       context.setProp(consoleObject, level, fn);
       fn.dispose();
@@ -153,22 +195,61 @@ async function executeSandboxedCode(language, source) {
       };
     }
 
-    const rawResult = context.dump(evaluated.value);
-    evaluated.value.dispose();
-    const normalized = safeResult(rawResult);
+    const resultHandle = evaluated.value;
 
-    const pending = runtime.executePendingJobs(100);
+    // Run promise jobs before reading the result. QuickJS exposes async
+    // function results as Promise objects, and dumping one settles/consumes
+    // its handle, so dispose only if it is still owned by us.
+    const pending = runtime.executePendingJobs(-1);
     if (pending.error) {
-      const detail = context.dump(pending.error);
-      pending.error.dispose();
+      let detail;
+      try {
+        detail = context.dump(pending.error);
+      } catch {
+        detail = { message: "Async execution failed" };
+      } finally {
+        if (pending.error.alive) pending.error.dispose();
+        if (resultHandle.alive) resultHandle.dispose();
+      }
+      const interrupted = Date.now() >= deadline;
+      return {
+        ok: false,
+        error: interrupted ? "execution_limit_exceeded" : "code_runtime_error",
+        message: boundedText(displayValue(detail), 1000),
+        language,
+        logs,
+        ...(outputTruncated ? { outputTruncated: true } : {})
+      };
+    }
+    if (Date.now() >= deadline) {
+      if (resultHandle.alive) resultHandle.dispose();
+      return {
+        ok: false,
+        error: "execution_limit_exceeded",
+        message: "Execution exceeded the 500 ms wall-clock limit",
+        language,
+        logs,
+        ...(outputTruncated ? { outputTruncated: true } : {})
+      };
+    }
+
+    let result;
+    try {
+      result = readEvaluatedResult(context, resultHandle);
+    } finally {
+      if (resultHandle.alive) resultHandle.dispose();
+    }
+    if (!result.ok) {
       return {
         ok: false,
         error: "code_runtime_error",
-        message: boundedText(displayValue(detail), 1000),
+        message: result.message,
         language,
-        logs
+        logs,
+        ...(outputTruncated ? { outputTruncated: true } : {})
       };
     }
+    const normalized = safeResult(result.value);
 
     return {
       ok: true,

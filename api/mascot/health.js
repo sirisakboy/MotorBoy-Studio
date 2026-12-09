@@ -34,6 +34,11 @@ module.exports = function mascotHealth(req, res) {
       protocol: "sse",
       textInput: true,
       imageInput: true,
+      imageLimits: {
+        maxImages: 1,
+        maxBytes: 2 * 1024 * 1024,
+        mimeTypes: ["image/jpeg", "image/png", "image/webp"]
+      },
       audioVideoInput: false,
       departments: ["money", "estimate", "vision", "ev", "shop", "general"]
     },

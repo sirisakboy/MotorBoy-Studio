@@ -5,17 +5,11 @@ const { executeTool } = require("../../core/agent/tools");
 const {
   consumeRateLimit,
   readJsonBody,
+  requestIp,
   sendJson
 } = require("../../core/agent/http");
 
 const PUBLIC_TOOLS = new Set(["javascript_execute", "typescript_execute"]);
-
-function requestIp(req) {
-  const headers = req.headers || {};
-  const forwarded = headers["x-forwarded-for"] || headers["X-Forwarded-For"] || "";
-  const first = String(Array.isArray(forwarded) ? forwarded[0] : forwarded).split(",")[0].trim();
-  return first.slice(0, 128) || "anonymous";
-}
 
 module.exports = async function toolsExecute(req, res) {
   const requestId = crypto.randomUUID();

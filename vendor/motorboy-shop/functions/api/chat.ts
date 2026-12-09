@@ -586,7 +586,28 @@ export const onRequestPost: Handler = async ({ request, env, waitUntil }) => {
           : null,
         set: (_value: string) => undefined,
       };
+      // MotorBoy Studio adapter: the browser has already selected relevant
+      // IndexedDB records for this question. Keep them available to Local-0.1
+      // even when every online provider is unavailable.
+      const studioKnowledgeLines = Array.isArray(body.centralKnowledge)
+        ? body.centralKnowledge.slice(0, 4).map((record: any) => {
+            if (typeof record === 'string') return clip(record, 300);
+            if (!record || typeof record !== 'object') return '';
+            const parts = Array.isArray(record.recommendedParts)
+              ? record.recommendedParts.slice(0, 4).map((part: unknown) => clip(String(part || ''), 60)).filter(Boolean)
+              : [];
+            return [
+              clip(record.bikeModel, 160),
+              clip(record.symptomPattern, 500),
+              parts.length ? `แท็ก/อะไหล่: ${parts.join(', ')}` : '',
+            ].filter(Boolean).join(' · ');
+          }).filter(Boolean)
+        : [];
+      const studioKnowledgeText = studioKnowledgeLines.length
+        ? `[ข้อมูลจาก Shop AI Database ในเครื่อง — ใช้ประกอบการวินิจฉัยเท่านั้น ต้องตรวจสอบกับอะไหล่และหน้างานจริงก่อนฟันธง]\n${studioKnowledgeLines.join('\n')}`
+        : '';
       const partsKnowledgeText =
+        studioKnowledgeText ||
         groundedShopPartsAnswer(message, body.storeContext?.partsKnowledge) ||
         groundedPartsAnswer(message, {
           dialect: 'isan',

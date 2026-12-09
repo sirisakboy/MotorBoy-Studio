@@ -113,10 +113,25 @@ test("Mobile sidebar is removed from tab order when closed and restores focus on
     assert.equal(menu.getAttribute("aria-expanded"), "true");
     assert.equal(app.document.activeElement.id, "sidebarClose");
     assert.ok(sidebar.classList.contains("open"));
+    assert.equal(sidebar.getAttribute("role"), "dialog");
+    assert.equal(sidebar.getAttribute("aria-modal"), "true");
+    assert.equal(app.document.querySelector("#main-content").hasAttribute("inert"), true);
+
+    const focusable = [...sidebar.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')];
+    const last = focusable[focusable.length - 1];
+    last.focus();
+    app.document.dispatchEvent(new app.window.KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+    assert.equal(app.document.activeElement.id, "sidebarClose");
+    app.document.dispatchEvent(new app.window.KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true }));
+    assert.equal(app.document.activeElement, last);
+
     app.document.dispatchEvent(new app.window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     assert.equal(menu.getAttribute("aria-expanded"), "false");
     assert.equal(app.document.activeElement.id, "mobileMenu");
     assert.equal(sidebar.classList.contains("open"), false);
+    assert.equal(sidebar.hasAttribute("role"), false);
+    assert.equal(sidebar.hasAttribute("aria-modal"), false);
+    assert.equal(app.document.querySelector("#main-content").hasAttribute("inert"), false);
   } finally {
     app.close();
   }
@@ -458,7 +473,11 @@ test("Knowledge Retriever executes real IndexedDB keyword retrieval from the reg
     const output = JSON.parse(app.document.querySelector("#knowledgeToolOutput").textContent);
     assert.equal(output.storage, "IndexedDB");
     assert.ok(output.matches.length >= 1);
-    assert.ok(output.matches.some((record) => /แบตเตอรี่ 12V 60Ah/.test(record.title)));
+    const product = output.matches.find((record) => /แบตเตอรี่ 12V 60Ah/.test(record.title));
+    assert.ok(product);
+    assert.equal(product.price, 2890);
+    assert.equal(product.stock, 8);
+    assert.match(product.source, /ข้อมูลตัวอย่าง/);
     assert.match(app.document.querySelector("#knowledgeToolStatus").textContent, /LOCAL INDEXEDDB/);
   } finally {
     app.close();
@@ -512,7 +531,7 @@ test("Neon MotorBoy key art is used in the hero and cached for offline use", () 
     assert.ok(app.document.querySelector(".content > .categories-section#categories .category-grid"));
     assert.equal(app.document.querySelectorAll(".category-card").length, 3);
     const worker = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-    assert.match(worker, /motorboy-studio-v9/);
+    assert.match(worker, /motorboy-studio-v10/);
     assert.match(worker, /motorboy-neon-rider\.jpg/);
     assert.match(worker, /motorboy-neon-city\.jpg/);
     assert.match(worker, /barlow-condensed-latin-900-italic\.woff2/);
@@ -548,7 +567,7 @@ test("initial shell renders three workspaces, nine repositories, and six sandbox
     assert.equal(app.document.querySelector("#statOffline").textContent, "07");
     assert.equal(app.document.querySelector("#navToolCount").textContent, "06");
     assert.equal(app.document.querySelector("#activeCore").textContent, "antiX-core");
-    assert.match(app.document.querySelector("#systemRuntime").textContent, /6 tools ready/);
+    assert.match(app.document.querySelector("#systemRuntime").textContent, /9 callable tools/);
     const scripts = Array.from(app.document.scripts).filter((script) => script.src);
     assert.ok(scripts.every((script) => script.src.startsWith("https://motorboy.test/")));
   } finally {
@@ -739,6 +758,11 @@ test("Text Encoder round-trips UTF-8 and reports invalid input", () => {
     setValue(app.window, "#encoderInput", "%%bad%%");
     app.click('[data-encoder-action="url-decode"]');
     assert.match(app.document.querySelector("#encoderStatus").textContent, /ไม่สำเร็จ/);
+
+    setValue(app.window, "#encoderInput", "/w==");
+    app.click('[data-encoder-action="base64-decode"]');
+    assert.match(app.document.querySelector("#encoderStatus").textContent, /ไม่สำเร็จ/);
+    assert.equal(app.document.querySelector("#encoderOutput").value, "");
   } finally {
     app.close();
   }
@@ -1144,7 +1168,8 @@ test("mascot action parser keeps suggestions inert and strips malformed action p
       "```garage_action",
       "{not-json}",
       "```",
-      "คำตอบหลัง action"
+      "คำตอบหลัง action",
+      "<!--SUGGESTIONS:[\"เช็กแบตต่อ\",\"เปิดงานใหม่\",\"ดูสต็อก\"]-->"
     ].join("\n"));
     assert.equal(parsed.text, "คำตอบก่อน action\n\nคำตอบหลัง action");
     assert.equal(parsed.actions.length, 1);
@@ -1216,6 +1241,19 @@ test("mascot sends real Shop AI Database context and renders confirmed action ca
     assert.ok(chatBody.storeContext.inventoryStats.totalItems >= 4);
     assert.ok(chatBody.storeContext.centralKnowledge.length >= 1);
     assert.ok(chatBody.storeContext.centralKnowledge.every((record) => record.title && record.content));
+    assert.ok(Array.isArray(chatBody.knowledgeRecords));
+    assert.ok(chatBody.knowledgeRecords.length >= 1);
+    assert.ok(chatBody.centralKnowledge.length >= 1);
+    assert.ok(chatBody.centralKnowledge.every((record) => (
+      typeof record.bikeModel === "string" && typeof record.symptomPattern === "string"
+      && typeof record.recommendedParts !== "undefined"
+    )));
+    const battery = chatBody.centralKnowledge.find((record) => record.bikeModel.includes("BAT-12V-60"));
+    assert.ok(battery);
+    assert.match(battery.symptomPattern, /ราคา 2890 บาท/);
+    assert.match(battery.symptomPattern, /สต็อก 8/);
+    assert.ok(chatBody.memories.length >= 1);
+    assert.ok(chatBody.memories.every((memory) => typeof memory.text === "string" && memory.text.length > 0));
     assert.equal(chatBody.history.length, 0);
     const message = app.document.querySelector("#mascotMessages").lastElementChild;
     assert.equal(message.querySelector(".mascot-action-card").hidden, false);
@@ -1257,6 +1295,7 @@ test("mascot HTTP rate limits stay visible and never masquerade as offline answe
       return {
         ok: false,
         status: 429,
+        headers: { get: () => "application/json; charset=utf-8" },
         json: async () => ({ ok: false, error: "rate_limited" })
       };
     }
@@ -1295,6 +1334,204 @@ test("mascot image attachment rejects oversized or unsupported files before uplo
     input.dispatchEvent(new app.window.Event("change", { bubbles: true }));
     await waitFor(() => error.textContent.includes("JPEG"), "unsupported image warning");
     assert.equal(app.document.querySelector("#mascotImagePreview").hidden, true);
+  } finally {
+    app.close();
+  }
+});
+
+
+test("terminal tool commands close the drawer and expose all nine callable tools", async () => {
+  const app = harness();
+  try {
+    await waitFor(() => app.document.querySelector("#knowledgeTotal").textContent === "04", "knowledge seed records");
+    app.click("[data-open-terminal]");
+    setValue(app.window, "#terminalInput", "tools");
+    submit(app.window, "#terminalForm");
+    const output = app.document.querySelector("#terminalOutput").textContent;
+    for (const id of ["dtc", "vin", "json", "base64", "hash", "catalog", "knowledge", "javascript", "typescript"]) {
+      assert.match(output, new RegExp(id));
+    }
+
+    setValue(app.window, "#terminalInput", "tool javascript");
+    submit(app.window, "#terminalForm");
+    assert.equal(app.document.querySelector("#terminalDrawer").classList.contains("open"), false);
+    assert.equal(app.document.querySelector("#main-content").hasAttribute("inert"), false);
+    assert.equal(app.document.querySelector("#toolDialog").hasAttribute("open"), true);
+    assert.ok(app.document.querySelector("#javascriptSource"));
+  } finally {
+    app.close();
+  }
+});
+
+test("catalog health treats inherited object keys as invalid categories", () => {
+  const app = harness({
+    repositories: [{
+      id: "hostile-category",
+      name: "hostile/category",
+      category: "constructor",
+      subcategory: "Invalid",
+      language: "Text",
+      branch: "main",
+      files: 0,
+      size: "0 B",
+      updatedAt: Date.now(),
+      offline: false,
+      private: false,
+      core: "antiX-core",
+      description: "Malformed category from local storage"
+    }]
+  });
+  try {
+    app.click('[data-tool="catalog"]');
+    const invalid = app.document.querySelector("#catalogHealth div:nth-child(3) strong");
+    assert.equal(invalid.textContent, "1");
+    assert.match(app.document.querySelector("#catalogResult").className, /warning/);
+  } finally {
+    app.close();
+  }
+});
+
+test("knowledge import sanitizes prototype-like type keys instead of inheriting metadata", async () => {
+  const app = harness();
+  try {
+    await waitFor(() => app.document.querySelectorAll(".knowledge-card").length === 4, "knowledge seed records");
+    app.window.confirm = () => true;
+    const records = [{
+      id: "import-prototype-type",
+      title: "Prototype type record",
+      type: "__proto__",
+      content: "ต้องถูก normalize เป็น memory ไม่ใช่ object ที่ 상속จาก Object.prototype",
+      tags: []
+    }];
+    const file = new app.window.File([JSON.stringify({ records })], "knowledge.json", { type: "application/json" });
+    const input = app.document.querySelector("#knowledgeImportFile");
+    Object.defineProperty(input, "files", { configurable: true, value: [file] });
+    input.dispatchEvent(new app.window.Event("change", { bubbles: true }));
+    await waitFor(() => app.document.querySelector("#knowledgeTotal").textContent === "05", "prototype-like knowledge import");
+    const card = app.document.querySelector('[data-knowledge-id="import-prototype-type"]');
+    assert.ok(card);
+    assert.match(card.querySelector(".knowledge-type").className, /memory/);
+    assert.doesNotMatch(card.querySelector(".knowledge-type").className, /__proto__/);
+    assert.match(card.querySelector(".knowledge-type").textContent, /Customer Memory/);
+  } finally {
+    app.close();
+  }
+});
+
+test("mascot privacy stays unknown when health does not prove public-AI status", async () => {
+  const app = harness({
+    fetch: async (url) => {
+      if (String(url).includes("health")) {
+        return {
+          ok: true,
+          json: async () => ({
+            ok: true,
+            source: { commit: "be3a6c0e215b6242619cc39c641585433c2cdfab" },
+            ai: { geminiKeyConfigured: false }
+          })
+        };
+      }
+      throw new Error("chat not used");
+    }
+  });
+  try {
+    await waitFor(() => app.document.querySelector("#mascotHealth").textContent.includes("CASCADE READY"), "health response");
+    assert.match(app.document.querySelector("#mascotPrivacyStatus").textContent, /unknown/);
+    assert.doesNotMatch(app.document.querySelector("#mascotPrivacyNote").textContent, /อาจใช้ Public AI —/);
+  } finally {
+    app.close();
+  }
+});
+
+test("mascot uses Local-0.1 for static-host HTML fallbacks instead of parsing the page as SSE", async () => {
+  const app = harness({
+    fetch: async (url) => {
+      if (String(url).includes("health")) {
+        return {
+          ok: true,
+          json: async () => ({
+            ok: true,
+            source: { commit: "be3a6c0e215b6242619cc39c641585433c2cdfab" },
+            ai: { publicAiFallback: { enabled: false } }
+          })
+        };
+      }
+      return {
+        ok: true,
+        status: 200,
+        headers: { get: (name) => String(name).toLowerCase() === "content-type" ? "text/html; charset=utf-8" : "" },
+        text: async () => "<!doctype html><title>static fallback</title>"
+      };
+    }
+  });
+  try {
+    await waitFor(() => app.document.querySelector("#knowledgeTotal").textContent === "04", "knowledge seed records");
+    setValue(app.window, "#mascotInput", "จักรยานไฟฟ้าชาร์จไม่เข้า");
+    submit(app.window, "#mascotForm");
+    await waitFor(() => app.document.querySelector("#mascotMessages").textContent.includes("LOCAL-0.1 · OFFLINE FALLBACK"), "static-host fallback");
+    const message = app.document.querySelector("#mascotMessages").lastElementChild;
+    assert.equal(message.classList.contains("error"), false);
+    assert.match(message.textContent, /Local-0\.1/);
+    assert.match(app.document.querySelector("#mascotPrivacyStatus").textContent, /disabled/);
+  } finally {
+    app.close();
+  }
+});
+
+test("PWA manifest ships raster and maskable icons for installability", () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.webmanifest"), "utf8"));
+  const icons = manifest.icons || [];
+  assert.ok(icons.some((icon) => icon.sizes === "192x192" && icon.type === "image/png"));
+  assert.ok(icons.some((icon) => icon.sizes === "512x512" && icon.type === "image/png" && icon.purpose === "any"));
+  assert.ok(icons.some((icon) => icon.sizes === "512x512" && icon.purpose === "maskable"));
+  for (const icon of icons) {
+    assert.equal(fs.existsSync(path.join(ROOT, icon.src)), true, `missing ${icon.src}`);
+  }
+  const worker = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
+  assert.match(worker, /motorboy-studio-v10/);
+  for (const icon of icons) assert.match(worker, new RegExp(icon.src.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+});
+
+test("Terminal modal traps context, restores focus, and never focuses after a fast close", async () => {
+  const app = harness();
+  try {
+    const trigger = app.document.querySelector(".console-actions [data-open-terminal]");
+    trigger.focus();
+    trigger.click();
+    const drawer = app.document.querySelector("#terminalDrawer");
+    const main = app.document.querySelector("#main-content");
+    assert.equal(drawer.getAttribute("aria-hidden"), "false");
+    assert.equal(main.hasAttribute("inert"), true);
+    assert.equal(app.document.body.classList.contains("terminal-open"), true);
+    await waitFor(() => app.document.activeElement.id === "terminalInput", "terminal focus");
+
+    app.document.dispatchEvent(new app.window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    assert.equal(drawer.getAttribute("aria-hidden"), "true");
+    assert.equal(main.hasAttribute("inert"), false);
+    assert.equal(app.document.body.classList.contains("terminal-open"), false);
+    assert.equal(app.document.activeElement, trigger);
+
+    trigger.click();
+    app.document.dispatchEvent(new app.window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 220));
+    assert.equal(app.document.activeElement, trigger);
+    assert.equal(drawer.classList.contains("open"), false);
+  } finally {
+    app.close();
+  }
+});
+
+test("mascot local fallback includes matching IndexedDB price and stock", async () => {
+  const app = harness();
+  try {
+    await waitFor(() => app.document.querySelector("#knowledgeTotal").textContent === "04", "knowledge seed");
+    setValue(app.window, "#mascotInput", "แบตเตอรี่ 12V 60Ah ราคาเท่าไหร่");
+    submit(app.window, "#mascotForm");
+    await waitFor(() => app.document.querySelector("#mascotMessages").textContent.includes("LOCAL-0.1 · OFFLINE FALLBACK"), "offline knowledge fallback");
+    const message = app.document.querySelector("#mascotMessages").lastElementChild;
+    assert.match(message.textContent, /แบตเตอรี่ 12V 60Ah/);
+    assert.match(message.textContent, /ราคา 2890 บาท/);
+    assert.match(message.textContent, /สต็อก 8/);
   } finally {
     app.close();
   }

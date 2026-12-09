@@ -133,10 +133,14 @@
     if (typeof window.fetch !== "function") {
       const offlineReady = typeof window.MotorBoyOfflineAI?.answerOfflineIsan === "function";
       setHealth(offlineReady ? "local" : "offline", offlineReady ? "LOCAL-0.1 READY" : "BACKEND UNAVAILABLE");
+      const privacy = byId("mascotPrivacyStatus");
+      const privacyNote = byId("mascotPrivacyNote");
+      if (privacy) privacy.textContent = "Public AI status unknown";
+      if (privacyNote) privacyNote.textContent = "เบราว์เซอร์นี้ไม่มี fetch — ใช้ Local-0.1 เท่านั้น อย่าส่งข้อมูลลับจนกว่าจะตรวจสอบการตั้งค่าออนไลน์ได้";
       return;
     }
     try {
-      const response = await window.fetch("./api/mascot/health", {
+      const response = await window.fetch("/api/mascot/health", {
         headers: { Accept: "application/json" },
         cache: "no-store"
       });
@@ -149,18 +153,31 @@
       if (source && health.source?.commit) source.textContent = `motorboy-shop@${health.source.commit.slice(0, 7)}`;
       const endpoint = byId("mascotEndpointStatus");
       if (endpoint) endpoint.textContent = "SERVERLESS / SSE";
-      const publicAiEnabled = health.ai?.publicAiFallback?.enabled !== false;
+      const publicAiSetting = health.ai?.publicAiFallback?.enabled;
       const privacy = byId("mascotPrivacyStatus");
       const privacyNote = byId("mascotPrivacyNote");
-      if (privacy) privacy.textContent = publicAiEnabled ? "Public AI when online" : "Public AI disabled";
-      if (privacyNote) {
-        privacyNote.textContent = publicAiEnabled
-          ? "ออนไลน์อาจใช้ Public AI — อย่าส่งข้อมูลลับ · AI อาจคลาดเคลื่อน ต้องตรวจหน้างานจริง"
-          : "ปิด Public AI แล้ว — ใช้คีย์เซิร์ฟเวอร์/Local-0.1 · ยังต้องตรวจหน้างานจริง";
+      if (typeof publicAiSetting === "boolean") {
+        if (privacy) privacy.textContent = publicAiSetting ? "Public AI when online" : "Public AI disabled";
+        if (privacyNote) {
+          privacyNote.textContent = publicAiSetting
+            ? "ออนไลน์อาจส่งคำถามและบริบทที่เกี่ยวข้องให้ AI provider/Public AI — อย่าส่งข้อมูลลับ · AI อาจคลาดเคลื่อน ต้องตรวจหน้างานจริง"
+            : "ปิด Public AI แล้ว — ยังอาจใช้คีย์เซิร์ฟเวอร์เมื่อออนไลน์ · อย่าส่งข้อมูลลับ · ต้องตรวจหน้างานจริง";
+        }
+      } else {
+        if (privacy) privacy.textContent = "Public AI status unknown";
+        if (privacyNote) {
+          privacyNote.textContent = "Health ไม่ได้ระบุสถานะ Public AI — อย่าส่งข้อมูลลับ จนกว่าจะยืนยันการตั้งค่าได้";
+        }
       }
     } catch {
       const offlineReady = typeof window.MotorBoyOfflineAI?.answerOfflineIsan === "function";
       setHealth("local", offlineReady ? "LOCAL-0.1 READY" : "BACKEND UNAVAILABLE");
+      const privacy = byId("mascotPrivacyStatus");
+      const privacyNote = byId("mascotPrivacyNote");
+      if (privacy) privacy.textContent = "Public AI status unknown";
+      if (privacyNote) {
+        privacyNote.textContent = "ยังตรวจสอบ health ไม่ได้ — อย่าส่งข้อมูลลับ จนกว่าจะยืนยันสถานะ Public AI ได้";
+      }
     }
   }
 
@@ -205,9 +222,11 @@
   }
 
   function scoreRecord(record, query) {
+    if (!record || typeof record !== "object") return 0;
     const needle = String(query || "").toLowerCase().trim();
     if (!needle) return 1;
-    const fields = [record.title, record.content, record.sku, record.source, ...(record.tags || [])]
+    const tags = Array.isArray(record.tags) ? record.tags : [];
+    const fields = [record.title, record.content, record.sku, record.source, ...tags]
       .map((value) => String(value || "").toLowerCase());
     const tokens = [...new Set(needle.split(/\s+/).filter((token) => token.length > 1))];
     return fields.reduce((score, field) => {
@@ -219,6 +238,7 @@
 
   function relevantRecords(query, limit = 8) {
     return state.records
+      .filter((record) => record && typeof record === "object" && !Array.isArray(record))
       .map((record) => ({ record, score: scoreRecord(record, query) }))
       .filter((entry) => entry.score > 0)
       .sort((a, b) => b.score - a.score || Number(b.record.updatedAt || 0) - Number(a.record.updatedAt || 0))
@@ -227,25 +247,71 @@
   }
 
   function compactRecord(record) {
+    if (!record || typeof record !== "object") return null;
+    const hasPrice = record.price !== null && record.price !== undefined && record.price !== "" && Number.isFinite(Number(record.price));
+    const hasStock = record.stock !== null && record.stock !== undefined && record.stock !== "" && Number.isFinite(Number(record.stock));
     return {
       id: String(record.id || "").slice(0, 80),
       type: String(record.type || "").slice(0, 40),
       title: String(record.title || "").slice(0, 160),
       sku: String(record.sku || "").slice(0, 80),
-      price: Number.isFinite(Number(record.price)) ? Number(record.price) : undefined,
-      stock: Number.isFinite(Number(record.stock)) ? Number(record.stock) : undefined,
+      ...(hasPrice ? { price: Number(record.price) } : {}),
+      ...(hasStock ? { stock: Number(record.stock) } : {}),
       content: String(record.content || "").slice(0, 600),
       tags: Array.isArray(record.tags) ? record.tags.slice(0, 8).map((tag) => String(tag).slice(0, 40)) : []
+    };
+  }
+
+  function recordInventoryText(record) {
+    const hasPrice = record.price !== null && record.price !== undefined && record.price !== "" && Number.isFinite(Number(record.price));
+    const hasStock = record.stock !== null && record.stock !== undefined && record.stock !== "" && Number.isFinite(Number(record.stock));
+    return [
+      hasPrice ? `ราคา ${Number(record.price)} บาท` : "",
+      hasStock ? `สต็อก ${Number(record.stock)}` : ""
+    ].filter(Boolean).join(" · ");
+  }
+
+  function centralKnowledgeRecord(record) {
+    const bikeModel = [record.title, record.sku].filter(Boolean).join(" · ").slice(0, 160);
+    const inventory = recordInventoryText(record);
+    const symptomPattern = [
+      String(record.content || "").slice(0, 500),
+      inventory
+    ].filter(Boolean).join(" · ").slice(0, 650);
+    if (!bikeModel && !symptomPattern) return null;
+    return {
+      bikeModel,
+      symptomPattern,
+      recommendedParts: Array.isArray(record.tags) ? record.tags.slice(0, 4).map((tag) => String(tag).slice(0, 60)) : []
+    };
+  }
+
+  function learnedPartRecord(record) {
+    if (record.type !== "product") return null;
+    const title = String(record.title || "").trim().slice(0, 120);
+    if (!title) return null;
+    const names = [title, String(record.sku || "").trim().slice(0, 80)].filter(Boolean).slice(0, 4);
+    return {
+      q: title,
+      names,
+      source: "user",
+      ts: Number(record.updatedAt) || Date.now()
     };
   }
 
   async function buildRequestContext(message) {
     // Read IndexedDB per request so additions/edits in Knowledge Center are not
     // served from a stale chat snapshot.
-    const records = await loadKnowledgeRecords();
+    const records = (await loadKnowledgeRecords())
+      .filter((record) => record && typeof record === "object" && !Array.isArray(record));
     const relevant = relevantRecords(message);
+    const compact = relevant.map(compactRecord).filter(Boolean);
     const lowStock = records
-      .filter((record) => record.type === "product" && Number.isFinite(Number(record.stock)) && Number(record.stock) <= 5)
+      .filter((record) => {
+        if (!record || typeof record !== "object") return false;
+        const hasStock = record.stock !== null && record.stock !== undefined && record.stock !== "" && Number.isFinite(Number(record.stock));
+        return record.type === "product" && hasStock && Number(record.stock) <= 5;
+      })
       .slice(0, 12)
       .map((record) => ({
         title: String(record.title || "").slice(0, 120),
@@ -254,8 +320,20 @@
       }));
     const context = CONTEXTS[state.context] || CONTEXTS.home;
     return {
+      knowledgeRecords: compact,
+      centralKnowledge: relevant.map(centralKnowledgeRecord).filter(Boolean),
+      memories: compact.map((record) => ({
+        type: record.type,
+        text: [
+          record.title,
+          record.sku,
+          record.content,
+          record.tags.length ? `แท็ก: ${record.tags.join(", ")}` : ""
+        ].filter(Boolean).join(" · ").slice(0, 700)
+      })),
       storeContext: {
-        centralKnowledge: relevant.map(compactRecord),
+        centralKnowledge: compact,
+        partsKnowledge: relevant.map(learnedPartRecord).filter(Boolean),
         inventoryStats: {
           totalItems: records.length,
           lowStock
@@ -275,16 +353,31 @@
     };
   }
 
+  function stripSuggestionDirectives(value) {
+    // RCMB appends hidden quick-reply metadata. It is UI data, not prose for
+    // the user; also hide a partially streamed directive until it completes.
+    return String(value || "").replace(/<!--\s*SUGGESTIONS\s*:[\s\S]*?(?:-->|$)/gi, "");
+  }
+
   function parseActions(raw) {
     const actions = [];
-    const text = String(raw || "").replace(/```garage_action\s*([\s\S]*?)```/gi, (_match, payload) => {
+    const text = stripSuggestionDirectives(raw).replace(/```garage_action\s*([\s\S]*?)```/gi, (_match, payload) => {
       try {
         const action = JSON.parse(payload);
         if (action && ACTION_NAMES.has(action.action)) actions.push(action);
       } catch { /* malformed model output stays non-executable */ }
       return "";
-    }).replace(/\n{3,}/g, "\n\n").trim();
+    }).replace(/```garage_action[\s\S]*$/gi, "")
+      .replace(/\n{3,}/g, "\n\n").trim();
     return { text, actions };
+  }
+
+  function visibleAssistantText(raw) {
+    // Do not flash partial action JSON while an SSE answer is still streaming.
+    return stripSuggestionDirectives(raw)
+      .replace(/```garage_action[\s\S]*?(?:```|$)/gi, "")
+      .replace(/\n{3,}/g, "\n\n")
+      .trimStart();
   }
 
   function responseMetaLabel(meta) {
@@ -348,7 +441,7 @@
       const summary = document.createElement("p");
       summary.textContent = String(action.summary || "AI เสนอ action นี้จากบริบทสนทนา").slice(0, 500);
       const note = document.createElement("small");
-      note.textContent = "ยังไม่รันใน Studio — ยังไม่มี API เขียนงาน/บิล/สต็อก ส่งออก JSON เพื่อยืนยันในระบบงานได้";
+      note.textContent = "ยังไม่รันใน Studio — ยังไม่มี API เขียนงาน/บิล/สต็อก คัดลอก JSON เพื่อยืนยันในระบบงานได้";
       const details = document.createElement("details");
       const summaryLabel = document.createElement("summary");
       summaryLabel.textContent = "ดูข้อมูล action";
@@ -380,9 +473,19 @@
 
   function localFallback(message, context, mediaAttached) {
     if (typeof window.MotorBoyOfflineAI?.answerOfflineIsan !== "function") return "";
-    const knowledgeText = relevantRecords(message, 4)
-      .map((record) => [record.title, record.content].filter(Boolean).join(": "))
-      .join("\n");
+    const matches = relevantRecords(message, 4);
+    const knowledgeText = matches.length
+      ? [
+          "ข้อมูลจาก Shop AI Database ในเครื่อง:",
+          ...matches.map((record) => [
+            [record.title, record.sku].filter(Boolean).join(" · "),
+            record.content,
+            recordInventoryText(record),
+            record.source ? `ที่มา: ${record.source}` : ""
+          ].filter(Boolean).join("\n")),
+          "ต้องตรวจสอบกับอะไหล่และหน้างานจริงก่อนฟันธง"
+        ].join("\n\n")
+      : "";
     return window.MotorBoyOfflineAI.answerOfflineIsan(message, {
       mediaAttached,
       app: {
@@ -434,7 +537,23 @@
         : `${iconUse("arrow-right")}<span>ส่งถึง RCMB</span>`;
     }
     if (input) input.readOnly = sending;
+    const attach = byId("mascotAttach");
+    const clear = byId("mascotImageClear");
+    if (attach) attach.disabled = sending;
+    if (clear) clear.disabled = sending;
+    const list = byId("mascotMessages");
+    if (list) list.setAttribute("aria-busy", String(sending));
     if (sending) setPose("thinking");
+  }
+
+  function staticEndpointError(response) {
+    if (response.status === 404 || response.status === 405) return true;
+    // API errors are real backend responses (rate limits, validation, 5xx) and
+    // must stay visible. Only a successful HTML/JSON body indicates that a
+    // static host or SPA fallback answered instead of the SSE function.
+    if (!response.ok || !response.headers || typeof response.headers.get !== "function") return false;
+    const contentType = String(response.headers.get("content-type") || "").toLowerCase();
+    return Boolean(contentType) && !contentType.includes("text/event-stream");
   }
 
   async function sendMessage(event) {
@@ -446,23 +565,31 @@
 
     const outgoing = message || "ช่วยวิเคราะห์ภาพที่แนบและบอกส่วนที่ต้องตรวจต่อ";
     const attachedImage = state.image;
-    const context = await buildRequestContext(outgoing);
+    state.sending = true;
+    setSending(true);
+
     addMessage("user", outgoing + (attachedImage ? "\n📎 แนบภาพ 1 รูป" : ""));
     if (input) input.value = "";
     clearImage();
-    setSending(true);
-
     const pending = addMessage("assistant", "กำลังอ่านบริบทและเลือกแผนกที่เหมาะกับคำถาม…", {
       pending: true,
       meta: "RCMB · ROUTING"
     });
-    if (!pending) return;
+    if (!pending) {
+      setSending(false);
+      return;
+    }
+    pending.article.setAttribute("aria-busy", "true");
 
+    let context = {
+      storeContext: { inventoryStats: { totalItems: 0, lowStock: [] } }
+    };
     let raw = "";
     let responseMeta = null;
     try {
+      context = await buildRequestContext(outgoing);
       if (typeof window.fetch !== "function") throw new TypeError("fetch_unavailable");
-      const response = await window.fetch("./api/mascot/chat", {
+      const response = await window.fetch("/api/mascot/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
         body: JSON.stringify({
@@ -471,20 +598,24 @@
           history: state.history.slice(-MAX_HISTORY),
           dialect: "auto",
           sessionId: state.sessionId,
+          knowledgeRecords: context.knowledgeRecords,
+          centralKnowledge: context.centralKnowledge,
+          memories: context.memories,
           storeContext: context.storeContext,
           screenContext: context.screenContext
         })
       });
-      if (!response.ok) {
+      if (!response.ok || staticEndpointError(response)) {
         const failure = await response.json().catch(() => ({}));
         const error = new Error(failure.message || failure.error || `mascot_http_${response.status}`);
         error.status = response.status;
+        error.localEndpointUnavailable = response.status === 404 || response.status === 405 || staticEndpointError(response);
         throw error;
       }
       await consumeSse(response, (payload) => {
         if (payload.response) {
           raw += payload.response;
-          pending.bubble.textContent = raw;
+          pending.bubble.textContent = visibleAssistantText(raw);
           pending.article.classList.add("streaming");
           const list = byId("mascotMessages");
           if (list) list.scrollTop = list.scrollHeight;
@@ -500,6 +631,7 @@
       pending.bubble.textContent = parsed.text || "RCMB เสนอ action ที่ต้องยืนยันด้านล่าง";
       pending.meta.textContent = responseMetaLabel(responseMeta);
       pending.article.classList.remove("pending", "streaming");
+      pending.article.setAttribute("aria-busy", "false");
       addActionCards(pending, parsed.actions);
       state.history.push({ role: "user", content: outgoing });
       state.history.push({ role: "assistant", content: parsed.text.slice(0, 4000) });
@@ -508,16 +640,17 @@
     } catch (error) {
       // Network/static-host failure: use the exact Local-0.1 module from motorboy-shop.
       // HTTP errors such as 429 stay visible instead of being disguised as AI success.
-      const networkFailure = !error.status;
-      const fallback = networkFailure ? localFallback(outgoing, context, Boolean(attachedImage)) : "";
+      const canUseLocalFallback = !error.status || error.localEndpointUnavailable === true;
+      const fallback = canUseLocalFallback ? localFallback(outgoing, context, Boolean(attachedImage)) : "";
       if (fallback) {
         pending.bubble.textContent = fallback;
         pending.meta.textContent = "LOCAL-0.1 · OFFLINE FALLBACK · motorboy-shop";
         pending.article.classList.remove("pending", "streaming");
+        pending.article.setAttribute("aria-busy", "false");
         state.history.push({ role: "user", content: outgoing });
         state.history.push({ role: "assistant", content: fallback.slice(0, 4000) });
         state.history = state.history.slice(-MAX_HISTORY);
-        setPose("warning");
+        setPose(attachedImage ? "offlineMedia" : "warning");
       } else {
         const messageText = error.status === 429
           ? "ส่งคำถามถี่เกินไป กรุณารอสักครู่แล้วลองใหม่"
@@ -528,6 +661,7 @@
         pending.meta.textContent = "CONNECTION / NOT ANSWERED";
         pending.article.classList.remove("pending", "streaming");
         pending.article.classList.add("error");
+        pending.article.setAttribute("aria-busy", "false");
         setPose("warning");
       }
     } finally {
@@ -540,12 +674,14 @@
     const input = byId("mascotImageFile");
     const preview = byId("mascotImagePreview");
     const name = byId("mascotImageName");
+    const row = byId("mascotImageRow");
     if (input) input.value = "";
     if (preview) {
       preview.hidden = true;
       preview.removeAttribute("src");
     }
     if (name) name.textContent = "";
+    if (row) row.hidden = true;
   }
 
   async function fileToDataUrl(file) {
@@ -579,7 +715,10 @@
       const context = canvas.getContext?.("2d");
       if (!context) return dataUrl;
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      return canvas.toDataURL("image/jpeg", IMAGE_JPEG_QUALITY);
+      const compressed = canvas.toDataURL("image/jpeg", IMAGE_JPEG_QUALITY);
+      const base64 = compressed.split(",")[1] || "";
+      const bytes = Math.floor((base64.length * 3) / 4);
+      return bytes <= MAX_IMAGE_BYTES ? compressed : dataUrl;
     } catch {
       return dataUrl;
     }
@@ -597,11 +736,13 @@
       state.image = dataUrl;
       const preview = byId("mascotImagePreview");
       const name = byId("mascotImageName");
+      const row = byId("mascotImageRow");
       if (preview) {
         preview.src = dataUrl;
         preview.hidden = false;
       }
       if (name) name.textContent = `${file.name} · ${Math.ceil(file.size / 1024)} KB`;
+      if (row) row.hidden = false;
     } catch (failure) {
       clearImage();
       if (error) error.textContent = String(failure.message || failure);

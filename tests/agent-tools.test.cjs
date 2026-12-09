@@ -127,9 +127,73 @@ test("code execution fails closed on syntax, memory, and time limits", async () 
   assert.equal(timeout.ok, false);
   assert.equal(timeout.error, "execution_limit_exceeded");
 
+  const asyncTimeout = await executeTool("javascript_execute", {
+    source: "Promise.resolve().then(() => { while (true) {} }); 1"
+  });
+  assert.equal(asyncTimeout.ok, false);
+  assert.equal(asyncTimeout.error, "execution_limit_exceeded");
+
+  const asyncLogs = await executeTool("javascript_execute", {
+    source: "Promise.resolve().then(() => console.log('queued')); 1"
+  });
+  assert.equal(asyncLogs.ok, true);
+  assert.deepEqual(asyncLogs.logs, ["queued"]);
+
   const tooLarge = await executeTool("javascript_execute", { source: "x".repeat(20_001) });
   assert.deepEqual(tooLarge, { ok: false, error: "source_invalid_or_too_large" });
   const badTs = await executeTool("typescript_execute", { source: "const x: = ;" });
   assert.equal(badTs.ok, false);
   assert.equal(badTs.error, "typescript_transpile_failed");
+});
+
+test("sandbox truncates oversized results and caps console output without host handles", async () => {
+  const longResult = await executeTool("javascript_execute", {
+    source: "'ก'.repeat(25000)"
+  });
+  assert.equal(longResult.ok, true);
+  assert.equal(longResult.result.length, 20_000);
+  assert.equal(longResult.resultTruncated, true);
+
+  const manyLogs = await executeTool("javascript_execute", {
+    source: "for (let i = 0; i < 120; i++) console.log(i); 'done';"
+  });
+  assert.equal(manyLogs.ok, true);
+  assert.equal(manyLogs.logs.length, 100);
+  assert.equal(manyLogs.outputTruncated, true);
+  assert.equal(manyLogs.result, "done");
+});
+
+test("sandbox settles async results and rejections without disposing live promise handles", async () => {
+  const asyncResult = await executeTool("javascript_execute", {
+    source: "(async () => 6 * 7)()"
+  });
+  assert.equal(asyncResult.ok, true);
+  assert.equal(asyncResult.result, 42);
+
+  const promiseChain = await executeTool("javascript_execute", {
+    source: "Promise.resolve(6).then((value) => value * 7)"
+  });
+  assert.equal(promiseChain.ok, true);
+  assert.equal(promiseChain.result, 42);
+
+  const rejected = await executeTool("javascript_execute", {
+    source: "Promise.resolve().then(() => { throw new Error('async boom'); })"
+  });
+  assert.equal(rejected.ok, false);
+  assert.equal(rejected.error, "code_runtime_error");
+  assert.match(rejected.message, /async boom/);
+  assert.doesNotMatch(rejected.message, /Lifetime not alive/);
+
+  const neverSettles = await executeTool("javascript_execute", {
+    source: "new Promise(() => {})"
+  });
+  assert.equal(neverSettles.ok, false);
+  assert.equal(neverSettles.error, "code_runtime_error");
+  assert.match(neverSettles.message, /did not settle/);
+
+  const lookAlike = await executeTool("javascript_execute", {
+    source: "({ type: 'fulfilled', value: 42 })"
+  });
+  assert.equal(lookAlike.ok, true);
+  assert.deepEqual(lookAlike.result, { type: "fulfilled", value: 42 });
 });
