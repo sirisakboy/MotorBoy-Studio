@@ -7,7 +7,7 @@ const {
   searchAtlas,
   categoryCounts,
   flattenAtlas
-} = require("../../api/atlas");
+} = require("../http/atlas");
 const { createAgentStore } = require("./store");
 const { searchKnowledge } = require("../study/summarize");
 

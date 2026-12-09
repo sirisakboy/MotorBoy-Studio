@@ -1,7 +1,7 @@
 "use strict";
 
-const { loadAllowlist, validateStudyUrl } = require("../../core/study/allowlist");
-const { studyUrl } = require("../../core/study/engine");
+const { loadAllowlist, validateStudyUrl } = require("../../study/allowlist");
+const { studyUrl } = require("../../study/engine");
 const {
   createAgentStore,
   createModelProvider,
@@ -14,7 +14,7 @@ const {
   studyErrorStatus,
   refreshMinutes,
   publicKnowledge
-} = require("../../core/study/http");
+} = require("../../study/http");
 
 module.exports = async function studyRun(req, res) {
   if (req.method !== "POST") {

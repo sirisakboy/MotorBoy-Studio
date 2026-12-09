@@ -4,11 +4,11 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const http = require("node:http");
 
-const statusHandler = require("../api/study/status");
-const sourcesHandler = require("../api/study/sources");
-const runHandler = require("../api/study/run");
-const knowledgeHandler = require("../api/study/knowledge");
-const workerHandler = require("../api/study/worker");
+const statusHandler = require("../core/http/study/status");
+const sourcesHandler = require("../core/http/study/sources");
+const runHandler = require("../core/http/study/run");
+const knowledgeHandler = require("../core/http/study/knowledge");
+const workerHandler = require("../core/http/study/worker");
 const { resetRateLimits } = require("../core/agent/http");
 
 const ALLOWLIST = JSON.stringify({

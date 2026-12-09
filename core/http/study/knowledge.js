@@ -1,12 +1,12 @@
 "use strict";
 
-const { searchKnowledge } = require("../../core/study/summarize");
+const { searchKnowledge } = require("../../study/summarize");
 const {
   createAgentStore,
   sendJson,
   methodNotAllowed,
   publicKnowledge
-} = require("../../core/study/http");
+} = require("../../study/http");
 
 module.exports = async function studyKnowledge(req, res) {
   if (req.method !== "GET") {

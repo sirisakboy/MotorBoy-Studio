@@ -5,8 +5,8 @@ const path = require("node:path");
 
 const ROOT = path.resolve(__dirname, "..");
 const mcpHandler = require(path.join(ROOT, "api/mcp.js"));
-const healthHandler = require(path.join(ROOT, "api/mcp/health.js"));
-const pluginHandler = require(path.join(ROOT, "api/plugins.js"));
+const healthHandler = mcpHandler.mcpHealth;
+const pluginHandler = require(path.join(ROOT, "core/http/plugins.js"));
 const { resetRateLimits } = require(path.join(ROOT, "core/agent/http.js"));
 
 function listen(handler) {

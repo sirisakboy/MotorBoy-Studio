@@ -27,7 +27,7 @@
       "kind": "builtin",
       "status": "available",
       "description": "Read-only allowlisted CoinGecko, Binance, Alpha Vantage, and Twelve Data market data. No trading or payment execution.",
-      "entry": "api/market-data.js",
+      "entry": "core/http/market-data.js",
       "permissions": [
         "network:fixed-public-market-data-hosts",
         "server-env:optional-market-data-keys"
@@ -86,7 +86,7 @@
       "entry": "assets/atlas.js",
       "modules": [
         "assets/atlas.js",
-        "api/atlas.js",
+        "core/http/atlas.js",
         "scripts/build-atlas.mjs"
       ],
       "permissions": [
@@ -102,11 +102,11 @@
       "kind": "builtin",
       "status": "available",
       "description": "Read exact user-supplied allowlisted web pages, compile durable study notes, and retrieve them through model tools. No web search or crawling.",
-      "entry": "api/study/run.js",
+      "entry": "core/http/study/run.js",
       "modules": [
         "assets/study.js",
-        "api/study/run.js",
-        "api/study/worker.js",
+        "core/http/study/run.js",
+        "core/http/study/worker.js",
         "core/study/scheduler.js"
       ],
       "permissions": [

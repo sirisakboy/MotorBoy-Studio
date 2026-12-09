@@ -1,13 +1,13 @@
 "use strict";
 
-const { DEFAULT_ALLOWLIST, loadAllowlist, normalizeAllowlist } = require("../../core/study/allowlist");
+const { DEFAULT_ALLOWLIST, loadAllowlist, normalizeAllowlist } = require("../../study/allowlist");
 const {
   createAgentStore,
   createModelProvider,
   sendJson,
   methodNotAllowed,
   publicAllowlist
-} = require("../../core/study/http");
+} = require("../../study/http");
 
 module.exports = async function studyStatus(req, res) {
   if (req.method !== "GET") {

@@ -3,7 +3,7 @@
 // Read-only, allowlisted market/revenue data connectors for the Finance Lab.
 // The browser chooses a provider and symbol, never an arbitrary URL. Provider
 // API keys stay server-side and are never returned to the caller.
-const { consumeRateLimit, requestIp } = require("../core/agent/http");
+const { consumeRateLimit, requestIp } = require("../agent/http");
 
 const MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
 const UPSTREAM_TIMEOUT_MS = 8_000;

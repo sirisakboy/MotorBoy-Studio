@@ -5,7 +5,7 @@ const http = require("node:http");
 const path = require("node:path");
 
 const ROOT = path.resolve(__dirname, "..");
-const atlasHandler = require(path.join(ROOT, "api/atlas.js"));
+const atlasHandler = require(path.join(ROOT, "core/http/atlas.js"));
 const { manifest, searchAtlas, flattenAtlas, categoryCounts } = atlasHandler;
 const { resetRateLimits } = require(path.join(ROOT, "core/agent/http.js"));
 
@@ -56,11 +56,17 @@ test("Atlas manifest has valid categories and existing implementation paths", ()
       assert.ok(fs.existsSync(path.join(ROOT, resource.path)), `${resource.id} missing ${resource.path}`);
     }
     if (resource.endpoint?.startsWith("/api/")) {
-      const endpointPath = resource.endpoint.replace(/^\//, "");
+      const endpointPath = resource.endpoint.replace(/^\//, "").split("?")[0];
+      const vercel = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8"));
+      const rewritten = (vercel.rewrites || []).find((rule) => rule.source === `/${endpointPath}`);
+      const resolvedPath = (rewritten?.destination || `/${endpointPath}`).replace(/^\//, "").split("?")[0];
       const candidates = [
         `${endpointPath}.js`,
         path.join(endpointPath, "index.js"),
-        endpointPath
+        endpointPath,
+        `${resolvedPath}.js`,
+        path.join(resolvedPath, "index.js"),
+        resolvedPath
       ];
       assert.ok(candidates.some((candidate) => fs.existsSync(path.join(ROOT, candidate))), `${resource.id} missing endpoint`);
     }
@@ -86,7 +92,7 @@ test("Atlas manifest has valid categories and existing implementation paths", ()
     assert.ok(fs.existsSync(path.join(ROOT, filePath)), `inventory missing ${filePath}`);
     assert.doesNotMatch(filePath, /(^|\/)node_modules(\/|$)|(^|\/)\.git(\/|$)|^\.env$/);
   }
-  assert.ok(inventoryPaths.includes("api/atlas.js"));
+  assert.ok(inventoryPaths.includes("core/http/atlas.js"));
   assert.ok(inventoryPaths.includes("assets/atlas.js"));
   assert.ok(inventoryPaths.includes("scripts/build-atlas.mjs"));
   assert.ok(manifest.inventory.storageKeys.length >= 10);

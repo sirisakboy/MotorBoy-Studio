@@ -5,7 +5,7 @@
 // write operation, or arbitrary URL fetch capability.
 const { executeTool } = require("../core/agent/tools");
 const { createAgentStore } = require("../core/agent/store");
-const atlasApi = require("./atlas.js");
+const atlasApi = require("../core/http/atlas");
 const {
   consumeRateLimit,
   readJsonBody,
@@ -499,7 +499,46 @@ async function callTool(name, args) {
   return null;
 }
 
-module.exports = async function mcpServer(req, res) {
+async function mcpHealth(req, res) {
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store, max-age=0");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
+    res.statusCode = 405;
+    res.end(JSON.stringify({ error: "method_not_allowed" }));
+    return;
+  }
+  res.statusCode = 200;
+  res.end(JSON.stringify({
+    ok: true,
+    name: "motorboy-studio",
+    version: "1.1.0",
+    protocolVersion: PROTOCOL_VERSION,
+    transport: "http-json-rpc",
+    endpoint: "/api/mcp",
+    readOnly: true,
+    authentication: "none",
+    capabilities: {
+      tools: { listChanged: false },
+      prompts: { listChanged: false },
+      resources: { listChanged: false, subscribe: false }
+    },
+    tools: MCP_TOOLS.map((tool) => tool.name)
+  }));
+}
+
+async function mcpServer(req, res) {
+  let healthRoute = false;
+  try {
+    healthRoute = new URL(req.url, "http://localhost").searchParams.get("route") === "health";
+  } catch {
+    healthRoute = false;
+  }
+  if (healthRoute) {
+    mcpHealth(req, res);
+    return;
+  }
   if (req.method !== "POST") {
     send(res, 405, { error: "method_not_allowed" }, { Allow: "POST" });
     return;
@@ -574,6 +613,8 @@ module.exports = async function mcpServer(req, res) {
   send(res, 200, response);
 };
 
+module.exports = mcpServer;
+module.exports.mcpHealth = mcpHealth;
 module.exports.MCP_TOOLS = MCP_TOOLS;
 module.exports.PROTOCOL_VERSION = PROTOCOL_VERSION;
 module.exports.MCP_RESOURCES = MCP_RESOURCES;

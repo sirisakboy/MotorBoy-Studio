@@ -1,16 +1,16 @@
 "use strict";
 
 const crypto = require("node:crypto");
-const { authorizeWorkerRequest } = require("../../core/agent/http");
-const { loadAllowlist } = require("../../core/study/allowlist");
-const { processClaimedSource } = require("../../core/study/scheduler");
+const { authorizeWorkerRequest } = require("../../agent/http");
+const { loadAllowlist } = require("../../study/allowlist");
+const { processClaimedSource } = require("../../study/scheduler");
 const {
   createAgentStore,
   createModelProvider,
   requestOidcToken,
   sendJson,
   methodNotAllowed
-} = require("../../core/study/http");
+} = require("../../study/http");
 
 module.exports = async function studyWorker(req, res) {
   const auth = authorizeWorkerRequest(req);

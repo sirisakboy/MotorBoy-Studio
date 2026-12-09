@@ -2,8 +2,8 @@
 
 // Read-only model/client discovery over a curated project manifest.
 // This endpoint never scans the host filesystem and cannot read browser memory.
-const manifest = require("../atlas/project-index.json");
-const { consumeRateLimit, requestIp } = require("../core/agent/http");
+const manifest = require("../../atlas/project-index.json");
+const { consumeRateLimit, requestIp } = require("../agent/http");
 
 const CATEGORIES = new Set(["file", "data", "skill", "tool", "memory"]);
 

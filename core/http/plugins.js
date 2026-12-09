@@ -2,7 +2,7 @@
 
 // Read-only inventory. Built-in extension manifests are not third-party
 // plugins; the project intentionally has no external plugin code loader.
-const registry = require("../plugins/registry.json");
+const registry = require("../../plugins/registry.json");
 
 module.exports = function pluginInventory(req, res) {
   res.setHeader("Content-Type", "application/json; charset=utf-8");

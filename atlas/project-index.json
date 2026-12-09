@@ -267,7 +267,7 @@
       ],
       "runtime": "serverless",
       "modelUse": "Read-only plugin discovery endpoint.",
-      "path": "api/plugins.js"
+      "path": "core/http/plugins.js"
     },
     {
       "id": "file.market-data",
@@ -281,7 +281,7 @@
       ],
       "runtime": "serverless",
       "modelUse": "Only supported market-data egress path.",
-      "path": "api/market-data.js"
+      "path": "core/http/market-data.js"
     },
     {
       "id": "file.atlas",
@@ -563,7 +563,7 @@
       ],
       "runtime": "serverless",
       "modelUse": "Use for model-facing project discovery without host filesystem access.",
-      "path": "api/atlas.js"
+      "path": "core/http/atlas.js"
     },
     {
       "id": "file.atlas-ui",
@@ -837,7 +837,7 @@
       ],
       "runtime": "serverless",
       "modelUse": "Invoke only with worker authentication; no arbitrary URL input.",
-      "path": "api/study/worker.js"
+      "path": "core/http/study/worker.js"
     },
     {
       "id": "file.study-migration",
@@ -1247,7 +1247,7 @@
     {
       "id": "skill.project-discovery",
       "title": "Discover project context for a model",
-      "entry": "api/atlas.js",
+      "entry": "core/http/atlas.js",
       "ui": "#atlas",
       "runtime": "static manifest + optional API",
       "inputs": [
@@ -1330,7 +1330,7 @@
     {
       "id": "skill.website-study",
       "title": "Study an allowlisted web page",
-      "entry": "api/study/run.js",
+      "entry": "core/http/study/run.js",
       "ui": "#study",
       "runtime": "serverless",
       "inputs": [
@@ -1359,7 +1359,7 @@
     {
       "id": "skill.study-scheduler",
       "title": "Refresh due study sources continuously",
-      "entry": "api/study/worker.js",
+      "entry": "core/http/study/worker.js",
       "ui": "#study",
       "runtime": "serverless cron",
       "inputs": [
@@ -1470,12 +1470,17 @@
     "files": [
       {
         "path": ".env.example",
-        "bytes": 2960,
+        "bytes": 3444,
         "extension": "example"
       },
       {
         "path": ".github/workflows/ci.yml",
         "bytes": 2650,
+        "extension": "yml"
+      },
+      {
+        "path": ".github/workflows/sync-studio-catalogs.yml",
+        "bytes": 3581,
         "extension": "yml"
       },
       {
@@ -1504,13 +1509,8 @@
         "extension": "js"
       },
       {
-        "path": "api/atlas.js",
-        "bytes": 7733,
-        "extension": "js"
-      },
-      {
-        "path": "api/market-data.js",
-        "bytes": 9538,
+        "path": "api/catalog.js",
+        "bytes": 1115,
         "extension": "js"
       },
       {
@@ -1525,17 +1525,7 @@
       },
       {
         "path": "api/mcp.js",
-        "bytes": 9475,
-        "extension": "js"
-      },
-      {
-        "path": "api/mcp/health.js",
-        "bytes": 791,
-        "extension": "js"
-      },
-      {
-        "path": "api/plugins.js",
-        "bytes": 1013,
+        "bytes": 23305,
         "extension": "js"
       },
       {
@@ -1544,28 +1534,8 @@
         "extension": "js"
       },
       {
-        "path": "api/study/knowledge.js",
-        "bytes": 1257,
-        "extension": "js"
-      },
-      {
-        "path": "api/study/run.js",
-        "bytes": 3346,
-        "extension": "js"
-      },
-      {
-        "path": "api/study/sources.js",
-        "bytes": 2297,
-        "extension": "js"
-      },
-      {
-        "path": "api/study/status.js",
-        "bytes": 1946,
-        "extension": "js"
-      },
-      {
-        "path": "api/study/worker.js",
-        "bytes": 1961,
+        "path": "api/study.js",
+        "bytes": 1338,
         "extension": "js"
       },
       {
@@ -1710,7 +1680,7 @@
       },
       {
         "path": "atlas/project-index.json",
-        "bytes": 61968,
+        "bytes": 63611,
         "extension": "json"
       },
       {
@@ -1730,17 +1700,67 @@
       },
       {
         "path": "core/agent/runtime.js",
-        "bytes": 5389,
+        "bytes": 5471,
         "extension": "js"
       },
       {
         "path": "core/agent/store.js",
-        "bytes": 12559,
+        "bytes": 16779,
         "extension": "js"
       },
       {
         "path": "core/agent/tools.js",
-        "bytes": 22626,
+        "bytes": 35510,
+        "extension": "js"
+      },
+      {
+        "path": "core/catalogs/ecu-catalog.js",
+        "bytes": 8657,
+        "extension": "js"
+      },
+      {
+        "path": "core/catalogs/skill-catalog.js",
+        "bytes": 16953,
+        "extension": "js"
+      },
+      {
+        "path": "core/http/atlas.js",
+        "bytes": 7731,
+        "extension": "js"
+      },
+      {
+        "path": "core/http/market-data.js",
+        "bytes": 9533,
+        "extension": "js"
+      },
+      {
+        "path": "core/http/plugins.js",
+        "bytes": 1016,
+        "extension": "js"
+      },
+      {
+        "path": "core/http/study/knowledge.js",
+        "bytes": 1247,
+        "extension": "js"
+      },
+      {
+        "path": "core/http/study/run.js",
+        "bytes": 3331,
+        "extension": "js"
+      },
+      {
+        "path": "core/http/study/sources.js",
+        "bytes": 2287,
+        "extension": "js"
+      },
+      {
+        "path": "core/http/study/status.js",
+        "bytes": 1936,
+        "extension": "js"
+      },
+      {
+        "path": "core/http/study/worker.js",
+        "bytes": 1941,
         "extension": "js"
       },
       {
@@ -1839,6 +1859,11 @@
         "extension": "md"
       },
       {
+        "path": "docs/catalog-sync.md",
+        "bytes": 5500,
+        "extension": "md"
+      },
+      {
         "path": "docs/cloudflare-sandbox-control-plane.md",
         "bytes": 2647,
         "extension": "md"
@@ -1915,12 +1940,32 @@
       },
       {
         "path": "migrations/0004_study_knowledge.sql",
-        "bytes": 12555,
+        "bytes": 12562,
         "extension": "sql"
       },
       {
         "path": "migrations/0005_study_scheduler.sql",
         "bytes": 1062,
+        "extension": "sql"
+      },
+      {
+        "path": "migrations/0006_studio_catalogs.sql",
+        "bytes": 9599,
+        "extension": "sql"
+      },
+      {
+        "path": "migrations/0007_catalog_repository_sync.sql",
+        "bytes": 9307,
+        "extension": "sql"
+      },
+      {
+        "path": "migrations/0008_skill_mcp.sql",
+        "bytes": 8289,
+        "extension": "sql"
+      },
+      {
+        "path": "migrations/0009_catalog_sync_scheduler.sql",
+        "bytes": 2586,
         "extension": "sql"
       },
       {
@@ -1935,12 +1980,12 @@
       },
       {
         "path": "plugins/registry.json",
-        "bytes": 3769,
+        "bytes": 4719,
         "extension": "json"
       },
       {
         "path": "README.md",
-        "bytes": 39174,
+        "bytes": 41353,
         "extension": "md"
       },
       {
@@ -1954,9 +1999,19 @@
         "extension": "mjs"
       },
       {
+        "path": "scripts/import-studio-catalogs.mjs",
+        "bytes": 13115,
+        "extension": "mjs"
+      },
+      {
         "path": "study/allowlist.json",
         "bytes": 139,
         "extension": "json"
+      },
+      {
+        "path": "supabase/functions/studio-catalog-sync/index.ts",
+        "bytes": 34110,
+        "extension": "ts"
       },
       {
         "path": "sw.js",
@@ -1985,7 +2040,7 @@
       },
       {
         "path": "tests/agent-tools.test.cjs",
-        "bytes": 10854,
+        "bytes": 12008,
         "extension": "cjs"
       },
       {
@@ -1995,7 +2050,12 @@
       },
       {
         "path": "tests/atlas-api.test.cjs",
-        "bytes": 7885,
+        "bytes": 8306,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/catalog-sync-parser.test.cjs",
+        "bytes": 6174,
         "extension": "cjs"
       },
       {
@@ -2009,13 +2069,18 @@
         "extension": "cjs"
       },
       {
+        "path": "tests/deployment-config.test.cjs",
+        "bytes": 1853,
+        "extension": "cjs"
+      },
+      {
         "path": "tests/hardware-tools.test.cjs",
         "bytes": 6987,
         "extension": "cjs"
       },
       {
         "path": "tests/market-data-api.test.cjs",
-        "bytes": 9053,
+        "bytes": 9059,
         "extension": "cjs"
       },
       {
@@ -2025,7 +2090,7 @@
       },
       {
         "path": "tests/mcp-api.test.cjs",
-        "bytes": 9821,
+        "bytes": 18937,
         "extension": "cjs"
       },
       {
@@ -2055,7 +2120,7 @@
       },
       {
         "path": "tests/study-api.test.cjs",
-        "bytes": 11533,
+        "bytes": 11563,
         "extension": "cjs"
       },
       {
@@ -2150,7 +2215,7 @@
       },
       {
         "path": "vercel.json",
-        "bytes": 1331,
+        "bytes": 2221,
         "extension": "json"
       }
     ],

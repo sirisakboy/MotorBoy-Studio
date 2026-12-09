@@ -1,6 +1,6 @@
 "use strict";
 
-const { loadAllowlist, validateStudyUrl } = require("../../core/study/allowlist");
+const { loadAllowlist, validateStudyUrl } = require("../../study/allowlist");
 const {
   createAgentStore,
   sendJson,
@@ -9,7 +9,7 @@ const {
   retryAfter,
   readJson,
   refreshMinutes
-} = require("../../core/study/http");
+} = require("../../study/http");
 
 module.exports = async function studySources(req, res) {
   const store = createAgentStore();

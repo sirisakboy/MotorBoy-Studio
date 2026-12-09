@@ -207,6 +207,7 @@ GET /api/market-data?provider=binance&symbol=BTCUSDT&days=180
 - Agent Tools ปัจจุบันไม่เปลี่ยนแปลงข้อมูลหรือเข้าถึง host; งานที่เปลี่ยนข้อมูลต้องผ่าน approval gate ก่อนขยายเครื่องมือในอนาคต
 - QuickJS endpoint ต้องมี Serverless Function; การเสิร์ฟแบบ static-only ยังคงใช้งานได้เฉพาะ browser tools, Browser Hardware Tools ที่เบราว์เซอร์รองรับ และ Knowledge Retriever
 - Rate limit ปัจจุบันเป็นราย serverless instance; ต้องเพิ่ม distributed limiter ก่อนเปิดให้ผู้ใช้จำนวนมาก
+- Vercel Hobby จำกัด 12 Serverless Functions ต่อ Deployment; `api/catalog.js` และ `api/study.js` รวม endpoint ที่เกี่ยวข้องไว้ด้วย `vercel.json` rewrites โดย URL สาธารณะเดิมยังใช้ได้ (`/api/atlas`, `/api/market-data`, `/api/plugins`, `/api/study/*`, `/api/mcp/health`)
 
 ห้าม expose shell เปล่า ๆ ขึ้นอินเทอร์เน็ต การรันคำสั่งบน host ต้องมี executor แยกพร้อม authentication, authorization, audit log, allowlist, quota และ network isolation
 
@@ -277,17 +278,19 @@ assets/vision-lab.js       local video-frame feature extraction และ visual
 assets/game-lab.js         browser-local Q-learning game, manual play และ policy export
 assets/atlas.js           Project Atlas, Project Memory และ context-pack export
 atlas/project-index.json  curated resource map + generated file/storage inventory
-api/atlas.js             read-only project search API
+core/http/atlas.js        read-only project search implementation
+core/http/market-data.js   fixed-host read-only market/revenue connectors
+core/http/plugins.js       built-in/external plugin inventory implementation
+core/http/study/           Study Library endpoint implementations
+api/catalog.js            consolidated /api/atlas, /api/market-data, /api/plugins
+api/study.js              consolidated /api/study/* dispatcher
 scripts/build-atlas.mjs   deterministic Atlas inventory builder
 assets/hardware-tools.js  WebUSB, Web Serial และ Web Bluetooth adapters
 assets/mascot.js         MotorBoy Studio AI mascot chat และ context bridge
 assets/mascot-offline.js  Local-0.1 จาก upstream สำหรับ offline fallback
 assets/mascot/           RCMB avatar และท่าทางตามชั้น AI
 api/mascot/             Vercel mascot health/chat endpoints
-api/market-data.js      fixed-host read-only market/revenue data connectors
-api/mcp.js              read-only MCP tools, skill prompts, and resources
-api/mcp/health.js       MCP health/capabilities endpoint
-api/plugins.js          built-in/external plugin inventory
+api/mcp.js              read-only MCP tools, prompts, resources, and health route
 supabase/functions/studio-catalog-sync/  Git -> Supabase skill/ECU sync
 migrations/0008_skill_mcp.sql            skill menu/prompt/resource RPCs
 migrations/0009_catalog_sync_scheduler.sql  private sync config + pg_cron
@@ -306,7 +309,7 @@ api/tools/execute.js    allowlisted public code-execution endpoint
 core/agent/             provider, runtime, tool bridge และ durable store
 core/sandbox/           sandbox policy/router/quota + QuickJS code runtime
 migrations/             Supabase/Postgres durable queue schema
-vercel.json             security headers และ scheduled worker
+vercel.json             security headers, public API rewrites และ scheduled workers
 ```
 
 ## Deploy เป็น online mirror

@@ -4,7 +4,7 @@ const http = require("node:http");
 const path = require("node:path");
 
 const ROOT = path.resolve(__dirname, "..");
-const marketHandler = require(path.join(ROOT, "api/market-data.js"));
+const marketHandler = require(path.join(ROOT, "core/http/market-data.js"));
 const { resetRateLimits } = require(path.join(ROOT, "core/agent/http.js"));
 
 function listen(handler) {
