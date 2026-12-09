@@ -1,7 +1,7 @@
 "use strict";
 
 const { createModelProvider } = require("../../core/agent/provider");
-const { TOOL_DEFINITIONS } = require("../../core/agent/tools");
+const { TOOL_DEFINITIONS, TOOL_POLICIES } = require("../../core/agent/tools");
 const { authorizeAgentRequest, requestOidcToken, sendJson } = require("../../core/agent/http");
 
 module.exports = function agentStatus(req, res) {
@@ -21,13 +21,14 @@ module.exports = function agentStatus(req, res) {
     tools: TOOL_DEFINITIONS.map((tool) => ({
       name: tool.function.name,
       description: tool.function.description,
-      execution: "server-side-read-only"
+      execution: TOOL_POLICIES[tool.function.name]?.execution || "not-configured"
     })),
     execution: {
       mode: "synchronous-request",
       durableJobs: false,
       arbitraryShell: false,
-      activeSandboxes: ["browser-local"]
+      activeSandboxes: ["browser-local"],
+      isolatedCodeRuntimes: ["quickjs-wasm"]
     }
   });
 };

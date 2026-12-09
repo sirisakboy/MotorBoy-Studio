@@ -1,6 +1,6 @@
 # Agent Runtime and Durable Tool Execution
 
-Last updated: 2026-12-08
+Last updated: 2026-12-09
 
 ## Current architecture
 
@@ -12,10 +12,11 @@ Operator / scheduler
   -> server-side Agent Runtime
   -> OpenAI-compatible model (Vercel AI Gateway by default)
   -> allowlisted read-only Tool Execution Bridge
+  -> optional QuickJS WebAssembly isolate for JavaScript/TypeScript computation
   -> persisted result, tool trace, and audit events
 ```
 
-The browser remains the only enabled code sandbox. Codespaces, Cloudflare, and Vercel Sandbox were probed and are disabled; see [provider-readiness.md](./provider-readiness.md). The agent runtime does not expose a shell, filesystem, SSH, arbitrary network fetch, or host binary execution.
+The browser remains the only enabled provider sandbox. Codespaces, Cloudflare, and Vercel Sandbox were probed and are disabled; see [provider-readiness.md](./provider-readiness.md). Server-side computation is additionally available through an in-process QuickJS WebAssembly isolate for allowlisted JavaScript and TypeScript tools. The agent runtime does not expose a shell, filesystem, SSH, arbitrary network fetch, or host binary execution.
 
 ## Server APIs
 
@@ -27,8 +28,9 @@ The browser remains the only enabled code sandbox. Codespaces, Cloudflare, and V
 | `/api/agent/jobs?id=<uuid>` | `GET` | Read job state, result, and event trace |
 | `/api/agent/jobs` | `PATCH` | Approve a job with `{ "id": "...", "action": "approve" }` |
 | `/api/agent/worker` | `GET` / `POST` | Authenticated scheduler endpoint that claims and executes one job |
+| `/api/tools/execute` | `POST` | Public bounded JavaScript/TypeScript isolate execution; no agent credentials or host access |
 
-All endpoints require `Authorization: Bearer <token>`. The operator APIs use `MOTORBOY_AGENT_API_TOKEN`; the worker uses `MOTORBOY_AGENT_WORKER_SECRET` or Vercel's `CRON_SECRET`. Tokens must be at least 32 characters.
+All agent endpoints require `Authorization: Bearer <token>`. The operator APIs use `MOTORBOY_AGENT_API_TOKEN`; the worker uses `MOTORBOY_AGENT_WORKER_SECRET` or Vercel's `CRON_SECRET`. Tokens must be at least 32 characters. `/api/tools/execute` is intentionally separate: it exposes only the two code-isolate tools, applies a 20-request/minute best-effort per-instance IP limit, accepts at most 64 KiB of JSON, and does not expose the agent queue or credentials.
 
 Example enqueue request:
 
@@ -53,6 +55,16 @@ Data-changing tools require `requiresApproval` and cannot be claimed until an au
 - `text_encode`
 - `sha256_checksum`
 - `catalog_health`
+- `javascript_execute`
+- `typescript_execute`
+
+The first six are deterministic read-only helpers. The two code tools execute only inside a fresh QuickJS WebAssembly runtime with no guest `process`, `require`, `fetch`, browser globals, filesystem, timers, or host bridge. Limits are 20,000 source bytes, 500 ms CPU time, 16 MiB memory, 100 log entries, and bounded output. TypeScript is transpiled by Sucrase; types are not checked and imports/module resolution are not supported. Code execution is computational and does not mutate host or stored data.
+
+Knowledge Retriever is a ninth callable Tool Registry entry, but it is browser-only: it searches the local IndexedDB Shop AI Database and is not part of the server-side model tool allowlist.
+
+## Browser hardware tools
+
+Six additional Tool Registry entries are feature-detected in the browser and become `AVAILABLE` only when the corresponding API is exposed: WebUSB (USB Device Inspector), Web Serial (Serial Port, TTL, FTDI, CH340), and Web Bluetooth (Bluetooth). They require HTTPS or localhost, a user gesture, and the browser's device chooser. USB reads descriptors only, serial opens a read-only stream without a writer or transmit path, and Bluetooth reads standard GATT metadata before disconnecting. These tools are not in the server-side model allowlist because the model cannot grant browser/device permission or select a device. Hardware access has not been validated with a physical device in this sandbox; unavailable APIs, cancelled choosers, missing drivers, and absent devices fail closed.
 
 ## Model provider
 
@@ -100,6 +112,8 @@ The scheduler setup is in `migrations/0003_agent_scheduler.sql`. Replace the Vau
 - OIDC tokens are never returned by status APIs or written to logs
 - The service-role key stays server-side
 - No arbitrary shell, package install, SSH, host filesystem, or container execution is exposed
+- Code tools use a fresh QuickJS runtime per call, an explicit host-call allowlist limited to console output, interrupt-based CPU limits, and WebAssembly memory limits
+- The public code endpoint accepts only `javascript_execute` and `typescript_execute`; unknown tool names fail closed
 
 The current rate limiter is per warm serverless instance. A shared distributed limiter is still required before exposing the API to many users or multiple regions.
 
@@ -117,4 +131,4 @@ Before treating the production runtime as operational, verify:
 
 ## Validation
 
-`npm test` covers the provider adapter, runtime tool loop, allowlisted tools, durable queue/store adapter, authentication, approval, worker behavior, and a full mocked end-to-end run where the agent receives work, calls `json_validate`, stores the result, and reports success. Live Supabase SQL probes verified enqueue, claim, completion, and privilege boundaries.
+`npm test` covers the provider adapter, runtime tool loop, allowlisted tools, durable queue/store adapter, authentication, approval, worker behavior, Tool Registry invocation, QuickJS/TypeScript isolation and limits, the public code endpoint, browser-hardware feature detection and mocked USB/serial/Bluetooth flows, and a full mocked end-to-end run where the agent receives work, calls `json_validate`, stores the result, and reports success. Live Supabase SQL probes verified enqueue, claim, completion, and privilege boundaries.

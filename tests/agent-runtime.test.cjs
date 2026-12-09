@@ -54,6 +54,40 @@ test("runtime executes an allowlisted tool call and returns the final answer", a
   assert.deepEqual(JSON.parse(toolMessage.content), { ok: true, valid: true });
 });
 
+test("runtime awaits isolated code tools and records their result", async () => {
+  let calls = 0;
+  const provider = {
+    async complete() {
+      calls += 1;
+      if (calls === 1) {
+        return {
+          ok: true,
+          message: {
+            role: "assistant",
+            content: "",
+            toolCalls: [{
+              id: "call-js",
+              name: "javascript_execute",
+              arguments: JSON.stringify({ source: "const total = 6 * 7; console.log('computed'); total;" })
+            }]
+          }
+        };
+      }
+      return { ok: true, message: { role: "assistant", content: "ผลลัพธ์คือ 42", toolCalls: [] } };
+    }
+  };
+  const runtime = createAgentRuntime({ provider, toolExecutor: executeTool });
+  const result = await runtime.run({
+    messages: [{ role: "user", content: "คำนวณ 6 คูณ 7" }],
+    toolNames: ["javascript_execute"]
+  });
+  assert.equal(result.ok, true);
+  assert.equal(result.trace[0].tool, "javascript_execute");
+  assert.equal(result.trace[0].result.result, 42);
+  assert.deepEqual(result.trace[0].result.logs, ["computed"]);
+  assert.equal(result.message.content, "ผลลัพธ์คือ 42");
+});
+
 test("runtime does not execute model-invented tools and lets the model recover", async () => {
   let calls = 0;
   const provider = {
