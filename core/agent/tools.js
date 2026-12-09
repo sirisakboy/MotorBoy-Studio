@@ -2,6 +2,14 @@
 
 const crypto = require("node:crypto");
 const { executeSandboxedCode } = require("../sandbox/code-runtime");
+const {
+  manifest: atlasManifest,
+  searchAtlas,
+  categoryCounts,
+  flattenAtlas
+} = require("../../api/atlas");
+const { createAgentStore } = require("./store");
+const { searchKnowledge } = require("../study/summarize");
 
 const MAX_TEXT = 100_000;
 const MAX_JSON = 100_000;
@@ -152,6 +160,147 @@ const TOOL_DEFINITIONS = Object.freeze([
         },
         required: ["source"]
       }
+    }
+  },
+  {
+    type: "function",
+    function: {
+      name: "project_index",
+      description: "Describe the curated project map, categories, model-facing entry points, and storage conventions. Read-only public metadata; no browser memory access.",
+      parameters: {
+        type: "object",
+        additionalProperties: false,
+        properties: {}
+      }
+    }
+  },
+  {
+    type: "function",
+    function: {
+      name: "project_search",
+      description: "Search curated project files, data locations, skills, tools, and memory locations. Read-only public metadata; no browser memory access.",
+      parameters: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          query: { type: "string", description: "Keyword query, at most 200 characters" },
+          category: { type: "string", enum: ["", "file", "data", "skill", "tool", "memory"] },
+          limit: { type: "integer", minimum: 1, maximum: 50 }
+        }
+      }
+    }
+  },
+  {
+    type: "function",
+    function: {
+      name: "study_knowledge_search",
+      description: "Search durable knowledge compiled from owner-allowlisted, user-supplied web pages. Read-only; no web search, crawling, or arbitrary URL access.",
+      parameters: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          query: { type: "string", description: "Keyword query, at most 200 characters" },
+          limit: { type: "integer", minimum: 1, maximum: 20 }
+        }
+      }
+    }
+  },
+  {
+    type: "function",
+    function: {
+      name: "study_source_list",
+      description: "List allowlisted study sources, their study status, and last successful study time. Read-only.",
+      parameters: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          limit: { type: "integer", minimum: 1, maximum: 50 }
+        }
+      }
+    }
+  },
+  {
+    type: "function",
+    function: {
+      name: "studio_skill_search",
+      description: "Search imported skill metadata and instructions. Skills are reference material with execution disabled; no repository script is run. Read-only.",
+      parameters: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          query: { type: "string", description: "Keyword query, at most 200 characters" },
+          subdomain: { type: "string", description: "Optional exact subdomain filter" },
+          category: { type: "string", enum: ["", "defensive", "dual-use", "restricted-reference"] },
+          limit: { type: "integer", minimum: 1, maximum: 50 }
+        }
+      }
+    }
+  },
+  {
+    type: "function",
+    function: {
+      name: "studio_skill_menu",
+      description: "List skill collections, subdomains, categories, and counts imported from Git. Read-only.",
+      parameters: { type: "object", additionalProperties: false, properties: {} }
+    }
+  },
+  {
+    type: "function",
+    function: {
+      name: "studio_skill_get",
+      description: "Get one imported skill by exact name or id. Returns provenance and metadata; instruction markdown is opt-in and bounded. Read-only.",
+      parameters: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          name: { type: "string", description: "Exact skill name, at most 200 characters" },
+          id: { type: "string", description: "Skill UUID from studio_skill_search or the MCP prompt menu" },
+          contentLimit: { type: "integer", minimum: 0, maximum: 50000, description: "0 omits instruction markdown; otherwise maximum characters returned" }
+        }
+      }
+    }
+  },
+  {
+    type: "function",
+    function: {
+      name: "studio_ecu_search",
+      description: "Search the repository-backed Honda ECU file catalogue by ECU ID, model, category, or role. Returns metadata and source links only; binaries are not read or executed. Read-only.",
+      parameters: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          query: { type: "string", description: "ECU ID, model, filename, or path query" },
+          category: { type: "string", enum: ["", "rom", "definition", "datalog", "firmware", "software", "document", "archive", "image", "source", "other"] },
+          make: { type: "string", description: "Optional exact make filter" },
+          model: { type: "string", description: "Optional exact model filter" },
+          fileRole: { type: "string", enum: ["", "stock-rom", "modified-rom", "definition", "datalog", "firmware", "installer", "document", "reference", "other"] },
+          canonicalOnly: { type: "boolean", description: "Hide duplicate paths that share the same SHA-256" },
+          limit: { type: "integer", minimum: 1, maximum: 100 }
+        }
+      }
+    }
+  },
+  {
+    type: "function",
+    function: {
+      name: "studio_ecu_get",
+      description: "Get one ECU file metadata record by UUID. No binary content is read or executed. Read-only.",
+      parameters: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          id: { type: "string", description: "ECU file UUID from studio_ecu_search" }
+        },
+        required: ["id"]
+      }
+    }
+  },
+  {
+    type: "function",
+    function: {
+      name: "studio_catalog_status",
+      description: "Return imported skill/ECU catalogue counts and storage mode. Read-only.",
+      parameters: { type: "object", additionalProperties: false, properties: {} }
     }
   }
 ]);
@@ -317,7 +466,17 @@ const TOOL_POLICIES = Object.freeze({
   sha256_checksum: Object.freeze({ dataChanging: false, execution: "server-side-read-only" }),
   catalog_health: Object.freeze({ dataChanging: false, execution: "server-side-read-only" }),
   javascript_execute: Object.freeze({ dataChanging: false, execution: "serverless-isolated-code" }),
-  typescript_execute: Object.freeze({ dataChanging: false, execution: "serverless-isolated-code" })
+  typescript_execute: Object.freeze({ dataChanging: false, execution: "serverless-isolated-code" }),
+  project_index: Object.freeze({ dataChanging: false, execution: "server-side-read-only" }),
+  project_search: Object.freeze({ dataChanging: false, execution: "server-side-read-only" }),
+  study_knowledge_search: Object.freeze({ dataChanging: false, execution: "server-side-read-only" }),
+  study_source_list: Object.freeze({ dataChanging: false, execution: "server-side-read-only" }),
+  studio_skill_menu: Object.freeze({ dataChanging: false, execution: "server-side-read-only" }),
+  studio_skill_search: Object.freeze({ dataChanging: false, execution: "server-side-read-only" }),
+  studio_skill_get: Object.freeze({ dataChanging: false, execution: "server-side-read-only" }),
+  studio_ecu_search: Object.freeze({ dataChanging: false, execution: "server-side-read-only" }),
+  studio_ecu_get: Object.freeze({ dataChanging: false, execution: "server-side-read-only" }),
+  studio_catalog_status: Object.freeze({ dataChanging: false, execution: "server-side-read-only" })
 });
 
 function toolRequiresApproval(toolNames) {
@@ -340,6 +499,355 @@ function typescriptExecute(args) {
   return executeSandboxedCode("typescript", source);
 }
 
+function projectIndex() {
+  const resources = flattenAtlas()
+    .filter((entry) => entry.source !== "file-index")
+    .map((entry) => ({
+      id: entry.id,
+      category: entry.category,
+      title: entry.title,
+      runtime: entry.runtime || null,
+      path: entry.path || null,
+      endpoint: entry.endpoint || null,
+      location: entry.location || null
+    }));
+  return {
+    ok: true,
+    project: atlasManifest.project,
+    categories: atlasManifest.categories,
+    counts: categoryCounts(),
+    inventory: {
+      files: atlasManifest.inventory?.files?.length || 0,
+      browserStorageKeys: atlasManifest.inventory?.storageKeys?.length || 0,
+      note: "project_search includes file path matches when a query is supplied."
+    },
+    resources,
+    conventions: atlasManifest.conventions,
+    browserMemoryAccess: false
+  };
+}
+
+function projectSearch(args) {
+  const query = args.query === undefined ? "" : boundedString(args.query, 200);
+  const rawCategory = args.category === undefined ? "" : args.category;
+  const rawLimit = args.limit === undefined ? 10 : args.limit;
+  if (query === null || typeof rawCategory !== "string" || !Number.isInteger(rawLimit)) {
+    return { ok: false, error: "project_search_arguments_invalid" };
+  }
+  const category = rawCategory.toLowerCase();
+  if (category && !["file", "data", "skill", "tool", "memory"].includes(category)) {
+    return { ok: false, error: "invalid_category" };
+  }
+  const limit = Math.max(1, Math.min(50, rawLimit));
+  const result = searchAtlas(atlasManifest, { query, category, limit });
+  return {
+    ok: true,
+    query: result.query,
+    category: result.category,
+    total: result.total,
+    results: result.results,
+    browserMemoryAccess: false
+  };
+}
+
+async function studyKnowledgeSearch(args) {
+  const query = args.query === undefined ? "" : boundedString(args.query, 200);
+  const rawLimit = args.limit === undefined ? 10 : args.limit;
+  if (query === null || !Number.isInteger(rawLimit) || rawLimit < 1 || rawLimit > 20) {
+    return { ok: false, error: "study_search_arguments_invalid" };
+  }
+  const store = createAgentStore();
+  if (!store.status.configured) {
+    return { ok: false, error: "study_store_not_configured", missing: store.status.missing };
+  }
+  const stored = await store.listStudyKnowledge(300);
+  if (!stored.ok) return { ok: false, error: stored.reason };
+  const records = stored.knowledge.map((record) => ({
+    sourceId: record.source_id,
+    url: record.url,
+    title: record.title,
+    summary: record.summary,
+    keyPoints: record.key_points || [],
+    facts: record.facts || [],
+    glossary: record.glossary || [],
+    reviewQuestions: record.review_questions || [],
+    method: record.method,
+    model: record.model,
+    version: record.version,
+    updatedAt: record.updated_at
+  }));
+  return {
+    ok: true,
+    durable: true,
+    query,
+    total: records.length,
+    results: searchKnowledge(records, query, rawLimit),
+    internetAccess: false
+  };
+}
+
+async function studySourceList(args) {
+  const rawLimit = args.limit === undefined ? 20 : args.limit;
+  if (!Number.isInteger(rawLimit) || rawLimit < 1 || rawLimit > 50) {
+    return { ok: false, error: "study_source_limit_invalid" };
+  }
+  const store = createAgentStore();
+  if (!store.status.configured) {
+    return { ok: false, error: "study_store_not_configured", missing: store.status.missing };
+  }
+  const result = await store.listStudySources(rawLimit);
+  if (!result.ok) return { ok: false, error: result.reason };
+  return {
+    ok: true,
+    durable: true,
+    sources: result.sources.map((source) => ({
+      id: source.id,
+      url: source.url,
+      title: source.title,
+      status: source.status,
+      refreshIntervalMinutes: source.refresh_interval_minutes,
+      nextStudyAt: source.next_study_at,
+      lastStudiedAt: source.last_studied_at,
+      lastContentHash: source.last_content_hash,
+      lastError: source.last_error
+    })),
+    internetAccess: false
+  };
+}
+
+function catalogStore() {
+  const store = createAgentStore();
+  if (!store.status.configured) {
+    return { store: null, error: { ok: false, error: "studio_catalog_store_not_configured", missing: store.status.missing } };
+  }
+  return { store, error: null };
+}
+
+async function studioSkillSearch(args) {
+  const query = args.query === undefined ? "" : boundedString(args.query, 200);
+  const subdomain = args.subdomain === undefined ? "" : boundedString(args.subdomain, 120);
+  const category = args.category === undefined ? "" : args.category;
+  const limit = args.limit === undefined ? 10 : args.limit;
+  if (
+    query === null || subdomain === null ||
+    typeof category !== "string" ||
+    !["", "defensive", "dual-use", "restricted-reference"].includes(category) ||
+    !Number.isInteger(limit) || limit < 1 || limit > 50
+  ) {
+    return { ok: false, error: "studio_skill_search_arguments_invalid" };
+  }
+  const { store, error } = catalogStore();
+  if (error) return error;
+  const result = await store.searchStudioSkills({ query, subdomain, category, limit });
+  if (!result.ok) return { ok: false, error: result.reason };
+  return {
+    ok: true,
+    durable: true,
+    query,
+    total: result.skills.length,
+    results: result.skills.map((skill) => ({
+      id: skill.id,
+      name: skill.name,
+      description: skill.description,
+      collection: skill.collection,
+      subdomain: skill.subdomain,
+      category: skill.category,
+      riskClass: skill.risk_class,
+      tags: skill.tags || [],
+      sourceUrl: skill.source_url,
+      sourceCommit: skill.source_commit,
+      contentSha256: skill.content_sha256,
+      executionPolicy: skill.execution_policy,
+      rank: skill.rank
+    })),
+    executionPolicy: "disabled",
+    internetAccess: false
+  };
+}
+
+async function studioSkillGet(args) {
+  const hasId = args.id !== undefined;
+  const name = args.name === undefined ? "" : boundedString(args.name, 200);
+  const id = args.id === undefined ? "" : boundedString(args.id, 80);
+  const contentLimit = args.contentLimit === undefined ? 0 : args.contentLimit;
+  if (
+    name === null || id === null ||
+    (hasId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) ||
+    (!hasId && !name) ||
+    !Number.isInteger(contentLimit) || contentLimit < 0 || contentLimit > 50000
+  ) {
+    return { ok: false, error: "studio_skill_get_arguments_invalid" };
+  }
+  const { store, error } = catalogStore();
+  if (error) return error;
+  const result = hasId ? await store.getStudioSkillById(id) : await store.getStudioSkill(name);
+  if (!result.ok) return { ok: false, error: result.reason };
+  const skill = result.skill;
+  const response = {
+    ok: true,
+    durable: true,
+    skill: {
+      id: skill.id,
+      name: skill.name,
+      description: skill.description,
+      collection: skill.collection,
+      subdomain: skill.subdomain,
+      category: skill.category,
+      riskClass: skill.risk_class,
+      classificationReason: skill.classification_reason,
+      tags: skill.tags || [],
+      version: skill.version,
+      author: skill.author,
+      license: skill.license,
+      frameworks: skill.frameworks || {},
+      sourceUrl: skill.source_url,
+      sourceCommit: skill.source_commit,
+      contentSha256: skill.content_sha256,
+      contentAvailable: Boolean(skill.content_markdown),
+      hasScripts: skill.has_scripts,
+      scriptCount: skill.script_count,
+      referenceCount: skill.reference_count,
+      executionPolicy: skill.execution_policy
+    },
+    internetAccess: false
+  };
+  if (contentLimit > 0 && skill.content_markdown) {
+    response.skill.contentMarkdown = skill.content_markdown.slice(0, contentLimit);
+    response.skill.contentTruncated = skill.content_markdown.length > contentLimit;
+  }
+  return response;
+}
+
+async function studioEcuSearch(args) {
+  const query = args.query === undefined ? "" : boundedString(args.query, 200);
+  const category = args.category === undefined ? "" : args.category;
+  const make = args.make === undefined ? "" : boundedString(args.make, 100);
+  const model = args.model === undefined ? "" : boundedString(args.model, 200);
+  const fileRole = args.fileRole === undefined ? "" : args.fileRole;
+  const canonicalOnly = args.canonicalOnly === undefined ? false : args.canonicalOnly;
+  const limit = args.limit === undefined ? 20 : args.limit;
+  const categories = ["", "rom", "definition", "datalog", "firmware", "software", "document", "archive", "image", "source", "other"];
+  const roles = ["", "stock-rom", "modified-rom", "definition", "datalog", "firmware", "installer", "document", "reference", "other"];
+  if (
+    query === null || make === null || model === null ||
+    typeof category !== "string" || !categories.includes(category) ||
+    typeof fileRole !== "string" || !roles.includes(fileRole) ||
+    typeof canonicalOnly !== "boolean" ||
+    !Number.isInteger(limit) || limit < 1 || limit > 100
+  ) {
+    return { ok: false, error: "studio_ecu_search_arguments_invalid" };
+  }
+  const { store, error } = catalogStore();
+  if (error) return error;
+  const result = await store.searchStudioEcuFiles({ query, category, make, model, fileRole, limit });
+  if (!result.ok) return { ok: false, error: result.reason };
+  const records = canonicalOnly ? result.files.filter((file) => file.is_canonical) : result.files;
+  return {
+    ok: true,
+    durable: true,
+    query,
+    total: records.length,
+    results: records.map((file) => ({
+      id: file.id,
+      fileName: file.file_name,
+      sourcePath: file.source_path,
+      extension: file.extension,
+      sizeBytes: file.size_bytes,
+      sha256: file.sha256,
+      category: file.category,
+      make: file.make,
+      model: file.model,
+      ecuId: file.ecu_id,
+      fileRole: file.file_role,
+      storageMode: file.storage_bucket ? "supabase-storage" : "github-only",
+      storageBucket: file.storage_bucket,
+      storageObject: file.storage_object,
+      sourceUrl: file.source_url,
+      downloadUrl: file.download_url,
+      sourceCommit: file.source_commit,
+      gitBlobSha: file.git_blob_sha,
+      isCanonical: file.is_canonical,
+      duplicateOfPath: file.duplicate_of_path,
+      metadata: file.metadata || {}
+    })),
+    binaryCopiesCreated: 0,
+    internetAccess: false
+  };
+}
+
+async function studioSkillMenu() {
+  const { store, error } = catalogStore();
+  if (error) return error;
+  const result = await store.studioSkillMenu();
+  if (!result.ok) return { ok: false, error: result.reason };
+  return {
+    ok: true,
+    durable: true,
+    menu: result.menu,
+    promptAccess: "MCP prompts/list and prompts/get expose each skill as a reference prompt",
+    executionPolicy: "disabled",
+    internetAccess: false
+  };
+}
+
+async function studioEcuGet(args) {
+  const id = boundedString(args.id, 80);
+  if (!id || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+    return { ok: false, error: "studio_ecu_get_arguments_invalid" };
+  }
+  const { store, error } = catalogStore();
+  if (error) return error;
+  const result = await store.getStudioEcuById(id);
+  if (!result.ok) return { ok: false, error: result.reason };
+  const file = result.file;
+  return {
+    ok: true,
+    durable: true,
+    file: {
+      id: file.id,
+      fileName: file.file_name,
+      sourceRepo: file.source_repo,
+      sourcePath: file.source_path,
+      extension: file.extension,
+      sizeBytes: file.size_bytes,
+      sha256: file.sha256,
+      category: file.category,
+      make: file.make,
+      model: file.model,
+      ecuId: file.ecu_id,
+      fileRole: file.file_role,
+      storageMode: file.storage_bucket ? "supabase-storage" : "github-only",
+      storageBucket: file.storage_bucket,
+      storageObject: file.storage_object,
+      sourceUrl: file.source_url,
+      downloadUrl: file.download_url,
+      sourceRef: file.source_ref,
+      sourceCommit: file.source_commit,
+      gitBlobSha: file.git_blob_sha,
+      isCanonical: file.is_canonical,
+      duplicateOfPath: file.duplicate_of_path,
+      metadata: file.metadata || {}
+    },
+    binaryContentReturned: false,
+    internetAccess: false
+  };
+}
+
+async function studioCatalogStatus() {
+  const { store, error } = catalogStore();
+  if (error) return error;
+  const result = await store.studioCatalogStats();
+  if (!result.ok) return { ok: false, error: result.reason };
+  return {
+    ok: true,
+    durable: true,
+    stats: result.stats,
+    readOnly: true,
+    binaryStorage: "github-only",
+    internetAccess: false
+  };
+}
+
 const EXECUTORS = Object.freeze({
   dtc_lookup: dtcLookup,
   vin_inspect: vinInspect,
@@ -348,7 +856,17 @@ const EXECUTORS = Object.freeze({
   sha256_checksum: sha256Checksum,
   catalog_health: catalogHealth,
   javascript_execute: javascriptExecute,
-  typescript_execute: typescriptExecute
+  typescript_execute: typescriptExecute,
+  project_index: projectIndex,
+  project_search: projectSearch,
+  study_knowledge_search: studyKnowledgeSearch,
+  study_source_list: studySourceList,
+  studio_skill_menu: studioSkillMenu,
+  studio_skill_search: studioSkillSearch,
+  studio_skill_get: studioSkillGet,
+  studio_ecu_search: studioEcuSearch,
+  studio_ecu_get: studioEcuGet,
+  studio_catalog_status: studioCatalogStatus
 });
 
 function executeTool(name, args) {

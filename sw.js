@@ -1,4 +1,4 @@
-const CACHE_NAME = "motorboy-studio-v10";
+const CACHE_NAME = "motorboy-studio-v15";
 const APP_SHELL = [
   "./",
   "./assets/styles.css",
@@ -21,6 +21,14 @@ const APP_SHELL = [
   "./assets/fonts/barlow-condensed-latin-900-italic.woff2",
   "./assets/fonts/barlow-condensed-latin-900-normal.woff2",
   "./assets/app.js",
+  "./assets/model-lab.js",
+  "./assets/finance-lab.js",
+  "./assets/vision-lab.js",
+  "./assets/game-lab.js",
+  "./assets/atlas.js",
+  "./assets/study.js",
+  "./atlas/project-index.json",
+  "./study/allowlist.json",
   "./manifest.webmanifest",
   "./icons/icon.svg",
   "./icons/icon-192.png",

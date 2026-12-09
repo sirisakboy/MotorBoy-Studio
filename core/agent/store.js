@@ -226,6 +226,205 @@ function createAgentStore({ env = process.env, fetchImpl = globalThis.fetch } = 
     return result.ok ? { ok: true, events: Array.isArray(result.value) ? result.value : [] } : result;
   }
 
+  async function submitStudySource(source, signal) {
+    const result = await rpc("submit_study_source", {
+      p_url: source.url,
+      p_origin: source.origin,
+      p_path: source.path,
+      p_title: source.title || "",
+      p_refresh_interval_minutes: source.refreshIntervalMinutes || 1440
+    }, signal);
+    return result.ok ? { ok: true, source: result.value } : result;
+  }
+
+  async function listStudySources(limit = 100, signal) {
+    const bounded = Math.max(1, Math.min(200, Math.floor(Number(limit) || 100)));
+    const result = await request(
+      `/rest/v1/study_sources?select=id,url,origin,path,title,status,refresh_interval_minutes,next_study_at,last_content_hash,last_error,created_at,updated_at,last_studied_at&order=updated_at.desc&limit=${bounded}`,
+      { signal }
+    );
+    return result.ok ? { ok: true, sources: Array.isArray(result.value) ? result.value : [] } : result;
+  }
+
+  async function getStudySource(sourceId, signal) {
+    if (typeof sourceId !== "string" || !UUID_PATTERN.test(sourceId)) {
+      return { ok: false, reason: "study_source_id_invalid" };
+    }
+    const result = await request(
+      `/rest/v1/study_sources?id=eq.${encodeURIComponent(sourceId)}&select=*&limit=1`,
+      { signal }
+    );
+    if (!result.ok) return result;
+    const source = Array.isArray(result.value) ? result.value[0] : null;
+    return source ? { ok: true, source } : { ok: false, reason: "study_source_not_found" };
+  }
+
+  async function getStudySourceByUrl(url, signal) {
+    const result = await request(
+      `/rest/v1/study_sources?url=eq.${encodeURIComponent(url)}&select=*&limit=1`,
+      { signal }
+    );
+    if (!result.ok) return result;
+    const source = Array.isArray(result.value) ? result.value[0] : null;
+    return source ? { ok: true, source } : { ok: false, reason: "study_source_not_found" };
+  }
+
+  async function claimStudySources(workerId, { limit = 3, leaseSeconds = 240, signal } = {}) {
+    const result = await rpc("claim_study_sources", {
+      p_worker_id: workerId,
+      p_limit: limit,
+      p_lease_seconds: leaseSeconds
+    }, signal);
+    return result.ok ? { ok: true, sources: Array.isArray(result.value) ? result.value : [] } : result;
+  }
+
+  async function recordStudyKnowledge(sourceId, knowledge, { leaseId = null, signal } = {}) {
+    if (typeof sourceId !== "string" || !UUID_PATTERN.test(sourceId)) {
+      return { ok: false, reason: "study_source_id_invalid" };
+    }
+    const result = await rpc("record_study_result", {
+      p_source_id: sourceId,
+      p_lease_id: leaseId,
+      p_knowledge: knowledge
+    }, signal);
+    return result.ok ? { ok: true, knowledge: result.value } : result;
+  }
+
+  async function touchStudySource(sourceId, leaseId, contentHash, signal) {
+    if (typeof sourceId !== "string" || !UUID_PATTERN.test(sourceId)) {
+      return { ok: false, reason: "study_source_id_invalid" };
+    }
+    const result = await rpc("touch_study_source", {
+      p_source_id: sourceId,
+      p_lease_id: leaseId,
+      p_content_hash: contentHash
+    }, signal);
+    return result.ok ? { ok: true, source: result.value } : result;
+  }
+
+  async function failStudySource(sourceId, leaseId, error, retryable = true, signal) {
+    if (typeof sourceId !== "string" || !UUID_PATTERN.test(sourceId)) {
+      return { ok: false, reason: "study_source_id_invalid" };
+    }
+    const result = await rpc("fail_study_source", {
+      p_source_id: sourceId,
+      p_lease_id: leaseId,
+      p_error: String(error || "study_failed").slice(0, 500),
+      p_retryable: Boolean(retryable)
+    }, signal);
+    return result.ok ? { ok: true, source: result.value } : result;
+  }
+
+  async function listStudyKnowledge(limit = 200, signal) {
+    const bounded = Math.max(1, Math.min(500, Math.floor(Number(limit) || 200)));
+    const result = await request(
+      `/rest/v1/study_knowledge?select=*&order=updated_at.desc&limit=${bounded}`,
+      { signal }
+    );
+    return result.ok ? { ok: true, knowledge: Array.isArray(result.value) ? result.value : [] } : result;
+  }
+
+  async function searchStudioSkills({ query = "", subdomain = "", category = "", limit = 10 } = {}, signal) {
+    const result = await rpc("search_studio_skills", {
+      p_query: String(query).slice(0, 200),
+      p_subdomain: String(subdomain).slice(0, 120),
+      p_category: String(category).slice(0, 40),
+      p_limit: Math.max(1, Math.min(50, Math.floor(Number(limit) || 10)))
+    }, signal);
+    return result.ok ? { ok: true, skills: Array.isArray(result.value) ? result.value : [] } : result;
+  }
+
+  async function getStudioSkill(name, signal) {
+    const result = await rpc("get_studio_skill", {
+      p_name: String(name || "").slice(0, 200)
+    }, signal);
+    if (!result.ok) return result;
+    const skill = Array.isArray(result.value) ? result.value[0] : null;
+    return skill ? { ok: true, skill } : { ok: false, reason: "studio_skill_not_found" };
+  }
+
+  async function searchStudioEcuFiles({
+    query = "",
+    category = "",
+    limit = 20,
+    make = "",
+    model = "",
+    fileRole = ""
+  } = {}, signal) {
+    const result = await rpc("search_studio_ecu_files", {
+      p_query: String(query).slice(0, 200),
+      p_category: String(category).slice(0, 40),
+      p_limit: Math.max(1, Math.min(100, Math.floor(Number(limit) || 20))),
+      p_make: String(make).slice(0, 100),
+      p_model: String(model).slice(0, 200),
+      p_file_role: String(fileRole).slice(0, 40)
+    }, signal);
+    return result.ok ? { ok: true, files: Array.isArray(result.value) ? result.value : [] } : result;
+  }
+
+  async function studioCatalogStats(signal) {
+    const result = await rpc("studio_catalog_stats", {}, signal);
+    return result.ok ? { ok: true, stats: result.value || {} } : result;
+  }
+
+  async function studioSkillMenu(signal) {
+    const result = await rpc("studio_skill_menu", {}, signal);
+    return result.ok ? { ok: true, menu: result.value || {} } : result;
+  }
+
+  async function listStudioSkills({
+    collection = "",
+    subdomain = "",
+    category = "",
+    limit = 50,
+    offset = 0
+  } = {}, signal) {
+    const result = await rpc("list_studio_skills", {
+      p_collection: String(collection).slice(0, 100),
+      p_subdomain: String(subdomain).slice(0, 120),
+      p_category: String(category).slice(0, 40),
+      p_limit: Math.max(1, Math.min(100, Math.floor(Number(limit) || 50))),
+      p_offset: Math.max(0, Math.min(100000, Math.floor(Number(offset) || 0)))
+    }, signal);
+    if (!result.ok) return result;
+    const rows = Array.isArray(result.value) ? result.value : [];
+    return {
+      ok: true,
+      skills: rows,
+      total: rows.length ? Number(rows[0].total_count) || rows.length : 0
+    };
+  }
+
+  async function getStudioSkillById(id, signal) {
+    if (typeof id !== "string" || !UUID_PATTERN.test(id)) {
+      return { ok: false, reason: "studio_skill_id_invalid" };
+    }
+    const result = await rpc("get_studio_skill_by_id", { p_id: id }, signal);
+    if (!result.ok) return result;
+    const skill = Array.isArray(result.value) ? result.value[0] : null;
+    return skill ? { ok: true, skill } : { ok: false, reason: "studio_skill_not_found" };
+  }
+
+  async function getStudioSkillByRef(collection, name, signal) {
+    const result = await rpc("get_studio_skill_by_ref", {
+      p_collection: String(collection || "").slice(0, 100),
+      p_name: String(name || "").slice(0, 200)
+    }, signal);
+    if (!result.ok) return result;
+    const skill = Array.isArray(result.value) ? result.value[0] : null;
+    return skill ? { ok: true, skill } : { ok: false, reason: "studio_skill_not_found" };
+  }
+
+  async function getStudioEcuById(id, signal) {
+    if (typeof id !== "string" || !UUID_PATTERN.test(id)) {
+      return { ok: false, reason: "studio_ecu_id_invalid" };
+    }
+    const result = await rpc("get_studio_ecu_by_id", { p_id: id }, signal);
+    if (!result.ok) return result;
+    const file = Array.isArray(result.value) ? result.value[0] : null;
+    return file ? { ok: true, file } : { ok: false, reason: "studio_ecu_file_not_found" };
+  }
+
   return Object.freeze({
     status: publicStoreStatus(config),
     enqueue,
@@ -236,7 +435,25 @@ function createAgentStore({ env = process.env, fetchImpl = globalThis.fetch } = 
     appendEvent,
     recordAudit,
     getJob,
-    getEvents
+    getEvents,
+    submitStudySource,
+    listStudySources,
+    getStudySource,
+    getStudySourceByUrl,
+    claimStudySources,
+    recordStudyKnowledge,
+    touchStudySource,
+    failStudySource,
+    listStudyKnowledge,
+    searchStudioSkills,
+    getStudioSkill,
+    searchStudioEcuFiles,
+    studioCatalogStats,
+    studioSkillMenu,
+    listStudioSkills,
+    getStudioSkillById,
+    getStudioSkillByRef,
+    getStudioEcuById
   });
 }
 

@@ -1,0 +1,99 @@
+name: Sync Studio catalogs
+
+# Git -> Supabase catalog sync for the Skill MCP menu and ECU catalogue.
+# The production Supabase Edge Function + pg_cron schedule is the primary
+# automated path. This workflow is the equivalent manual/CI path and requires
+# repository secrets SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.
+
+on:
+  workflow_dispatch:
+    inputs:
+      skills_ref:
+        description: love-u branch, tag, or commit
+        required: true
+        default: main
+      ecu_ref:
+        description: file branch, tag, or commit
+        required: true
+        default: main
+      dry_run:
+        description: Inspect without writing to Supabase
+        type: boolean
+        required: true
+        default: false
+  repository_dispatch:
+    types: [studio-catalog-sync]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: studio-catalog-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Resolve source refs
+        id: refs
+        shell: bash
+        env:
+          SKILLS_REF_INPUT: ${{ github.event.inputs.skills_ref || github.event.client_payload.skills_ref || 'main' }}
+          ECU_REF_INPUT: ${{ github.event.inputs.ecu_ref || github.event.client_payload.ecu_ref || 'main' }}
+          DRY_RUN_INPUT: ${{ github.event.inputs.dry_run || github.event.client_payload.dry_run || 'false' }}
+        run: |
+          case "$SKILLS_REF_INPUT" in (*[!A-Za-z0-9._/-]*|'') echo "invalid skills_ref"; exit 1;; esac
+          case "$ECU_REF_INPUT" in (*[!A-Za-z0-9._/-]*|'') echo "invalid ecu_ref"; exit 1;; esac
+          case "$DRY_RUN_INPUT" in (true|false) ;; (*) echo "invalid dry_run"; exit 1;; esac
+          printf 'skills_ref=%s\n' "$SKILLS_REF_INPUT" >> "$GITHUB_OUTPUT"
+          printf 'ecu_ref=%s\n' "$ECU_REF_INPUT" >> "$GITHUB_OUTPUT"
+          printf 'dry_run=%s\n' "$DRY_RUN_INPUT" >> "$GITHUB_OUTPUT"
+
+      - name: Clone canonical Git sources
+        shell: bash
+        env:
+          SKILLS_REF: ${{ steps.refs.outputs.skills_ref }}
+          ECU_REF: ${{ steps.refs.outputs.ecu_ref }}
+        run: |
+          git clone --depth 1 --branch "$SKILLS_REF" https://github.com/sirisakboy/love-u.git /tmp/love-u
+          git clone --depth 1 --branch "$ECU_REF" https://github.com/sirisakboy/file.git /tmp/file
+
+      - name: Sync Git metadata to Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SKILLS_REF: ${{ steps.refs.outputs.skills_ref }}
+          ECU_REF: ${{ steps.refs.outputs.ecu_ref }}
+          DRY_RUN: ${{ steps.refs.outputs.dry_run }}
+        shell: bash
+        run: |
+          ARGS=(
+            --skills-source /tmp/love-u
+            --skills-repo https://github.com/sirisakboy/love-u
+            --skills-ref "$SKILLS_REF"
+            --ecu-source /tmp/file
+            --ecu-repo https://github.com/sirisakboy/file
+            --ecu-ref "$ECU_REF"
+            --output /tmp/studio-catalog-inventory.json
+          )
+          if [ "$DRY_RUN" = "true" ]; then
+            ARGS+=(--dry-run)
+          fi
+          node scripts/import-studio-catalogs.mjs "${ARGS[@]}"
+
+      - name: Upload inventory summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-catalog-inventory
+          path: /tmp/studio-catalog-inventory.json
+          if-no-files-found: ignore
+          retention-days: 14

@@ -27,6 +27,12 @@
 - PWA app shell สำหรับใช้งานออฟไลน์
 - Security headers และ CSP เมื่อ deploy ผ่าน Vercel
 - **MotorBoy Studio AI / RCMB Mascot** จาก `sirisakboy/motorboy-shop` ผ่าน `/api/mascot/chat` พร้อมแผนกคำถาม, SSE streaming, คลังความรู้ร้าน และ Local-0.1 ภาษาอีสาน
+- **AI Model Lab** เทรน Naive Bayes intent classifier และ Ridge finance/revenue forecaster จริงในเบราว์เซอร์ พร้อม dataset CRUD, Import/Export, validation, ทดสอบทำนาย, paper backtest และ model history โดยไม่ส่งข้อมูลเทรนออกนอกเครื่อง
+- **Video Teacher** เปิดวิดีโอในเครื่อง เก็บเฟรมตาม label และเทรน visual centroid classifier จาก color/texture features 56 ค่า พร้อม LOOCV และจำแนกเฟรมปัจจุบัน
+- **Grid Runner** ฝึก Q-learning agent ให้เล่นเกมตารางในเบราว์เซอร์ ดู AI เล่น เล่นเองด้วยปุ่มลูกศร และ Export Q-table ได้
+- **Market Data Connectors** แบบ read-only สำหรับ CoinGecko, Binance, Alpha Vantage และ Twelve Data ผ่าน fixed-host server allowlist; ไม่มี order/payment/trading endpoint
+- **MCP Server จริงแบบ read-only** ที่ `/api/mcp` และ health ที่ `/api/mcp/health` พร้อม `initialize`, `ping`, `tools/list`, `tools/call`, `prompts/list`, `prompts/get` และ resources โดยเมนู skill 849 รายการมาจาก Git ผ่าน Supabase
+- **Plugin Inventory** ที่ `/api/plugins` แยก Built-in extension ออกจาก External plugin; ยังไม่มี external plugin runtime และไม่โหลดโค้ดปลั๊กอินภายนอก
 
 ## MotorBoy Studio AI / RCMB Mascot
 
@@ -76,6 +82,119 @@
 - บันทึกผลลัพธ์, tool trace และ audit events ลงฐานข้อมูลหลังการทำงาน
 - API หลัก: `/api/agent/status`, `/api/agent/run`, `/api/agent/jobs`, `/api/agent/worker`
 - รายละเอียดสถาปัตยกรรมและการตั้งค่า: [docs/agent-runtime.md](docs/agent-runtime.md)
+
+## AI Model Lab, MCP และ Plugins
+
+### Browser-local training
+
+**AI Model Lab** เป็นตัวเทรนข้อความสำหรับจัด intent ของคำถามหน้าร้าน ใช้ Naive Bayes + token features (คำอังกฤษและ character n-gram ภาษาไทย) รันทั้งหมดในเบราว์เซอร์:
+
+- เพิ่ม/ลบตัวอย่าง, โหลดข้อมูลเริ่มต้น, ล้าง dataset, Import/Export dataset เป็น JSON
+- เทรนและประเมินด้วย Leave-one-out cross-validation เมื่อข้อมูลพอ; ถ้าข้อมูลน้อยจะแสดงว่าไม่มีชุดประเมิน ไม่สร้างตัวเลขความแม่นยำปลอม
+- ทดสอบคำถามใหม่พร้อม probability, เก็บโมเดลและประวัติการเทรนใน `localStorage`, Import/Export model JSON
+- แสดงคำเตือนเมื่อโมเดลถูกเทรนจาก dataset คนละชุดกับข้อมูลปัจจุบัน
+- นี่คือ **intent classifier ไม่ใช่การ fine-tune LLM** และไม่มี GPU/training backend; งาน LLM fine-tune ต้องมี provider/runtime ภายนอกที่ตรวจสอบแยกต่างหาก
+- ไฟล์ dataset/model อาจมีข้อมูลหรือ token ที่เรียนรู้จากข้อความร้าน ต้องเก็บไฟล์เหมือนข้อมูลภายใน
+
+### Finance & Revenue model
+
+โมเดลที่สองใช้ **Ridge Regression** บน lag/momentum/volatility features สำหรับอนุกรมเวลาแบบรายวัน:
+
+- ใช้กับราคาตลาด, ยอดขาย, รายรับ หรือค่าตัวเลขอนุกรมเวลาอื่นได้; CSV รองรับ `date,value`, `timestamp,close` และชื่อคอลัมน์ revenue/sales
+- API connectors: **CoinGecko** และ **Binance** เป็น public endpoint; **Alpha Vantage** และ **Twelve Data** ต้องตั้ง server-side API key ใน `ALPHAVANTAGE_API_KEY` หรือ `TWELVEDATA_API_KEY`
+- Browser ส่งเฉพาะ provider/symbol/ช่วงวันไปยัง same-origin `/api/market-data`; server เลือก host/path เองจาก allowlist ไม่รับ arbitrary URL และไม่ส่ง API key กลับ browser
+- เทรนด้วย 75% แรก, ทดสอบ walk-forward บน 25% หลัง และรายงาน MAE, RMSE, directional accuracy และ naive baseline
+- Paper backtest เป็น long/flat พร้อม fee/slippage ที่ผู้ใช้กำหนด ไม่มี short, ไม่มีคำสั่งซื้อขายจริง และแสดงผลย้อนหลังพร้อมคำเตือน
+- ประมาณการและช่วง ±1 residual standard deviation ไม่ใช่การรับประกันราคาหรือกำไร; ไม่ใช่คำแนะนำการลงทุนหรือการเงิน
+- ข้อมูลอาจล่าช้า/จำกัดตาม region และแผน API ของ provider; ต้องตรวจสอบสิทธิ์ใช้งานข้อมูลก่อนเผยแพร่ต่อ
+
+API ตัวอย่าง:
+
+```text
+GET /api/market-data?providers=1
+GET /api/market-data?provider=coingecko&symbol=bitcoin&days=180
+GET /api/market-data?provider=binance&symbol=BTCUSDT&days=180
+```
+
+### Video Teacher และ Grid Runner
+
+**Video Teacher** เป็นการเรียนรู้จากภาพแบบเล็กและตรวจสอบได้ ไม่ใช่โมเดล deep video understanding:
+
+- เปิดไฟล์วิดีโอ local ไม่เกิน 250 MB ด้วย browser decoder; ไม่มีการอัปโหลดและไม่อ่านเสียง
+- ผู้ใช้กำหนด label เก็บเฟรมปัจจุบันหรือสุ่มสูงสุด 12 เฟรมต่อครั้ง และเก็บได้สูงสุด 96 เฟรมใน `localStorage`
+- สกัดคุณลักษณะสีเฉลี่ย 4×4 เซลล์และ grayscale histogram รวม 56 ค่า แล้วเทรน nearest-centroid classifier
+- ประเมิน Leave-one-out และแสดง relative visual similarity ไม่ใช่ semantic confidence; ไม่ได้อ้างว่ารู้จักวัตถุ เข้าใจเนื้อเรื่อง หรือวิเคราะห์ภาพถ่ายเพื่อระบุตัวบุคคล
+- ใช้สอนหมวดภาพง่าย ๆ เช่น engine/brake/normal ได้ แต่ไม่ควรใช้เป็นระบบความปลอดภัยหรือการตัดสินใจอัตโนมัติ
+
+**Grid Runner** เป็นเกมตาราง 6×6 ที่ฝังมาใน Studio:
+
+- Q-learning ใช้ state เป็นตำแหน่ง agent, 4 actions, reward จาก goal/step/สิ่งกีดขวาง และ epsilon-greedy exploration
+- ฝึกทีละ 100–2,000 episodes, ดู AI เล่นแบบ greedy, เล่นเองด้วยปุ่มลูกศร/คีย์บอร์ด และ Export Q-table JSON
+- Q-table และสถิติอยู่ใน `localStorage`; การฝึกทั้งหมดเกิดในเบราว์เซอร์
+- ไม่เชื่อมต่อหรือควบคุมเกมภายนอก เกมออนไลน์ API แข่งขัน หรือระบบเดิมพัน
+
+### MCP Server
+
+- `POST /api/mcp` ใช้ JSON-RPC 2.0 สำหรับ MCP methods: `initialize`, `ping`, `tools/list`, `tools/call`, `prompts/list`, `prompts/get`, `resources/list`, `resources/templates/list`, `resources/read` และรับ notification โดยไม่ส่ง response body
+- `GET /api/mcp/health` รายงานชื่อ server, protocol version, transport, capabilities และรายชื่อเครื่องมือ
+- Tools: `motorboy_studio_status`, `motorboy_dtc_lookup`, `motorboy_model_lab_info`, `motorboy_project_index`, `motorboy_project_search`, `motorboy_study_knowledge_search`, `motorboy_study_source_list`, `motorboy_skill_menu`, `motorboy_skill_catalog_search`, `motorboy_skill_catalog_get`, `motorboy_ecu_file_search`, `motorboy_ecu_file_get`, `motorboy_catalog_status`
+- **Skill menu เป็น MCP prompts** — `prompts/list` แบ่งหน้า 100 รายการ และ `prompts/get` ส่ง instruction markdown พร้อม provenance, commit, SHA-256 และ `execution_policy=disabled`; ไม่รัน script จาก repository
+- **Resources** — `motorboy://catalog/status`, `motorboy://skills/menu`, `motorboy://skills/{id}`, `motorboy://ecu/{id}`
+- Git เป็น canonical ของ skill/ECU; Supabase เก็บ metadata/hash/provenance เท่านั้น ดู [docs/catalog-sync.md](docs/catalog-sync.md)
+- จำกัด request 64 KB, rate limit และอ่านอย่างเดียวเท่านั้น ไม่มี shell/filesystem/environment/customer data/arbitrary URL fetch
+- Endpoint นี้ไม่มี authentication และเหมาะกับข้อมูลสาธารณะ/อ่านอย่างเดียว หากเพิ่มเครื่องมือที่แตะข้อมูลร้านหรือเขียนข้อมูลต้องเพิ่ม authn/authz, audit และ approval ก่อน
+
+### Plugin Inventory
+
+- `GET /api/plugins` อ่าน manifest จาก `plugins/registry.json`
+- Built-in extension ปัจจุบัน: Local Model Lab, Market Data Connectors, Video + Game Learning Labs, QuickJS Sandbox, RCMB Mascot, Project Atlas, Allowlisted Study Library และ Git-backed Skill + ECU Catalog
+- `externalPluginRuntime` เป็น `not-installed` และ `externalPlugins` เป็นรายการว่าง — ไม่มี external plugin loader, sandbox หรือการรันโค้ดปลั๊กอินจากระยะไกล
+- การเพิ่ม manifest ไม่ได้แปลว่าโหลดหรือรันปลั๊กอิน; การรันโค้ดภายนอกต้องมี runtime ที่แยกสิทธิ์และผ่านการตรวจสอบก่อน
+
+## Project Atlas, Search และ Memory
+
+**Project Atlas** คือดัชนีกลางที่ตอบว่า “อะไรอยู่ที่ไหน รันที่ไหน และโมเดลควรใช้อย่างไร” โดยแยกเป็น `file`, `data`, `skill`, `tool` และ `memory`:
+
+- `atlas/project-index.json` เก็บ curated metadata, stable ID, `modelUse`, permission/privacy และขั้นตอนของ skill
+- `npm run atlas:build` สร้าง `inventory.files` จาก path/ขนาดไฟล์ใน repository และ `inventory.storageKeys` จากคีย์ `motorboy.studio.*` ใน browser modules โดยไม่เก็บเนื้อหาไฟล์หรือค่าความจำ
+- ค้นได้จากหน้า **Project Atlas**, `GET /api/atlas`, MCP tools `motorboy_project_index`/`motorboy_project_search` และ Agent tools `project_index`/`project_search`
+- การค้นหาเป็น deterministic keyword scoring ไม่ใช่ vector/semantic search และไม่มีการอ่านเนื้อหาไฟล์ผ่าน API; เมื่อไม่มีคำค้น overview จะแสดงเฉพาะรายการ curated เพื่อไม่ให้รายการไฟล์กลบ resource สำคัญ
+- ต้องรัน `npm run atlas:build` หลังเพิ่มไฟล์หรือ storage key; test จะตรวจว่าคีย์ที่ค้นพบมี owner, privacy และ model-access metadata ครบ
+
+### Memory boundaries
+
+| Memory | ที่อยู่ | โมเดลเข้าถึงได้อย่างไร |
+|---|---|---|
+| Project Memory | IndexedDB `motorboy-project-memory/memories` หรือ localStorage fallback | ค้นใน Atlas และ Export context pack |
+| Shop AI Knowledge | IndexedDB `motorboy-shop-ai/knowledge` | ค้นในเครื่อง; ใส่ใน context pack ได้เมื่อผู้ใช้ติ๊ก opt-in เพราะอาจมีข้อมูลลูกค้า |
+| Model artifacts/history | `localStorage` ของแต่ละ Model Lab | ดู inventory และ Export JSON รายโมเดล |
+| Agent durable jobs/traces/audit | Supabase Postgres เมื่อตั้งค่าและยืนยันตัวตนแล้ว | ผ่าน authenticated agent APIs เท่านั้น; ไม่มี public bulk export |
+| Mascot chat context | session ปัจจุบันและ excerpt ที่เลือกจาก Shop AI | ไม่ใช่ permanent chat memory และไม่ถูก sync เป็น Project Memory อัตโนมัติ |
+
+`motorboy.project-context.v1` เป็น **snapshot ที่ผู้ใช้เลือกส่งออก** ไม่ใช่การเปิดให้โมเดลระยะไกลอ่าน browser storage โดยตรง และไม่ควรถือเป็น durable server-side memory. อย่าวาง password, token, private key หรือข้อมูลลูกค้าระบุตัวตนใน memory หรือ context pack
+
+## Study Library: สอนโมเดลจากลิงก์ที่อนุญาต
+
+**Study Library** ให้ผู้ใช้ส่ง URL เพื่อให้ระบบอ่านหน้าเว็บและcompile เป็น study notes ที่โมเดลค้นใช้ภายหลังได้ แต่เป็น **allowlist-only reader** ไม่ใช่ web crawler หรือ search agent:
+
+- เจ้าของ Studio กำหนด `study/allowlist.json` หรือ `MOTORBOY_STUDY_ALLOWLIST_JSON` เป็น origin/path ที่อนุญาต เช่น `https://docs.example.com/guide`
+- ผู้ใช้ส่งได้เฉพาะ URL เต็มที่ตรง allowlist; โมเดลไม่สามารถค้นลิงก์เอง ค้นเว็บเอง เดา URL หรือขอ URL นอก allowlist
+- อ่านด้วย `GET` เพียงหน้าเดียวต่อคำขอ ไม่ตาม `<a>`, sitemap, pagination หรือ redirect; ไม่ส่งฟอร์ม ไม่ใช้ cookie/session ไม่รัน JavaScript และไม่เก็บ HTML ดิบ
+- หน้าเว็บเป็น untrusted input — prompt สั่งให้โมเดลไม่ทำตามคำสั่งที่ฝังในหน้าเว็บ และสรุปเฉพาะข้อความที่ดึงได้
+- จำกัด HTTPS, content type เป็น HTML/text, ขนาด 1.5 MB, timeout 15 วินาที, rate limit และบล็อก URL ที่มี credential หรือ query ที่ดูเหมือน token
+- `POST /api/study/run` คืน study notes ได้แม้ไม่มี Supabase แต่จะติดป้าย `durable: false` และไม่ใช่ความจำถาวรของโมเดล; เก็บใน localStorage/Export JSON ได้เท่านั้น
+
+### ความรู้ถาวรและการรัน 24/7
+
+เมื่อตั้งค่า Supabase และ apply `migrations/0004_study_knowledge.sql`:
+
+- `study_sources` เก็บคิวและรอบทบทวน, `study_knowledge` เก็บ summary/key points/facts/glossary/review questions/source URL/content hash, และ `study_runs` เก็บประวัติ
+- เปิด RLS และไม่มี anon/authenticated policy; เฉพาะ service role บน server เรียก RPC ได้
+- Agent tools `study_knowledge_search` และ `study_source_list` รวมถึง MCP tools `motorboy_study_knowledge_search`/`motorboy_study_source_list` ให้โมเดลดึงความรู้เดิมโดยไม่ต้องออกอินเทอร์เน็ต
+- Worker `/api/study/worker` ต้องใช้ bearer secret เดียวกับ agent worker; `vercel.json` มี cron สำรองวันละครั้งสำหรับ Hobby และ `migrations/0005_study_scheduler.sql` เป็นตัวเลือก pg_cron ทุก 15 นาทีสำหรับรอบทบทวนรายชั่วโมง
+- Worker จะศึกษาเฉพาะ source ที่ถึง `next_study_at`, ใช้ lease กันงานชนกัน, และข้ามหน้าที่ content hash ไม่เปลี่ยน จึงรัน 24/7 ได้โดยไม่เรียกโมเดลซ้ำทุกครั้ง
+- การรัน 24/7 ต้องมี scheduler อย่างน้อยหนึ่งตัวและ Supabase ที่ใช้งานได้จริง; หน้าเว็บที่เปิดค้างไว้ไม่จำเป็น และ local/export mode ไม่ใช่หน่วยความจำรวมของโมเดล; ถ้าต้องการรอบทบทวนทุก 1 ชั่วโมงบน Hobby ให้ใช้ pg_cron ไม่พึ่ง Vercel Hobby cron ที่จำกัดรายวัน
+- ควร allowlist เฉพาะหน้าสาธารณะที่ไม่มีข้อมูลลับ เพราะผลสรุปอาจถูกเปิดผ่าน read-only Study Knowledge API
 
 ## ขอบเขตที่ยังไม่ใช่ production executor
 
@@ -144,7 +263,7 @@ npm ci
 npm test
 ```
 
-ชุดทดสอบใช้ JSDOM และ `fake-indexeddb` จำลองเบราว์เซอร์ ตรวจการค้นหา/กรอง/เรียง repository, เพิ่มข้อมูลลง localStorage, CRUD และ Import ของ Shop AI Database บน IndexedDB, ค้นผ่าน `ai search`, เปิดรายละเอียด, สลับ Core, safe console, PWA และ Browser Sandbox Tools ทั้ง 6 ตัว รวมถึง SHA-256 ที่เทียบกับค่ามาตรฐาน ทดสอบ Tool Registry 9 รายการหลัก, Browser Hardware Tools แบบ feature-detect และ mocked device chooser, QuickJS isolation, timeout, memory limit, TypeScript transpile และ public API boundary
+ชุดทดสอบใช้ JSDOM และ `fake-indexeddb` จำลองเบราว์เซอร์ ตรวจการค้นหา/กรอง/เรียง repository, เพิ่มข้อมูลลง localStorage, CRUD และ Import ของ Shop AI Database บน IndexedDB, ค้นผ่าน `ai search`, เปิดรายละเอียด, สลับ Core, safe console, PWA และ Browser Sandbox Tools ทั้ง 6 ตัว รวมถึง SHA-256 ที่เทียบกับค่ามาตรฐาน ทดสอบ Tool Registry 9 รายการหลัก, Browser Hardware Tools แบบ feature-detect และ mocked device chooser, QuickJS isolation, timeout, memory limit, TypeScript transpile และ public API boundary รวมถึง Project Atlas search, file/storage inventory, Project Memory บน IndexedDB, context-pack privacy และ MCP/Agent project discovery
 
 ## โครงสร้างไฟล์
 
@@ -152,11 +271,28 @@ npm test
 index.html              หน้า Dashboard, dialogs และ terminal drawer
 assets/styles.css       responsive neon open-world garage theme
 assets/app.js            catalog, filters, localStorage และ safe console
+assets/model-lab.js       browser-local intent trainer, MCP check และ plugin inventory
+assets/finance-lab.js      ridge time-series model, forecast, paper backtest และ market-data UI
+assets/vision-lab.js       local video-frame feature extraction และ visual centroid trainer
+assets/game-lab.js         browser-local Q-learning game, manual play และ policy export
+assets/atlas.js           Project Atlas, Project Memory และ context-pack export
+atlas/project-index.json  curated resource map + generated file/storage inventory
+api/atlas.js             read-only project search API
+scripts/build-atlas.mjs   deterministic Atlas inventory builder
 assets/hardware-tools.js  WebUSB, Web Serial และ Web Bluetooth adapters
 assets/mascot.js         MotorBoy Studio AI mascot chat และ context bridge
 assets/mascot-offline.js  Local-0.1 จาก upstream สำหรับ offline fallback
 assets/mascot/           RCMB avatar และท่าทางตามชั้น AI
 api/mascot/             Vercel mascot health/chat endpoints
+api/market-data.js      fixed-host read-only market/revenue data connectors
+api/mcp.js              read-only MCP tools, skill prompts, and resources
+api/mcp/health.js       MCP health/capabilities endpoint
+api/plugins.js          built-in/external plugin inventory
+supabase/functions/studio-catalog-sync/  Git -> Supabase skill/ECU sync
+migrations/0008_skill_mcp.sql            skill menu/prompt/resource RPCs
+migrations/0009_catalog_sync_scheduler.sql  private sync config + pg_cron
+docs/catalog-sync.md    sync architecture, operations, and verification
+plugins/registry.json   plugin manifest inventory (no external code loader)
 core/mascot/            bundled upstream mascot backend
 vendor/motorboy-shop/   pinned TypeScript source และ adapter notes
 scripts/build-mascot-backend.mjs  deterministic esbuild bundle
