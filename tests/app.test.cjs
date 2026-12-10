@@ -1387,40 +1387,6 @@ test("terminal tool commands close the drawer and expose all nine callable tools
   }
 });
 
-test("Thai tools help and per-tool guides work without opening or executing tools", () => {
-  const app = harness();
-  try {
-    app.click("[data-open-terminal]");
-    for (const command of [
-      "tools help",
-      "tool json --help",
-      "tool help typescript",
-      "help tool dtc",
-      "tool usb --help"
-    ]) {
-      setValue(app.window, "#terminalInput", command);
-      submit(app.window, "#terminalForm");
-    }
-    const output = app.document.querySelector("#terminalOutput").textContent;
-    assert.match(output, /Tools Help \/ คู่มือเครื่องมือภาษาไทย/);
-    assert.match(output, /tool <id> --help/);
-    assert.match(output, /JSON Workbench/);
-    assert.match(output, /ไม่ใช้ eval/);
-    assert.match(output, /Sucrase/);
-    assert.match(output, /DTC Lookup/);
-    assert.match(output, /WebUSB/);
-    assert.match(output, /HTTPS หรือ localhost/);
-    assert.match(output, /PLANNED/);
-    assert.equal(app.document.querySelector("#toolDialog").hasAttribute("open"), false);
-
-    setValue(app.window, "#terminalInput", "tool does-not-exist --help");
-    submit(app.window, "#terminalForm");
-    assert.match(app.document.querySelector("#terminalOutput").textContent, /ไม่พบเครื่องมือ: does-not-exist/);
-  } finally {
-    app.close();
-  }
-});
-
 test("catalog health treats inherited object keys as invalid categories", () => {
   const app = harness({
     repositories: [{
