@@ -474,6 +474,7 @@
   function localFallback(message, context, mediaAttached) {
     if (typeof window.MotorBoyOfflineAI?.answerOfflineIsan !== "function") return "";
     const matches = relevantRecords(message, 4);
+    const transMatch = window.MotorBoyTranslationLab?.lookupForMascot?.(message) || null;
     const knowledgeText = matches.length
       ? [
           "ข้อมูลจาก Shop AI Database ในเครื่อง:",
@@ -486,7 +487,7 @@
           "ต้องตรวจสอบกับอะไหล่และหน้างานจริงก่อนฟันธง"
         ].join("\n\n")
       : "";
-    return window.MotorBoyOfflineAI.answerOfflineIsan(message, {
+    const baseAnswer = window.MotorBoyOfflineAI.answerOfflineIsan(message, {
       mediaAttached,
       app: {
         inventory: {
@@ -495,6 +496,16 @@
         }
       }
     }, knowledgeText);
+    if (!transMatch) return baseAnswer;
+    const transBlock = [
+      `[คำแปล + อธิบาย 2 ฝ่าย (กันงง)]`,
+      `ไทย: ${transMatch.th} ↔ English: ${transMatch.en}`,
+      transMatch.slang ? `ภาษาช่าง/อีสาน: ${transMatch.slang}` : "",
+      `ฝั่งลูกค้า (เข้าใจง่าย): ${transMatch.customerExplain}`,
+      `ฝั่งช่าง (ตรงจุด): ${transMatch.techExplain}`,
+      transMatch.neverConfuse ? `จุดกันงง: ${transMatch.neverConfuse}` : ""
+    ].filter(Boolean).join("\n");
+    return baseAnswer ? `${baseAnswer}\n\n${transBlock}` : transBlock;
   }
 
   async function consumeSse(response, onEvent) {

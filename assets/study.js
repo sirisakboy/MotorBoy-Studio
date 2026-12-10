@@ -96,17 +96,70 @@
     element.textContent = message;
   }
 
+  let submitting = false;
+
+  function setBusy(busy) {
+    submitting = Boolean(busy);
+    const submit = $("#studySubmit");
+    if (!submit) return;
+    submit.disabled = submitting;
+    const label = submit.querySelector("[data-study-submit-label]") || submit;
+    if (label !== submit) {
+      label.textContent = submitting ? "กำลังอ่านเว็บและสรุป…" : "ส่งลิงก์และศึกษา";
+    }
+  }
+
+  function normalizeStudyInput(raw) {
+    let value = text(raw, 2048);
+    if (!value) return "";
+    if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(value)) {
+      value = `https://${value}`;
+    }
+    return value;
+  }
+
+  function formatStudyError(payload, statusCode) {
+    const error = payload?.error || `http_${statusCode}`;
+    const map = {
+      url_required: "กรุณาวาง URL เว็บไซต์ที่ต้องการให้ศึกษา",
+      url_invalid: "รูปแบบ URL ไม่ถูกต้อง — ตัวอย่าง: https://example.com/guide",
+      https_required: "รองรับเฉพาะลิงก์ HTTPS เท่านั้น (ขึ้นต้นด้วย https://)",
+      url_credentials_forbidden: "ไม่อนุญาต URL ที่มี username/password ฝังอยู่",
+      url_query_credentials_forbidden: "ไม่อนุญาต URL ที่มีพารามิเตอร์ token/key/password",
+      local_network_forbidden: "ไม่อนุญาต URL ภายในเครื่องหรือ localhost",
+      url_not_allowlisted: "URL นี้ไม่อยู่ในรายการที่อนุญาต",
+      study_store_not_configured: "ยังไม่ได้ตั้งค่า Supabase",
+      store_network_error: "เชื่อมต่อฐานข้อมูล Supabase ไม่ได้ — เปลี่ยนมาเก็บในเครื่องแทน",
+      redirect_blocked: payload?.redirectUrl
+        ? `หน้าเว็บถูกเปลี่ยนเส้นทางข้ามโดเมนไปยัง ${payload.redirectUrl} — ลองนำลิงก์ปลายทางนั้นมาส่งศึกษาโดยตรง`
+        : "หน้าเว็บมีการเปลี่ยนเส้นทางข้ามโดเมน (blocked redirect)",
+      unsupported_content_type: "หน้านี้ไม่ใช่หน้าเว็บ HTML/Text ที่อ่านได้ (เช่น PDF/ไฟล์ภาพ)",
+      not_enough_readable_text: "หน้าเว็บนี้มีข้อความให้อ่านน้อยเกินไป หรือต้องใช้ JavaScript เพื่อโหลดเนื้อหา",
+      study_page_too_large: "หน้าเว็บมีขนาดใหญ่เกิน 1.5 MB",
+      study_fetch_timeout: "เว็บไซต์ต้นทางตอบช้าเกินกำหนด (timeout)",
+      study_fetch_network_error: "ไม่สามารถเชื่อมต่อเว็บไซต์ต้นทางได้",
+      study_fetch_http_error: `เว็บไซต์ต้นทางตอบกลับ HTTP ${payload?.status || "error"}`,
+      rate_limited: "ส่งคำขอศึกษาถี่เกินกำหนด กรุณารอสักครู่แล้วลองใหม่"
+    };
+    return map[error] || `ศึกษาไม่สำเร็จ: ${error}`;
+  }
+
   function renderAllowlist() {
     const list = $("#studyAllowlist");
     const count = $("#studyAllowlistCount");
     const enabled = state.allowlist.sources.filter((source) => source.enabled !== false);
-    if (count) count.textContent = String(enabled.length).padStart(2, "0");
+    if (count) count.textContent = state.allowlist.mode === "open" ? "OPEN" : String(enabled.length).padStart(2, "0");
     if (!list) return;
     list.replaceChildren();
-    if (!enabled.length) {
+    if (state.allowlist.mode === "open" || !state.allowlist.sources?.length) {
+      const info = document.createElement("p");
+      info.className = "model-empty";
+      info.textContent = "เปิดเสรี — เพิ่ม URL เว็บไซต์ HTTPS ใดก็ได้เพื่อให้โมเดลศึกษาแบบอ่านอย่างเดียวโดยไม่จำกัด";
+      list.append(info);
+    } else if (!enabled.length) {
       const empty = document.createElement("p");
       empty.className = "model-empty";
-      empty.textContent = "ยังไม่มีเว็บที่อนุญาต — เจ้าของ Studio ต้องเพิ่ม origin ใน study/allowlist.json หรือ MOTORBOY_STUDY_ALLOWLIST_JSON";
+      empty.textContent = "ยังไม่มีเว็บที่อนุญาต";
       list.append(empty);
     } else {
       for (const source of enabled) {
@@ -121,7 +174,7 @@
       }
     }
     const submit = $("#studySubmit");
-    if (submit) submit.disabled = !enabled.length || !state.apiAvailable;
+    if (submit && !submitting) submit.disabled = false;
   }
 
   function renderSources() {
@@ -133,7 +186,7 @@
     if (!state.sources.length) {
       const empty = document.createElement("p");
       empty.className = "model-empty";
-      empty.textContent = "ยังไม่มีลิงก์ — ส่ง URL ที่อยู่ใน allowlist เพื่อให้โมเดลศึกษา";
+      empty.textContent = "ยังไม่มีลิงก์ — วาง URL เว็บไซต์ HTTPS ด้านบนแล้วกดส่งลิงก์และศึกษา";
       list.append(empty);
       return;
     }
@@ -179,7 +232,7 @@
       empty.className = "model-empty";
       empty.textContent = state.durable
         ? "ยังไม่มี study notes — ส่งลิงก์แล้วกดศึกษาเดี๋ยวนี้"
-        : "ยังไม่มี local study notes — ตั้งค่า Supabase เพื่อให้เป็นความรู้ถาวรของโมเดล";
+        : "ยังไม่มี study notes — ส่งลิงก์ด้านบนเพื่อเริ่มอ่านและสรุปทันที (เก็บในเครื่อง / Export JSON ได้)";
       list.append(empty);
       return;
     }
@@ -239,7 +292,7 @@
       state.durable = false;
       loadLocal();
       renderAll();
-      setStatus("error", "Study API ไม่พร้อม — เปิดผ่าน serverless deployment และตั้งค่า allowlist เพื่อดึงเว็บ");
+      setStatus("error", "Study API ไม่พร้อม — เปิดผ่าน serverless deployment เพื่อดึงเนื้อหาจากเว็บไซต์");
       return;
     }
     state.apiAvailable = true;
@@ -250,80 +303,109 @@
         api("./api/study/sources"),
         api("./api/study/knowledge?limit=50")
       ]);
-      state.sources = sources.payload.sources || [];
-      state.knowledge = (knowledge.payload.results || []).map(normalizeKnowledge).filter(Boolean);
-      setStatus("ready", `ALLOWLIST ONLY · ${state.knowledge.length} durable notes · ไม่มี web search/crawler`);
+      if (!sources.ok || !knowledge.ok) {
+        state.durable = false;
+        loadLocal();
+        setStatus("ready", "OPEN WEB · Supabase ไม่ตอบสนอง — สลับมาใช้โหมดเก็บในเครื่อง (ส่งลิงก์ศึกษาได้ปกติ)");
+      } else {
+        state.sources = sources.payload.sources || [];
+        state.knowledge = (knowledge.payload.results || []).map(normalizeKnowledge).filter(Boolean);
+        setStatus("ready", `OPEN WEB · ${state.knowledge.length} durable notes · ศึกษา URL ได้ทุกเว็บไซต์ HTTPS`);
+      }
     } else {
       loadLocal();
-      setStatus("ready", "ALLOWLIST ONLY · Supabase ยังไม่พร้อม — notes จะเป็น local/export เท่านั้น");
+      setStatus("ready", "OPEN WEB · Supabase ยังไม่พร้อม — notes จะเป็น local/export เท่านั้น");
     }
     renderAll();
   }
 
   async function runStudy(body) {
-    setStatus("loading", "กำลังอ่านเฉพาะ URL ที่อนุญาตและcompile study notes…");
-    const response = await api("./api/study/run", {
-      method: "POST",
-      body: JSON.stringify(body)
-    });
-    if (!response.ok) {
-      const error = response.payload.error || `http_${response.status}`;
-      const message = error === "url_not_allowlisted"
-        ? "URL นี้ไม่อยู่ใน allowlist ของเจ้าของ Studio"
-        : error === "study_store_not_configured"
-          ? "ยังไม่ได้ตั้งค่า Supabase"
-          : `ศึกษาไม่สำเร็จ: ${error}`;
-      setStatus("error", message);
-      return null;
+    setBusy(true);
+    setStatus("loading", "กำลังอ่าน URL และ compile study notes…");
+    try {
+      const response = await api("./api/study/run", {
+        method: "POST",
+        body: JSON.stringify(body)
+      });
+      if (!response.ok) {
+        setStatus("error", formatStudyError(response.payload, response.status));
+        return null;
+      }
+      const note = normalizeKnowledge(response.payload.knowledge);
+      if (!note) {
+        setStatus("error", "เซิร์ฟเวอร์ส่ง study notes กลับมาไม่ถูกต้อง");
+        return null;
+      }
+      if (response.payload.durable) {
+        await refresh();
+      } else {
+        const sourceUrl = response.payload.source?.url || note.url;
+        const source = {
+          url: sourceUrl,
+          title: note.title,
+          status: "local-only",
+          refreshIntervalMinutes: Number($("#studyRefresh")?.value || 24) * 60,
+          lastStudiedAt: note.updatedAt
+        };
+        state.sources = [source, ...state.sources.filter((entry) => entry.url !== sourceUrl)].slice(0, 100);
+        state.knowledge = [note, ...state.knowledge.filter((entry) => entry.url !== note.url)].slice(0, 100);
+        saveLocal();
+        state.durable = false;
+        renderAll();
+        setStatus("ready", `ศึกษาสำเร็จ: ${note.title} · ${note.method === "model-synthesis" ? "model synthesis" : "extractive local"} · บันทึกในเครื่องแล้ว`);
+      }
+      return note;
+    } finally {
+      setBusy(false);
     }
-    const note = normalizeKnowledge(response.payload.knowledge);
-    if (!note) {
-      setStatus("error", "เซิร์ฟเวอร์ส่ง study notes กลับมาไม่ถูกต้อง");
-      return null;
-    }
-    if (response.payload.durable) {
-      await refresh();
-    } else {
-      const sourceUrl = response.payload.source?.url || note.url;
-      const source = {
-        url: sourceUrl,
-        title: note.title,
-        status: "local-only",
-        refreshIntervalMinutes: Number($("#studyRefresh")?.value || 24) * 60,
-        lastStudiedAt: note.updatedAt
-      };
-      state.sources = [source, ...state.sources.filter((entry) => entry.url !== sourceUrl)].slice(0, 100);
-      state.knowledge = [note, ...state.knowledge.filter((entry) => entry.url !== note.url)].slice(0, 100);
-      saveLocal();
-      state.durable = false;
-      renderAll();
-      setStatus("ready", `compile แล้ว · ${note.method === "model-synthesis" ? "model synthesis" : "extractive local"} · local/export only`);
-    }
-    return note;
   }
 
   async function submitStudy(event) {
     event.preventDefault();
-    const url = text($("#studyUrl")?.value, 2048);
+    if (submitting) return;
+    const input = $("#studyUrl");
+    const url = normalizeStudyInput(input?.value);
     const refreshHours = Number($("#studyRefresh")?.value || 24);
     if (!url) {
-      setStatus("error", "วาง URL ที่ต้องการให้ศึกษา");
+      setStatus("error", "กรุณาวาง URL เว็บไซต์ที่ต้องการให้ศึกษา");
+      input?.focus();
       return;
     }
-    setStatus("loading", "กำลังตรวจ allowlist…");
-    const submitted = await api("./api/study/sources", {
-      method: "POST",
-      body: JSON.stringify({ url, refreshHours })
-    });
-    if (submitted.payload.error === "study_store_not_configured") {
+    if (input && input.value !== url) input.value = url;
+
+    if (!state.durable) {
+      await runStudy({ url, refreshHours });
+      return;
+    }
+
+    setBusy(true);
+    setStatus("loading", "กำลังตรวจสอบและบันทึก URL…");
+    let submitted;
+    try {
+      submitted = await api("./api/study/sources", {
+        method: "POST",
+        body: JSON.stringify({ url, refreshHours })
+      });
+    } catch {
+      submitted = { ok: false, status: 0, payload: {} };
+    } finally {
+      setBusy(false);
+    }
+
+    const err = submitted.payload?.error;
+    if (
+      err === "study_store_not_configured" ||
+      err === "store_network_error" ||
+      err === "store_request_aborted" ||
+      submitted.status >= 500 ||
+      submitted.status === 0
+    ) {
+      state.durable = false;
       await runStudy({ url, refreshHours });
       return;
     }
     if (!submitted.ok) {
-      const error = submitted.payload.error || `http_${submitted.status}`;
-      setStatus("error", error === "url_not_allowlisted"
-        ? "URL นี้ไม่อยู่ใน allowlist ของเจ้าของ Studio"
-        : `ส่งลิงก์ไม่สำเร็จ: ${error}`);
+      setStatus("error", formatStudyError(submitted.payload, submitted.status));
       return;
     }
     await runStudy({ sourceId: submitted.payload.source?.id, refreshHours });
@@ -368,6 +450,7 @@
 
   window.MotorBoyStudy = Object.freeze({
     normalizeKnowledge,
+    normalizeStudyInput,
     constants: Object.freeze({ storageKey: STORAGE_KEY })
   });
 

@@ -19,6 +19,8 @@ module.exports = async function studyStatus(req, res) {
   const provider = createModelProvider();
   let sources = [];
   let knowledgeCount = 0;
+  let storeReachable = false;
+  let storeError = null;
   if (store.status.configured) {
     const [sourceResult, knowledgeResult] = await Promise.all([
       store.listStudySources(200),
@@ -26,25 +28,32 @@ module.exports = async function studyStatus(req, res) {
     ]);
     if (sourceResult.ok) sources = sourceResult.sources;
     if (knowledgeResult.ok) knowledgeCount = knowledgeResult.knowledge.length;
+    storeReachable = Boolean(sourceResult.ok && knowledgeResult.ok);
+    if (!storeReachable) {
+      storeError = sourceResult.reason || knowledgeResult.reason || "store_unreachable";
+    }
   }
   sendJson(res, 200, {
     ok: true,
-    mode: "allowlist-only",
+    mode: allowlist.mode,
     capabilities: {
-      read: "exact user-supplied URLs only",
+      read: "user-supplied HTTPS URLs (unrestricted open mode)",
       copy: "readable text is extracted for summarization; raw page text is not stored",
-      webSearch: false,
-      crawling: false,
-      linkFollowing: false,
+      webSearch: Boolean(allowlist.webSearch),
+      crawling: Boolean(allowlist.crawling),
+      linkFollowing: Boolean(allowlist.linkFollowing),
       forms: false,
       cookies: false,
       javascriptExecution: false,
-      redirects: false,
-      arbitraryUrls: false
+      redirects: "same-domain-https",
+      arbitraryUrls: allowlist.mode === "open"
     },
     allowlist: publicAllowlist(allowlist),
     store: {
-      durable: store.status.configured,
+      durable: store.status.configured && storeReachable,
+      configured: store.status.configured,
+      reachable: storeReachable,
+      error: storeError,
       provider: store.status.provider,
       missing: store.status.missing
     },

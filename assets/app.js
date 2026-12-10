@@ -180,146 +180,6 @@
     "usb": { code: "TB-031", name: "USB Device Inspector", category: "device-management", module: "DEVELOPER LAB", runtime: "WEBUSB · BROWSER API", execution: "DESCRIPTOR READ · USER SELECTS DEVICE", permissions: "Explicit device chooser; descriptor metadata only; no control transfers or writes", provider: "WebUSB API (Chromium / secure context)", fallback: "Unavailable when WebUSB is absent or the device is protected", description: "เลือกอุปกรณ์ USB และอ่าน descriptor เช่น vendor, product, serial และ configuration โดยไม่ claim interface หรือส่ง control transfer", input: {}, output: { vendorId: "string", productId: "string", product: "string", configurations: "array" } }
   };
 
-  // Thai operator guides for runnable tools. The Registry keeps the complete
-  // metadata catalog; these guides explain the tools that can actually run.
-  const TOOL_HELP = Object.freeze({
-    dtc: {
-      steps: [
-        "พิมพ์รหัสดัง 5 หลัก เช่น P0300 (ใช้ตัวพิมพ์เล็กหรือใหญ่ได้)",
-        "กด Lookup เพื่อค้นจากพจนานุกรมภายในเครื่อง",
-        "อ่านกลุ่มระบบและแนวทางตรวจสอบ แล้วเทียบกับรถคันจริง"
-      ],
-      example: "tool dtc",
-      caution: "พจนานุกรมนี้เป็นข้อมูลเริ่มต้น ไม่ใช่ฐานข้อมูล OEM และไม่ได้เชื่อมต่อรถ"
-    },
-    vin: {
-      steps: [
-        "กรอก VIN 17 ตัวอักษร ซึ่งไม่มี I, O หรือ Q",
-        "กด Inspect เพื่อตรวจรูปแบบ WMI, ปีรุ่น และ check digit",
-        "ใช้ผลเป็นข้อมูลโครงสร้างเท่านั้น ไม่ใช่ประวัติรถ"
-      ],
-      example: "tool vin",
-      caution: "ไม่ยืนยันเจ้าของ ทะเบียน ประวัติอุบัติเหตุ หรือข้อมูลจากหน่วยงานภายนอก และไม่ส่ง VIN ออกจากเครื่อง"
-    },
-    json: {
-      steps: [
-        "วาง JSON ในช่อง input",
-        "เลือก Format เพื่อจัดบรรทัด, Minify เพื่อบีบ หรือ Validate เพื่อตรวจ syntax",
-        "คัดลอกผลลัพธ์จากช่อง output"
-      ],
-      example: "tool json",
-      caution: "ไม่ใช้ eval และไม่อัปโหลด JSON ไปยังเซิร์ฟเวอร์"
-    },
-    base64: {
-      steps: [
-        "กรอกข้อความที่ต้องการแปลง",
-        "เลือก Base64 encode/decode หรือ URL encode/decode",
-        "คัดลอกผลลัพธ์จากช่อง output"
-      ],
-      example: "tool base64",
-      caution: "Encoding ไม่ใช่การเข้ารหัสลับ อย่าใช้ป้องกันรหัสผ่าน โทเคน หรือข้อมูลลับ"
-    },
-    hash: {
-      steps: [
-        "กรอกข้อความแล้วกดคำนวณ หรือเลือกไฟล์ไม่เกิน 25 MB",
-        "รอค่า SHA-256 ในช่องผลลัพธ์",
-        "นำไปเทียบกับค่าจากต้นทางเพื่อตรวจความเหมือนกันของข้อมูล"
-      ],
-      example: "tool hash",
-      caution: "SHA-256 ใช้ตรวจความถูกต้องของข้อมูล ไม่ได้รับรองตัวตนผู้ส่ง"
-    },
-    catalog: {
-      steps: [
-        "กด Run health check เพื่อตรวจ repository และข้อมูลในเบราว์เซอร์",
-        "อ่านจำนวนรายการที่ซ้ำหรือข้อมูลไม่ครบ",
-        "กด Export catalog หากต้องการสำเนา JSON"
-      ],
-      example: "tool catalog",
-      caution: "การตรวจไม่แก้ไขข้อมูล และไฟล์ export มีเฉพาะ metadata ที่เก็บในเครื่อง"
-    },
-    knowledge: {
-      steps: [
-        "พิมพ์คำค้น เช่น แบตเตอรี่ หรือ เลขที่บริการ",
-        "กด Retrieve เพื่อค้นแบบ keyword ใน Shop AI Database",
-        "เพิ่มหรือแก้ข้อมูลได้ที่หน้า Shop AI Database"
-      ],
-      example: "tool knowledge",
-      caution: "ค้นใน IndexedDB ของเบราว์เซอร์นี้เท่านั้น ไม่ใช่ vector search และไม่ส่งข้อมูลออก"
-    },
-    javascript: {
-      steps: [
-        "เขียน JavaScript ในช่อง source โดยไม่เกิน 20,000 bytes",
-        "กด Run in QuickJS เพื่อรันบน serverless isolate",
-        "ดู expression สุดท้าย, console log และ error ในช่องผลลัพธ์"
-      ],
-      example: "tool javascript",
-      caution: "ต้องมี /api/tools/execute; จำกัด 500 ms / 16 MB; ไม่มี host, network, filesystem, process หรือ timer"
-    },
-    typescript: {
-      steps: [
-        "เขียน TypeScript ในช่อง source โดยไม่เกิน 20,000 bytes",
-        "กด Transpile & run เพื่อให้ Sucrase ตัด type แล้วรันใน QuickJS",
-        "ดู expression สุดท้ายและ console log ในช่องผลลัพธ์"
-      ],
-      example: "tool typescript",
-      caution: "ไม่ type-check และไม่ resolve import; ต้องมี API และใช้ข้อจำกัดเดียวกับ JavaScript"
-    },
-    usb: {
-      steps: [
-        "เปิดด้วย Chromium ที่รองรับ WebUSB ผ่าน HTTPS หรือ localhost",
-        "กด Select USB device และเลือกอุปกรณ์ใน browser chooser",
-        "อ่าน descriptor ที่แสดงโดยไม่ claim interface"
-      ],
-      example: "tool usb --help",
-      caution: "อ่าน descriptor เท่านั้น ไม่ control transfer, เขียนข้อมูล หรือแฟลชอุปกรณ์"
-    },
-    "serial-port": {
-      steps: [
-        "เลือก baud rate ให้ตรงกับอุปกรณ์",
-        "กด Select port & read และเลือกพอร์ตใน browser chooser",
-        "อ่านข้อมูลที่เข้ามา แล้วกด Stop เมื่อเสร็จ"
-      ],
-      example: "tool serial-port --help",
-      caution: "ต้องมีไดรเวอร์ OS และ Web Serial; อ่านอย่างเดียว ไม่ transmit หรือเขียน ECU"
-    },
-    ttl: {
-      steps: [
-        "ตรวจแรงดันและ pinout ของ USB-TTL ก่อนต่อวงจร",
-        "เลือก baud rate แล้วกด Select port & read",
-        "เลือกอะแดปเตอร์และอ่านข้อมูล UART"
-      ],
-      example: "tool ttl --help",
-      caution: "แรงดันหรือ pinout ที่ผิดอาจทำให้อุปกรณ์เสียหาย; เครื่องมือไม่ transmit"
-    },
-    ftdi: {
-      steps: [
-        "เลือก baud rate แล้วกด Select port & read",
-        "เลือกพอร์ต FTDI vendor ID 0x0403 ใน browser chooser",
-        "อ่านข้อมูลอนุกรมและกด Stop เมื่อเสร็จ"
-      ],
-      example: "tool ftdi --help",
-      caution: "ตัวกรอง vendor ไม่ได้รับรองว่าเป็นอุปกรณ์ที่ถูกต้อง ไม่เขียน firmware หรือแฟลช"
-    },
-    ch340: {
-      steps: [
-        "ติดตั้งไดรเวอร์ CH340/CH341 ในระบบปฏิบัติการ",
-        "เลือก baud rate แล้วกด Select port & read",
-        "เลือกพอร์ต WCH vendor ID 0x1A86 และอ่านข้อมูล"
-      ],
-      example: "tool ch340 --help",
-      caution: "ต้องมีไดรเวอร์และตรวจสอบอุปกรณ์จริง ไม่เขียน firmware หรือแฟลช"
-    },
-    bluetooth: {
-      steps: [
-        "ใส่ name prefix หากต้องการกรองชื่อ หรือเว้นว่างเพื่อเปิด chooser ทั้งหมด",
-        "กด Select BLE device และเลือกอุปกรณ์",
-        "อ่าน GATT metadata มาตรฐานแล้วระบบจะตัดการเชื่อมต่อ"
-      ],
-      example: "tool bluetooth --help",
-      caution: "ต้องมี Web Bluetooth และอุปกรณ์ต้องอนุญาตการอ่าน ไม่มีการเขียน characteristic"
-    }
-  });
-
   const CORE_REGISTRY_TOOLS = new Set([
     "dtc", "vin", "json", "base64", "hash", "catalog",
     "knowledge", "javascript", "typescript"
@@ -2030,91 +1890,6 @@ total;</textarea></label>
     terminalOutput.scrollTop = terminalOutput.scrollHeight;
   }
 
-  function toolEntry(id) {
-    return TOOLS[id] || REGISTRY_TOOLS[id] || null;
-  }
-
-  function toolAvailability(id) {
-    if (!toolEntry(id)) return "UNKNOWN";
-    if (TOOLS[id] || canRunRegistryTool(id)) return "AVAILABLE";
-    if (HARDWARE_TOOL_API[id]) return "UNAVAILABLE";
-    return REGISTRY_TOOLS[id].runtime === "NOT CONFIGURED" ? "PLANNED" : "UNAVAILABLE";
-  }
-
-  function describeToolInput(input) {
-    const entries = Object.entries(input || {});
-    if (!entries.length) return "ไม่มีพารามิเตอร์";
-    return entries.map(([name, rawSchema]) => {
-      const schema = rawSchema && typeof rawSchema === "object" ? rawSchema : {};
-      const type = schema.type || (Array.isArray(schema.enum) ? "enum" : "value");
-      const options = Array.isArray(schema.enum) ? ` (${schema.enum.join(" | ")})` : "";
-      return `${name}${schema.required ? " *" : ""}: ${type}${options}`;
-    }).join(", ");
-  }
-
-  function printToolGuide(id) {
-    const tool = toolEntry(id);
-    if (!tool) {
-      printTerminal(`ไม่พบเครื่องมือ: ${id || "(ไม่ระบุ id)"} — ใช้ tools help เพื่อดูรายการ`, "error");
-      return;
-    }
-    const guide = TOOL_HELP[id];
-    const registry = REGISTRY_TOOLS[id];
-    const availability = toolAvailability(id);
-    printTerminal(`── ${tool.name} (${id}) ──`, "success");
-    printTerminal(registry?.description || tool.description);
-    printTerminal(`สถานะ: ${availability} | Runtime: ${tool.runtime || "BROWSER"} | Execution: ${tool.execution || "LOCAL ONLY"}`);
-    printTerminal(`สิทธิ์: ${tool.permissions || "NONE"}`);
-    printTerminal(`วิธีเปิด: tool ${id}${availability === "AVAILABLE" ? "" : " (ยังไม่พร้อมใน runtime นี้)"}`);
-    printTerminal(`อินพุต: ${describeToolInput(registry?.input)}`);
-    if (guide) {
-      printTerminal("วิธีใช้:", "success");
-      guide.steps.forEach((step, index) => printTerminal(`  ${index + 1}. ${step}`));
-      printTerminal(`ตัวอย่าง: ${guide.example}`, "muted");
-      printTerminal(`ข้อจำกัด: ${guide.caution}`, "warning");
-    } else {
-      printTerminal("วิธีใช้: ดูรายละเอียดและ schema ใน Tool Registry; รายการนี้เป็น metadata จนกว่าจะมี runtime จริง", "muted");
-      printTerminal(`ข้อจำกัด: ${tool.fallback || "Fail-closed — ยังไม่เปิดให้รัน"}`, "warning");
-    }
-    printTerminal("กลับไปดูเครื่องมือทั้งหมด: tools help", "muted");
-  }
-
-  function printToolsHelp() {
-    printTerminal("Tools Help / คู่มือเครื่องมือภาษาไทย", "success");
-    printTerminal("ใช้ tools เพื่อดูเครื่องมือหลัก, tools help เพื่อดู Registry ทั้งหมด");
-    printTerminal("ใช้ tool <id> เพื่อเปิด, tool <id> --help เพื่อดูวิธีใช้/สิทธิ์/ข้อจำกัด");
-    printTerminal("ใช้ tool help <id> หรือ help tools ได้เช่นกัน");
-    printTerminal("สถานะ: AVAILABLE = เรียกใช้ได้, UNAVAILABLE = เบราว์เซอร์/อุปกรณ์ไม่พร้อม, PLANNED = ยังไม่มี runtime", "muted");
-    Object.entries(REGISTRY_TOOLS).forEach(([id, tool]) => {
-      printTerminal(`  ${id.padEnd(16)} ${tool.name} [${toolAvailability(id)}]`);
-    });
-    printTerminal("ตัวอย่าง: tool json --help · tool javascript --help · tool usb --help", "success");
-  }
-
-  function printCommandHelp() {
-    [
-      "Available safe commands / คำสั่งที่ปลอดภัย:",
-      "  help [tools|<id>]         คู่มือคำสั่ง หรือคู่มือเครื่องมือ",
-      "  status                    แสดงสถานะโหนดและเครือข่าย",
-      "  repos | ls                แสดง repository ทั้งหมด",
-      "  categories                แสดง 3 หมวดหมู่หลัก",
-      "  ai status                 สถานะ Shop AI Database",
-      "  ai search <คำค้น>         ค้นความรู้ในเครื่อง",
-      "  ai add                    เพิ่มความรู้ใหม่",
-      "  core [antix|tails|shop]    เปลี่ยน Core profile",
-      "  open <repository>         เปิดรายละเอียด repository",
-      "  sandbox <repository>      เปิด safe sandbox profile",
-      "  tools                     แสดงเครื่องมือที่รันได้จริง",
-      "  tools help                คู่มือเครื่องมือทั้งหมดใน Registry",
-      "  tool <id>                 เปิดเครื่องมือ เช่น tool json",
-      "  tool <id> --help          วิธีใช้ สิทธิ์ และข้อจำกัดของเครื่องมือ",
-      "  export                    ส่งออก catalog เป็น JSON",
-      "  neofetch | date           ข้อมูลระบบและเวลา",
-      "  clear                     ล้างหน้าจอ",
-      "หมายเหตุ: นี่คือ safe UI preview ไม่ใช่ host shell; ทุกคำสั่งรันในเบราว์เซอร์"
-    ].forEach((line) => printTerminal(line, line.endsWith(":") ? "success" : ""));
-  }
-
   function runCommand(rawCommand) {
     const raw = String(rawCommand || "").trim();
     if (!raw) return;
@@ -2123,20 +1898,23 @@ total;</textarea></label>
     const cmd = command.toLowerCase();
 
     if (cmd === "help") {
-      const topic = String(args[0] || "").toLowerCase();
-      if (topic === "tools") {
-        printToolsHelp();
-      } else if (topic === "tool") {
-        const id = String(args[1] || "").toLowerCase();
-        if (id) printToolGuide(id);
-        else printToolsHelp();
-      } else if (topic && toolEntry(topic)) {
-        printToolGuide(topic);
-      } else if (topic) {
-        printTerminal(`ไม่พบหัวข้อ help: ${topic} — ใช้ help หรือ help tools`, "warning");
-      } else {
-        printCommandHelp();
-      }
+      [
+        "Available safe commands:",
+        "  status                 แสดงสถานะโหนดและเครือข่าย",
+        "  repos | ls             แสดง repository ทั้งหมด",
+        "  categories             แสดง 3 หมวดหมู่หลัก",
+        "  ai status              สถานะ Shop AI Database",
+        "  ai search <คำค้น>      ค้นความรู้ในเครื่อง",
+        "  ai add                 เพิ่มความรู้ใหม่",
+        "  core [antix|tails|shop] เปลี่ยน Core profile",
+        "  open <repository>      เปิดรายละเอียด repository",
+        "  sandbox <repository>   เปิด safe sandbox profile",
+        "  tools                  แสดง Sandbox Tools ที่รันได้จริง",
+        "  tool <id>              เปิดเครื่องมือ เช่น tool json",
+        "  export                 ส่งออก catalog เป็น JSON",
+        "  neofetch | date        ข้อมูลระบบและเวลา",
+        "  clear                  ล้างหน้าจอ"
+      ].forEach((line) => printTerminal(line, line.endsWith(":") ? "success" : ""));
     } else if (cmd === "status" || cmd === "server") {
       printTerminal(`node: MB-NODE-01 | core: ${state.core}`, "success");
       printTerminal(`network: ${navigator.onLine ? "online" : "offline"} | mode: local-first`);
@@ -2191,46 +1969,27 @@ total;</textarea></label>
         printTerminal("Run 'tools' to use browser-side tools with this profile.", "muted");
       }
     } else if (cmd === "tools") {
-      const action = String(args[0] || "").toLowerCase();
-      if (action === "help" || action === "--help" || action === "-h") {
-        printToolsHelp();
-      } else if (action && toolEntry(action)) {
-        printToolGuide(action);
-      } else if (action) {
-        printTerminal(`ไม่พบเครื่องมือ: ${action} — ใช้ tools help เพื่อดูรายการ`, "error");
-      } else {
-        printTerminal("Browser Sandbox Tools / callable core:", "success");
-        Object.entries(TOOLS).forEach(([id, tool]) => printTerminal(`  ${id.padEnd(12)} ${tool.name} — ${tool.eyebrow}`));
-        [
-          ["knowledge", "Knowledge Retriever", "SHOP AI / INDEXEDDB"],
-          ["javascript", "JavaScript", "QUICKJS WASM ISOLATE"],
-          ["typescript", "TypeScript", "SUCRASE + QUICKJS WASM"]
-        ].forEach(([id, name, runtime]) => {
-          const available = canRunRegistryTool(id) ? "READY" : "UNAVAILABLE";
-          printTerminal(`  ${id.padEnd(12)} ${name} — ${runtime} [${available}]`);
-        });
-        printTerminal("Open: tool <id> | Help: tools help | UI: Sandbox Tools / Tool Registry", "muted");
-      }
+      printTerminal("Browser Sandbox Tools / callable core:", "success");
+      Object.entries(TOOLS).forEach(([id, tool]) => printTerminal(`  ${id.padEnd(12)} ${tool.name} — ${tool.eyebrow}`));
+      [
+        ["knowledge", "Knowledge Retriever", "SHOP AI / INDEXEDDB"],
+        ["javascript", "JavaScript", "QUICKJS WASM ISOLATE"],
+        ["typescript", "TypeScript", "SUCRASE + QUICKJS WASM"]
+      ].forEach(([id, name, runtime]) => {
+        const available = canRunRegistryTool(id) ? "READY" : "UNAVAILABLE";
+        printTerminal(`  ${id.padEnd(12)} ${name} — ${runtime} [${available}]`);
+      });
+      printTerminal("Open: tool <id> | UI: Sandbox Tools / Tool Registry", "muted");
     } else if (cmd === "tool") {
-      const requested = String(args[0] || "").toLowerCase();
-      const helpRequested = args.slice(1).some((arg) => ["help", "--help", "-h"].includes(String(arg).toLowerCase()));
-      if (requested === "help" || requested === "--help" || requested === "-h") {
-        const id = String(args[1] || "").toLowerCase();
-        if (id) printToolGuide(id);
-        else printToolsHelp();
-      } else if (helpRequested) {
-        printToolGuide(requested);
+      const id = String(args[0] || "").toLowerCase();
+      const tool = TOOLS[id] || REGISTRY_TOOLS[id];
+      if (!tool || (!TOOLS[id] && !CORE_REGISTRY_TOOLS.has(id))) {
+        printTerminal("ไม่พบเครื่องมือ — ใช้ tools เพื่อดูรายการ", "error");
+      } else if (!TOOLS[id] && !canRunRegistryTool(id)) {
+        printTerminal(`${tool.name} ยังไม่พร้อมใน runtime นี้`, "error");
       } else {
-        const id = requested;
-        const tool = toolEntry(id);
-        if (!tool) {
-          printTerminal("ไม่พบเครื่องมือ — ใช้ tools help เพื่อดูรายการ", "error");
-        } else if (!TOOLS[id] && !canRunRegistryTool(id)) {
-          printTerminal(`${tool.name} ยังไม่พร้อมใน runtime นี้ — ดูวิธีใช้: tool ${id} --help`, "error");
-        } else {
-          printTerminal(`Opening ${tool.name} in browser sandbox`, "success");
-          openTool(id);
-        }
+        printTerminal(`Opening ${tool.name} in browser sandbox`, "success");
+        openTool(id);
       }
     } else if (cmd === "export") {
       downloadJSON({ exportedAt: new Date().toISOString(), core: state.core, repositories: state.repositories }, "motorboy-catalog.json");

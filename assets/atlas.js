@@ -15,7 +15,8 @@
     "motorboy.studio.modelLab.model.v1",
     "motorboy.studio.financeLab.model.v1",
     "motorboy.studio.visionLab.model.v1",
-    "motorboy.studio.gameLab.model.v1"
+    "motorboy.studio.gameLab.model.v1",
+    "motorboy.studio.translationLab.model.v1"
   ];
   const $ = (selector) => document.querySelector(selector);
 

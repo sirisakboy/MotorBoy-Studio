@@ -154,6 +154,22 @@
       "path": "assets/game-lab.js"
     },
     {
+      "id": "file.translation-lab",
+      "category": "file",
+      "title": "Bilingual & Two-Way Clarity Lab",
+      "description": "Browser-local cross-lingual translation trainer (TH <-> EN <-> Isan/Shop Slang) with customer and technician clarity responses.",
+      "tags": [
+        "ai",
+        "translation",
+        "bilingual",
+        "clarity",
+        "training"
+      ],
+      "runtime": "browser",
+      "modelUse": "Entry for translation pairs, anti-confusion notes, and two-way response behavior.",
+      "path": "assets/translation-lab.js"
+    },
+    {
       "id": "file.hardware",
       "category": "file",
       "title": "Browser Hardware Tools",
@@ -1025,6 +1041,33 @@
       "modelAccess": "model export"
     },
     {
+      "id": "data.translation-dataset",
+      "backend": "localStorage",
+      "key": "motorboy.studio.translationLab.dataset.v1",
+      "owner": "assets/translation-lab.js",
+      "contains": "Bilingual Thai/English/slang pairs with customer and technician explanations",
+      "privacy": "local-only",
+      "modelAccess": "dataset export"
+    },
+    {
+      "id": "data.translation-model",
+      "backend": "localStorage",
+      "key": "motorboy.studio.translationLab.model.v1",
+      "owner": "assets/translation-lab.js",
+      "contains": "Cross-lingual IDF retrieval & two-way clarity index",
+      "privacy": "local-only",
+      "modelAccess": "model export"
+    },
+    {
+      "id": "data.translation-history",
+      "backend": "localStorage",
+      "key": "motorboy.studio.translationLab.history.v1",
+      "owner": "assets/translation-lab.js",
+      "contains": "Translation model training history",
+      "privacy": "local-only",
+      "modelAccess": "browser context export"
+    },
+    {
       "id": "data.project-memory",
       "backend": "IndexedDB",
       "database": "motorboy-project-memory",
@@ -1190,6 +1233,34 @@
         "game",
         "reinforcement-learning",
         "q-learning"
+      ]
+    },
+    {
+      "id": "skill.translation-clarity",
+      "title": "Train bilingual translation and clear two-way responses",
+      "entry": "assets/translation-lab.js",
+      "ui": "#translation-lab",
+      "runtime": "browser",
+      "inputs": [
+        "TH/EN/slang terms plus customer and technician clarity explanations"
+      ],
+      "outputs": [
+        "motorboy-translation-clarity-v1 JSON"
+      ],
+      "permissions": [
+        "localStorage"
+      ],
+      "steps": [
+        "Add or import bilingual pairs with customer and technician explanations",
+        "Train cross-lingual retrieval index",
+        "Test Thai, English, or shop slang query and copy two-way clarity card"
+      ],
+      "tags": [
+        "ai",
+        "translation",
+        "bilingual",
+        "clarity",
+        "training"
       ]
     },
     {
@@ -1470,7 +1541,7 @@
     "files": [
       {
         "path": ".env.example",
-        "bytes": 3444,
+        "bytes": 477,
         "extension": "example"
       },
       {
@@ -1545,12 +1616,12 @@
       },
       {
         "path": "assets/app.js",
-        "bytes": 160023,
+        "bytes": 144734,
         "extension": "js"
       },
       {
         "path": "assets/atlas.js",
-        "bytes": 28980,
+        "bytes": 29027,
         "extension": "js"
       },
       {
@@ -1590,7 +1661,7 @@
       },
       {
         "path": "assets/game-lab.js",
-        "bytes": 14952,
+        "bytes": 23018,
         "extension": "js"
       },
       {
@@ -1605,7 +1676,7 @@
       },
       {
         "path": "assets/mascot.js",
-        "bytes": 38160,
+        "bytes": 38953,
         "extension": "js"
       },
       {
@@ -1665,13 +1736,18 @@
       },
       {
         "path": "assets/study.js",
-        "bytes": 15435,
+        "bytes": 20161,
         "extension": "js"
       },
       {
         "path": "assets/styles.css",
-        "bytes": 146178,
+        "bytes": 148926,
         "extension": "css"
+      },
+      {
+        "path": "assets/translation-lab.js",
+        "bytes": 46782,
+        "extension": "js"
       },
       {
         "path": "assets/vision-lab.js",
@@ -1680,8 +1756,13 @@
       },
       {
         "path": "atlas/project-index.json",
-        "bytes": 63838,
+        "bytes": 66783,
         "extension": "json"
+      },
+      {
+        "path": "bun.lock",
+        "bytes": 33760,
+        "extension": "lock"
       },
       {
         "path": "cloudflare/sandbox-lease.js",
@@ -1745,7 +1826,7 @@
       },
       {
         "path": "core/http/study/run.js",
-        "bytes": 3331,
+        "bytes": 3405,
         "extension": "js"
       },
       {
@@ -1755,7 +1836,7 @@
       },
       {
         "path": "core/http/study/status.js",
-        "bytes": 1936,
+        "bytes": 2425,
         "extension": "js"
       },
       {
@@ -1820,7 +1901,7 @@
       },
       {
         "path": "core/study/allowlist.js",
-        "bytes": 3812,
+        "bytes": 4171,
         "extension": "js"
       },
       {
@@ -1835,12 +1916,12 @@
       },
       {
         "path": "core/study/fetch-page.js",
-        "bytes": 3952,
+        "bytes": 7120,
         "extension": "js"
       },
       {
         "path": "core/study/http.js",
-        "bytes": 3450,
+        "bytes": 3617,
         "extension": "js"
       },
       {
@@ -1894,11 +1975,6 @@
         "extension": "md"
       },
       {
-        "path": "docs/user-guide-th.md",
-        "bytes": 19678,
-        "extension": "md"
-      },
-      {
         "path": "icons/icon-192.png",
         "bytes": 10669,
         "extension": "png"
@@ -1920,7 +1996,7 @@
       },
       {
         "path": "index.html",
-        "bytes": 160993,
+        "bytes": 173491,
         "extension": "html"
       },
       {
@@ -1980,7 +2056,7 @@
       },
       {
         "path": "package.json",
-        "bytes": 607,
+        "bytes": 827,
         "extension": "json"
       },
       {
@@ -1990,7 +2066,7 @@
       },
       {
         "path": "README.md",
-        "bytes": 43053,
+        "bytes": 41353,
         "extension": "md"
       },
       {
@@ -2009,8 +2085,13 @@
         "extension": "mjs"
       },
       {
+        "path": "server.js",
+        "bytes": 4238,
+        "extension": "js"
+      },
+      {
         "path": "study/allowlist.json",
-        "bytes": 139,
+        "bytes": 126,
         "extension": "json"
       },
       {
@@ -2020,7 +2101,7 @@
       },
       {
         "path": "sw.js",
-        "bytes": 2496,
+        "bytes": 2529,
         "extension": "js"
       },
       {
@@ -2050,7 +2131,7 @@
       },
       {
         "path": "tests/app.test.cjs",
-        "bytes": 106985,
+        "bytes": 112580,
         "extension": "cjs"
       },
       {
@@ -2090,7 +2171,7 @@
       },
       {
         "path": "tests/mascot-api.test.cjs",
-        "bytes": 16306,
+        "bytes": 16514,
         "extension": "cjs"
       },
       {
@@ -2125,12 +2206,12 @@
       },
       {
         "path": "tests/study-api.test.cjs",
-        "bytes": 11563,
+        "bytes": 10701,
         "extension": "cjs"
       },
       {
         "path": "tests/study-core.test.cjs",
-        "bytes": 9186,
+        "bytes": 9954,
         "extension": "cjs"
       },
       {
@@ -2298,6 +2379,25 @@
         "key": "motorboy.studio.studyLibrary.v1",
         "owners": [
           "assets/study.js"
+        ]
+      },
+      {
+        "key": "motorboy.studio.translationLab.dataset.v1",
+        "owners": [
+          "assets/translation-lab.js"
+        ]
+      },
+      {
+        "key": "motorboy.studio.translationLab.history.v1",
+        "owners": [
+          "assets/translation-lab.js"
+        ]
+      },
+      {
+        "key": "motorboy.studio.translationLab.model.v1",
+        "owners": [
+          "assets/atlas.js",
+          "assets/translation-lab.js"
         ]
       },
       {

@@ -4,6 +4,10 @@
   "private": true,
   "description": "Local-first MotorBoy Studio shop server console and browser sandbox tools",
   "scripts": {
+    "dev": "node server.js",
+    "build": "node scripts/build-atlas.mjs && node -e \"console.log('MotorBoy Studio ready')\"",
+    "start": "node server.js",
+    "lint": "node --check server.js",
     "test": "node --test tests/*.test.cjs",
     "build:mascot": "node scripts/build-mascot-backend.mjs",
     "atlas:build": "node scripts/build-atlas.mjs"
@@ -15,6 +19,7 @@
   },
   "dependencies": {
     "@jitl/quickjs-singlefile-cjs-release-sync": "^0.32.0",
+    "express": "^5.3.0",
     "quickjs-emscripten": "^0.32.0",
     "sucrase": "^3.35.1"
   }
