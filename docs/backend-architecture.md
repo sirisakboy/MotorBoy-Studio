@@ -83,3 +83,20 @@ npm run audit
 ```
 
 Apply the migration in a non-production database first and test backup/restore before using real workshop records.
+
+
+## RCMB website code tools
+
+The backend exposes three additional GitHub tools for the MotorBoy AI shop runtime:
+
+- `github_list_files`: list files in the configured website repository.
+- `github_read_file`: read a source file.
+- `github_write_file`: create or update one file and commit it directly to `rcmb-shop`.
+
+The repository and branch are constants in the server implementation: `sirisakboy/motorboy-ai-auto-api-trading` and `rcmb-shop`. The model cannot provide a repository or branch name. There is no delete-file, shell, arbitrary Git, merge, or deploy tool.
+
+Writes are limited to 100 KB per file and require an expected blob SHA for updates to prevent lost updates. Environment files, deployment configuration, migrations, agent policy, and GitHub Actions workflows are protected from writes. Environment secret files are also excluded from reads and listings. All GitHub calls are server-side and require `MOTORBOY_GITHUB_TOKEN`.
+
+Use a fine-grained GitHub token restricted to this one repository with Contents: Read and write. Never expose it to browser JavaScript, PWA storage, or Android resources. Before enabling it, configure GitHub rules for `main` so changes require a reviewed pull request and passing checks; the GitHub token itself is repository-scoped, not branch-scoped. The API's fixed branch target is an additional guard, not a replacement for main-branch protection.
+
+Direct AI commits to `rcmb-shop` do not merge or deploy. GitHub Actions runs CI on each push. A human reviews a later pull request before any merge to `main`.

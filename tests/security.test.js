@@ -32,7 +32,7 @@ test("parseJsonBody accepts bounded object payloads", () => {
 const { validateArguments, TOOL_DEFINITIONS } = require("../lib/api/tools");
 
 test("tool registry exposes only strict function schemas", () => {
-  assert.equal(TOOL_DEFINITIONS.length, 2);
+  assert.equal(TOOL_DEFINITIONS.length, 5);
   assert.ok(TOOL_DEFINITIONS.every((tool) => tool.parameters.additionalProperties === false));
 });
 
@@ -110,4 +110,26 @@ test("knowledge review uses a separate administrative secret", () => {
   );
   if (previous === undefined) delete process.env.MOTORBOY_KNOWLEDGE_REVIEW_KEY;
   else process.env.MOTORBOY_KNOWLEDGE_REVIEW_KEY = previous;
+});
+
+test("GitHub code tools are restricted to safe rcmb-shop file operations", () => {
+  assert.deepEqual(validateArguments("github_list_files", { path_prefix: "src/", limit: 20 }), { path_prefix: "src/", limit: 20 });
+  assert.deepEqual(validateArguments("github_read_file", { path: "src/App.tsx" }), { path: "src/App.tsx" });
+  const write = validateArguments("github_write_file", {
+    path: "src/example.ts",
+    content: "export const value = 1;",
+    message: "fix: add example value",
+    expected_sha: null
+  });
+  assert.equal(write.expected_sha, null);
+  assert.throws(() => validateArguments("github_write_file", {
+    path: ".github/workflows/ci.yml", content: "on: push", message: "fix: change ci config", expected_sha: null
+  }), /protected_repo_path/);
+  assert.throws(() => validateArguments("github_write_file", {
+    path: "wrangler.jsonc", content: "{}", message: "fix: deployment config", expected_sha: null
+  }), /protected_repo_path/);
+  assert.throws(() => validateArguments("github_read_file", { path: "../secrets.txt" }), /invalid_repo_path/);
+  assert.throws(() => validateArguments("github_write_file", {
+    path: "src/example.ts", content: "x", message: "short", expected_sha: null
+  }), /invalid_commit_message/);
 });
