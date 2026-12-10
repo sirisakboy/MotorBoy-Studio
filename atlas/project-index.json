@@ -1470,7 +1470,7 @@
     "files": [
       {
         "path": ".env.example",
-        "bytes": 3444,
+        "bytes": 477,
         "extension": "example"
       },
       {
@@ -1680,8 +1680,13 @@
       },
       {
         "path": "atlas/project-index.json",
-        "bytes": 63611,
+        "bytes": 63730,
         "extension": "json"
+      },
+      {
+        "path": "bun.lock",
+        "bytes": 33760,
+        "extension": "lock"
       },
       {
         "path": "cloudflare/sandbox-lease.js",
@@ -1969,13 +1974,8 @@
         "extension": "sql"
       },
       {
-        "path": "package-lock.json",
-        "bytes": 44019,
-        "extension": "json"
-      },
-      {
         "path": "package.json",
-        "bytes": 607,
+        "bytes": 789,
         "extension": "json"
       },
       {
@@ -2002,6 +2002,11 @@
         "path": "scripts/import-studio-catalogs.mjs",
         "bytes": 13115,
         "extension": "mjs"
+      },
+      {
+        "path": "server.js",
+        "bytes": 4238,
+        "extension": "js"
       },
       {
         "path": "study/allowlist.json",
