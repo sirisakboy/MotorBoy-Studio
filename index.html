@@ -473,95 +473,330 @@
           </div>
         </section>
 
-        <section class="section workbench-section" id="workbench">
+<section class="section workbench-section" id="workbench" aria-labelledby="workbenchTitle">
           <div class="section-heading">
-            <div><p class="section-index">04 / AI WORKBENCH</p><h2>พื้นที่ทำงาน AI แบบแยกโมดูล</h2></div>
-            <p>รวมเครื่องมือเฉพาะทางไว้ในศูนย์เดียว แต่แยกขอบเขตการทำงานและสถานะการเชื่อมต่ออย่างชัดเจน</p>
+            <div><p class="section-index">04 / AI WORKBENCH</p><h2 id="workbenchTitle">ลงมือฝึกและเปิดเครื่องมือ AI จากโต๊ะเดียว</h2></div>
+            <p>อ่านขั้นตอน ทำตามภารกิจ และเปิด runtime จริงได้ทันทีโดยไม่ต้องเดาว่าโมดูลไหนใช้งานได้ โมดูลที่ยังไม่เชื่อมต่อจะระบุข้อจำกัดไว้ชัดเจน</p>
           </div>
+
+          <noscript>
+            <p class="workbench-noscript">โหมดไม่มี JavaScript: อ่าน runbook และเปิดลิงก์ไปยังแต่ละส่วนได้ตามปกติ ส่วนการเทรนโมเดล การรัน QuickJS และการอ่านข้อมูลในเบราว์เซอร์ต้องเปิด JavaScript</p>
+          </noscript>
 
           <div class="workbench-overview">
             <div class="workbench-overview-copy">
-              <span class="workbench-kicker"><svg class="icon"><use href="#i-spark"></use></svg> MODULAR TOOL ENVIRONMENT</span>
-              <strong>12 workspaces · 1 unified control plane</strong>
-              <p>การ์ดด้านล่างเป็นแผนผังโมดูล ยังไม่ใช่เครื่องมือที่เชื่อมต่อหรือพร้อมใช้งานจริง</p>
+              <span class="workbench-kicker"><svg class="icon"><use href="#i-spark"></use></svg> OPERATIONAL RUNBOOK + MODULE MAP</span>
+              <strong>12 workspaces · 6 live local paths · 4 training runtimes</strong>
+              <p>Quick Launch เปิดเครื่องมือจริงจาก Registry ส่วน Practice Missions พาทำแบบฝึกหัดตั้งแต่เตรียมข้อมูล เทรน วัดผล จน Export โมดูลที่ยังเป็นแผนจะไม่แสดงปุ่มรันเกินความสามารถจริง</p>
             </div>
-            <span class="workbench-status"><i></i> LAYOUT FOUNDATION</span>
+            <span class="workbench-status is-live"><i></i> LOCAL-FIRST WORKSPACE</span>
+          </div>
+
+          <div class="workbench-runtime-strip" aria-label="สถานะ runtime ที่เปิดใช้ได้">
+            <div><small>CALLABLE CORE TOOLS</small><strong>09</strong><span>DTC, VIN, JSON, Encoding, SHA-256, Catalog, Knowledge, JS และ TS</span></div>
+            <div><small>LOCAL TRAINING</small><strong>04</strong><span>Intent · Finance · Vision · Q-learning</span></div>
+            <div><small>REGISTRY ENTRIES</small><strong>31</strong><span>แสดงสถานะ available, unavailable และ planned แยกกัน</span></div>
+            <div><small>DEFAULT DATA BOUNDARY</small><strong>LOCAL</strong><span>Dataset อยู่ใน browser; External API และ hardware ต้องเลือกใช้เอง</span></div>
+          </div>
+
+          <section class="workbench-launch-panel" aria-labelledby="workbenchLaunchTitle">
+            <div class="workbench-subheading">
+              <div><span class="panel-eyebrow">QUICK LAUNCH / REAL TOOLS</span><h3 id="workbenchLaunchTitle">เปิดเครื่องมือที่ใช้ได้จริง</h3></div>
+              <p>ปุ่มเหล่านี้เลือกเครื่องมือใน Registry และเปิดหน้าต่างปฏิบัติงานทันที หากปิด JavaScript ลิงก์จะพาไปยัง Tool Registry เพื่ออ่านรายละเอียดและเปิดเอง</p>
+            </div>
+            <div class="workbench-launch-grid">
+              <a class="workbench-launch-card" href="#tool-registry" data-registry-target="dtc" data-registry-launch>
+                <span class="workbench-launch-icon"><svg class="icon"><use href="#i-wrench"></use></svg></span>
+                <span><strong>DTC Lookup</strong><small>ค้นรหัส P0300 หรือ U0100 จากพจนานุกรมในเครื่อง</small></span>
+                <b>BROWSER LOCAL</b>
+              </a>
+              <a class="workbench-launch-card" href="#tool-registry" data-registry-target="json" data-registry-launch>
+                <span class="workbench-launch-icon"><svg class="icon"><use href="#i-code"></use></svg></span>
+                <span><strong>JSON Workbench</strong><small>ตรวจ syntax จัดรูปแบบ และบีบ JSON โดยไม่ส่งข้อมูลออก</small></span>
+                <b>BROWSER LOCAL</b>
+              </a>
+              <a class="workbench-launch-card" href="#tool-registry" data-registry-target="hash" data-registry-launch>
+                <span class="workbench-launch-icon"><svg class="icon"><use href="#i-shield"></use></svg></span>
+                <span><strong>SHA-256 Checksum</strong><small>คำนวณ digest ของข้อความหรือไฟล์แล้วเทียบกับค่าต้นทาง</small></span>
+                <b>WEB CRYPTO</b>
+              </a>
+              <a class="workbench-launch-card" href="#tool-registry" data-registry-target="knowledge" data-registry-launch>
+                <span class="workbench-launch-icon"><svg class="icon"><use href="#i-database"></use></svg></span>
+                <span><strong>Knowledge Retriever</strong><small>ค้นสินค้า บริการ และนโยบายจาก Shop AI IndexedDB</small></span>
+                <b>LOCAL RETRIEVAL</b>
+              </a>
+              <a class="workbench-launch-card" href="#tool-registry" data-registry-target="javascript" data-registry-launch>
+                <span class="workbench-launch-icon"><svg class="icon"><use href="#i-command"></use></svg></span>
+                <span><strong>JavaScript Isolate</strong><small>รัน QuickJS แบบจำกัด 500 ms / 16 MB โดยไม่มี host หรือ network</small></span>
+                <b>QUICKJS WASM</b>
+              </a>
+              <a class="workbench-launch-card" href="#tool-registry" data-registry-target="typescript" data-registry-launch>
+                <span class="workbench-launch-icon"><svg class="icon"><use href="#i-branch"></use></svg></span>
+                <span><strong>TypeScript Runner</strong><small>ตัด type ด้วย Sucrase แล้วรัน isolate — ไม่ได้ type-check</small></span>
+                <b>TRANSPILE + RUN</b>
+              </a>
+            </div>
+          </section>
+
+          <section class="workbench-training" aria-labelledby="workbenchTrainingTitle">
+            <div class="workbench-subheading">
+              <div><span class="panel-eyebrow">PRACTICE MISSIONS / 45–90 MINUTES</span><h3 id="workbenchTrainingTitle">ฝึกจากข้อมูลจนได้โมเดลที่ตรวจสอบได้</h3></div>
+              <p>แต่ละภารกิจมีขั้นตอน สิ่งที่ต้องส่งมอบ และเกณฑ์ตรวจรับ กดหัวข้อเพื่อเปิดหรือพับเนื้อหาได้โดยไม่ต้องใช้ JavaScript</p>
+            </div>
+
+            <div class="workbench-mission-list">
+              <details class="workbench-mission" open>
+                <summary>
+                  <span class="workbench-mission-number">01</span>
+                  <span class="workbench-mission-heading"><strong>Shop Intent Trainer</strong><small>จัดหมวดคำถามลูกค้า · Naive Bayes แบบ local JavaScript</small></span>
+                  <span class="workbench-mission-time">15–20 MIN</span>
+                </summary>
+                <div class="workbench-mission-body">
+                  <div>
+                    <h4>ขั้นตอนปฏิบัติ</h4>
+                    <ol>
+                      <li>เปิด <strong>Shop Intent Trainer</strong> แล้วอ่านตัวอย่างเริ่มต้น อย่าใช้ข้อมูลลูกค้าที่ระบุตัวตนได้</li>
+                      <li>เพิ่มตัวอย่างอย่างน้อย 2 labels และ label ละ 2 ประโยค เช่น <code>dtc</code>, <code>parts</code>, <code>appointment</code></li>
+                      <li>กด <strong>เทรนโมเดล</strong> ทดสอบคำถามใหม่ที่ไม่เคยอยู่ใน dataset และเทียบ intent กับความน่าจะเป็น</li>
+                      <li>ทดลองประโยคกำกวมหรืออยู่นอกขอบเขต แล้ว Export dataset และ model เพื่อเก็บผลลัพธ์</li>
+                    </ol>
+                  </div>
+                  <div>
+                    <h4>สิ่งที่ต้องส่งมอบ</h4>
+                    <ul>
+                      <li>ไฟล์ dataset JSON ที่อธิบายที่มาและป้ายกำกับได้</li>
+                      <li>ไฟล์ model JSON พร้อม <code>datasetHash</code> และเวลาที่เทรน</li>
+                      <li>บันทึกอย่างน้อย 3 กรณีทดสอบ รวมถึงหนึ่งกรณีที่โมเดลยังไม่มั่นใจ</li>
+                    </ul>
+                    <p class="workbench-acceptance"><strong>เกณฑ์ตรวจรับ:</strong> โมเดลเทรนสำเร็จ มีค่า validation หรือระบุชัดว่าข้อมูลไม่พอ และสามารถทำนายข้อความใหม่ได้ ไม่ตัดสินจาก accuracy อย่างเดียว</p>
+                    <a class="button button-primary" href="#model-lab">เปิด Intent Trainer <svg class="icon"><use href="#i-arrow-right"></use></svg></a>
+                  </div>
+                </div>
+              </details>
+
+              <details class="workbench-mission">
+                <summary>
+                  <span class="workbench-mission-number">02</span>
+                  <span class="workbench-mission-heading"><strong>Finance &amp; Revenue Forecaster</strong><small>อนุกรมเวลา · Ridge Regression · Walk-forward paper test</small></span>
+                  <span class="workbench-mission-time">20 MIN</span>
+                </summary>
+                <div class="workbench-mission-body">
+                  <div>
+                    <h4>ขั้นตอนปฏิบัติ</h4>
+                    <ol>
+                      <li>เริ่มจากข้อมูลสังเคราะห์ หรือวาง CSV/JSON วันที่และค่าที่เรียงตามเวลาอย่างน้อย 40 จุด</li>
+                      <li>ตรวจสอบช่วงวันที่ จำนวนจุด และหน่วยให้ถูกต้องก่อนกด <strong>เทรน + Backtest</strong></li>
+                      <li>ระบบใช้ 75% แรกเทรนและ 25% หลังทดสอบ อ่าน MAE, RMSE และ Naive Baseline MAE เทียบกัน</li>
+                      <li>ปรับ fee + slippage แล้วดูผล paper return, buy &amp; hold และ max drawdown ก่อน Export</li>
+                    </ol>
+                  </div>
+                  <div>
+                    <h4>สิ่งที่ต้องส่งมอบ</h4>
+                    <ul>
+                      <li>ข้อมูลต้นทางหรือ CSV ที่สามารถทำซ้ำผลลัพธ์ได้</li>
+                      <li>ค่า validation metrics และ Finance model JSON</li>
+                      <li>คำอธิบายว่า baseline ชนะหรือแพ้ และข้อจำกัดของช่วงข้อมูล</li>
+                    </ul>
+                    <p class="workbench-acceptance"><strong>เกณฑ์ตรวจรับ:</strong> ไม่มี look-ahead ในการประเมิน อ่านผลเทียบ baseline ได้ และไม่ตีความ paper return ว่าเป็นผลตอบแทนที่รับประกัน</p>
+                    <a class="button button-primary" href="#finance-lab">เปิด Finance Lab <svg class="icon"><use href="#i-arrow-right"></use></svg></a>
+                  </div>
+                </div>
+              </details>
+
+              <details class="workbench-mission">
+                <summary>
+                  <span class="workbench-mission-number">03</span>
+                  <span class="workbench-mission-heading"><strong>Video Teacher</strong><small>สอนจากเฟรมวิดีโอ · 56 color/texture features · LOOCV</small></span>
+                  <span class="workbench-mission-time">20–30 MIN</span>
+                </summary>
+                <div class="workbench-mission-body">
+                  <div>
+                    <h4>ขั้นตอนปฏิบัติ</h4>
+                    <ol>
+                      <li>เปิดวิดีโอ MP4/WebM ที่เบราว์เซอร์ถอดรหัสได้ และเลือกจุดที่เห็นชิ้นส่วนหรือสภาพที่ต้องการสอน</li>
+                      <li>เก็บเฟรมอย่างน้อย 2 labels และ label ละ 2 เฟรม โดยเปลี่ยนมุมหรือระยะให้หลากหลาย</li>
+                      <li>กด <strong>เทรนจากเฟรม</strong> อ่าน leave-one-out accuracy แล้วจำแนกเฟรมปัจจุบันเพื่อทดสอบ</li>
+                      <li>เพิ่มตัวอย่างจากกรณีที่ทายผิด ทบทวน dataset hash และ Export visual model</li>
+                    </ol>
+                  </div>
+                  <div>
+                    <h4>สิ่งที่ต้องส่งมอบ</h4>
+                    <ul>
+                      <li>ชุดเฟรมที่มี label สม่ำเสมอและไม่มีภาพส่วนตัวโดยไม่จำเป็น</li>
+                      <li>Visual model JSON พร้อมจำนวนตัวอย่างและ validation metrics</li>
+                      <li>รายการ false positive/false negative ที่สังเกตได้จากการทดลอง</li>
+                    </ul>
+                    <p class="workbench-acceptance"><strong>เกณฑ์ตรวจรับ:</strong> ทดสอบข้ามเฟรมได้และอธิบายข้อจำกัดว่าระบบจำแนกสี/พื้นผิว ไม่ใช่การเข้าใจความหมายของชิ้นส่วน และคะแนนไม่ใช่ semantic confidence</p>
+                    <a class="button button-primary" href="#vision-lab">เปิด Video Teacher <svg class="icon"><use href="#i-arrow-right"></use></svg></a>
+                  </div>
+                </div>
+              </details>
+
+              <details class="workbench-mission">
+                <summary>
+                  <span class="workbench-mission-number">04</span>
+                  <span class="workbench-mission-heading"><strong>Grid Runner · Q-learning</strong><small>Reinforcement learning · ทดลอง epsilon และรางวัลสะสม</small></span>
+                  <span class="workbench-mission-time">15–20 MIN</span>
+                </summary>
+                <div class="workbench-mission-body">
+                  <div>
+                    <h4>ขั้นตอนปฏิบัติ</h4>
+                    <ol>
+                      <li>โฟกัสกระดานและลองเดินด้วยปุ่มลูกศรเพื่อทำความเข้าใจช่องเริ่มต้น เป้าหมาย และสิ่งกีดขวาง</li>
+                      <li>เลือกจำนวน episodes แล้วกด <strong>ฝึก AI</strong> สังเกตรางวัลเฉลี่ย 100 รอบล่าสุดและ success rate</li>
+                      <li>กด <strong>ดู AI เล่น</strong> เพื่อเดินตามนโยบาย greedy จาก Q-table ที่ได้</li>
+                      <li>ทดลองจำนวน episode เพิ่มเติม เปรียบเทียบ epsilon และ Export Q-table ก่อนล้างโมเดล</li>
+                    </ol>
+                  </div>
+                  <div>
+                    <h4>สิ่งที่ต้องส่งมอบ</h4>
+                    <ul>
+                      <li>Q-table JSON ที่ระบุจำนวน episodes และผลสำเร็จ</li>
+                      <li>บันทึกการเปลี่ยนแปลงของ reward และ epsilon ระหว่างการทดลอง</li>
+                      <li>เส้นทางเดินของ agent หลังฝึก พร้อมกรณีที่ยังชนหรือวนอยู่</li>
+                    </ul>
+                    <p class="workbench-acceptance"><strong>เกณฑ์ตรวจรับ:</strong> อธิบาย exploration/exploitation และความสัมพันธ์ของรางวัลเฉลี่ย อัตราสำเร็จกับ epsilon ได้ พร้อมตรวจสอบเส้นทางของนโยบาย greedy บนกระดาน</p>
+                    <a class="button button-primary" href="#game-lab">เปิด Q-learning Lab <svg class="icon"><use href="#i-arrow-right"></use></svg></a>
+                  </div>
+                </div>
+              </details>
+
+              <details class="workbench-mission">
+                <summary>
+                  <span class="workbench-mission-number">05</span>
+                  <span class="workbench-mission-heading"><strong>Shop Knowledge + Project Memory</strong><small>สร้างชุดความรู้ที่ค้นคืนและส่งต่อให้โมเดลได้</small></span>
+                  <span class="workbench-mission-time">15 MIN</span>
+                </summary>
+                <div class="workbench-mission-body">
+                  <div>
+                    <h4>ขั้นตอนปฏิบัติ</h4>
+                    <ol>
+                      <li>เพิ่มสินค้า บริการ หรือนโยบายใน <strong>Shop AI Database</strong> พร้อมแท็กและที่มาที่ตรวจสอบได้</li>
+                      <li>เปิด <strong>Knowledge Retriever</strong> แล้วค้นด้วยคำที่ลูกค้าใช้จริงเพื่อตรวจว่าได้ระเบียนที่ถูกต้อง</li>
+                      <li>เพิ่ม Project Memory ใน Atlas เช่น เหตุผลการเลือกโมเดล ข้อจำกัด หรือบทเรียนจากการทดสอบ</li>
+                      <li>Export context pack และตรวจไฟล์ก่อนแชร์ เพื่อไม่ให้มีข้อมูลลูกค้า รหัสผ่าน หรือ token หลุดออกไป</li>
+                    </ol>
+                  </div>
+                  <div>
+                    <h4>สิ่งที่ต้องส่งมอบ</h4>
+                    <ul>
+                      <li>ความรู้อย่างน้อย 3 ระเบียนที่ค้นเจอและอ่านที่มาได้</li>
+                      <li>Project Memory ที่บันทึกการตัดสินใจและบทเรียนจากการฝึก</li>
+                      <li>Context pack ที่ผ่านการตรวจข้อมูลส่วนตัวก่อนส่งต่อ</li>
+                    </ul>
+                    <p class="workbench-acceptance"><strong>เกณฑ์ตรวจรับ:</strong> ค้นคืนข้อมูลถูกบริบท ระบุได้ว่าข้อมูลอยู่ IndexedDB หรือ local storage และไม่มีข้อมูลลับในไฟล์ Export</p>
+                    <div class="workbench-mission-actions">
+                      <a class="button button-primary" href="#shop-ai">เปิด Shop AI Database <svg class="icon"><use href="#i-arrow-right"></use></svg></a>
+                      <a class="button button-ghost" href="#atlas">เปิด Project Atlas</a>
+                    </div>
+                  </div>
+                </div>
+              </details>
+            </div>
+          </section>
+
+          <div class="workbench-map-heading">
+            <div><span class="panel-eyebrow">12-MODULE EXECUTION MAP</span><h3>สถานะจริงของแต่ละ workspace</h3></div>
+            <p><strong>AVAILABLE</strong> หมายถึงมีเส้นทางใช้งานจริงใน Studio นี้ ไม่ได้หมายความว่า provider ภายนอกหรืออุปกรณ์ทุกชนิดพร้อมใช้งาน</p>
           </div>
 
           <div class="workbench-grid" aria-label="AI Workbench modules">
-            <article class="workbench-card security">
+            <article class="workbench-card security" data-workbench-state="live">
               <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-shield"></use></svg></span><span class="workbench-number">01</span></span>
-              <h3>Cybersecurity Lab</h3><p>ตรวจสอบความปลอดภัย วิเคราะห์ระบบ และวินิจฉัยเครือข่ายในขอบเขตที่ได้รับอนุญาต</p>
-              <span class="workbench-tags"><span>Audit</span><span>Network</span><span>Defensive</span></span>
-              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+              <h3>Cybersecurity Lab</h3><p>คำนวณ SHA-256 ของข้อความหรือไฟล์ได้ทันที ส่วน Security Audit Planner ยังเป็น metadata-only และไม่สแกนหรือทดสอบระบบจริง</p>
+              <span class="workbench-tags"><span>SHA-256</span><span>Integrity</span><span>Defensive</span></span>
+              <span class="workbench-card-bottom"><span>BROWSER CRYPTO</span><b>AVAILABLE</b></span>
+              <a class="workbench-card-action" href="#tool-registry" data-registry-target="hash" data-registry-launch>เปิด SHA-256 Checksum <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
             </article>
-            <article class="workbench-card creative">
+            <article class="workbench-card creative" data-workbench-state="planned">
               <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-spark"></use></svg></span><span class="workbench-number">02</span></span>
-              <h3>Creative Studio</h3><p>สร้างภาพ วิดีโอ สื่อโฆษณา และงานออกแบบผ่านผู้ให้บริการที่เลือกเชื่อมต่อ</p>
+              <h3>Creative Studio</h3><p>สำหรับสร้างภาพ วิดีโอ สื่อโฆษณา และงานออกแบบผ่านผู้ให้บริการที่เลือกในอนาคต ยังไม่มี generation runtime หรือ asset storage เชื่อมต่อ</p>
               <span class="workbench-tags"><span>Image</span><span>Video</span><span>Ads</span></span>
               <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+              <span class="workbench-card-requirement">ต้องเชื่อมต่อ: generation provider, asset storage และสิทธิ์การใช้งาน</span>
             </article>
-            <article class="workbench-card developer">
+            <article class="workbench-card developer" data-workbench-state="live">
               <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-code"></use></svg></span><span class="workbench-number">03</span></span>
-              <h3>Developer Lab</h3><p>เขียนโค้ด ตรวจโครงการ สร้าง API, CDN และ MCP Server พร้อมเครื่องมือพัฒนา</p>
-              <span class="workbench-tags"><span>Code</span><span>API</span><span>MCP</span></span>
-              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+              <h3>Developer Lab</h3><p>JSON, Text Encoder, JavaScript และ TypeScript ใช้งานได้ตาม runtime ที่ระบุ ส่วน AI Code Assistant และ API Designer ยังไม่ได้เชื่อมต่อโมเดลหรือ backend</p>
+              <span class="workbench-tags"><span>JSON</span><span>QuickJS</span><span>TypeScript</span></span>
+              <span class="workbench-card-bottom"><span>BROWSER + ISOLATE</span><b>AVAILABLE</b></span>
+              <a class="workbench-card-action" href="#tool-registry" data-registry-target="javascript" data-registry-launch>เปิด JavaScript Isolate <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
             </article>
-            <article class="workbench-card workshop">
+            <article class="workbench-card workshop" data-workbench-state="live">
               <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-wrench"></use></svg></span><span class="workbench-number">04</span></span>
-              <h3>Motorcycle Workshop</h3><p>ช่วยวิเคราะห์อาการ ซ่อมบำรุง อ่าน DTC และตรวจไฟล์ ECU ในโหมดออฟไลน์</p>
-              <span class="workbench-tags"><span>Repair AI</span><span>DTC</span><span>ECU Files</span></span>
-              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+              <h3>Motorcycle Workshop</h3><p>DTC และ VIN ทำงานในเบราว์เซอร์ ส่วน Web Serial/Bluetooth/USB ต้องมี browser และอุปกรณ์ที่รองรับ ไม่มีการเขียนหรือแฟลช ECU</p>
+              <span class="workbench-tags"><span>DTC</span><span>VIN</span><span>Read-only I/O</span></span>
+              <span class="workbench-card-bottom"><span>LOCAL DIAGNOSTICS</span><b>AVAILABLE</b></span>
+              <a class="workbench-card-action" href="#tool-registry" data-registry-target="dtc" data-registry-launch>เปิด DTC Lookup <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
             </article>
-            <article class="workbench-card commerce">
+            <article class="workbench-card commerce" data-workbench-state="planned">
               <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-box"></use></svg></span><span class="workbench-number">05</span></span>
-              <h3>Commerce & Deals</h3><p>ค้นหาสินค้า เปรียบเทียบราคา และรวบรวมโปรโมชันจากแหล่งข้อมูลที่เชื่อมต่อ</p>
+              <h3>Commerce &amp; Deals</h3><p>ค้นหาสินค้า เปรียบเทียบราคา และรวบรวมโปรโมชันจากแหล่งข้อมูลที่เชื่อมต่อ ยังไม่มีการดึงราคา หรือโปรโมชันจากผู้ขายภายนอก</p>
               <span class="workbench-tags"><span>Search</span><span>Compare</span><span>Promotions</span></span>
               <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+              <span class="workbench-card-requirement">ต้องเชื่อมต่อ: catalog/provider API, สิทธิ์การเข้าถึง และนโยบายแคช</span>
             </article>
-            <article class="workbench-card crypto">
+            <article class="workbench-card crypto" data-workbench-state="planned">
               <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-hard-drive"></use></svg></span><span class="workbench-number">06</span></span>
-              <h3>Crypto Lab</h3><p>ติดตามข้อมูลเครือข่ายและจำลองผลตอบแทนหรือประสิทธิภาพการประมวลผล</p>
+              <h3>Crypto Lab</h3><p>สำหรับติดตามข้อมูลเครือข่ายและจำลองผลตอบแทนหรือประสิทธิภาพการประมวลผล ยังไม่เชื่อมต่อ node, pool หรือเครื่องขุดจริง</p>
               <span class="workbench-tags"><span>Monitor</span><span>Hashrate</span><span>Simulator</span></span>
               <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+              <span class="workbench-card-requirement">ต้องเชื่อมต่อ: read-only network/pool API และตัวแบบจำลองที่ตรวจสอบได้</span>
             </article>
-            <article class="workbench-card news">
+            <article class="workbench-card news" data-workbench-state="planned">
               <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-search"></use></svg></span><span class="workbench-number">07</span></span>
-              <h3>News Intelligence</h3><p>รวบรวมข่าว จัดหมวดหมู่ ตรวจแหล่งที่มา และสรุปประเด็นที่เกี่ยวข้อง</p>
+              <h3>News Intelligence</h3><p>การรวบรวมฟีด จัดหมวดหมู่ และสรุปข่าวอัตโนมัติยังไม่เปิด ส่วน Study Library อ่านเฉพาะ URL ที่อนุญาตแบบ read-only และไม่ตามลิงก์ต่อ</p>
               <span class="workbench-tags"><span>Feeds</span><span>Analysis</span><span>Sources</span></span>
               <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+              <span class="workbench-card-requirement">ต้องเชื่อมต่อ: feed source, provenance policy และโมเดลสรุปข่าว</span>
             </article>
-            <article class="workbench-card finance">
+            <article class="workbench-card finance" data-workbench-state="live">
               <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-database"></use></svg></span><span class="workbench-number">08</span></span>
-              <h3>Finance & Trading</h3><p>แดชบอร์ดข้อมูลตลาด กราฟ การวิเคราะห์ และระบบทดลอง Paper Trading</p>
-              <span class="workbench-tags"><span>Market Data</span><span>Charts</span><span>Paper</span></span>
-              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+              <h3>Finance &amp; Trading</h3><p>เทรน Ridge Regression จากข้อมูลที่ผู้ใช้เลือก วัดผล walk-forward และทดลอง paper backtest ได้จริง ไม่มีการส่งคำสั่งซื้อขายจริง</p>
+              <span class="workbench-tags"><span>Ridge</span><span>Walk-forward</span><span>Paper</span></span>
+              <span class="workbench-card-bottom"><span>LOCAL FORECASTER</span><b>AVAILABLE</b></span>
+              <a class="workbench-card-action" href="#finance-lab">เปิด Finance Lab <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
             </article>
-            <article class="workbench-card database">
+            <article class="workbench-card database" data-workbench-state="live">
               <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-database"></use></svg></span><span class="workbench-number">09</span></span>
-              <h3>Database Studio</h3><p>ออกแบบ schema จัดการข้อมูล SQL, backup, search และ knowledge retrieval</p>
-              <span class="workbench-tags"><span>SQL</span><span>Schema</span><span>RAG</span></span>
-              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+              <h3>Database Studio</h3><p>เพิ่มและค้นความรู้สินค้า บริการ นโยบายใน IndexedDB พร้อม Project Memory ได้จริง ส่วน SQL connector, Schema Explorer และ backup ยัง planned</p>
+              <span class="workbench-tags"><span>IndexedDB</span><span>Knowledge</span><span>Memory</span></span>
+              <span class="workbench-card-bottom"><span>LOCAL DATA PATH</span><b>AVAILABLE</b></span>
+              <a class="workbench-card-action" href="#tool-registry" data-registry-target="knowledge" data-registry-launch>เปิด Knowledge Retriever <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
             </article>
-            <article class="workbench-card live">
+            <article class="workbench-card live" data-workbench-state="planned">
               <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-command"></use></svg></span><span class="workbench-number">10</span></span>
-              <h3>Live Conversation</h3><p>สนทนาเสียงและข้อความแบบเรียลไทม์ พร้อมถอดเสียงและบริบทการสนทนา</p>
+              <h3>Live Conversation</h3><p>RCMB ตอบข้อความได้ใน Studio AI แต่โมดูลเสียงและข้อความแบบเรียลไทม์พร้อม transcript ในส่วนนี้ยังไม่ได้เชื่อมต่อ voice หรือ realtime provider</p>
               <span class="workbench-tags"><span>Voice</span><span>Realtime</span><span>Transcript</span></span>
               <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+              <span class="workbench-card-requirement">ต้องเชื่อมต่อ: realtime transport, speech-to-text, text-to-speech และ consent</span>
             </article>
-            <article class="workbench-card evolution">
+            <article class="workbench-card evolution" data-workbench-state="planned">
               <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-spark"></use></svg></span><span class="workbench-number">11</span></span>
-              <h3>AI Agent Evolution</h3><p>ประเมินผล สร้างทักษะ เสนอการปรับปรุง และส่งการเปลี่ยนแปลงผ่าน PR</p>
+              <h3>AI Agent Evolution</h3><p>สำหรับประเมินผล สร้างทักษะ เสนอการปรับปรุง และส่งการเปลี่ยนแปลงผ่าน PR ยังไม่มีการแก้ระบบหรือ deploy อัตโนมัติจากหน้านี้</p>
               <span class="workbench-tags"><span>Evaluate</span><span>Skills</span><span>PR Flow</span></span>
               <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+              <span class="workbench-card-requirement">ต้องเชื่อมต่อ: eval harness, skill registry, repository adapter และ approval gate</span>
             </article>
-            <article class="workbench-card agents">
+            <article class="workbench-card agents" data-workbench-state="live">
               <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-grid"></use></svg></span><span class="workbench-number">12</span></span>
-              <h3>AI Agent Hub</h3><p>จัดการ Agent หลายตัว แบ่งงาน ประสาน workflow และติดตามผลการทำงาน</p>
-              <span class="workbench-tags"><span>Multi-agent</span><span>Tasks</span><span>Orchestration</span></span>
-              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
+              <h3>AI Agent Hub</h3><p>Knowledge Retriever ค้นข้อมูลร้านแบบ keyword ในเครื่องได้แล้ว ส่วนการจัดการ Agent หลายตัว แบ่งงาน และประสาน workflow อัตโนมัติยัง planned</p>
+              <span class="workbench-tags"><span>Knowledge</span><span>Retrieval</span><span>Local</span></span>
+              <span class="workbench-card-bottom"><span>RETRIEVAL AVAILABLE</span><b>AVAILABLE</b></span>
+              <a class="workbench-card-action" href="#tool-registry" data-registry-target="knowledge" data-registry-launch>เปิด Knowledge Retriever <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
             </article>
           </div>
+
+          <aside class="workbench-boundary" aria-labelledby="workbenchBoundaryTitle">
+            <div><span class="panel-eyebrow">DATA + SAFETY BOUNDARY</span><h3 id="workbenchBoundaryTitle">ทดลองได้โดยไม่แตะระบบจริง</h3></div>
+            <ul>
+              <li><strong>Local by default:</strong> ชุดข้อมูลและโมเดล intent, finance, vision และ Q-learning ถูกเก็บใน localStorage/IndexedDB ของ browser นี้ ปุ่ม Export สร้างไฟล์ให้ผู้ฝึกตรวจและเก็บต่อเอง</li>
+              <li><strong>ไม่ใช่ LLM fine-tuning:</strong> ทั้งสี่ runtime เป็นอัลกอริทึมที่ระบุไว้ในหน้า ไม่ได้เทรนหรือเปลี่ยนน้ำหนักของภาษาโมเดลขนาดใหญ่</li>
+              <li><strong>Paper only:</strong> Finance Lab ไม่ส่งคำสั่งซื้อขายจริง และ Study Library ไม่อนุญาตให้ crawl, ส่งฟอร์ม หรือรัน JavaScript ของเว็บต้นทาง</li>
+              <li><strong>Fail closed:</strong> Runtime ที่ยังไม่พร้อมจะแสดง PLANNED หรือ UNAVAILABLE พร้อมเหตุผล ไม่มีการเปิด dialog หรือรันโค้ดแทน</li>
+            </ul>
+            <a href="./docs/user-guide-th.md">อ่านคู่มือใช้งานภาษาไทย <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
+          </aside>
         </section>
 
         <section class="section model-lab-section" id="model-lab">

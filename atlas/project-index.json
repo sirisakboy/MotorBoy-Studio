@@ -1545,7 +1545,7 @@
       },
       {
         "path": "assets/app.js",
-        "bytes": 159240,
+        "bytes": 160023,
         "extension": "js"
       },
       {
@@ -1670,7 +1670,7 @@
       },
       {
         "path": "assets/styles.css",
-        "bytes": 138551,
+        "bytes": 146178,
         "extension": "css"
       },
       {
@@ -1920,7 +1920,7 @@
       },
       {
         "path": "index.html",
-        "bytes": 133704,
+        "bytes": 160993,
         "extension": "html"
       },
       {
@@ -2050,7 +2050,7 @@
       },
       {
         "path": "tests/app.test.cjs",
-        "bytes": 103826,
+        "bytes": 106985,
         "extension": "cjs"
       },
       {

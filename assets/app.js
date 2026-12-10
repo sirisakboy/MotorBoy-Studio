@@ -2328,6 +2328,25 @@ total;</textarea></label>
     selectRegistryTool(card);
   });
 
+  // Workbench Quick Launch uses progressive enhancement: without JavaScript the
+  // anchors still reach the registry; with JavaScript they select and open the
+  // real tool dialog in one step.
+  $$("[data-registry-target]").forEach((link) => link.addEventListener("click", (event) => {
+    const id = link.dataset.registryTarget;
+    const card = $$(".registry-tool[data-registry-tool]").find((item) => item.dataset.registryTool === id);
+    if (!card) return;
+    registryFilter = "all";
+    registryQuery = "";
+    registrySearch.value = "";
+    selectedRegistryTool = id;
+    updateRegistry();
+    if (link.hasAttribute("data-registry-launch") && canRunRegistryTool(id)) {
+      event.preventDefault();
+      scrollToSection("tool-registry");
+      openTool(id);
+    }
+  }));
+
   // Navigation and filters
   $$("[data-scroll-target]").forEach((button) => button.addEventListener("click", () => scrollToSection(button.dataset.scrollTarget)));
   $$("[data-open-terminal]").forEach((button) => button.addEventListener("click", () => openTerminal()));
