@@ -37,11 +37,11 @@ async function readJson(req, maxBytes = 8 * 1024) {
 function publicAllowlist(allowlist) {
   return {
     schemaVersion: 1,
-    mode: "allowlist-only",
-    webSearch: false,
-    crawling: false,
-    linkFollowing: false,
-    sources: allowlist.sources.map((source) => ({
+    mode: allowlist.mode === "allowlist-only" ? "allowlist-only" : "open",
+    webSearch: Boolean(allowlist.webSearch),
+    crawling: Boolean(allowlist.crawling),
+    linkFollowing: Boolean(allowlist.linkFollowing),
+    sources: (allowlist.sources || []).map((source) => ({
       id: source.id,
       name: source.name,
       origins: source.origins,
@@ -83,7 +83,7 @@ function studyErrorStatus(error) {
   if (error === "study_fetch_timeout") return 504;
   if (error === "study_page_too_large") return 413;
   if (error === "unsupported_content_type") return 415;
-  if (error === "redirect_blocked") return 422;
+  if (error === "redirect_blocked" || error === "not_enough_readable_text") return 422;
   return 502;
 }
 

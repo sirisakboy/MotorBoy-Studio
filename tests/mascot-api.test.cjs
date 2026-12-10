@@ -97,7 +97,9 @@ test("mascot health rejects non-GET methods", () => {
 });
 
 test("mascot health and chat honor the public-AI privacy kill switch", async () => {
+  const previousKey = process.env.GEMINI_API_KEY;
   const previous = process.env.MOTORBOY_MASCOT_DISABLE_PUBLIC_AI;
+  delete process.env.GEMINI_API_KEY;
   process.env.MOTORBOY_MASCOT_DISABLE_PUBLIC_AI = "1";
   const healthRes = {
     statusCode: 0,
@@ -125,6 +127,8 @@ test("mascot health and chat honor the public-AI privacy kill switch", async () 
     assert.equal(meta.model, "Local-0.1");
     assert.doesNotMatch(response.text, /"source":"backup_ai"/);
   } finally {
+    if (previousKey === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = previousKey;
     if (previous === undefined) delete process.env.MOTORBOY_MASCOT_DISABLE_PUBLIC_AI;
     else process.env.MOTORBOY_MASCOT_DISABLE_PUBLIC_AI = previous;
     await app.close();

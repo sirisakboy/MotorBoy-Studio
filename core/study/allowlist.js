@@ -11,10 +11,11 @@ function cleanString(value, max = 0) {
 
 function normalizeAllowlist(raw = DEFAULT_ALLOWLIST) {
   const sources = Array.isArray(raw?.sources) ? raw.sources : [];
+  const mode = raw?.mode === "allowlist-only" ? "allowlist-only" : "open";
   return {
     schemaVersion: 1,
-    mode: "allowlist-only",
-    webSearch: false,
+    mode,
+    webSearch: true,
     crawling: false,
     linkFollowing: false,
     sources: sources.slice(0, 200).map((source) => {
@@ -52,7 +53,6 @@ function loadAllowlist(env = process.env) {
   try {
     return normalizeAllowlist(JSON.parse(raw));
   } catch {
-    // Invalid owner configuration fails closed rather than opening all URLs.
     return normalizeAllowlist({ sources: [] });
   }
 }
@@ -72,11 +72,23 @@ function validateStudyUrl(rawUrl, allowlist = DEFAULT_ALLOWLIST) {
     return { ok: false, error: "url_query_credentials_forbidden" };
   }
   const hostname = url.hostname.toLowerCase();
-  if (hostname === "localhost" || hostname.endsWith(".localhost") || hostname.endsWith(".local") || hostname.endsWith(".internal")) {
+  if (hostname === "localhost" || hostname.endsWith(".localhost") || hostname.endsWith(".local") || hostname.endsWith(".internal") || hostname === "127.0.0.1" || hostname === "::1") {
     return { ok: false, error: "local_network_forbidden" };
   }
   url.hash = "";
+
   const normalized = normalizeAllowlist(allowlist);
+  // In open mode, any valid HTTPS URL is allowed
+  if (normalized.mode === "open") {
+    return {
+      ok: true,
+      url: url.href,
+      origin: url.origin,
+      path: `${url.pathname}${url.search}`,
+      source: { id: "open-web", name: url.hostname, origins: [url.origin], pathPrefixes: ["/"], enabled: true }
+    };
+  }
+
   for (const source of normalized.sources) {
     if (!source.enabled || !source.origins.includes(url.origin)) continue;
     if (!source.pathPrefixes.some((prefix) => url.pathname === prefix || url.pathname.startsWith(prefix.endsWith("/") ? prefix : `${prefix}/`) || (prefix === "/" && url.pathname.startsWith("/")))) {

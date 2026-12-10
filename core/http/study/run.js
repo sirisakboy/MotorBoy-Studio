@@ -71,7 +71,8 @@ module.exports = async function studyRun(req, res) {
       ok: false,
       error: result.error,
       status: result.status,
-      url: validated.url
+      url: validated.url,
+      ...(result.redirectUrl ? { redirectUrl: result.redirectUrl } : {})
     });
     return;
   }

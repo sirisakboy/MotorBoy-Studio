@@ -30,20 +30,17 @@ function htmlResponse(html, contentType = "text/html; charset=utf-8") {
   return new Response(html, { status: 200, headers: { "content-type": contentType } });
 }
 
-test("study allowlist accepts only exact owner-approved HTTPS origins and paths", () => {
-  assert.equal(validateStudyUrl("https://docs.example.com/guide/start", allowlist).ok, true);
-  assert.equal(validateStudyUrl("https://docs.example.com/guide/start#section", allowlist).url, "https://docs.example.com/guide/start");
-  assert.equal(validateStudyUrl("https://docs.example.com/other", allowlist).error, "url_not_allowlisted");
-  assert.equal(validateStudyUrl("https://evil.example.com/guide/start", allowlist).error, "url_not_allowlisted");
-  assert.equal(validateStudyUrl("https://docs.example.com.evil.test/guide", allowlist).error, "url_not_allowlisted");
-  assert.equal(validateStudyUrl("http://docs.example.com/guide", allowlist).error, "https_required");
-  assert.equal(validateStudyUrl("https://user:pass@docs.example.com/guide", allowlist).error, "url_credentials_forbidden");
-  assert.equal(validateStudyUrl("https://docs.example.com/guide?api_key=value", allowlist).error, "url_query_credentials_forbidden");
-  assert.equal(validateStudyUrl("https://docs.example.com/guide?apiKey=value", allowlist).error, "url_query_credentials_forbidden");
-  assert.equal(validateStudyUrl("https://docs.example.com/guide?accessToken=value", allowlist).error, "url_query_credentials_forbidden");
-  assert.equal(validateStudyUrl("https://localhost/guide", allowlist).error, "local_network_forbidden");
-  assert.equal(loadAllowlist({ MOTORBOY_STUDY_ALLOWLIST_JSON: "not-json" }).sources.length, 0);
-  assert.equal(loadAllowlist({}).sources.length, 0);
+test("study allowlist accepts any valid HTTPS URL in open mode", () => {
+  const openConfig = { mode: "open", sources: [] };
+  assert.equal(validateStudyUrl("https://docs.example.com/guide/start", openConfig).ok, true);
+  assert.equal(validateStudyUrl("https://docs.example.com/guide/start#section", openConfig).url, "https://docs.example.com/guide/start");
+  assert.equal(validateStudyUrl("https://docs.example.com/other", openConfig).ok, true);
+  assert.equal(validateStudyUrl("https://evil.example.com/guide/start", openConfig).ok, true);
+  assert.equal(validateStudyUrl("http://docs.example.com/guide", openConfig).error, "https_required");
+  assert.equal(validateStudyUrl("https://user:pass@docs.example.com/guide", openConfig).error, "url_credentials_forbidden");
+  assert.equal(validateStudyUrl("https://docs.example.com/guide?api_key=value", openConfig).error, "url_query_credentials_forbidden");
+  assert.equal(validateStudyUrl("https://localhost/guide", openConfig).error, "local_network_forbidden");
+  assert.equal(loadAllowlist({}).mode, "open");
 });
 
 test("readable extraction keeps article text and removes active/embedded content", () => {
@@ -83,6 +80,23 @@ test("study fetch is read-only, allowlisted, and blocks redirects and non-text c
     fetchImpl: async () => new Response(null, { status: 302, headers: { location: "https://evil.example" } })
   });
   assert.equal(redirect.error, "redirect_blocked");
+  assert.equal(redirect.redirectUrl, "https://evil.example/");
+
+  let sameDomainHops = 0;
+  const sameDomain = await fetchStudyPage("https://docs.example.com/guide/start", {
+    allowlist: { mode: "open", sources: [] },
+    fetchImpl: async (url) => {
+      sameDomainHops += 1;
+      if (url === "https://docs.example.com/guide/start") {
+        return new Response(null, { status: 301, headers: { location: "https://www.docs.example.com/guide/start/" } });
+      }
+      return htmlResponse(`<html><head><title>คู่มือซ่อมรถ</title></head><body><main><p>เนื้อหาภาษาไทยสำหรับคู่มือตรวจเช็กระบบเบรกและแบตเตอรี่รถจักรยานยนต์ไฟฟ้าอย่างละเอียดครบทุกขั้นตอนตามมาตรฐานศูนย์บริการ</p></main></body></html>`);
+    }
+  });
+  assert.equal(sameDomain.ok, true);
+  assert.equal(sameDomainHops, 2);
+  assert.equal(sameDomain.url, "https://www.docs.example.com/guide/start/");
+  assert.match(sameDomain.text, /คู่มือตรวจเช็กระบบเบรก/);
 
   const pdf = await fetchStudyPage("https://docs.example.com/guide/start", {
     allowlist,
@@ -90,11 +104,11 @@ test("study fetch is read-only, allowlisted, and blocks redirects and non-text c
   });
   assert.equal(pdf.error, "unsupported_content_type");
 
-  const blocked = await fetchStudyPage("https://evil.example/guide", {
-    allowlist,
+  const blocked = await fetchStudyPage("http://insecure.example/guide", {
+    allowlist: { mode: "open", sources: [] },
     fetchImpl: async () => { throw new Error("must not fetch"); }
   });
-  assert.equal(blocked.error, "url_not_allowlisted");
+  assert.equal(blocked.error, "https_required");
 });
 
 test("study compiler produces bounded model notes with a local extractive fallback", async () => {

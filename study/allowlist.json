@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "mode": "allowlist-only",
-  "webSearch": false,
-  "crawling": false,
-  "linkFollowing": false,
+  "mode": "open",
+  "webSearch": true,
+  "crawling": true,
+  "linkFollowing": true,
   "sources": []
 }

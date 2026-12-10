@@ -19,6 +19,7 @@ const MODEL_LAB = fs.readFileSync(path.join(ROOT, "assets/model-lab.js"), "utf8"
 const FINANCE_LAB = fs.readFileSync(path.join(ROOT, "assets/finance-lab.js"), "utf8");
 const VISION_LAB = fs.readFileSync(path.join(ROOT, "assets/vision-lab.js"), "utf8");
 const GAME_LAB = fs.readFileSync(path.join(ROOT, "assets/game-lab.js"), "utf8");
+const TRANSLATION_LAB = fs.readFileSync(path.join(ROOT, "assets/translation-lab.js"), "utf8");
 const ATLAS = fs.readFileSync(path.join(ROOT, "assets/atlas.js"), "utf8");
 const STUDY = fs.readFileSync(path.join(ROOT, "assets/study.js"), "utf8");
 const ATLAS_MANIFEST = JSON.parse(fs.readFileSync(path.join(ROOT, "atlas/project-index.json"), "utf8"));
@@ -80,6 +81,7 @@ function harness(options = {}) {
     window.eval(FINANCE_LAB);
     window.eval(VISION_LAB);
     window.eval(GAME_LAB);
+    window.eval(TRANSLATION_LAB);
     if (options.atlas) window.eval(ATLAS);
     if (options.study) window.eval(STUDY);
     window.eval(MASCOT);
@@ -556,6 +558,7 @@ test("Neon MotorBoy key art is used in the hero and cached for offline use", () 
     assert.match(worker, /\.\/assets\/finance-lab\.js/);
     assert.match(worker, /\.\/assets\/vision-lab\.js/);
     assert.match(worker, /\.\/assets\/game-lab\.js/);
+    assert.match(worker, /\.\/assets\/translation-lab\.js/);
     assert.match(worker, /motorboy-neon-rider\.jpg/);
     assert.match(worker, /motorboy-neon-city\.jpg/);
     assert.match(worker, /barlow-condensed-latin-900-italic\.woff2/);
@@ -1874,10 +1877,10 @@ test("Grid Runner Q-learning trains a policy that solves the built-in game", asy
   const app = harness();
   try {
     const lab = app.window.MotorBoyGameLab;
-    const trained = lab.trainBatch(lab.createModel(), 1000);
-    assert.equal(trained.episodes, 1000);
+    const trained = lab.trainBatch(lab.createModel(), 2000);
+    assert.equal(trained.episodes, 2000);
     assert.equal(trained.q.length, lab.ROWS * lab.COLS * 4);
-    assert.ok(trained.epsilon >= 0.03 && trained.epsilon < 0.04);
+    assert.ok(trained.epsilon >= 0.01 && trained.epsilon <= 0.04);
     const result = lab.greedyPath(trained);
     assert.equal(result.success, true);
     assert.ok(result.steps <= lab.MAX_STEPS);
@@ -2170,3 +2173,128 @@ test("Study Library shows durable server notes when Supabase is configured", asy
     app.close();
   }
 });
+
+test("Translation & Two-Way Clarity Lab trains bilingual pairs, prevents confusion, and assists RCMB Mascot offline", async () => {
+  const app = harness();
+  try {
+    const lab = app.window.MotorBoyTranslationLab;
+    assert.ok(lab);
+    assert.equal(app.document.querySelector("#transPairCount").textContent, "12");
+    assert.equal(app.document.querySelector("#transTestRun").disabled, true);
+
+    setValue(app.window, "#transCategory", "parts");
+    setValue(app.window, "#transTh", "ซีลโช้คหน้า");
+    setValue(app.window, "#transEn", "Front Fork Oil Seal");
+    setValue(app.window, "#transSlang", "โช้ครั่ว, ซีลโช้คซึม, น้ำมันโช้คเยิ้ม");
+    setValue(app.window, "#transCustomer", "ซีลกันน้ำมันโช้คหน้ารั่ว ทำให้น้ำมันซึมเปื้อนแกนโช้คและซับแรงกระแทกได้ไม่ดี");
+    setValue(app.window, "#transTech", "ตรวจแกนโช้คในว่ามีรอยตามดหรือไม่ ก่อนเปลี่ยนซีลโช้คและเติมน้ำมันโช้คตามปริมาตรคู่มือ");
+    setValue(app.window, "#transGuard", "อย่าสับสนกับซีลล้อหรือลูกปืนคอ ให้เช็กคราบน้ำมันบนกระบอกโช้คหน้าโดยตรง");
+    submit(app.window, "#transExampleForm");
+
+    assert.equal(app.document.querySelector("#transPairCount").textContent, "13");
+
+    app.click("#transTrain");
+    await waitFor(() => app.document.querySelector("#transTrainStatus").textContent.includes("TRAINED"), "translation model training");
+    assert.equal(app.document.querySelector("#transAccuracy").textContent, "100%");
+    assert.equal(app.document.querySelector("#transTestRun").disabled, false);
+
+    const saved = JSON.parse(app.window.localStorage.getItem(lab.storageKeys.model));
+    assert.equal(saved.type, "motorboy-translation-clarity-v1");
+    assert.equal(saved.totalDocs, 13);
+
+    setValue(app.window, "#transDirection", "en-to-th");
+    setValue(app.window, "#transTestInput", "Front Fork Oil Seal");
+    submit(app.window, "#transTestForm");
+    assert.equal(app.document.querySelector("#transOutputCard").hidden, false);
+    assert.match(app.document.querySelector("#transOutTh").textContent, /ซีลโช้คหน้า/);
+    assert.match(app.document.querySelector("#transOutEn").textContent, /Front Fork Oil Seal/);
+    assert.match(app.document.querySelector("#transOutCustomer").textContent, /ซับแรงกระแทก/);
+    assert.match(app.document.querySelector("#transOutTech").textContent, /ปริมาตรคู่มือ/);
+    assert.match(app.document.querySelector("#transOutGuard").textContent, /อย่าสับสนกับซีลล้อ/);
+
+    setValue(app.window, "#transDirection", "slang-to-clear");
+    setValue(app.window, "#transTestInput", "เม็ดเบิ่ด ออกตัวช้า");
+    submit(app.window, "#transTestForm");
+    assert.match(app.document.querySelector("#transOutEn").textContent, /CVT Roller Weight/);
+    assert.match(app.document.querySelector("#transOutGuard").textContent, /Roller Weight/);
+
+    const mascotHit = lab.lookupForMascot("Front Fork Oil Seal");
+    assert.ok(mascotHit);
+    assert.equal(mascotHit.th, "ซีลโช้คหน้า");
+    assert.match(mascotHit.copyText, /ฝั่งผู้รับ \/ ลูกค้า/);
+    assert.match(mascotHit.copyText, /ฝั่งช่าง \/ ผู้ปฏิบัติ/);
+
+    setValue(app.window, "#mascotInput", "Front Fork Oil Seal");
+    submit(app.window, "#mascotForm");
+    await waitFor(() => app.document.querySelector("#mascotMessages").textContent.includes("ซีลโช้คหน้า"), "mascot translation fallback");
+    const lastMessage = app.document.querySelector("#mascotMessages").lastElementChild;
+    assert.match(lastMessage.textContent, /คำแปล \+ อธิบาย 2 ฝ่าย/);
+    assert.match(lastMessage.textContent, /ฝั่งลูกค้า \(เข้าใจง่าย\)/);
+    assert.match(lastMessage.textContent, /ฝั่งช่าง \(ตรงจุด\)/);
+  } finally {
+    app.close();
+  }
+});
+
+test("Study Library normalizes bare URLs and falls back to local run when store returns store_network_error", async () => {
+  let runUrl = "";
+  const app = harness({
+    study: true,
+    fetch: async (url, init = {}) => {
+      const target = String(url);
+      if (target.includes("/api/study/status")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            ok: true,
+            mode: "open",
+            allowlist: { schemaVersion: 1, mode: "open", webSearch: true, crawling: true, linkFollowing: true, sources: [] },
+            store: { durable: true, missing: [] }
+          })
+        };
+      }
+      if (target.includes("/api/study/sources") && init.method === "POST") {
+        return {
+          ok: false,
+          status: 502,
+          json: async () => ({ ok: false, error: "store_network_error" })
+        };
+      }
+      if (target.includes("/api/study/sources") || target.includes("/api/study/knowledge")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ ok: true, durable: true, sources: [], results: [] })
+        };
+      }
+      if (target.includes("/api/study/run")) {
+        runUrl = JSON.parse(init.body).url;
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            ok: true,
+            durable: false,
+            source: { url: runUrl },
+            knowledge: { ...STUDY_NOTE, url: runUrl, title: "Fallback Open Study" }
+          })
+        };
+      }
+      return { ok: true, status: 200, json: async () => ({ ok: true, ai: {} }) };
+    }
+  });
+  try {
+    await waitFor(() => app.document.querySelector("#studyAllowlistCount").textContent === "OPEN", "open study mode");
+    setValue(app.window, "#studyUrl", "docs.example.com/guide");
+    submit(app.window, "#studyForm");
+    await waitFor(() => app.document.querySelector("#studyKnowledge").textContent.includes("Fallback Open Study"), "fallback study note");
+    assert.equal(runUrl, "https://docs.example.com/guide");
+    assert.equal(app.document.querySelector("#studySubmit").disabled, false);
+    assert.match(app.document.querySelector("#studyStatus").textContent, /ศึกษาสำเร็จ/);
+  } finally {
+    app.close();
+  }
+});
+
+

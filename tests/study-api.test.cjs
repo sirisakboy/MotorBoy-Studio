@@ -12,16 +12,13 @@ const workerHandler = require("../core/http/study/worker");
 const { resetRateLimits } = require("../core/agent/http");
 
 const ALLOWLIST = JSON.stringify({
-  sources: [{
-    id: "test-docs",
-    name: "Test Docs",
-    origins: ["https://docs.example.com"],
-    pathPrefixes: ["/"]
-  }]
+  schemaVersion: 1,
+  mode: "open",
+  sources: []
 });
 const TEXT = [
   "The project atlas describes files, data, skills, tools, and memory for model discovery.",
-  "Study Library reads only the exact URL supplied by a user after the owner allowlists its origin.",
+  "Study Library reads any user-supplied HTTPS URL in open mode.",
   "It does not search the internet, follow links, submit forms, or execute JavaScript from the page.",
   "Compiled notes can become durable model knowledge when the server store is configured."
 ].join(" ");
@@ -61,7 +58,7 @@ function request(url, { method = "GET", body, headers = {} } = {}) {
   });
 }
 
-test("study status exposes allowlist-only capabilities without secrets", async () => {
+test("study status exposes open mode capabilities without secrets", async () => {
   const previous = process.env.MOTORBOY_STUDY_ALLOWLIST_JSON;
   process.env.MOTORBOY_STUDY_ALLOWLIST_JSON = ALLOWLIST;
   const app = await listen(statusHandler);
@@ -70,12 +67,9 @@ test("study status exposes allowlist-only capabilities without secrets", async (
     assert.equal(response.status, 200);
     const payload = JSON.parse(response.text);
     assert.equal(payload.ok, true);
-    assert.equal(payload.mode, "allowlist-only");
-    assert.equal(payload.capabilities.webSearch, false);
-    assert.equal(payload.capabilities.crawling, false);
-    assert.equal(payload.capabilities.linkFollowing, false);
-    assert.equal(payload.capabilities.cookies, false);
-    assert.equal(payload.allowlist.sources[0].origins[0], "https://docs.example.com");
+    assert.equal(payload.mode, "open");
+    assert.equal(payload.capabilities.webSearch, true);
+    assert.equal(payload.capabilities.arbitraryUrls, true);
     assert.doesNotMatch(response.text, /Bearer\s|AIza[0-9A-Za-z_-]{10,}|sk-[0-9A-Za-z]{10,}|test-service-role/);
   } finally {
     await app.close();
@@ -84,37 +78,30 @@ test("study status exposes allowlist-only capabilities without secrets", async (
   }
 });
 
-test("study sources reject unallowlisted URLs and validate allowlisted submissions", async () => {
+test("study sources accept arbitrary HTTPS URLs in open mode", async () => {
   const previous = process.env.MOTORBOY_STUDY_ALLOWLIST_JSON;
   process.env.MOTORBOY_STUDY_ALLOWLIST_JSON = ALLOWLIST;
   resetRateLimits();
   const app = await listen(sourcesHandler);
   try {
-    const blocked = await request(`${app.url}/api/study/sources`, {
+    const acceptedAny = await request(`${app.url}/api/study/sources`, {
       method: "POST",
-      body: { url: "https://evil.example/article" }
+      body: { url: "https://arbitrary-website.example/article" }
     });
-    assert.equal(blocked.status, 403);
-    assert.deepEqual(JSON.parse(blocked.text), { ok: false, error: "url_not_allowlisted" });
+    assert.equal(acceptedAny.status, 503);
+    const payload = JSON.parse(acceptedAny.text);
+    assert.equal(payload.error, "study_store_not_configured");
+    assert.equal(payload.validated.url, "https://arbitrary-website.example/article");
 
     const invalid = await request(`${app.url}/api/study/sources`, {
       method: "POST",
-      body: { url: "https://docs.example.com/guide?token=secret" }
+      body: { url: "https://arbitrary-website.example/guide?token=secret" }
     });
     assert.equal(invalid.status, 400);
 
-    const accepted = await request(`${app.url}/api/study/sources`, {
-      method: "POST",
-      body: { url: "https://docs.example.com/guide", refreshHours: 24 }
-    });
-    assert.equal(accepted.status, 503);
-    const payload = JSON.parse(accepted.text);
-    assert.equal(payload.error, "study_store_not_configured");
-    assert.equal(payload.validated.url, "https://docs.example.com/guide");
-
     const badRefresh = await request(`${app.url}/api/study/sources`, {
       method: "POST",
-      body: { url: "https://docs.example.com/guide", refreshHours: 0 }
+      body: { url: "https://arbitrary-website.example/guide", refreshHours: 0 }
     });
     assert.equal(badRefresh.status, 400);
   } finally {
@@ -124,7 +111,7 @@ test("study sources reject unallowlisted URLs and validate allowlisted submissio
   }
 });
 
-test("study run reads one allowlisted page and returns non-durable knowledge without Supabase", async () => {
+test("study run reads any HTTPS URL in open mode and returns non-durable knowledge without Supabase", async () => {
   const previousAllowlist = process.env.MOTORBOY_STUDY_ALLOWLIST_JSON;
   const originalFetch = global.fetch;
   process.env.MOTORBOY_STUDY_ALLOWLIST_JSON = ALLOWLIST;
@@ -141,27 +128,19 @@ test("study run reads one allowlisted page and returns non-durable knowledge wit
   try {
     const response = await request(`${app.url}/api/study/run`, {
       method: "POST",
-      body: { url: "https://docs.example.com/guide" }
+      body: { url: "https://arbitrary-website.example/guide" }
     });
     assert.equal(response.status, 200);
     const payload = JSON.parse(response.text);
     assert.equal(payload.ok, true);
     assert.equal(payload.durable, false);
-    assert.equal(payload.source.url, "https://docs.example.com/guide");
-    assert.equal(payload.knowledge.source.url, "https://docs.example.com/guide");
+    assert.equal(payload.source.url, "https://arbitrary-website.example/guide");
+    assert.equal(payload.knowledge.source.url, "https://arbitrary-website.example/guide");
     assert.equal(payload.knowledge.method, "extractive-local");
     assert.ok(payload.knowledge.summary.length >= 40);
     assert.equal(payload.knowledge.contentHash.length, 64);
     assert.doesNotMatch(response.text, /<html>|<main>/);
     assert.match(payload.note, /not durable server-side model memory/);
-
-    const before = calls;
-    const blocked = await request(`${app.url}/api/study/run`, {
-      method: "POST",
-      body: { url: "https://evil.example/guide" }
-    });
-    assert.equal(blocked.status, 403);
-    assert.equal(calls, before);
   } finally {
     await app.close();
     global.fetch = originalFetch;
@@ -222,13 +201,13 @@ test("authenticated study worker claims a due source, reads once, and persists c
       if (target.endsWith("/rpc/claim_study_sources")) {
         return new Response(JSON.stringify([{
           id: "fbcd9d63-216c-46c1-a308-9b922f63b8ea",
-          url: "https://docs.example.com/guide",
+          url: "https://arbitrary-website.example/guide",
           status: "studying",
           lease_id: "2347a7a6-b4e9-4e41-b6c5-dbdb09a74da0",
           last_content_hash: null
         }]), { status: 200, headers: { "content-type": "application/json" } });
       }
-      if (target === "https://docs.example.com/guide") {
+      if (target === "https://arbitrary-website.example/guide") {
         return new Response(`<html><head><title>Worker Guide</title></head><body><main>${TEXT}</main></body></html>`, {
           status: 200,
           headers: { "content-type": "text/html" }
@@ -238,7 +217,7 @@ test("authenticated study worker claims a due source, reads once, and persists c
         const body = JSON.parse(init.body);
         assert.equal(body.p_lease_id, "2347a7a6-b4e9-4e41-b6c5-dbdb09a74da0");
         assert.equal(body.p_knowledge.contentHash.length, 64);
-        assert.equal(body.p_knowledge.source.url, "https://docs.example.com/guide");
+        assert.equal(body.p_knowledge.source.url, "https://arbitrary-website.example/guide");
         assert.doesNotMatch(JSON.stringify(body.p_knowledge), /<html>|<main>/);
         return new Response(JSON.stringify({
           source_id: body.p_source_id,
@@ -272,8 +251,7 @@ test("authenticated study worker claims a due source, reads once, and persists c
       assert.equal(payload.processed, 1);
       assert.equal(payload.succeeded, 1);
       assert.equal(payload.results[0].unchanged, false);
-      assert.equal(calls.filter((call) => call.url === "https://docs.example.com/guide").length, 1);
-      assert.equal(calls.some((call) => call.url.includes("evil.example")), false);
+      assert.equal(calls.filter((call) => call.url === "https://arbitrary-website.example/guide").length, 1);
     } finally {
       await app.close();
     }
