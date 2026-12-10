@@ -1616,7 +1616,7 @@
       },
       {
         "path": "assets/app.js",
-        "bytes": 143951,
+        "bytes": 144734,
         "extension": "js"
       },
       {
@@ -1741,7 +1741,7 @@
       },
       {
         "path": "assets/styles.css",
-        "bytes": 141299,
+        "bytes": 148926,
         "extension": "css"
       },
       {
@@ -1756,7 +1756,7 @@
       },
       {
         "path": "atlas/project-index.json",
-        "bytes": 66783,
+        "bytes": 66889,
         "extension": "json"
       },
       {
@@ -1996,7 +1996,7 @@
       },
       {
         "path": "index.html",
-        "bytes": 146202,
+        "bytes": 176850,
         "extension": "html"
       },
       {
@@ -2048,6 +2048,11 @@
         "path": "migrations/0009_catalog_sync_scheduler.sql",
         "bytes": 2586,
         "extension": "sql"
+      },
+      {
+        "path": "package-lock.json",
+        "bytes": 73314,
+        "extension": "json"
       },
       {
         "path": "package.json",
@@ -2126,7 +2131,7 @@
       },
       {
         "path": "tests/app.test.cjs",
-        "bytes": 109421,
+        "bytes": 112781,
         "extension": "cjs"
       },
       {

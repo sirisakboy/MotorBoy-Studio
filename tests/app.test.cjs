@@ -185,15 +185,67 @@ test("Phase 4 CSS uses dynamic viewport sizing and motion-safe interaction style
   assert.match(CSS, /transition: color \.18s ease, background-color \.18s ease, border-color \.18s ease;/);
 });
 
-test("AI Workbench layout exposes twelve roadmap modules without claiming they are active", () => {
+test("AI Workbench publishes an operational runbook with accurate module states", () => {
   const app = harness();
   try {
-    const modules = app.document.querySelectorAll("#workbench .workbench-card");
+    const modules = [...app.document.querySelectorAll("#workbench .workbench-card")];
     assert.equal(modules.length, 12);
     assert.equal(app.document.querySelectorAll("#workbench .workbench-card-bottom b").length, 12);
-    assert.ok(Array.from(modules).every((card) => card.querySelector(".workbench-card-bottom b").textContent === "PLANNED"));
+    const live = modules.filter((card) => card.dataset.workbenchState === "live");
+    const planned = modules.filter((card) => card.dataset.workbenchState === "planned");
+    assert.equal(live.length, 6);
+    assert.equal(planned.length, 6);
+    assert.ok(live.every((card) => card.querySelector(".workbench-card-bottom b").textContent === "AVAILABLE"));
+    assert.ok(live.every((card) => card.querySelector(".workbench-card-action")?.getAttribute("href").startsWith("#")));
+    assert.ok(planned.every((card) => card.querySelector(".workbench-card-bottom b").textContent === "PLANNED"));
+    assert.equal(app.document.querySelectorAll('#workbench [data-workbench-state="planned"] [data-registry-launch]').length, 0);
+    assert.equal(app.document.querySelectorAll("#workbench .workbench-launch-card").length, 6);
+    assert.equal(app.document.querySelectorAll("#workbench .workbench-mission").length, 6);
+    assert.ok(app.document.querySelector('#workbench a[href="#translation-lab"]'));
     assert.equal(app.document.querySelectorAll("#tools [data-tool]").length, 6);
     assert.ok(app.document.querySelector('[data-scroll-target="workbench"]'));
+  } finally {
+    app.close();
+  }
+});
+
+test("AI Workbench content is substantial and readable without executing JavaScript", () => {
+  const dom = new JSDOM(HTML, { url: "https://motorboy.test/" });
+  try {
+    const workbench = dom.window.document.querySelector("#workbench");
+    const readable = workbench.textContent.replace(/\s+/g, " ").trim();
+    assert.ok(readable.length > 7_000, `expected substantive static content, got ${readable.length} characters`);
+    assert.match(readable, /ขั้นตอนปฏิบัติ/);
+    assert.match(readable, /เกณฑ์ตรวจรับ/);
+    assert.match(readable, /ไม่ใช่ LLM fine-tuning/);
+    assert.match(readable, /Translation \+ Two-Way Clarity Trainer/);
+    assert.match(readable, /retrieval match/);
+    assert.doesNotMatch(readable, /การ์ดด้านล่างเป็นแผนผังโมดูล ยังไม่ใช่เครื่องมือที่เชื่อมต่อหรือพร้อมใช้งานจริง/);
+    const missions = [...workbench.querySelectorAll("details.workbench-mission")];
+    assert.equal(missions.length, 6);
+    assert.ok(missions.every((mission) => mission.textContent.trim().length > 500));
+    assert.ok(missions.every((mission) => mission.querySelector("a[href^='#']")));
+    assert.match(workbench.querySelector("noscript").textContent, /ไม่มี JavaScript/);
+  } finally {
+    dom.window.close();
+  }
+});
+
+test("AI Workbench Quick Launch resets registry filters and opens the real tool", () => {
+  const app = harness();
+  try {
+    app.click('[data-registry-filter="developer"]');
+    setValue(app.window, "#registrySearch", "no-such-tool");
+    assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool:not([hidden])").length, 0);
+
+    app.click('.workbench-launch-card[data-registry-target="hash"]');
+
+    assert.equal(app.document.querySelector("#registrySearch").value, "");
+    assert.equal(app.document.querySelector('[data-registry-filter="all"]').getAttribute("aria-pressed"), "true");
+    assert.equal(app.document.querySelector("#registryDetailTitle").textContent, "SHA-256 Checksum");
+    assert.equal(app.document.querySelector('[data-registry-tool="hash"]').getAttribute("aria-pressed"), "true");
+    assert.equal(app.document.querySelector("#toolDialog").hasAttribute("open"), true);
+    assert.match(app.document.querySelector("#toolDialog").textContent, /SHA-256 Checksum/);
   } finally {
     app.close();
   }
