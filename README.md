@@ -8,6 +8,8 @@
 
 หน้าตาเป็น static web app/PWA สไตล์ neon open-world garage พร้อมภาพ MotorBoy ไม่มี framework หรือ build step ฝั่งเบราว์เซอร์ เปิดผ่าน LAN ได้โดยไม่ต้องต่ออินเทอร์เน็ต ส่วน Serverless API ใช้ dependency ที่ประกาศใน `package.json`
 
+**คู่มือภาษาไทย:** [docs/user-guide-th.md](docs/user-guide-th.md) — เริ่มต้นใช้งาน, Terminal, คำสั่ง `tools help`, วิธีใช้ tools รายตัว, AI Labs, MCP/Agent, ความเป็นส่วนตัว และวิธีแก้ปัญหา
+
 ## สิ่งที่ใช้งานได้จริงในเวอร์ชันนี้
 
 - หน้า Dashboard และ workspace 3 หมวดหมู่
@@ -15,7 +17,7 @@
 - เพิ่ม repository metadata ลง `localStorage`
 - Export metadata/catalog เป็น JSON
 - สลับ Core profile: `antiX-core`, `TailsOS-core`, `Shop-AI-Core`
-- Terminal Console แบบ safe command mode
+- Terminal Console แบบ safe command mode พร้อมคู่มือภาษาไทยผ่าน `help`, `tools help` และ `tool <id> --help`
 - **Shop AI Database จริงบน IndexedDB:** เพิ่ม/แก้ไข/ลบ/ค้นหา สินค้า บริการ นโยบาย และ Customer Memory
 - ค้นคืนความรู้ผ่าน Terminal ด้วย `ai search <คำค้น>`
 - Import/Export Shop AI Database เป็น JSON พร้อมคำเตือนข้อมูลลูกค้า
@@ -237,6 +239,7 @@ http://IP-ของเครื่องเซิร์ฟเวอร์:8080
 
 ```text
 help                       ดูคำสั่งทั้งหมด
+help tools                 คู่มือเครื่องมือภาษาไทย
 status                     สถานะโหนด เครือข่าย และ catalog
 repos                      แสดง repository
 categories                 แสดง 3 หมวดหมู่หลัก
@@ -248,12 +251,19 @@ core tails                 เปลี่ยนเป็น TailsOS-core
 core shop                  เปลี่ยนเป็น Shop-AI-Core
 open <repository>          เปิดรายละเอียด
 sandbox <repository>       เปิด safe sandbox profile
-tools                      แสดงเครื่องมือที่รันได้ใน browser sandbox
-tool <id>                  เปิด dtc, vin, json, base64, hash หรือ catalog
+tools                      แสดงเครื่องมือหลักที่รันได้จริง
+tools help                 แสดง Tool Registry ทั้งหมดพร้อมสถานะ
+tools <id>                 ดูคำแนะนำโดยไม่เปิดเครื่องมือ
+tool <id>                  เปิดเครื่องมือ เช่น tool json
+tool <id> --help           วิธีใช้ อินพุต สิทธิ์ และข้อจำกัด
+tool help <id>             เหมือน tool <id> --help
+help tool <id>             เหมือน tool <id> --help
 export                     ส่งออก catalog เป็น JSON
 neofetch                   ข้อมูลระบบแบบย่อ
 clear                      ล้างหน้าจอ
 ```
+
+คำสั่ง `tool <id> --help` เป็นการอ่านคู่มือเท่านั้น ไม่เปิด dialog และไม่รันเครื่องมือ รองรับเครื่องมือที่ยัง `UNAVAILABLE` หรือ `PLANNED` ด้วย เช่น `tool usb --help`, `tool javascript --help` และ `tool typescript --help` ส่วนรายละเอียดทั้งหมดอยู่ใน [คู่มือภาษาไทย](docs/user-guide-th.md)
 
 ## ทดสอบการทำงาน
 
@@ -295,6 +305,7 @@ supabase/functions/studio-catalog-sync/  Git -> Supabase skill/ECU sync
 migrations/0008_skill_mcp.sql            skill menu/prompt/resource RPCs
 migrations/0009_catalog_sync_scheduler.sql  private sync config + pg_cron
 docs/catalog-sync.md    sync architecture, operations, and verification
+docs/user-guide-th.md   คู่มือการใช้งานภาษาไทยและ tools help
 plugins/registry.json   plugin manifest inventory (no external code loader)
 core/mascot/            bundled upstream mascot backend
 vendor/motorboy-shop/   pinned TypeScript source และ adapter notes
