@@ -200,7 +200,8 @@ test("AI Workbench publishes an operational runbook with accurate module states"
     assert.ok(planned.every((card) => card.querySelector(".workbench-card-bottom b").textContent === "PLANNED"));
     assert.equal(app.document.querySelectorAll('#workbench [data-workbench-state="planned"] [data-registry-launch]').length, 0);
     assert.equal(app.document.querySelectorAll("#workbench .workbench-launch-card").length, 6);
-    assert.equal(app.document.querySelectorAll("#workbench .workbench-mission").length, 5);
+    assert.equal(app.document.querySelectorAll("#workbench .workbench-mission").length, 6);
+    assert.ok(app.document.querySelector('#workbench a[href="#translation-lab"]'));
     assert.equal(app.document.querySelectorAll("#tools [data-tool]").length, 6);
     assert.ok(app.document.querySelector('[data-scroll-target="workbench"]'));
   } finally {
@@ -217,9 +218,11 @@ test("AI Workbench content is substantial and readable without executing JavaScr
     assert.match(readable, /ขั้นตอนปฏิบัติ/);
     assert.match(readable, /เกณฑ์ตรวจรับ/);
     assert.match(readable, /ไม่ใช่ LLM fine-tuning/);
+    assert.match(readable, /Translation \+ Two-Way Clarity Trainer/);
+    assert.match(readable, /retrieval match/);
     assert.doesNotMatch(readable, /การ์ดด้านล่างเป็นแผนผังโมดูล ยังไม่ใช่เครื่องมือที่เชื่อมต่อหรือพร้อมใช้งานจริง/);
     const missions = [...workbench.querySelectorAll("details.workbench-mission")];
-    assert.equal(missions.length, 5);
+    assert.equal(missions.length, 6);
     assert.ok(missions.every((mission) => mission.textContent.trim().length > 500));
     assert.ok(missions.every((mission) => mission.querySelector("a[href^='#']")));
     assert.match(workbench.querySelector("noscript").textContent, /ไม่มี JavaScript/);

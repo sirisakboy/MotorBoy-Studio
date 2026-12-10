@@ -487,7 +487,7 @@
           <div class="workbench-overview">
             <div class="workbench-overview-copy">
               <span class="workbench-kicker"><svg class="icon"><use href="#i-spark"></use></svg> OPERATIONAL RUNBOOK + MODULE MAP</span>
-              <strong>12 workspaces · 6 live local paths · 4 training runtimes</strong>
+              <strong>12 workspaces · 6 live local paths · 5 training runtimes</strong>
               <p>Quick Launch เปิดเครื่องมือจริงจาก Registry ส่วน Practice Missions พาทำแบบฝึกหัดตั้งแต่เตรียมข้อมูล เทรน วัดผล จน Export โมดูลที่ยังเป็นแผนจะไม่แสดงปุ่มรันเกินความสามารถจริง</p>
             </div>
             <span class="workbench-status is-live"><i></i> LOCAL-FIRST WORKSPACE</span>
@@ -495,7 +495,7 @@
 
           <div class="workbench-runtime-strip" aria-label="สถานะ runtime ที่เปิดใช้ได้">
             <div><small>CALLABLE CORE TOOLS</small><strong>09</strong><span>DTC, VIN, JSON, Encoding, SHA-256, Catalog, Knowledge, JS และ TS</span></div>
-            <div><small>LOCAL TRAINING</small><strong>04</strong><span>Intent · Finance · Vision · Q-learning</span></div>
+            <div><small>LOCAL TRAINING</small><strong>05</strong><span>Intent · Finance · Vision · Q-learning · Translation clarity</span></div>
             <div><small>REGISTRY ENTRIES</small><strong>31</strong><span>แสดงสถานะ available, unavailable และ planned แยกกัน</span></div>
             <div><small>DEFAULT DATA BOUNDARY</small><strong>LOCAL</strong><span>Dataset อยู่ใน browser; External API และ hardware ต้องเลือกใช้เอง</span></div>
           </div>
@@ -541,7 +541,7 @@
 
           <section class="workbench-training" aria-labelledby="workbenchTrainingTitle">
             <div class="workbench-subheading">
-              <div><span class="panel-eyebrow">PRACTICE MISSIONS / 45–90 MINUTES</span><h3 id="workbenchTrainingTitle">ฝึกจากข้อมูลจนได้โมเดลที่ตรวจสอบได้</h3></div>
+              <div><span class="panel-eyebrow">PRACTICE MISSIONS / 15–30 MINUTES EACH</span><h3 id="workbenchTrainingTitle">ฝึกจากข้อมูลจนได้โมเดลที่ตรวจสอบได้</h3></div>
               <p>แต่ละภารกิจมีขั้นตอน สิ่งที่ต้องส่งมอบ และเกณฑ์ตรวจรับ กดหัวข้อเพื่อเปิดหรือพับเนื้อหาได้โดยไม่ต้องใช้ JavaScript</p>
             </div>
 
@@ -693,6 +693,35 @@
                   </div>
                 </div>
               </details>
+
+              <details class="workbench-mission">
+                <summary>
+                  <span class="workbench-mission-number">06</span>
+                  <span class="workbench-mission-heading"><strong>Translation + Two-Way Clarity Trainer</strong><small>Cross-lingual retrieval · คำอธิบายฝั่งลูกค้า + ช่าง · browser-local</small></span>
+                  <span class="workbench-mission-time">15–20 MIN</span>
+                </summary>
+                <div class="workbench-mission-body">
+                  <div>
+                    <h4>ขั้นตอนปฏิบัติ</h4>
+                    <ol>
+                      <li>เปิด <strong>Bilingual &amp; Two-Way Clarity Trainer</strong> แล้วตรวจชุดตัวอย่างไทย อังกฤษ และภาษาช่าง/อีสาน</li>
+                      <li>เพิ่มหรือ Import คู่คำที่ผ่านการตรวจแล้ว พร้อมหมวด คำอธิบายลูกค้า คำอธิบายช่าง และจุดกันงง</li>
+                      <li>กด <strong>เทรนตัวแปล 2 ฝ่าย</strong> อ่าน retrieval validation และ dataset hash ก่อนทดสอบ</li>
+                      <li>ลองคำค้นไทย อังกฤษ และภาษาช่าง รวมคำที่ไม่อยู่ในชุดฝึก; แก้ตัวอย่างที่จับคู่ผิดแล้ว Export dataset กับ model</li>
+                    </ol>
+                  </div>
+                  <div>
+                    <h4>สิ่งที่ต้องส่งมอบ</h4>
+                    <ul>
+                      <li>ชุดคู่คำศัพท์ที่ตรวจความหมาย หมวด และบริบทรถ/งานซ่อมแล้ว โดยไม่มีข้อมูลระบุตัวบุคคล</li>
+                      <li>Translation model JSON พร้อม retrieval validation, dataset hash และเวลาที่ฝึก</li>
+                      <li>บันทึกผลอย่างน้อย 3 ภาษา/รูปแบบ รวมหนึ่งคำค้นนอกชุดฝึกและการตอบสนองเมื่อไม่พบคู่</li>
+                    </ul>
+                    <p class="workbench-acceptance"><strong>เกณฑ์ตรวจรับ:</strong> ดึงคู่คำและคำอธิบายที่ตรวจทานแล้วได้ตรงบริบท; คะแนนเป็น retrieval match ไม่ใช่คุณภาพการแปลทั่วไป ระบบไม่ใช่ generative translator หรือการวินิจฉัยรถ และคำค้นที่ไม่มั่นใจต้องยืนยันกับผู้ใช้</p>
+                    <a class="button button-primary" href="#translation-lab">เปิด Translation Clarity Trainer <svg class="icon"><use href="#i-arrow-right"></use></svg></a>
+                  </div>
+                </div>
+              </details>
             </div>
           </section>
 
@@ -791,12 +820,11 @@
           <aside class="workbench-boundary" aria-labelledby="workbenchBoundaryTitle">
             <div><span class="panel-eyebrow">DATA + SAFETY BOUNDARY</span><h3 id="workbenchBoundaryTitle">ทดลองได้โดยไม่แตะระบบจริง</h3></div>
             <ul>
-              <li><strong>Local by default:</strong> ชุดข้อมูลและโมเดล intent, finance, vision และ Q-learning ถูกเก็บใน localStorage/IndexedDB ของ browser นี้ ปุ่ม Export สร้างไฟล์ให้ผู้ฝึกตรวจและเก็บต่อเอง</li>
-              <li><strong>ไม่ใช่ LLM fine-tuning:</strong> ทั้งสี่ runtime เป็นอัลกอริทึมที่ระบุไว้ในหน้า ไม่ได้เทรนหรือเปลี่ยนน้ำหนักของภาษาโมเดลขนาดใหญ่</li>
+              <li><strong>Local by default:</strong> ข้อมูลฝึก intent, finance, vision, Q-learning และ translation clarity ประมวลผลใน browser นี้; Shop AI ใช้ IndexedDB ส่วนชุดฝึก/โมเดลใน Lab ใช้ browser storage ปุ่ม Export สร้างไฟล์ให้ผู้ฝึกตรวจเอง</li>
+              <li><strong>ไม่ใช่ LLM fine-tuning:</strong> ทั้งห้า runtime (Intent, Finance, Vision, Q-learning และ Translation Clarity) เป็นอัลกอริทึมที่ระบุไว้ในหน้า ไม่ได้เทรนหรือเปลี่ยนน้ำหนักของภาษาโมเดลขนาดใหญ่</li>
               <li><strong>Paper only:</strong> Finance Lab ไม่ส่งคำสั่งซื้อขายจริง และ Study Library ไม่อนุญาตให้ crawl, ส่งฟอร์ม หรือรัน JavaScript ของเว็บต้นทาง</li>
               <li><strong>Fail closed:</strong> Runtime ที่ยังไม่พร้อมจะแสดง PLANNED หรือ UNAVAILABLE พร้อมเหตุผล ไม่มีการเปิด dialog หรือรันโค้ดแทน</li>
             </ul>
-            <a href="./docs/user-guide-th.md">อ่านคู่มือใช้งานภาษาไทย <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
           </aside>
         </section>
 

@@ -1996,7 +1996,7 @@
       },
       {
         "path": "index.html",
-        "bytes": 173491,
+        "bytes": 176850,
         "extension": "html"
       },
       {
@@ -2131,7 +2131,7 @@
       },
       {
         "path": "tests/app.test.cjs",
-        "bytes": 112580,
+        "bytes": 112781,
         "extension": "cjs"
       },
       {
