@@ -1545,7 +1545,7 @@
       },
       {
         "path": "assets/app.js",
-        "bytes": 159240,
+        "bytes": 143951,
         "extension": "js"
       },
       {
@@ -1680,7 +1680,7 @@
       },
       {
         "path": "atlas/project-index.json",
-        "bytes": 63838,
+        "bytes": 63611,
         "extension": "json"
       },
       {
@@ -1894,11 +1894,6 @@
         "extension": "md"
       },
       {
-        "path": "docs/user-guide-th.md",
-        "bytes": 19678,
-        "extension": "md"
-      },
-      {
         "path": "icons/icon-192.png",
         "bytes": 10669,
         "extension": "png"
@@ -1920,7 +1915,7 @@
       },
       {
         "path": "index.html",
-        "bytes": 133704,
+        "bytes": 133591,
         "extension": "html"
       },
       {
@@ -1990,7 +1985,7 @@
       },
       {
         "path": "README.md",
-        "bytes": 43053,
+        "bytes": 41353,
         "extension": "md"
       },
       {
@@ -2050,7 +2045,7 @@
       },
       {
         "path": "tests/app.test.cjs",
-        "bytes": 103826,
+        "bytes": 102469,
         "extension": "cjs"
       },
       {
