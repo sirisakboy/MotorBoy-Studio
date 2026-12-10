@@ -1756,7 +1756,7 @@
       },
       {
         "path": "atlas/project-index.json",
-        "bytes": 66783,
+        "bytes": 66889,
         "extension": "json"
       },
       {
@@ -2051,7 +2051,7 @@
       },
       {
         "path": "package-lock.json",
-        "bytes": 44019,
+        "bytes": 73314,
         "extension": "json"
       },
       {
