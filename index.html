@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#09060d">
   <meta name="description" content="MotorBoy Studio AI — RCMB mascot, neon motorcycle workshop, developer lab and shop AI command center">
   <link rel="manifest" href="./manifest.webmanifest">
@@ -66,53 +66,89 @@
       </div>
 
       <nav class="navigation" aria-label="เมนูหลัก">
-        <p class="nav-label">WORKSPACE</p>
+        <p class="nav-label">START · เริ่มใช้งาน</p>
         <button class="nav-item active" data-scroll-target="overview">
-          <svg class="icon"><use href="#i-grid"></use></svg><span>Overview</span>
-        </button>
-        <button class="nav-item" data-scroll-target="repositories">
-          <svg class="icon"><use href="#i-repo"></use></svg><span>Repositories</span><span class="nav-count" id="navRepoCount">0</span>
-        </button>
-        <button class="nav-item" data-scroll-target="categories">
-          <svg class="icon"><use href="#i-layers"></use></svg><span>Workspaces</span><span class="nav-count">3</span>
-        </button>
-        <button class="nav-item" data-scroll-target="workbench">
-          <svg class="icon"><use href="#i-spark"></use></svg><span>AI Workbench</span><span class="nav-count">12</span>
-        </button>
-        <button class="nav-item" data-scroll-target="model-lab">
-          <svg class="icon"><use href="#i-spark"></use></svg><span>AI Model Lab</span><span class="nav-key">TRAIN</span>
-        </button>
-        <button class="nav-item" data-scroll-target="atlas">
-          <svg class="icon"><use href="#i-grid"></use></svg><span>Project Atlas</span><span class="nav-key">INDEX</span>
-        </button>
-        <button class="nav-item" data-scroll-target="study">
-          <svg class="icon"><use href="#i-search"></use></svg><span>Study Library</span><span class="nav-key">LEARN</span>
+          <svg class="icon"><use href="#i-grid"></use></svg>
+          <span class="nav-text"><b>Overview</b><small>หน้าแรกและทางลัด</small></span>
         </button>
         <button class="nav-item" data-scroll-target="studio-ai">
-          <svg class="icon"><use href="#i-spark"></use></svg><span>MotorBoy Studio AI</span><span class="nav-key">RCMB</span>
+          <svg class="icon"><use href="#i-spark"></use></svg>
+          <span class="nav-text"><b>MotorBoy Studio AI</b><small>คุยกับ RCMB ถามงานอู่</small></span>
+          <span class="nav-key">RCMB</span>
         </button>
-        <button class="nav-item" data-scroll-target="module-detail">
-          <svg class="icon"><use href="#i-layers"></use></svg><span>Module Detail</span><span class="nav-key">PREVIEW</span>
-        </button>
-        <button class="nav-item" data-scroll-target="tool-registry">
-          <svg class="icon"><use href="#i-command"></use></svg><span>Tool Registry</span><span class="nav-key">CATALOG</span>
-        </button>
-        <button class="nav-item" data-open-terminal>
-          <svg class="icon"><use href="#i-terminal"></use></svg><span>Shop Console</span><span class="nav-key">TTY1</span>
-        </button>
-        <button class="nav-item" data-scroll-target="tools">
-          <svg class="icon"><use href="#i-command"></use></svg><span>Sandbox Tools</span><span class="nav-count" id="navToolCount">06</span>
+        <button class="nav-item" data-scroll-target="workbench">
+          <svg class="icon"><use href="#i-spark"></use></svg>
+          <span class="nav-text"><b>AI Workbench</b><small>ภารกิจฝึกจริง 6 โมดูล</small></span>
+          <span class="nav-count">12</span>
         </button>
 
-        <p class="nav-label">COLLECTIONS</p>
-        <button class="nav-item" data-category-nav="workshop">
-          <span class="collection-icon amber"><svg class="icon"><use href="#i-wrench"></use></svg></span><span>Workshop Ops</span>
+        <p class="nav-label">AI &amp; LEARNING · ฝึกและคลังความรู้</p>
+        <button class="nav-item" data-scroll-target="model-lab">
+          <svg class="icon"><use href="#i-spark"></use></svg>
+          <span class="nav-text"><b>AI Model Lab</b><small>ฝึกโมเดลข้อความ/ภาพ/เกม</small></span>
+          <span class="nav-key">TRAIN</span>
         </button>
-        <button class="nav-item" data-category-nav="developer">
-          <span class="collection-icon cyan"><svg class="icon"><use href="#i-code"></use></svg></span><span>Developer Lab</span>
+        <button class="nav-item" data-scroll-target="translation-lab">
+          <svg class="icon"><use href="#i-spark"></use></svg>
+          <span class="nav-text"><b>Translation Lab</b><small>แปลไทย–อังกฤษ–อีสาน 2 ฝ่าย</small></span>
+          <span class="nav-key">2-WAY</span>
+        </button>
+        <button class="nav-item" data-scroll-target="study">
+          <svg class="icon"><use href="#i-search"></use></svg>
+          <span class="nav-text"><b>Study Library</b><small>ส่งลิงก์เว็บให้ AI ศึกษา</small></span>
+          <span class="nav-key">LEARN</span>
         </button>
         <button class="nav-item" data-scroll-target="shop-ai">
-          <span class="collection-icon violet"><svg class="icon"><use href="#i-database"></use></svg></span><span>Shop AI Database</span><span class="nav-count" id="navKnowledgeCount">0</span>
+          <span class="collection-icon violet"><svg class="icon"><use href="#i-database"></use></svg></span>
+          <span class="nav-text"><b>Shop AI Database</b><small>สินค้า บริการ นโยบายร้าน</small></span>
+          <span class="nav-count" id="navKnowledgeCount">0</span>
+        </button>
+
+        <p class="nav-label">WORKSHOP &amp; TOOLS · งานอู่และเครื่องมือ</p>
+        <button class="nav-item" data-scroll-target="tools">
+          <svg class="icon"><use href="#i-command"></use></svg>
+          <span class="nav-text"><b>Sandbox Tools</b><small>DTC, VIN, JSON, Hash</small></span>
+          <span class="nav-count" id="navToolCount">06</span>
+        </button>
+        <button class="nav-item" data-scroll-target="tool-registry">
+          <svg class="icon"><use href="#i-command"></use></svg>
+          <span class="nav-text"><b>Tool Registry</b><small>แค็ตตาล็อกเครื่องมือทั้งหมด</small></span>
+          <span class="nav-key">CATALOG</span>
+        </button>
+        <button class="nav-item" data-scroll-target="repositories">
+          <svg class="icon"><use href="#i-repo"></use></svg>
+          <span class="nav-text"><b>Repositories</b><small>คลังงานและโปรเจกต์ร้าน</small></span>
+          <span class="nav-count" id="navRepoCount">0</span>
+        </button>
+        <button class="nav-item" data-open-terminal>
+          <svg class="icon"><use href="#i-terminal"></use></svg>
+          <span class="nav-text"><b>Shop Console</b><small>หน้าต่างคำสั่งปลอดภัย</small></span>
+          <span class="nav-key">TTY1</span>
+        </button>
+
+        <p class="nav-label">COLLECTIONS &amp; SYSTEM · โครงสร้าง</p>
+        <button class="nav-item" data-scroll-target="categories">
+          <svg class="icon"><use href="#i-layers"></use></svg>
+          <span class="nav-text"><b>Workspaces</b><small>3 พื้นที่ทำงานหลัก</small></span>
+          <span class="nav-count">3</span>
+        </button>
+        <button class="nav-item" data-category-nav="workshop">
+          <span class="collection-icon amber"><svg class="icon"><use href="#i-wrench"></use></svg></span>
+          <span class="nav-text"><b>Workshop Ops</b><small>งานอู่และวินิจฉัย ECU</small></span>
+        </button>
+        <button class="nav-item" data-category-nav="developer">
+          <span class="collection-icon cyan"><svg class="icon"><use href="#i-code"></use></svg></span>
+          <span class="nav-text"><b>Developer Lab</b><small>งานเว็บ API และสคริปต์</small></span>
+        </button>
+        <button class="nav-item" data-scroll-target="atlas">
+          <svg class="icon"><use href="#i-grid"></use></svg>
+          <span class="nav-text"><b>Project Atlas</b><small>แผนที่ไฟล์และหน่วยความจำ</small></span>
+          <span class="nav-key">INDEX</span>
+        </button>
+        <button class="nav-item" data-scroll-target="module-detail">
+          <svg class="icon"><use href="#i-layers"></use></svg>
+          <span class="nav-text"><b>Module Detail</b><small>ตัวอย่างโครงสร้างโมดูล</small></span>
+          <span class="nav-key">PREVIEW</span>
         </button>
       </nav>
 
@@ -136,7 +172,7 @@
           <button class="icon-button mobile-menu" id="mobileMenu" aria-label="เปิดเมนู" aria-controls="sidebar" aria-expanded="false">
             <svg class="icon"><use href="#i-menu"></use></svg>
           </button>
-          <div class="breadcrumb"><span>MOTORBOY STUDIO</span><i>/</i><strong>NEON GARAGE 01</strong></div>
+          <div class="breadcrumb"><span>MOTORBOY STUDIO</span><i>/</i><strong>NEON GARAGE 01</strong><span class="topbar-mobile-title" id="topbarSectionTitle">หน้าแรก</span></div>
         </div>
         <div class="topbar-actions">
           <span class="network-pill" id="networkPill"><i></i><span id="networkLabel">LOCAL-FIRST / READY</span></span>
@@ -194,6 +230,48 @@
           <article class="stat-card"><span class="stat-icon amber"><svg class="icon"><use href="#i-layers"></use></svg></span><span><small>WORKSPACES</small><strong>3</strong></span><span class="stat-note">SEPARATED</span></article>
           <article class="stat-card"><span class="stat-icon cyan"><svg class="icon"><use href="#i-download"></use></svg></span><span><small>OFFLINE READY</small><strong id="statOffline">0</strong></span><span class="stat-note">AVAILABLE</span></article>
           <article class="stat-card"><span class="stat-icon violet"><svg class="icon"><use href="#i-spark"></use></svg></span><span><small>SHOP AI DATABASE</small><strong id="statKnowledge">00</strong></span><span class="stat-note">LOCAL RECORDS</span></article>
+        </section>
+
+        <section class="quick-start-dock" id="quick-start" aria-label="เริ่มใช้งานเร็วใน 1 แตะ">
+          <div class="quick-start-head">
+            <div>
+              <span class="quick-start-kicker">QUICK ACTIONS · เริ่มงานเร็ว</span>
+              <h2>เลือกงานที่ต้องการใน 1 แตะ</h2>
+            </div>
+            <p>แตะเพื่อข้ามไปยังเครื่องมือหลักได้ทันทีโดยไม่ต้องเลื่อนหา</p>
+          </div>
+          <div class="quick-start-grid">
+            <button type="button" class="quick-start-card pink" data-scroll-target="studio-ai">
+              <span class="quick-start-icon"><svg class="icon"><use href="#i-spark"></use></svg></span>
+              <span class="quick-start-copy"><strong>คุยกับ RCMB AI</strong><small>ถามอาการรถ งานอู่ หรือภาษาอีสาน</small></span>
+              <svg class="icon quick-start-arrow"><use href="#i-arrow-right"></use></svg>
+            </button>
+            <button type="button" class="quick-start-card cyan" data-scroll-target="study">
+              <span class="quick-start-icon"><svg class="icon"><use href="#i-search"></use></svg></span>
+              <span class="quick-start-copy"><strong>ส่งลิงก์ให้ AI ศึกษา</strong><small>วาง URL เว็บเพื่อสรุปเก็บเข้าคลัง</small></span>
+              <svg class="icon quick-start-arrow"><use href="#i-arrow-right"></use></svg>
+            </button>
+            <button type="button" class="quick-start-card mint" data-scroll-target="translation-lab">
+              <span class="quick-start-icon"><svg class="icon"><use href="#i-spark"></use></svg></span>
+              <span class="quick-start-copy"><strong>ฝึกแปล 2 ฝ่าย</strong><small>แปลไทย–อังกฤษ–อีสาน ไม่งงทั้งสองฝั่ง</small></span>
+              <svg class="icon quick-start-arrow"><use href="#i-arrow-right"></use></svg>
+            </button>
+            <button type="button" class="quick-start-card amber" data-scroll-target="workbench">
+              <span class="quick-start-icon"><svg class="icon"><use href="#i-layers"></use></svg></span>
+              <span class="quick-start-copy"><strong>AI Workbench</strong><small>ภารกิจฝึกจริง 6 ขั้นและเช็กลิสต์</small></span>
+              <svg class="icon quick-start-arrow"><use href="#i-arrow-right"></use></svg>
+            </button>
+            <button type="button" class="quick-start-card violet" data-scroll-target="shop-ai">
+              <span class="quick-start-icon"><svg class="icon"><use href="#i-database"></use></svg></span>
+              <span class="quick-start-copy"><strong>คลังความรู้ร้าน</strong><small>สต็อกสินค้า บริการ และนโยบาย</small></span>
+              <svg class="icon quick-start-arrow"><use href="#i-arrow-right"></use></svg>
+            </button>
+            <button type="button" class="quick-start-card cyan" data-scroll-target="tools">
+              <span class="quick-start-icon"><svg class="icon"><use href="#i-wrench"></use></svg></span>
+              <span class="quick-start-copy"><strong>เครื่องมือช่าง</strong><small>DTC, VIN, JSON และ SHA-256</small></span>
+              <svg class="icon quick-start-arrow"><use href="#i-arrow-right"></use></svg>
+            </button>
+          </div>
         </section>
 
         <section class="neon-showcase" aria-labelledby="showcaseTitle">
@@ -1736,6 +1814,29 @@
 
         <footer class="footer"><span>MOTORBOY STUDIO © <span id="year"></span></span><span>LOCAL-FIRST · PRIVATE BY DESIGN · ONLINE WHEN YOU CHOOSE</span></footer>
       </div>
+
+      <nav class="mobile-tabbar" id="mobileTabbar" aria-label="เมนูลัดมือถือ">
+        <button type="button" class="mobile-tab active" data-mobile-tab="overview" data-scroll-target="overview" aria-current="location">
+          <svg class="icon"><use href="#i-grid"></use></svg>
+          <span>หน้าแรก</span>
+        </button>
+        <button type="button" class="mobile-tab" data-mobile-tab="studio-ai" data-scroll-target="studio-ai">
+          <svg class="icon"><use href="#i-spark"></use></svg>
+          <span>RCMB AI</span>
+        </button>
+        <button type="button" class="mobile-tab" data-mobile-tab="train" data-scroll-target="model-lab">
+          <svg class="icon"><use href="#i-layers"></use></svg>
+          <span>ฝึก AI</span>
+        </button>
+        <button type="button" class="mobile-tab" data-mobile-tab="study" data-scroll-target="study">
+          <svg class="icon"><use href="#i-search"></use></svg>
+          <span>ส่งลิงก์</span>
+        </button>
+        <button type="button" class="mobile-tab" id="mobileTabMenu" data-mobile-tab="menu" aria-controls="sidebar" aria-expanded="false">
+          <svg class="icon"><use href="#i-menu"></use></svg>
+          <span>เมนู</span>
+        </button>
+      </nav>
     </main>
   </div>
 

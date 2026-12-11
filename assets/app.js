@@ -409,6 +409,7 @@
   let terminalReturnFocus = null;
   let terminalReturnNavigation = "overview";
   let activeNavigation = "overview";
+  let sidebarReturnFocus = null;
   let knowledgeReady = false;
   let knowledgeResolved = false;
 
@@ -515,6 +516,30 @@
     renderRepositories();
   }
 
+  const SECTION_LABELS = {
+    overview: "หน้าแรก",
+    categories: "พื้นที่ทำงาน",
+    "studio-ai": "RCMB AI แชต",
+    repositories: "คลังงาน",
+    "shop-ai": "คลังความรู้ร้าน",
+    workbench: "AI Workbench",
+    "model-lab": "ฝึกโมเดล AI",
+    "translation-lab": "แปลภาษา 2 ฝ่าย",
+    atlas: "Project Atlas",
+    study: "ส่งลิงก์ศึกษา",
+    "module-detail": "โครงสร้างโมดูล",
+    "tool-registry": "แค็ตตาล็อกเครื่องมือ",
+    tools: "เครื่องมือช่าง",
+    console: "Shop Console"
+  };
+
+  function mobileTabForSection(id) {
+    if (id === "studio-ai") return "studio-ai";
+    if (id === "workbench" || id === "model-lab" || id === "translation-lab") return "train";
+    if (id === "study" || id === "shop-ai" || id === "atlas") return "study";
+    return "overview";
+  }
+
   function setActiveNavigation(id) {
     if (id && id !== "console") activeNavigation = id;
     $$(".nav-item").forEach((item) => {
@@ -523,6 +548,16 @@
       if (active) item.setAttribute("aria-current", "location");
       else item.removeAttribute("aria-current");
     });
+    const activeTab = mobileTabForSection(id);
+    $$(".mobile-tab[data-mobile-tab]").forEach((tab) => {
+      if (tab.dataset.mobileTab === "menu") return;
+      const active = tab.dataset.mobileTab === activeTab;
+      tab.classList.toggle("active", active);
+      if (active) tab.setAttribute("aria-current", "location");
+      else tab.removeAttribute("aria-current");
+    });
+    const topbarTitle = $("#topbarSectionTitle");
+    if (topbarTitle && SECTION_LABELS[id]) topbarTitle.textContent = SECTION_LABELS[id];
   }
 
   function scrollToSection(id) {
@@ -572,11 +607,13 @@
     }
   }
 
-  function openSidebar() {
+  function openSidebar(trigger = null) {
     const sidebar = $("#sidebar");
+    sidebarReturnFocus = trigger instanceof HTMLElement ? trigger : $("#mobileMenu");
     sidebar.classList.add("open");
     $("#sidebarBackdrop").classList.add("show");
     $("#mobileMenu").setAttribute("aria-expanded", "true");
+    $("#mobileTabMenu")?.setAttribute("aria-expanded", "true");
     if (window.matchMedia("(max-width: 960px)").matches) {
       sidebar.setAttribute("role", "dialog");
       sidebar.setAttribute("aria-modal", "true");
@@ -592,8 +629,12 @@
     sidebar.removeAttribute("aria-modal");
     $("#sidebarBackdrop").classList.remove("show");
     $("#mobileMenu").setAttribute("aria-expanded", "false");
+    $("#mobileTabMenu")?.setAttribute("aria-expanded", "false");
     syncMainInert();
-    if (restoreFocus && window.matchMedia("(max-width: 960px)").matches) $("#mobileMenu").focus();
+    if (restoreFocus && window.matchMedia("(max-width: 960px)").matches) {
+      (sidebarReturnFocus || $("#mobileMenu")).focus();
+    }
+    sidebarReturnFocus = null;
   }
 
   function updateSubcategories() {
@@ -2468,7 +2509,8 @@ total;</textarea></label>
   });
   $("#terminalClose").addEventListener("click", closeTerminal);
   $("#terminalMinimize").addEventListener("click", closeTerminal);
-  $("#mobileMenu").addEventListener("click", openSidebar);
+  $("#mobileMenu").addEventListener("click", (event) => openSidebar(event.currentTarget));
+  $("#mobileTabMenu")?.addEventListener("click", (event) => openSidebar(event.currentTarget));
   $("#sidebarClose").addEventListener("click", () => closeSidebar(true));
   $("#sidebarBackdrop").addEventListener("click", () => closeSidebar(true));
 

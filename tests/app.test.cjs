@@ -2402,4 +2402,42 @@ test("Study Library normalizes bare URLs and falls back to local run when store 
   }
 });
 
+test("Mobile-first Quick Start dock, thumb-zone tab bar, and grouped sidebar navigation work together", () => {
+  const app = harness();
+  try {
+    const quickCards = [...app.document.querySelectorAll("#quick-start .quick-start-card")];
+    assert.equal(quickCards.length, 6);
+    const tabs = [...app.document.querySelectorAll("#mobileTabbar .mobile-tab")];
+    assert.equal(tabs.length, 5);
+    assert.ok(app.document.querySelector('.navigation .nav-item[data-scroll-target="translation-lab"]'));
+    assert.equal(app.document.querySelector("#topbarSectionTitle").textContent, "หน้าแรก");
+
+    app.click('#quick-start .quick-start-card[data-scroll-target="translation-lab"]');
+    assert.equal(app.document.querySelector("#topbarSectionTitle").textContent, "แปลภาษา 2 ฝ่าย");
+    assert.equal(app.document.querySelector('.mobile-tab[data-mobile-tab="train"]').getAttribute("aria-current"), "location");
+
+    app.click('.mobile-tab[data-mobile-tab="study"]');
+    assert.equal(app.document.querySelector("#topbarSectionTitle").textContent, "ส่งลิงก์ศึกษา");
+    assert.equal(app.document.querySelector('.mobile-tab[data-mobile-tab="study"]').getAttribute("aria-current"), "location");
+
+    const tabMenu = app.document.querySelector("#mobileTabMenu");
+    tabMenu.click();
+    assert.equal(tabMenu.getAttribute("aria-expanded"), "true");
+    assert.equal(app.document.querySelector("#sidebar").classList.contains("open"), true);
+    assert.equal(app.document.activeElement.id, "sidebarClose");
+
+    app.document.dispatchEvent(new app.window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    assert.equal(tabMenu.getAttribute("aria-expanded"), "false");
+    assert.equal(app.document.querySelector("#sidebar").classList.contains("open"), false);
+    assert.equal(app.document.activeElement.id, "mobileTabMenu");
+
+    assert.ok(CSS.includes("MOBILE-FIRST EASY UX OVERLAY"));
+    assert.ok(CSS.includes("min-height: 44px;"));
+    assert.ok(CSS.includes("font-size: 16px !important;"));
+  } finally {
+    app.close();
+  }
+});
+
+
 

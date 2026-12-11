@@ -1625,7 +1625,7 @@
       },
       {
         "path": "assets/app.js",
-        "bytes": 152131,
+        "bytes": 154128,
         "extension": "js"
       },
       {
@@ -1750,7 +1750,7 @@
       },
       {
         "path": "assets/styles.css",
-        "bytes": 152708,
+        "bytes": 165273,
         "extension": "css"
       },
       {
@@ -2005,7 +2005,7 @@
       },
       {
         "path": "index.html",
-        "bytes": 183459,
+        "bytes": 191069,
         "extension": "html"
       },
       {
@@ -2057,11 +2057,6 @@
         "path": "migrations/0009_catalog_sync_scheduler.sql",
         "bytes": 2586,
         "extension": "sql"
-      },
-      {
-        "path": "package-lock.json",
-        "bytes": 73314,
-        "extension": "json"
       },
       {
         "path": "package.json",
@@ -2140,7 +2135,7 @@
       },
       {
         "path": "tests/app.test.cjs",
-        "bytes": 116156,
+        "bytes": 118259,
         "extension": "cjs"
       },
       {
