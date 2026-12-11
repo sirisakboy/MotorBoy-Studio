@@ -663,6 +663,155 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  function initWorkbenchTraining() {
+    const missions = $$("#workbench .workbench-mission[data-training-mission]");
+    if (!missions.length) return;
+
+    const storageKey = "motorboy.studio.workbench.trainingProgress.v1";
+    const savedSteps = new Set();
+    let storageReadable = true;
+    try {
+      const parsed = JSON.parse(localStorage.getItem(storageKey) || "null");
+      if (parsed?.version === 1 && Array.isArray(parsed.completedSteps)) {
+        parsed.completedSteps.slice(0, 24).forEach((id) => {
+          if (typeof id === "string" && id.length <= 100) savedSteps.add(id);
+        });
+      }
+    } catch {
+      storageReadable = false;
+    }
+
+    const allSteps = [];
+    missions.forEach((mission) => {
+      const missionId = mission.dataset.trainingMission;
+      const title = $(".workbench-mission-heading strong", mission)?.textContent.trim() || missionId;
+      const rows = $$(".workbench-mission-body ol > li", mission);
+      rows.forEach((row, index) => {
+        const stepId = `${missionId}:${index + 1}`;
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "workbench-step-checkbox";
+        checkbox.dataset.workbenchStepId = stepId;
+        checkbox.checked = savedSteps.has(stepId);
+        checkbox.setAttribute("aria-label", `ทำขั้นตอนนี้แล้ว: ${title} · ${row.textContent.trim()}`);
+        row.prepend(checkbox);
+        const step = { id: stepId, mission, row, checkbox, title, text: row.textContent.trim() };
+        allSteps.push(step);
+        checkbox.addEventListener("change", () => {
+          if (checkbox.checked) savedSteps.add(stepId);
+          else savedSteps.delete(stepId);
+          if (persist()) {
+            storageStatus.textContent = "บันทึกความคืบหน้าในเบราว์เซอร์นี้แล้ว · ไม่มีข้อมูลถูกส่งออก";
+          }
+          updateProgress();
+        });
+      });
+    });
+
+    const validStepIds = new Set(allSteps.map((step) => step.id));
+    savedSteps.forEach((id) => { if (!validStepIds.has(id)) savedSteps.delete(id); });
+
+    const meter = $("#workbenchProgressMeter");
+    const progressBar = $("#workbenchProgressBar");
+    const progressLabel = $("#workbenchProgressLabel");
+    const storageStatus = $("#workbenchProgressStorage");
+    const continueButton = $("#workbenchContinue");
+    const exportButton = $("#workbenchExportProgress");
+    const resetButton = $("#workbenchResetProgress");
+    if (meter) meter.hidden = false;
+    [continueButton, exportButton, resetButton].forEach((button) => { if (button) button.hidden = false; });
+
+    function persist() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify({ version: 1, completedSteps: [...savedSteps].sort() }));
+        storageReadable = true;
+        return true;
+      } catch {
+        storageReadable = false;
+        storageStatus.textContent = "บันทึกอัตโนมัติไม่ได้ในเบราว์เซอร์นี้ · ใช้ Export progress เพื่อเก็บไฟล์";
+        return false;
+      }
+    }
+
+    function updateProgress() {
+      const completed = allSteps.filter((step) => step.checkbox.checked).length;
+      let completedMissions = 0;
+      missions.forEach((mission) => {
+        const steps = allSteps.filter((step) => step.mission === mission);
+        const done = steps.filter((step) => step.checkbox.checked).length;
+        const status = $("[data-workbench-mission-progress]", mission);
+        const finished = steps.length > 0 && done === steps.length;
+        if (finished) completedMissions += 1;
+        if (status) {
+          status.hidden = false;
+          status.textContent = `${done}/${steps.length} ขั้นตอน · ${finished ? "COMPLETE" : done ? "IN PROGRESS" : "NOT STARTED"}`;
+        }
+        mission.dataset.trainingStatus = finished ? "complete" : done ? "in-progress" : "not-started";
+        steps.forEach((step) => step.row.classList.toggle("is-complete", step.checkbox.checked));
+      });
+      if (progressBar) {
+        progressBar.max = Math.max(1, allSteps.length);
+        progressBar.value = completed;
+        progressBar.setAttribute("aria-valuetext", `${completed} จาก ${allSteps.length} ขั้นตอน`);
+      }
+      if (progressLabel) progressLabel.textContent = `${completed} / ${allSteps.length} ขั้นตอน · ${completedMissions} / ${missions.length} ภารกิจเสร็จ`;
+      if (storageStatus) {
+        storageStatus.textContent = !storageReadable
+          ? "บันทึก localStorage ไม่ได้ในเบราว์เซอร์นี้ · ใช้ Export progress เพื่อเก็บไฟล์"
+          : completed
+            ? "บันทึกไว้ในเบราว์เซอร์นี้เท่านั้น · เป็น progress ที่ผู้ฝึกยืนยันเอง"
+            : "ติ๊กหลังลงมือจริง · progress จะเก็บเฉพาะในเบราว์เซอร์นี้";
+      }
+      if (continueButton) continueButton.disabled = completed === allSteps.length;
+    }
+
+    continueButton?.addEventListener("click", () => {
+      const next = allSteps.find((step) => !step.checkbox.checked);
+      if (!next) return;
+      next.mission.open = true;
+      next.checkbox.focus();
+      next.checkbox.scrollIntoView?.({ behavior: "smooth", block: "center" });
+    });
+
+    exportButton?.addEventListener("click", () => {
+      const report = {
+        format: "motorboy-studio-workbench-progress",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        storage: "browser-local",
+        selfReported: true,
+        completedSteps: allSteps.filter((step) => step.checkbox.checked).map((step) => step.id),
+        missions: missions.map((mission) => {
+          const steps = allSteps.filter((step) => step.mission === mission);
+          return {
+            id: mission.dataset.trainingMission,
+            title: $(".workbench-mission-heading strong", mission)?.textContent.trim() || mission.dataset.trainingMission,
+            completedSteps: steps.filter((step) => step.checkbox.checked).length,
+            totalSteps: steps.length,
+            steps: steps.map((step) => ({ instruction: step.text, completed: step.checkbox.checked }))
+          };
+        })
+      };
+      downloadJSON(report, "motorboy-workbench-training-progress.json");
+      storageStatus.textContent = "ส่งออกรายงาน JSON แล้ว · ตรวจเนื้อหาก่อนแชร์";
+    });
+
+    resetButton?.addEventListener("click", () => {
+      savedSteps.clear();
+      allSteps.forEach((step) => { step.checkbox.checked = false; });
+      try {
+        localStorage.removeItem(storageKey);
+        storageReadable = true;
+      } catch {
+        storageReadable = false;
+      }
+      updateProgress();
+      if (storageReadable) storageStatus.textContent = "ล้าง progress ในเบราว์เซอร์นี้แล้ว · เริ่มฝึกรอบใหม่ได้";
+    });
+
+    updateProgress();
+  }
+
   function setActiveCore(core, notify = true) {
     if (!CORES.includes(core)) return;
     state.core = core;
@@ -2372,6 +2521,7 @@ total;</textarea></label>
   renderProviderAdapter();
   updateRegistry();
   render();
+  initWorkbenchTraining();
   initKnowledge();
 
   if (typeof IntersectionObserver === "function") {

@@ -67,6 +67,9 @@ function harness(options = {}) {
   if (options.gameModel) {
     window.localStorage.setItem("motorboy.studio.gameLab.model.v1", JSON.stringify(options.gameModel));
   }
+  if (options.workbenchProgress) {
+    window.localStorage.setItem("motorboy.studio.workbench.trainingProgress.v1", JSON.stringify(options.workbenchProgress));
+  }
   if (options.core) window.localStorage.setItem("motorboy.studio.core.v1", options.core);
   const clock = { started: 0, cleared: 0, delay: null };
   if (options.clockSpy) {
@@ -220,14 +223,64 @@ test("AI Workbench content is substantial and readable without executing JavaScr
     assert.match(readable, /ไม่ใช่ LLM fine-tuning/);
     assert.match(readable, /Translation \+ Two-Way Clarity Trainer/);
     assert.match(readable, /retrieval match/);
+    assert.match(readable, /arbitrary Git clone/);
     assert.doesNotMatch(readable, /การ์ดด้านล่างเป็นแผนผังโมดูล ยังไม่ใช่เครื่องมือที่เชื่อมต่อหรือพร้อมใช้งานจริง/);
+    const staticCopy = workbench.cloneNode(true);
+    staticCopy.querySelectorAll("details").forEach((mission) => mission.remove());
+    const visibleWithoutAccordions = staticCopy.textContent.replace(/\s+/g, " ").trim();
+    assert.ok(visibleWithoutAccordions.length > 5_000, `expected a substantial visible fallback, got ${visibleWithoutAccordions.length} characters`);
+    assert.match(visibleWithoutAccordions, /ทำงานเป็นรอบ/);
     const missions = [...workbench.querySelectorAll("details.workbench-mission")];
     assert.equal(missions.length, 6);
     assert.ok(missions.every((mission) => mission.textContent.trim().length > 500));
     assert.ok(missions.every((mission) => mission.querySelector("a[href^='#']")));
-    assert.match(workbench.querySelector("noscript").textContent, /ไม่มี JavaScript/);
+    assert.match(workbench.querySelector("noscript").textContent, /ไม่ใช้ JavaScript/);
   } finally {
     dom.window.close();
+  }
+});
+
+test("AI Workbench training checklist persists self-reported progress and exports a report", () => {
+  const app = harness();
+  try {
+    const steps = [...app.document.querySelectorAll("#workbench .workbench-step-checkbox")];
+    assert.equal(steps.length, 24);
+    assert.ok(steps.every((step) => step.getAttribute("aria-label").startsWith("ทำขั้นตอนนี้แล้ว:")));
+    assert.equal(app.document.querySelector("#workbenchProgressMeter").hidden, false);
+    assert.equal(app.document.querySelector("#workbenchProgressBar").max, 24);
+    assert.match(app.document.querySelector("#workbenchProgressLabel").textContent, /0 \/ 24 ขั้นตอน/);
+
+    steps[0].click();
+    assert.equal(app.document.querySelector("#workbenchProgressBar").value, 1);
+    assert.match(app.document.querySelector("#workbenchProgressLabel").textContent, /1 \/ 24 ขั้นตอน/);
+    assert.equal(app.document.querySelector('[data-training-mission="intent"]').dataset.trainingStatus, "in-progress");
+    assert.match(app.document.querySelector('[data-workbench-mission-progress]').textContent, /1\/4 ขั้นตอน/);
+    const saved = JSON.parse(app.window.localStorage.getItem("motorboy.studio.workbench.trainingProgress.v1"));
+    assert.deepEqual(saved, { version: 1, completedSteps: ["intent:1"] });
+
+    app.click("#workbenchContinue");
+    assert.equal(app.document.activeElement, steps[1]);
+
+    const downloads = [];
+    const originalAnchorClick = app.window.HTMLAnchorElement.prototype.click;
+    app.window.HTMLAnchorElement.prototype.click = function captureDownload() { downloads.push(this.download); };
+    app.click("#workbenchExportProgress");
+    app.window.HTMLAnchorElement.prototype.click = originalAnchorClick;
+    assert.deepEqual(downloads, ["motorboy-workbench-training-progress.json"]);
+  } finally {
+    app.close();
+  }
+
+  const restored = harness({ workbenchProgress: { version: 1, completedSteps: ["intent:1", "intent:2", "intent:3", "intent:4"] } });
+  try {
+    assert.equal(restored.document.querySelectorAll("#workbench .workbench-step-checkbox:checked").length, 4);
+    assert.equal(restored.document.querySelector('[data-training-mission="intent"]').dataset.trainingStatus, "complete");
+    assert.match(restored.document.querySelector("#workbenchProgressLabel").textContent, /1 \/ 6 ภารกิจเสร็จ/);
+    restored.click("#workbenchResetProgress");
+    assert.equal(restored.document.querySelectorAll("#workbench .workbench-step-checkbox:checked").length, 0);
+    assert.equal(restored.window.localStorage.getItem("motorboy.studio.workbench.trainingProgress.v1"), null);
+  } finally {
+    restored.close();
   }
 });
 

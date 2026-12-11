@@ -476,12 +476,12 @@
 
 <section class="section workbench-section" id="workbench" aria-labelledby="workbenchTitle">
           <div class="section-heading">
-            <div><p class="section-index">04 / AI WORKBENCH</p><h2 id="workbenchTitle">ลงมือฝึกและเปิดเครื่องมือ AI จากโต๊ะเดียว</h2></div>
-            <p>อ่านขั้นตอน ทำตามภารกิจ และเปิด runtime จริงได้ทันทีโดยไม่ต้องเดาว่าโมดูลไหนใช้งานได้ โมดูลที่ยังไม่เชื่อมต่อจะระบุข้อจำกัดไว้ชัดเจน</p>
+            <div><p class="section-index">04 / AI WORKBENCH</p><h2 id="workbenchTitle">พื้นที่ทำงาน AI แบบแยกโมดูล</h2></div>
+            <p>ใช้เครื่องมือ browser-local และฝึกโมเดลจากข้อมูลที่คุณควบคุมได้ในศูนย์เดียว ดูสถานะพร้อมใช้ ข้อจำกัด และขั้นตอนส่งมอบก่อนเริ่มงาน—ไม่กล่าวอ้างว่าเชื่อมต่อบริการที่ยังไม่ได้ตั้งค่า</p>
           </div>
 
           <noscript>
-            <p class="workbench-noscript">โหมดไม่มี JavaScript: อ่าน runbook และเปิดลิงก์ไปยังแต่ละส่วนได้ตามปกติ ส่วนการเทรนโมเดล การรัน QuickJS และการอ่านข้อมูลในเบราว์เซอร์ต้องเปิด JavaScript</p>
+            <p class="workbench-noscript">เนื้อหา คู่มือฝึก และลิงก์ไปยังเครื่องมืออ่านได้โดยไม่ใช้ JavaScript; การรันเครื่องมือ การฝึกโมเดล และการบันทึก progress ต้องเปิด JavaScript ความคืบหน้าจะเก็บในเบราว์เซอร์นี้ ไม่ส่งขึ้นเซิร์ฟเวอร์</p>
           </noscript>
 
           <div class="workbench-overview">
@@ -499,6 +499,22 @@
             <div><small>REGISTRY ENTRIES</small><strong>31</strong><span>แสดงสถานะ available, unavailable และ planned แยกกัน</span></div>
             <div><small>DEFAULT DATA BOUNDARY</small><strong>LOCAL</strong><span>Dataset อยู่ใน browser; External API และ hardware ต้องเลือกใช้เอง</span></div>
           </div>
+
+          <section class="workbench-practice-guide" aria-labelledby="workbenchPracticeGuideTitle">
+            <div class="workbench-practice-guide-heading">
+              <span class="panel-eyebrow">REAL WORKFLOW / FROM TASK TO REVIEWABLE OUTPUT</span>
+              <h3 id="workbenchPracticeGuideTitle">ทำงานเป็นรอบ: โจทย์ → ข้อมูล → ทดลอง → ตรวจผล → ส่งมอบ</h3>
+              <p>ใช้กับงานจริงหรือแบบฝึกได้ โดยเริ่มจากข้อมูลที่ได้รับอนุญาตและไม่มีข้อมูลส่วนบุคคลที่ไม่จำเป็น ทุกขั้นตอนสำคัญและลิงก์เครื่องมืออยู่ใน HTML ตั้งแต่แรก ไม่ต้องรอให้ JavaScript เติมเนื้อหา</p>
+            </div>
+            <ol class="workbench-practice-cycle">
+              <li><strong>กำหนดโจทย์และขอบเขต</strong><span>ระบุผู้ใช้ เป้าหมาย เกณฑ์สำเร็จ และสิ่งที่ระบบห้ามทำ ก่อนเลือก workspace</span></li>
+              <li><strong>เตรียมข้อมูลที่ตรวจสอบได้</strong><span>จดแหล่งที่มา หน่วย ป้ายกำกับ และช่วงเวลา; ใช้ข้อมูลสังเคราะห์เมื่อข้อมูลจริงมีความเสี่ยง</span></li>
+              <li><strong>ลงมือใน runtime ที่ระบุว่าใช้ได้</strong><span>เปิด Quick Launch หรือภารกิจฝึก แล้วทดลองกับตัวอย่างที่ไม่อยู่ในชุดฝึก</span></li>
+              <li><strong>ตรวจเกณฑ์และข้อผิดพลาด</strong><span>อ่าน validation เทียบ baseline ตรวจกรณีที่ทายผิด และบันทึกข้อจำกัดก่อนนำผลไปใช้</span></li>
+              <li><strong>ส่งออกและทบทวนผล</strong><span>Export dataset/model/report เป็น JSON แล้วตรวจไฟล์ก่อนแชร์หรือใช้ต่อ</span></li>
+            </ol>
+            <p class="workbench-scope-note"><strong>ขอบเขตที่พร้อมตอนนี้:</strong> เครื่องมือใน Browser Local และการฝึก 5 แบบบน browser นี้ · <strong>ยังไม่เปิด:</strong> Linux shell, arbitrary Git clone, Cloudflare deploy/Tunnel และ provider ที่ต้องใช้บัญชีหรือโควตาซึ่งยังไม่ได้ตรวจยืนยัน</p>
+          </section>
 
           <section class="workbench-launch-panel" aria-labelledby="workbenchLaunchTitle">
             <div class="workbench-subheading">
@@ -545,11 +561,30 @@
               <p>แต่ละภารกิจมีขั้นตอน สิ่งที่ต้องส่งมอบ และเกณฑ์ตรวจรับ กดหัวข้อเพื่อเปิดหรือพับเนื้อหาได้โดยไม่ต้องใช้ JavaScript</p>
             </div>
 
+            <div class="workbench-progress-panel" aria-labelledby="workbenchProgressTitle">
+              <div class="workbench-progress-copy">
+                <span class="panel-eyebrow">YOUR LOCAL TRAINING LOG</span>
+                <h4 id="workbenchProgressTitle">บันทึกการฝึกและทำต่อจากจุดเดิม</h4>
+                <p>ทำเครื่องหมายทีละขั้นหลังลงมือจริง ระบบจะเก็บ progress ไว้ในเบราว์เซอร์เครื่องนี้ และ Export รายงาน JSON ได้ ความคืบหน้าเป็นบันทึกที่ผู้ฝึกยืนยันเอง ไม่ใช่ผลตรวจโมเดลอัตโนมัติ</p>
+              </div>
+              <div class="workbench-progress-meter" id="workbenchProgressMeter" hidden>
+                <progress id="workbenchProgressBar" max="24" value="0" aria-label="ความคืบหน้ารวมของทุกภารกิจ">0%</progress>
+                <strong id="workbenchProgressLabel">0 / 24 ขั้นตอน · 0 / 6 ภารกิจเสร็จ</strong>
+                <span id="workbenchProgressStorage" role="status" aria-live="polite">ความคืบหน้าจะบันทึกในเบราว์เซอร์นี้เท่านั้น</span>
+              </div>
+              <div class="workbench-progress-actions" aria-label="การจัดการ progress การฝึก">
+                <button class="button button-primary" type="button" id="workbenchContinue" hidden>เริ่ม / ทำขั้นตอนถัดไป</button>
+                <button class="button button-ghost" type="button" id="workbenchExportProgress" hidden>Export progress JSON</button>
+                <button class="button button-ghost" type="button" id="workbenchResetProgress" hidden>เริ่ม progress ใหม่</button>
+              </div>
+            </div>
+            <p class="workbench-progress-fallback">เมื่อปิด JavaScript ยังอ่านขั้นตอนและเปิดห้องฝึกได้ตามปกติ แต่ checkbox, การบันทึกความคืบหน้า และการ Export รายงานต้องเปิด JavaScript</p>
+
             <div class="workbench-mission-list">
-              <details class="workbench-mission" open>
+              <details class="workbench-mission" data-training-mission="intent" open>
                 <summary>
                   <span class="workbench-mission-number">01</span>
-                  <span class="workbench-mission-heading"><strong>Shop Intent Trainer</strong><small>จัดหมวดคำถามลูกค้า · Naive Bayes แบบ local JavaScript</small></span>
+                  <span class="workbench-mission-heading"><strong>Shop Intent Trainer</strong><small>จัดหมวดคำถามลูกค้า · Naive Bayes แบบ local JavaScript</small><small class="workbench-mission-progress" data-workbench-mission-progress hidden></small></span>
                   <span class="workbench-mission-time">15–20 MIN</span>
                 </summary>
                 <div class="workbench-mission-body">
@@ -575,10 +610,10 @@
                 </div>
               </details>
 
-              <details class="workbench-mission">
+              <details class="workbench-mission" data-training-mission="finance">
                 <summary>
                   <span class="workbench-mission-number">02</span>
-                  <span class="workbench-mission-heading"><strong>Finance &amp; Revenue Forecaster</strong><small>อนุกรมเวลา · Ridge Regression · Walk-forward paper test</small></span>
+                  <span class="workbench-mission-heading"><strong>Finance &amp; Revenue Forecaster</strong><small>อนุกรมเวลา · Ridge Regression · Walk-forward paper test</small><small class="workbench-mission-progress" data-workbench-mission-progress hidden></small></span>
                   <span class="workbench-mission-time">20 MIN</span>
                 </summary>
                 <div class="workbench-mission-body">
@@ -604,10 +639,10 @@
                 </div>
               </details>
 
-              <details class="workbench-mission">
+              <details class="workbench-mission" data-training-mission="vision">
                 <summary>
                   <span class="workbench-mission-number">03</span>
-                  <span class="workbench-mission-heading"><strong>Video Teacher</strong><small>สอนจากเฟรมวิดีโอ · 56 color/texture features · LOOCV</small></span>
+                  <span class="workbench-mission-heading"><strong>Video Teacher</strong><small>สอนจากเฟรมวิดีโอ · 56 color/texture features · LOOCV</small><small class="workbench-mission-progress" data-workbench-mission-progress hidden></small></span>
                   <span class="workbench-mission-time">20–30 MIN</span>
                 </summary>
                 <div class="workbench-mission-body">
@@ -633,10 +668,10 @@
                 </div>
               </details>
 
-              <details class="workbench-mission">
+              <details class="workbench-mission" data-training-mission="game">
                 <summary>
                   <span class="workbench-mission-number">04</span>
-                  <span class="workbench-mission-heading"><strong>Grid Runner · Q-learning</strong><small>Reinforcement learning · ทดลอง epsilon และรางวัลสะสม</small></span>
+                  <span class="workbench-mission-heading"><strong>Grid Runner · Q-learning</strong><small>Reinforcement learning · ทดลอง epsilon และรางวัลสะสม</small><small class="workbench-mission-progress" data-workbench-mission-progress hidden></small></span>
                   <span class="workbench-mission-time">15–20 MIN</span>
                 </summary>
                 <div class="workbench-mission-body">
@@ -662,10 +697,10 @@
                 </div>
               </details>
 
-              <details class="workbench-mission">
+              <details class="workbench-mission" data-training-mission="knowledge">
                 <summary>
                   <span class="workbench-mission-number">05</span>
-                  <span class="workbench-mission-heading"><strong>Shop Knowledge + Project Memory</strong><small>สร้างชุดความรู้ที่ค้นคืนและส่งต่อให้โมเดลได้</small></span>
+                  <span class="workbench-mission-heading"><strong>Shop Knowledge + Project Memory</strong><small>สร้างชุดความรู้ที่ค้นคืนและส่งต่อให้โมเดลได้</small><small class="workbench-mission-progress" data-workbench-mission-progress hidden></small></span>
                   <span class="workbench-mission-time">15 MIN</span>
                 </summary>
                 <div class="workbench-mission-body">
@@ -694,10 +729,10 @@
                 </div>
               </details>
 
-              <details class="workbench-mission">
+              <details class="workbench-mission" data-training-mission="translation">
                 <summary>
                   <span class="workbench-mission-number">06</span>
-                  <span class="workbench-mission-heading"><strong>Translation + Two-Way Clarity Trainer</strong><small>Cross-lingual retrieval · คำอธิบายฝั่งลูกค้า + ช่าง · browser-local</small></span>
+                  <span class="workbench-mission-heading"><strong>Translation + Two-Way Clarity Trainer</strong><small>Cross-lingual retrieval · คำอธิบายฝั่งลูกค้า + ช่าง · browser-local</small><small class="workbench-mission-progress" data-workbench-mission-progress hidden></small></span>
                   <span class="workbench-mission-time">15–20 MIN</span>
                 </summary>
                 <div class="workbench-mission-body">
