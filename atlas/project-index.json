@@ -1112,6 +1112,15 @@
       "modelAccess": "JSON export only; not server-side model memory"
     },
     {
+      "id": "data.workbench-training-progress",
+      "backend": "localStorage",
+      "key": "motorboy.studio.workbench.trainingProgress.v1",
+      "owner": "assets/app.js",
+      "contains": "Self-reported completion IDs for the six Workbench training missions",
+      "privacy": "local-only; contains no user-submitted training data",
+      "modelAccess": "Explicit workbench progress JSON export only"
+    },
+    {
       "id": "data.study-durable",
       "backend": "Supabase Postgres",
       "database": "postgres",
@@ -1616,7 +1625,7 @@
       },
       {
         "path": "assets/app.js",
-        "bytes": 144734,
+        "bytes": 152131,
         "extension": "js"
       },
       {
@@ -1741,7 +1750,7 @@
       },
       {
         "path": "assets/styles.css",
-        "bytes": 148926,
+        "bytes": 152708,
         "extension": "css"
       },
       {
@@ -1756,7 +1765,7 @@
       },
       {
         "path": "atlas/project-index.json",
-        "bytes": 66889,
+        "bytes": 67445,
         "extension": "json"
       },
       {
@@ -1996,7 +2005,7 @@
       },
       {
         "path": "index.html",
-        "bytes": 176850,
+        "bytes": 183459,
         "extension": "html"
       },
       {
@@ -2131,7 +2140,7 @@
       },
       {
         "path": "tests/app.test.cjs",
-        "bytes": 112781,
+        "bytes": 116156,
         "extension": "cjs"
       },
       {
@@ -2411,6 +2420,12 @@
         "owners": [
           "assets/atlas.js",
           "assets/vision-lab.js"
+        ]
+      },
+      {
+        "key": "motorboy.studio.workbench.trainingProgress.v1",
+        "owners": [
+          "assets/app.js"
         ]
       }
     ]
