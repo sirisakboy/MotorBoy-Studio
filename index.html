@@ -126,6 +126,37 @@
           <span class="nav-key">TTY1</span>
         </button>
 
+        <button class="nav-item" data-scroll-target="creative-studio">
+          <svg class="icon"><use href="#i-spark"></use></svg>
+          <span class="nav-text"><b>Creative Studio</b><small>ออกแบบโปสเตอร์ + แคปชัน AI</small></span>
+          <span class="nav-key">NEW</span>
+        </button>
+        <button class="nav-item" data-scroll-target="commerce-deals">
+          <svg class="icon"><use href="#i-box"></use></svg>
+          <span class="nav-text"><b>Commerce &amp; Deals</b><small>เทียบราคาอะไหล่ + กำไร</small></span>
+          <span class="nav-key">SHOP</span>
+        </button>
+        <button class="nav-item" data-scroll-target="crypto-lab">
+          <svg class="icon"><use href="#i-hard-drive"></use></svg>
+          <span class="nav-text"><b>Crypto Lab</b><small>ราคาตลาด + ค่าไฟจำลอง</small></span>
+          <span class="nav-key">READ</span>
+        </button>
+        <button class="nav-item" data-scroll-target="news-intelligence">
+          <svg class="icon"><use href="#i-search"></use></svg>
+          <span class="nav-text"><b>News Intelligence</b><small>ข่าวรถ/EV/AI + สรุป Gemini</small></span>
+          <span class="nav-key">FEED</span>
+        </button>
+        <button class="nav-item" data-scroll-target="live-conversation">
+          <svg class="icon"><use href="#i-command"></use></svg>
+          <span class="nav-text"><b>Live Conversation</b><small>คุยเสียงสด RCMB + TTS</small></span>
+          <span class="nav-key">VOICE</span>
+        </button>
+        <button class="nav-item" data-scroll-target="agent-evolution">
+          <svg class="icon"><use href="#i-branch"></use></svg>
+          <span class="nav-text"><b>Agent Evolution</b><small>ประเมินทักษะ + Git OAuth</small></span>
+          <span class="nav-key">EVAL</span>
+        </button>
+
         <p class="nav-label">COLLECTIONS &amp; SYSTEM · โครงสร้าง</p>
         <button class="nav-item" data-scroll-target="categories">
           <svg class="icon"><use href="#i-layers"></use></svg>
@@ -147,12 +178,63 @@
         </button>
         <button class="nav-item" data-scroll-target="module-detail">
           <svg class="icon"><use href="#i-layers"></use></svg>
-          <span class="nav-text"><b>Module Detail</b><small>ตัวอย่างโครงสร้างโมดูล</small></span>
-          <span class="nav-key">PREVIEW</span>
+          <span class="nav-text"><b>Module Detail</b><small>ตัวตรวจโครงสร้างทั้ง 12 โมดูล</small></span>
+          <span class="nav-key">INSPECT</span>
         </button>
       </nav>
 
       <div class="sidebar-bottom">
+        <div class="cloud-sync-card" aria-label="Owner 6-Digit PIN Cloud Sync">
+          <div class="cloud-sync-head">
+            <span class="cloud-dot" id="cloudStatusDot" aria-hidden="true"></span>
+            <div>
+              <strong id="cloudUserLabel">Local-only session</strong>
+              <small id="cloudSyncStatus">OWNER-ONLY CLOUD · ใส่ PIN 6 หลักเพื่อซิงก์ทุกเครื่อง</small>
+            </div>
+          </div>
+          <form class="owner-pin-form" id="ownerPinForm" autocomplete="off" novalidate>
+            <div class="owner-pin-inputs">
+              <input
+                type="password"
+                id="ownerPinInput"
+                class="owner-pin-input"
+                inputmode="numeric"
+                pattern="[0-9]{6}"
+                maxlength="6"
+                autocomplete="one-time-code"
+                placeholder="PIN 6 หลัก"
+                aria-label="รหัส PIN 6 หลัก"
+              >
+              <input
+                type="password"
+                id="ownerPinConfirmInput"
+                class="owner-pin-input"
+                inputmode="numeric"
+                pattern="[0-9]{6}"
+                maxlength="6"
+                autocomplete="new-password"
+                placeholder="ยืนยัน PIN 6 หลัก"
+                aria-label="ยืนยันรหัส PIN 6 หลัก"
+                hidden
+              >
+            </div>
+            <button type="submit" class="button button-small button-primary owner-pin-submit" id="ownerPinSubmitBtn">ปลดล็อก PIN</button>
+            <p class="owner-pin-feedback" id="ownerPinFeedback" role="alert" hidden></p>
+          </form>
+          <div class="cloud-sync-actions">
+            <button type="button" class="button button-small button-primary" id="cloudSyncNowBtn" hidden>ซิงก์ตอนนี้</button>
+            <button type="button" class="button button-small button-ghost" id="cloudSignOutBtn" hidden>ล็อก PIN</button>
+          </div>
+          <div class="cloud-google-fallback">
+            <button type="button" class="button button-small button-ghost cloud-google-btn" id="cloudSignInBtn">ซิงก์เสริม Google (ถ้าเครื่องรองรับ)</button>
+          </div>
+          <div class="cloud-backup-row">
+            <button type="button" class="button button-small button-ghost" id="studioBackupExportBtn">สำรอง JSON</button>
+            <button type="button" class="button button-small button-ghost" id="studioBackupImportBtn">กู้คืน JSON</button>
+            <input type="file" id="studioBackupImportFile" accept="application/json,.json" hidden>
+          </div>
+          <div class="free-quota-mini" id="freeQuotaMini">FREE QUOTA · AI 0 · Cache 0 · Sync 0</div>
+        </div>
         <button class="core-selector" id="coreSelector" aria-label="เปลี่ยน Core">
           <span class="core-symbol"><svg class="icon"><use href="#i-box"></use></svg></span>
           <span><small>ACTIVE CORE</small><strong id="activeCore">antiX-core</strong></span>
@@ -565,17 +647,17 @@
           <div class="workbench-overview">
             <div class="workbench-overview-copy">
               <span class="workbench-kicker"><svg class="icon"><use href="#i-spark"></use></svg> OPERATIONAL RUNBOOK + MODULE MAP</span>
-              <strong>12 workspaces · 6 live local paths · 5 training runtimes</strong>
-              <p>Quick Launch เปิดเครื่องมือจริงจาก Registry ส่วน Practice Missions พาทำแบบฝึกหัดตั้งแต่เตรียมข้อมูล เทรน วัดผล จน Export โมดูลที่ยังเป็นแผนจะไม่แสดงปุ่มรันเกินความสามารถจริง</p>
+              <strong>12 workspaces · 12 live paths · 5 training runtimes</strong>
+              <p>Quick Launch เปิดเครื่องมือจริงจาก Registry ส่วน Practice Missions พาทำแบบฝึกหัดตั้งแต่เตรียมข้อมูล เทรน วัดผล จน Export ทุกโมดูลทั้ง 12 พื้นที่มีเส้นทางใช้งานจริงพร้อมซิงก์ Firebase Firestore เมื่อผู้ใช้ล็อกอิน</p>
             </div>
-            <span class="workbench-status is-live"><i></i> LOCAL-FIRST WORKSPACE</span>
+            <span class="workbench-status is-live"><i></i> LOCAL-FIRST + CLOUD READY</span>
           </div>
 
           <div class="workbench-runtime-strip" aria-label="สถานะ runtime ที่เปิดใช้ได้">
-            <div><small>CALLABLE CORE TOOLS</small><strong>09</strong><span>DTC, VIN, JSON, Encoding, SHA-256, Catalog, Knowledge, JS และ TS</span></div>
+            <div><small>CALLABLE CORE TOOLS</small><strong>18</strong><span>DTC, VIN, JSON, Encoding, SHA-256, Catalog, Knowledge, JS, TS, Python, 5 Gemini AI Tools และ 3 Git OAuth Tools</span></div>
             <div><small>LOCAL TRAINING</small><strong>05</strong><span>Intent · Finance · Vision · Q-learning · Translation clarity</span></div>
-            <div><small>REGISTRY ENTRIES</small><strong>31</strong><span>แสดงสถานะ available, unavailable และ planned แยกกัน</span></div>
-            <div><small>DEFAULT DATA BOUNDARY</small><strong>LOCAL</strong><span>Dataset อยู่ใน browser; External API และ hardware ต้องเลือกใช้เอง</span></div>
+            <div><small>REGISTRY ENTRIES</small><strong>31</strong><span>แยกสถานะ available, unavailable (Web Hardware) และ Phase 4 Local Bridge ชัดเจน</span></div>
+            <div><small>DEFAULT DATA BOUNDARY</small><strong>LOCAL + FIREBASE</strong><span>ทำงานในเครื่องได้ทันที และซิงก์ Firebase Firestore เมื่อผู้ใช้กดล็อกอิน Google</span></div>
           </div>
 
           <section class="workbench-practice-guide" aria-labelledby="workbenchPracticeGuideTitle">
@@ -846,87 +928,123 @@
           <div class="workbench-grid" aria-label="AI Workbench modules">
             <article class="workbench-card security" data-workbench-state="live">
               <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-shield"></use></svg></span><span class="workbench-number">01</span></span>
-              <h3>Cybersecurity Lab</h3><p>คำนวณ SHA-256 ของข้อความหรือไฟล์ได้ทันที ส่วน Security Audit Planner ยังเป็น metadata-only และไม่สแกนหรือทดสอบระบบจริง</p>
-              <span class="workbench-tags"><span>SHA-256</span><span>Integrity</span><span>Defensive</span></span>
-              <span class="workbench-card-bottom"><span>BROWSER CRYPTO</span><b>AVAILABLE</b></span>
-              <a class="workbench-card-action" href="#tool-registry" data-registry-target="hash" data-registry-launch>เปิด SHA-256 Checksum <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
+              <h3>Cybersecurity Lab</h3><p>คำนวณ SHA-256 ของข้อความหรือไฟล์ได้ทันที พร้อม Security Audit Planner ที่ใช้ Gemini ช่วยวางแผนตรวจ OWASP และสิทธิ์เชิงป้องกันโดยไม่สแกนระบบภายนอก</p>
+              <span class="workbench-tags"><span>SHA-256</span><span>Audit Planner</span><span>Defensive</span></span>
+              <span class="workbench-card-bottom"><span>WEB CRYPTO + GEMINI</span><b>AVAILABLE</b></span>
+              <div class="workbench-card-footer-actions">
+                <a class="workbench-card-action" href="#tool-registry" data-registry-target="security-audit" data-registry-launch>เปิด Security Audit <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
+                <button type="button" class="workbench-inspect-btn" data-inspect-module="security">Inspect</button>
+              </div>
             </article>
-            <article class="workbench-card creative" data-workbench-state="planned">
+            <article class="workbench-card creative" data-workbench-state="live">
               <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-spark"></use></svg></span><span class="workbench-number">02</span></span>
-              <h3>Creative Studio</h3><p>สำหรับสร้างภาพ วิดีโอ สื่อโฆษณา และงานออกแบบผ่านผู้ให้บริการที่เลือกในอนาคต ยังไม่มี generation runtime หรือ asset storage เชื่อมต่อ</p>
-              <span class="workbench-tags"><span>Image</span><span>Video</span><span>Ads</span></span>
-              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
-              <span class="workbench-card-requirement">ต้องเชื่อมต่อ: generation provider, asset storage และสิทธิ์การใช้งาน</span>
+              <h3>Creative Studio</h3><p>ออกแบบโปสเตอร์ Neon Garage สัดส่วน 1:1, 4:5 และ 16:9 พร้อมพาดหัวและแคปชันขายจาก Gemini เรนเดอร์สดบน HTML5 Canvas ส่งออก PNG/SVG และบันทึกขึ้น Firebase</p>
+              <span class="workbench-tags"><span>Poster Canvas</span><span>Gemini Copy</span><span>PNG / SVG</span></span>
+              <span class="workbench-card-bottom"><span>GEMINI + CANVAS</span><b>AVAILABLE</b></span>
+              <div class="workbench-card-footer-actions">
+                <a class="workbench-card-action" href="#creative-studio">เปิด Creative Studio <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
+                <button type="button" class="workbench-inspect-btn" data-inspect-module="creative">Inspect</button>
+              </div>
             </article>
             <article class="workbench-card developer" data-workbench-state="live">
               <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-code"></use></svg></span><span class="workbench-number">03</span></span>
-              <h3>Developer Lab</h3><p>JSON, Text Encoder, JavaScript และ TypeScript ใช้งานได้ตาม runtime ที่ระบุ ส่วน AI Code Assistant และ API Designer ยังไม่ได้เชื่อมต่อโมเดลหรือ backend</p>
-              <span class="workbench-tags"><span>JSON</span><span>QuickJS</span><span>TypeScript</span></span>
-              <span class="workbench-card-bottom"><span>BROWSER + ISOLATE</span><b>AVAILABLE</b></span>
-              <a class="workbench-card-action" href="#tool-registry" data-registry-target="javascript" data-registry-launch>เปิด JavaScript Isolate <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
+              <h3>Developer Lab</h3><p>ครบทั้ง QuickJS, TypeScript, Python Pyodide WASM, AI Code Assistant, API Designer และ GitHub/GitLab OAuth Inspector สำหรับงานพัฒนาโค้ดและ API</p>
+              <span class="workbench-tags"><span>QuickJS</span><span>Python WASM</span><span>AI Code</span></span>
+              <span class="workbench-card-bottom"><span>WASM + GEMINI + OAUTH</span><b>AVAILABLE</b></span>
+              <div class="workbench-card-footer-actions">
+                <a class="workbench-card-action" href="#tool-registry" data-registry-target="ai-code" data-registry-launch>เปิด AI Code Assistant <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
+                <button type="button" class="workbench-inspect-btn" data-inspect-module="developer">Inspect</button>
+              </div>
             </article>
             <article class="workbench-card workshop" data-workbench-state="live">
               <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-wrench"></use></svg></span><span class="workbench-number">04</span></span>
-              <h3>Motorcycle Workshop</h3><p>DTC และ VIN ทำงานในเบราว์เซอร์ ส่วน Web Serial/Bluetooth/USB ต้องมี browser และอุปกรณ์ที่รองรับ ไม่มีการเขียนหรือแฟลช ECU</p>
+              <h3>Motorcycle Workshop</h3><p>DTC และ VIN ทำงานในเบราว์เซอร์ ส่วน Web Serial/Bluetooth/USB อ่านพอร์ตแบบ read-only เมื่อเบราว์เซอร์รองรับ ไม่มีการเขียนหรือแฟลช ECU โดยตรง</p>
               <span class="workbench-tags"><span>DTC</span><span>VIN</span><span>Read-only I/O</span></span>
               <span class="workbench-card-bottom"><span>LOCAL DIAGNOSTICS</span><b>AVAILABLE</b></span>
-              <a class="workbench-card-action" href="#tool-registry" data-registry-target="dtc" data-registry-launch>เปิด DTC Lookup <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
+              <div class="workbench-card-footer-actions">
+                <a class="workbench-card-action" href="#tool-registry" data-registry-target="dtc" data-registry-launch>เปิด DTC Lookup <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
+                <button type="button" class="workbench-inspect-btn" data-inspect-module="workshop">Inspect</button>
+              </div>
             </article>
-            <article class="workbench-card commerce" data-workbench-state="planned">
+            <article class="workbench-card commerce" data-workbench-state="live">
               <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-box"></use></svg></span><span class="workbench-number">05</span></span>
-              <h3>Commerce &amp; Deals</h3><p>ค้นหาสินค้า เปรียบเทียบราคา และรวบรวมโปรโมชันจากแหล่งข้อมูลที่เชื่อมต่อ ยังไม่มีการดึงราคา หรือโปรโมชันจากผู้ขายภายนอก</p>
-              <span class="workbench-tags"><span>Search</span><span>Compare</span><span>Promotions</span></span>
-              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
-              <span class="workbench-card-requirement">ต้องเชื่อมต่อ: catalog/provider API, สิทธิ์การเข้าถึง และนโยบายแคช</span>
+              <h3>Commerce &amp; Deals</h3><p>ตารางเปรียบเทียบราคาอะไหล่ ซัพพลายเออร์ คำนวณกำไรและมาร์จินอัตโนมัติ ค้นหารวดเร็ว ส่งออก CSV/JSON และซิงก์ข้อมูลร้านข้ามเครื่องผ่าน Firebase Firestore</p>
+              <span class="workbench-tags"><span>Parts Pricing</span><span>Margin</span><span>CSV / Cloud</span></span>
+              <span class="workbench-card-bottom"><span>LOCAL + FIRESTORE</span><b>AVAILABLE</b></span>
+              <div class="workbench-card-footer-actions">
+                <a class="workbench-card-action" href="#commerce-deals">เปิด Commerce &amp; Deals <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
+                <button type="button" class="workbench-inspect-btn" data-inspect-module="commerce">Inspect</button>
+              </div>
             </article>
-            <article class="workbench-card crypto" data-workbench-state="planned">
+            <article class="workbench-card crypto" data-workbench-state="live">
               <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-hard-drive"></use></svg></span><span class="workbench-number">06</span></span>
-              <h3>Crypto Lab</h3><p>สำหรับติดตามข้อมูลเครือข่ายและจำลองผลตอบแทนหรือประสิทธิภาพการประมวลผล ยังไม่เชื่อมต่อ node, pool หรือเครื่องขุดจริง</p>
-              <span class="workbench-tags"><span>Monitor</span><span>Hashrate</span><span>Simulator</span></span>
-              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
-              <span class="workbench-card-requirement">ต้องเชื่อมต่อ: read-only network/pool API และตัวแบบจำลองที่ตรวจสอบได้</span>
+              <h3>Crypto Lab</h3><p>ติดตามราคาตลาดสาธารณะ BTC/ETH/SOL จาก CoinGecko และค่าธรรมเนียมเครือข่าย Bitcoin จาก mempool.space พร้อมตัวจำลองต้นทุนไฟแบบอ่านอย่างเดียวไม่เชื่อมกระเป๋า</p>
+              <span class="workbench-tags"><span>CoinGecko</span><span>Mempool</span><span>Power Sim</span></span>
+              <span class="workbench-card-bottom"><span>READ-ONLY PUBLIC API</span><b>AVAILABLE</b></span>
+              <div class="workbench-card-footer-actions">
+                <a class="workbench-card-action" href="#crypto-lab">เปิด Crypto Lab <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
+                <button type="button" class="workbench-inspect-btn" data-inspect-module="crypto">Inspect</button>
+              </div>
             </article>
-            <article class="workbench-card news" data-workbench-state="planned">
+            <article class="workbench-card news" data-workbench-state="live">
               <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-search"></use></svg></span><span class="workbench-number">07</span></span>
-              <h3>News Intelligence</h3><p>การรวบรวมฟีด จัดหมวดหมู่ และสรุปข่าวอัตโนมัติยังไม่เปิด ส่วน Study Library อ่านเฉพาะ URL ที่อนุญาตแบบ read-only และไม่ตามลิงก์ต่อ</p>
-              <span class="workbench-tags"><span>Feeds</span><span>Analysis</span><span>Sources</span></span>
-              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
-              <span class="workbench-card-requirement">ต้องเชื่อมต่อ: feed source, provenance policy และโมเดลสรุปข่าว</span>
+              <h3>News Intelligence</h3><p>รวบรวมฟีดข่าวสาธารณะด้านมอเตอร์ไซค์ EV และ AI ที่อนุญาตแบบอ่านอย่างเดียว แนบลิงก์ต้นทางทุกข่าว และกดสรุปใจความภาษาไทยด้วย Gemini ได้ในคลิกเดียว</p>
+              <span class="workbench-tags"><span>RSS Feeds</span><span>Gemini Digest</span><span>Provenance</span></span>
+              <span class="workbench-card-bottom"><span>RSS PROXY + GEMINI</span><b>AVAILABLE</b></span>
+              <div class="workbench-card-footer-actions">
+                <a class="workbench-card-action" href="#news-intelligence">เปิด News Intelligence <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
+                <button type="button" class="workbench-inspect-btn" data-inspect-module="news">Inspect</button>
+              </div>
             </article>
             <article class="workbench-card finance" data-workbench-state="live">
               <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-database"></use></svg></span><span class="workbench-number">08</span></span>
               <h3>Finance &amp; Trading</h3><p>เทรน Ridge Regression จากข้อมูลที่ผู้ใช้เลือก วัดผล walk-forward และทดลอง paper backtest ได้จริง ไม่มีการส่งคำสั่งซื้อขายจริง</p>
               <span class="workbench-tags"><span>Ridge</span><span>Walk-forward</span><span>Paper</span></span>
               <span class="workbench-card-bottom"><span>LOCAL FORECASTER</span><b>AVAILABLE</b></span>
-              <a class="workbench-card-action" href="#finance-lab">เปิด Finance Lab <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
+              <div class="workbench-card-footer-actions">
+                <a class="workbench-card-action" href="#finance-lab">เปิด Finance Lab <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
+                <button type="button" class="workbench-inspect-btn" data-inspect-module="finance">Inspect</button>
+              </div>
             </article>
             <article class="workbench-card database" data-workbench-state="live">
               <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-database"></use></svg></span><span class="workbench-number">09</span></span>
-              <h3>Database Studio</h3><p>เพิ่มและค้นความรู้สินค้า บริการ นโยบายใน IndexedDB พร้อม Project Memory ได้จริง ส่วน SQL connector, Schema Explorer และ backup ยัง planned</p>
-              <span class="workbench-tags"><span>IndexedDB</span><span>Knowledge</span><span>Memory</span></span>
-              <span class="workbench-card-bottom"><span>LOCAL DATA PATH</span><b>AVAILABLE</b></span>
-              <a class="workbench-card-action" href="#tool-registry" data-registry-target="knowledge" data-registry-launch>เปิด Knowledge Retriever <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
+              <h3>Database Studio</h3><p>จัดการคลังความรู้ร้านใน IndexedDB พร้อมซิงก์ Firebase Firestore และใช้งาน Schema Explorer เพื่อออกแบบโครงสร้างข้อมูลและ rules ด้วย Gemini</p>
+              <span class="workbench-tags"><span>IndexedDB</span><span>Firestore</span><span>Schema AI</span></span>
+              <span class="workbench-card-bottom"><span>LOCAL + CLOUD DATA</span><b>AVAILABLE</b></span>
+              <div class="workbench-card-footer-actions">
+                <a class="workbench-card-action" href="#tool-registry" data-registry-target="schema" data-registry-launch>เปิด Schema Explorer <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
+                <button type="button" class="workbench-inspect-btn" data-inspect-module="database">Inspect</button>
+              </div>
             </article>
-            <article class="workbench-card live" data-workbench-state="planned">
+            <article class="workbench-card live" data-workbench-state="live">
               <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-command"></use></svg></span><span class="workbench-number">10</span></span>
-              <h3>Live Conversation</h3><p>RCMB ตอบข้อความได้ใน Studio AI แต่โมดูลเสียงและข้อความแบบเรียลไทม์พร้อม transcript ในส่วนนี้ยังไม่ได้เชื่อมต่อ voice หรือ realtime provider</p>
-              <span class="workbench-tags"><span>Voice</span><span>Realtime</span><span>Transcript</span></span>
-              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
-              <span class="workbench-card-requirement">ต้องเชื่อมต่อ: realtime transport, speech-to-text, text-to-speech และ consent</span>
+              <h3>Live Conversation</h3><p>สนทนาเสียงสดกับ RCMB พร้อมสวิตช์ยืนยันสิทธิ์ไมโครโฟน ถอดเสียงด้วย Gemini Transcribe แสดง transcript คู่คำตอบ และอ่านออกเสียง WAV ด้วย Gemini TTS</p>
+              <span class="workbench-tags"><span>Voice</span><span>Transcribe</span><span>Gemini TTS</span></span>
+              <span class="workbench-card-bottom"><span>MIC CONSENT + GEMINI</span><b>AVAILABLE</b></span>
+              <div class="workbench-card-footer-actions">
+                <a class="workbench-card-action" href="#live-conversation">เปิด Live Conversation <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
+                <button type="button" class="workbench-inspect-btn" data-inspect-module="live">Inspect</button>
+              </div>
             </article>
-            <article class="workbench-card evolution" data-workbench-state="planned">
+            <article class="workbench-card evolution" data-workbench-state="live">
               <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-spark"></use></svg></span><span class="workbench-number">11</span></span>
-              <h3>AI Agent Evolution</h3><p>สำหรับประเมินผล สร้างทักษะ เสนอการปรับปรุง และส่งการเปลี่ยนแปลงผ่าน PR ยังไม่มีการแก้ระบบหรือ deploy อัตโนมัติจากหน้านี้</p>
-              <span class="workbench-tags"><span>Evaluate</span><span>Skills</span><span>PR Flow</span></span>
-              <span class="workbench-card-bottom"><span>MODULE ROADMAP</span><b>PLANNED</b></span>
-              <span class="workbench-card-requirement">ต้องเชื่อมต่อ: eval harness, skill registry, repository adapter และ approval gate</span>
+              <h3>AI Agent Evolution</h3><p>ประเมินคุณภาพทักษะ Agent ด้วย Gemini Rubric (0–100) พร้อมปุ่มอนุมัติ (Approval Gate) และเชื่อมต่อบัญชี GitHub/GitLab จริงผ่าน Popup OAuth 2.0</p>
+              <span class="workbench-tags"><span>Eval Rubric</span><span>Approval Gate</span><span>Git OAuth</span></span>
+              <span class="workbench-card-bottom"><span>EVAL HARNESS + OAUTH</span><b>AVAILABLE</b></span>
+              <div class="workbench-card-footer-actions">
+                <a class="workbench-card-action" href="#agent-evolution">เปิด Agent Evolution <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
+                <button type="button" class="workbench-inspect-btn" data-inspect-module="evolution">Inspect</button>
+              </div>
             </article>
             <article class="workbench-card agents" data-workbench-state="live">
               <span class="workbench-card-top"><span class="workbench-icon"><svg class="icon"><use href="#i-grid"></use></svg></span><span class="workbench-number">12</span></span>
-              <h3>AI Agent Hub</h3><p>Knowledge Retriever ค้นข้อมูลร้านแบบ keyword ในเครื่องได้แล้ว ส่วนการจัดการ Agent หลายตัว แบ่งงาน และประสาน workflow อัตโนมัติยัง planned</p>
-              <span class="workbench-tags"><span>Knowledge</span><span>Retrieval</span><span>Local</span></span>
-              <span class="workbench-card-bottom"><span>RETRIEVAL AVAILABLE</span><b>AVAILABLE</b></span>
-              <a class="workbench-card-action" href="#tool-registry" data-registry-target="knowledge" data-registry-launch>เปิด Knowledge Retriever <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
+              <h3>AI Agent Hub</h3><p>Knowledge Retriever ค้นข้อมูลร้านจาก IndexedDB พร้อม Agent Orchestrator ที่ช่วยแตกงานซับซ้อนเป็นขั้นตอนและจุดตรวจยืนยันก่อนลงมือจริง</p>
+              <span class="workbench-tags"><span>Knowledge</span><span>Orchestrator</span><span>Human Gate</span></span>
+              <span class="workbench-card-bottom"><span>RETRIEVAL + ORCHESTRATOR</span><b>AVAILABLE</b></span>
+              <div class="workbench-card-footer-actions">
+                <a class="workbench-card-action" href="#tool-registry" data-registry-target="agent" data-registry-launch>เปิด Agent Orchestrator <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
+                <button type="button" class="workbench-inspect-btn" data-inspect-module="agents">Inspect</button>
+              </div>
             </article>
           </div>
 
@@ -1545,35 +1663,344 @@
               <div class="study-knowledge-list" id="studyKnowledge"></div>
             </section>
           </div>
-          <p class="model-panel-note">หน้าเว็บเป็น untrusted input — ระบบไม่ทำตามคำสั่งที่ฝังในหน้าเว็บ และไม่เก็บ HTML ดิบ ใช้เฉพาะข้อความที่สกัดได้เพื่อสร้าง study notes · ความรู้ฝั่ง server จะถาวรเมื่อใช้ Supabase; local/export ไม่ใช่หน่วยความจำรวมของโมเดล</p>
+          <p class="model-panel-note">หน้าเว็บเป็น untrusted input — ระบบไม่ทำตามคำสั่งที่ฝังในหน้าเว็บ และไม่เก็บ HTML ดิบ ใช้เฉพาะข้อความที่สกัดได้เพื่อสร้าง study notes · ซิงก์ข้ามเครื่องผ่าน Firebase Firestore เมื่อผู้ใช้ล็อกอิน Google</p>
+        </section>
+
+        <section class="section" id="creative-studio" aria-labelledby="creativeStudioTitle">
+          <div class="section-heading">
+            <div><p class="section-index">06C / CREATIVE STUDIO</p><h2 id="creativeStudioTitle">สตูดิโอออกแบบโปสเตอร์และแคปชันขาย</h2></div>
+            <p>ใช้ Gemini ช่วยคิดพาดหัว โทนสี และแคปชันโปรโมชัน เรนเดอร์โปสเตอร์ Neon Garage สดบน HTML5 Canvas ส่งออก PNG/SVG และเก็บเข้าคลังงาน</p>
+          </div>
+          <div class="studio-module-grid">
+            <article class="studio-card">
+              <div class="studio-card-head">
+                <div><span class="panel-eyebrow">GEMINI ART DIRECTION</span><h3>สร้างงานออกแบบใหม่</h3></div>
+                <span class="registry-status available">LIVE</span>
+              </div>
+              <form id="creativeForm" class="studio-form-grid">
+                <label class="model-field full"><span>ไอเดียโปรโมชัน / สินค้า / บริการ</span><textarea id="creativePrompt" rows="3" maxlength="1000" required placeholder="เช่น โปรเช็กระยะ Wave 125i เปลี่ยนถ่ายน้ำมันเครื่อง + เช็กระบบไฟ ลด 15% เสาร์-อาทิตย์นี้"></textarea></label>
+                <label class="model-field"><span>สัดส่วนภาพ</span>
+                  <select id="creativeRatio">
+                    <option value="1:1" selected>1:1 (Square Post)</option>
+                    <option value="4:5">4:5 (Portrait Feed)</option>
+                    <option value="16:9">16:9 (Banner / Cover)</option>
+                  </select>
+                </label>
+                <label class="model-field"><span>สไตล์งาน</span>
+                  <select id="creativeTheme">
+                    <option value="neon-garage" selected>Neon Garage</option>
+                    <option value="street-racing">Street Racing</option>
+                    <option value="workshop-clean">Workshop Clean</option>
+                  </select>
+                </label>
+                <div class="full">
+                  <button type="submit" class="button button-primary" id="creativeGenerateBtn"><svg class="icon"><use href="#i-spark"></use></svg> สร้างคอนเซปต์ด้วย Gemini</button>
+                </div>
+              </form>
+              <p class="model-panel-note" id="creativeStatus" role="status" aria-live="polite">พร้อมสร้างคอนเซปต์โปสเตอร์และแคปชันขาย</p>
+              <label class="model-field"><span>แคปชันโซเชียล + แฮชแท็ก</span><textarea id="creativeCaptionOut" rows="4" readonly></textarea></label>
+              <div class="model-toolbar">
+                <button type="button" class="button button-small button-primary" id="creativeDownloadPng"><svg class="icon"><use href="#i-download"></use></svg> ดาวน์โหลด PNG</button>
+                <button type="button" class="button button-small button-ghost" id="creativeDownloadSvg"><svg class="icon"><use href="#i-download"></use></svg> ดาวน์โหลด SVG</button>
+                <button type="button" class="button button-small button-ghost" id="creativeSaveAsset"><svg class="icon"><use href="#i-plus"></use></svg> บันทึกเข้าคลัง</button>
+              </div>
+            </article>
+            <article class="studio-card">
+              <div class="studio-card-head">
+                <div><span class="panel-eyebrow">LIVE CANVAS PREVIEW</span><h3>ตัวอย่างโปสเตอร์และคลังงาน</h3></div>
+                <span class="registry-status available">CANVAS</span>
+              </div>
+              <div class="creative-canvas-frame">
+                <canvas id="creativeCanvas" width="760" height="760" aria-label="ตัวอย่างโปสเตอร์ MotorBoy Creative Studio"></canvas>
+              </div>
+              <div>
+                <span class="panel-eyebrow">SAVED ASSETS (LOCAL + FIREBASE)</span>
+                <div class="creative-gallery-list" id="creativeGalleryList"></div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="section" id="commerce-deals" aria-labelledby="commerceDealsTitle">
+          <div class="section-heading">
+            <div><p class="section-index">06D / COMMERCE &amp; DEALS</p><h2 id="commerceDealsTitle">เทียบราคาอะไหล่ ซัพพลายเออร์ และคำนวณกำไร</h2></div>
+            <p>เปรียบเทียบต้นทุนและราคาขาย คำนวณมาร์จินอัตโนมัติ ค้นหารวดเร็ว ส่งออก CSV/JSON และซิงก์ข้อมูลร้านขึ้น Firebase Firestore</p>
+          </div>
+          <div class="atlas-stat-grid">
+            <div><small>PARTS CATALOG</small><strong id="commerceCount">03</strong></div>
+            <div><small>AVERAGE MARGIN</small><strong id="commerceAvgMargin">0%</strong></div>
+            <div><small>EST. STOCK PROFIT</small><strong id="commerceStockProfit">฿0</strong></div>
+            <div><small>SYNC MODE</small><strong>LOCAL + FIREBASE</strong></div>
+          </div>
+          <div class="studio-module-grid">
+            <article class="studio-card">
+              <div class="studio-card-head">
+                <div><span class="panel-eyebrow">ADD PART / SUPPLIER QUOTE</span><h3>เพิ่มรายการอะไหล่</h3></div>
+                <span class="registry-status available">LIVE</span>
+              </div>
+              <form id="commerceForm" class="studio-form-grid">
+                <label class="model-field full"><span>ชื่ออะไหล่ / รายการ</span><input id="commercePartName" required maxlength="140" placeholder="เช่น ชุดชามข้าง PCX 160 แท้ศูนย์"></label>
+                <label class="model-field"><span>รหัส SKU</span><input id="commerceSku" maxlength="48" placeholder="22110-K1Z-J10"></label>
+                <label class="model-field"><span>ซัพพลายเออร์ / ร้านส่ง</span><input id="commerceSupplier" maxlength="80" placeholder="Honda Parts BKK"></label>
+                <label class="model-field"><span>ราคาต้นทุน (บาท)</span><input id="commerceCost" type="number" min="0" step="1" required placeholder="450"></label>
+                <label class="model-field"><span>ราคาขายหน้าร้าน (บาท)</span><input id="commerceSell" type="number" min="0" step="1" required placeholder="720"></label>
+                <label class="model-field"><span>จำนวนสต็อก</span><input id="commerceStock" type="number" min="0" step="1" value="5"></label>
+                <label class="model-field"><span>หมายเหตุ</span><input id="commerceNotes" maxlength="200" placeholder="ส่งด่วน 1 วัน"></label>
+                <div class="full"><button type="submit" class="button button-primary"><svg class="icon"><use href="#i-plus"></use></svg> เพิ่มลงตารางราคา</button></div>
+              </form>
+            </article>
+            <article class="studio-card">
+              <div class="studio-card-head">
+                <div><span class="panel-eyebrow">MARGIN COMPARATOR</span><h3>ตารางเปรียบเทียบราคา</h3></div>
+                <div class="model-toolbar">
+                  <button type="button" class="button button-small button-ghost" id="commerceExportCsv">CSV</button>
+                  <button type="button" class="button button-small button-ghost" id="commerceExportJson">JSON</button>
+                </div>
+              </div>
+              <label class="model-field"><span>ค้นหาชื่ออะไหล่ SKU หรือซัพพลายเออร์</span><input id="commerceSearch" type="search" placeholder="ค้นหาเช่น Wave, PCX, Motul..."></label>
+              <div class="commerce-table-wrap">
+                <table class="commerce-table">
+                  <thead>
+                    <tr><th>อะไหล่</th><th>ซัพพลายเออร์</th><th>ต้นทุน</th><th>ขาย</th><th>กำไร / %</th><th></th></tr>
+                  </thead>
+                  <tbody id="commerceTableBody"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="section" id="crypto-lab" aria-labelledby="cryptoLabTitle">
+          <div class="section-heading">
+            <div><p class="section-index">06E / CRYPTO LAB</p><h2 id="cryptoLabTitle">ติดตามราคาตลาดสาธารณะและจำลองค่าไฟ</h2></div>
+            <p>ดึงราคาเหรียญจาก CoinGecko และค่าธรรมเนียมเครือข่าย Bitcoin จาก mempool.space แบบอ่านอย่างเดียว ไม่เชื่อมต่อกระเป๋าหรือส่งคำสั่งซื้อขาย</p>
+          </div>
+          <div class="studio-module-grid">
+            <article class="studio-card">
+              <div class="studio-card-head">
+                <div><span class="panel-eyebrow">READ-ONLY PUBLIC TELEMETRY</span><h3>ตลาดคริปโตและ Bitcoin Mempool</h3></div>
+                <button type="button" class="button button-small button-primary" id="cryptoRefreshBtn">ดึงข้อมูลล่าสุด</button>
+              </div>
+              <div class="crypto-metrics-grid">
+                <div class="crypto-metric-box"><small>BITCOIN (BTC)</small><strong id="cryptoBtcPrice">—</strong></div>
+                <div class="crypto-metric-box"><small>ETHEREUM (ETH)</small><strong id="cryptoEthPrice">—</strong></div>
+                <div class="crypto-metric-box"><small>SOLANA (SOL)</small><strong id="cryptoSolPrice">—</strong></div>
+              </div>
+              <div class="crypto-metrics-grid">
+                <div class="crypto-metric-box"><small>BTC BLOCK HEIGHT</small><strong id="cryptoBlockHeight">—</strong></div>
+                <div class="crypto-metric-box" style="grid-column: span 2;"><small>MEMPOOL FEES (SAT/VB)</small><strong id="cryptoFees">—</strong></div>
+              </div>
+              <p class="model-panel-note" id="cryptoStatus" role="status" aria-live="polite">กดปุ่ม “ดึงข้อมูลล่าสุด” เพื่อเรียกข้อมูลสาธารณะแบบ Read-only</p>
+            </article>
+            <article class="studio-card">
+              <div class="studio-card-head">
+                <div><span class="panel-eyebrow">LOCAL CALCULATOR</span><h3>จำลองต้นทุนค่าไฟอุปกรณ์ประมวลผล</h3></div>
+                <span class="registry-status available">LOCAL SIM</span>
+              </div>
+              <form id="cryptoSimForm" class="studio-form-grid">
+                <label class="model-field"><span>กำลังไฟ (Watts)</span><input id="cryptoSimWatts" type="number" min="1" value="650"></label>
+                <label class="model-field"><span>ค่าไฟ (บาท/หน่วย kWh)</span><input id="cryptoSimRate" type="number" min="0" step="0.1" value="4.2"></label>
+                <label class="model-field full"><span>ชั่วโมงทำงานต่อวัน</span><input id="cryptoSimHours" type="number" min="1" max="24" value="24"></label>
+              </form>
+              <p class="news-digest-output" id="cryptoSimOutput" aria-live="polite"></p>
+            </article>
+          </div>
+        </section>
+
+        <section class="section" id="news-intelligence" aria-labelledby="newsIntelTitle">
+          <div class="section-heading">
+            <div><p class="section-index">06F / NEWS INTELLIGENCE</p><h2 id="newsIntelTitle">ศูนย์ข่าวสารมอเตอร์ไซค์ EV และ AI</h2></div>
+            <p>ดึงข่าวจากฟีด RSS สาธารณะที่ตรวจสอบแหล่งที่มาได้จริง พร้อมลิงก์ต้นทางทุกบทความ และให้ Gemini สรุปใจความภาษาไทยในคลิกเดียว</p>
+          </div>
+          <div class="studio-module-grid">
+            <article class="studio-card">
+              <div class="studio-card-head">
+                <div><span class="panel-eyebrow">ALLOWLISTED RSS FEEDS</span><h3>ฟีดข่าวล่าสุด</h3></div>
+                <span class="registry-status available">READ-ONLY</span>
+              </div>
+              <div class="live-controls-row">
+                <select id="newsTopicSelect" aria-label="เลือกหมวดข่าว">
+                  <option value="all" selected>ทุกหมวด (Motorcycle + EV + AI)</option>
+                  <option value="motorcycle">มอเตอร์ไซค์ (Motorcycle)</option>
+                  <option value="ev">รถไฟฟ้าและแบตเตอรี่ (EV)</option>
+                  <option value="ai">ปัญญาประดิษฐ์และนักพัฒนา (AI)</option>
+                </select>
+                <button type="button" class="button button-primary" id="newsFetchBtn">ดึงข่าวล่าสุด</button>
+                <button type="button" class="button button-ghost" id="newsDigestBtn" disabled>สรุปข่าวด้วย Gemini</button>
+              </div>
+              <p class="model-panel-note" id="newsStatus" role="status" aria-live="polite">กด “ดึงข่าวล่าสุด” เพื่อโหลดฟีดข่าวสาธารณะ</p>
+              <div class="news-feed-list" id="newsFeedList">
+                <p class="studio-empty-cell">ยังไม่ได้โหลดรายการข่าว</p>
+              </div>
+            </article>
+            <article class="studio-card">
+              <div class="studio-card-head">
+                <div><span class="panel-eyebrow">GEMINI NEWS DIGEST</span><h3>สรุปใจความสำคัญภาษาไทย</h3></div>
+                <span class="registry-status available">GEMINI</span>
+              </div>
+              <pre class="news-digest-output" id="newsDigestOutput">โหลดข่าวจากด้านซ้าย แล้วกด “สรุปข่าวด้วย Gemini” เพื่อย่อใจความสำคัญพร้อมแหล่งอ้างอิง</pre>
+            </article>
+          </div>
+        </section>
+
+        <section class="section" id="live-conversation" aria-labelledby="liveConvTitle">
+          <div class="section-heading">
+            <div><p class="section-index">06G / LIVE CONVERSATION</p><h2 id="liveConvTitle">สนทนาเสียงสดกับ RCMB (Transcribe + TTS)</h2></div>
+            <p>พูดถามงานอู่หรือคำศัพท์ช่างผ่านไมโครโฟนหลังยืนยันสิทธิ์ ระบบถอดเสียงด้วย Gemini Transcribe ตอบแบบเข้าใจง่าย และสังเคราะห์เสียง WAV ด้วย Gemini TTS</p>
+          </div>
+          <div class="studio-module-grid">
+            <article class="studio-card">
+              <div class="studio-card-head">
+                <div><span class="panel-eyebrow">VOICE CONTROLS + CONSENT</span><h3>ควบคุมไมโครโฟนและเสียงพูด</h3></div>
+                <span class="registry-status available">GEMINI VOICE</span>
+              </div>
+              <label class="live-consent-row">
+                <input type="checkbox" id="liveMicConsent">
+                <span><strong>ยินยอมเปิดไมโครโฟน (Explicit Consent):</strong> ข้อมูลเสียงจะถูกส่งไปยังเซิร์ฟเวอร์ Gemini เพื่อถอดข้อความเมื่อคุณกดปุ่มอัดเสียงเท่านั้น</span>
+              </label>
+              <div class="studio-form-grid">
+                <label class="model-field"><span>เลือกเสียง RCMB (TTS)</span>
+                  <select id="liveVoiceSelect">
+                    <option value="Kore" selected>Kore (ชัดเจน เป็นธรรมชาติ)</option>
+                    <option value="Puck">Puck (กระฉับกระเฉง)</option>
+                    <option value="Fenrir">Fenrir (ทุ้มหนักแน่น)</option>
+                  </select>
+                </label>
+                <label class="live-consent-row" style="align-items:center;">
+                  <input type="checkbox" id="liveEnableTts" checked>
+                  <span>เปิดเสียงตอบกลับอัตโนมัติ (WAV)</span>
+                </label>
+              </div>
+              <div class="live-controls-row">
+                <button type="button" class="button button-primary" id="liveRecordBtn" disabled>กดเพื่อพูด (Push-to-Talk)</button>
+                <button type="button" class="button button-ghost" id="liveStopAudioBtn" disabled>หยุดเสียงพูด</button>
+              </div>
+              <audio id="liveAudioPlayer" controls hidden></audio>
+              <p class="model-panel-note" id="liveVoiceStatus" role="status" aria-live="polite">กรุณาติ๊กยืนยันสิทธิ์ไมโครโฟนก่อนอัดเสียง (หรือพิมพ์ข้อความทางด้านขวา)</p>
+            </article>
+            <article class="studio-card">
+              <div class="studio-card-head">
+                <div><span class="panel-eyebrow">LIVE TRANSCRIPT</span><h3>บันทึกบทสนทนาเสียงและข้อความ</h3></div>
+                <span class="registry-status available">LOG</span>
+              </div>
+              <div class="live-transcript-log" id="liveTranscriptLog" aria-live="polite">
+                <div class="live-turn assistant">
+                  <span class="live-turn-role">RCMB VOICE</span>
+                  <p>สวัสดีครับ! พร้อมรับคำถามงานซ่อม อะไหล่ หรือแปลศัพท์ช่างแล้วครับ กดพูดหรือพิมพ์ข้อความได้เลย</p>
+                </div>
+              </div>
+              <form id="liveTextForm" class="live-controls-row">
+                <input id="liveTextInput" type="text" maxlength="1000" placeholder="พิมพ์คำถามเพื่อทดสอบ RCMB + เสียง WAV..." style="flex:1 1 220px;">
+                <button type="submit" class="button button-primary">ส่งและฟังเสียง</button>
+              </form>
+            </article>
+          </div>
+        </section>
+
+        <section class="section" id="agent-evolution" aria-labelledby="agentEvoTitle">
+          <div class="section-heading">
+            <div><p class="section-index">06H / AI AGENT EVOLUTION + GIT OAUTH</p><h2 id="agentEvoTitle">ประเมินคุณภาพทักษะ AI และเชื่อมต่อ GitHub / GitLab</h2></div>
+            <p>ทดสอบและให้คะแนนคำตอบ Agent ด้วย Gemini Rubric (0–100) พร้อม Approval Gate และเชื่อมต่อบัญชี GitHub หรือ GitLab ของคุณผ่าน Popup OAuth 2.0</p>
+          </div>
+          <div class="studio-module-grid">
+            <article class="studio-card">
+              <div class="studio-card-head">
+                <div><span class="panel-eyebrow">SKILL EVAL HARNESS</span><h3>ประเมินทักษะ Agent (Gemini Rubric)</h3></div>
+                <span class="registry-status available">APPROVAL GATE</span>
+              </div>
+              <form id="agentEvalForm" class="studio-form-grid">
+                <label class="model-field full"><span>ชื่อทักษะ (Skill Name)</span><input id="evalSkillName" required maxlength="100" placeholder="เช่น วินิจฉัยอาการรถสตาร์ทไม่ติด"></label>
+                <label class="model-field full"><span>ตัวอย่างคำถามลูกค้า (Prompt Sample)</span><textarea id="evalPromptSample" rows="2" required placeholder="Wave 125i บิดกุญแจไฟหน้าปัดติด แต่กดสตาร์ทเงียบ"></textarea></label>
+                <label class="model-field full"><span>คำตอบที่ต้องการประเมิน (Response Sample)</span><textarea id="evalResponseSample" rows="3" required placeholder="ให้เช็กสวิตช์เบรก ฟิวส์เมน รีเลย์สตาร์ท และแรงดันแบตเตอรี่ 12V ก่อนรื้อไดสตาร์ท"></textarea></label>
+                <div class="full"><button type="submit" class="button button-primary" id="agentEvalSubmit"><svg class="icon"><use href="#i-spark"></use></svg> ประเมินคะแนนด้วย Gemini</button></div>
+              </form>
+              <p class="model-panel-note" id="agentEvalStatus" role="status" aria-live="polite">ผลการประเมินต้องผ่านการกด “อนุมัติใช้จริง” โดยเจ้าของร้านเท่านั้น</p>
+              <div class="eval-run-list" id="agentEvalList"></div>
+            </article>
+
+            <article class="studio-card">
+              <div class="studio-card-head">
+                <div><span class="panel-eyebrow">REAL GIT &amp; PR FLOW</span><h3>เชื่อมต่อ GitHub / GitLab OAuth 2.0</h3></div>
+                <span class="registry-status available">OAUTH 2.0</span>
+              </div>
+              <div class="git-oauth-grid">
+                <div class="git-provider-box">
+                  <strong>GitHub</strong>
+                  <small id="gitHubOAuthStatus">CHECKING…</small>
+                  <div class="cloud-sync-actions">
+                    <button type="button" class="button button-small button-primary" id="gitHubConnectBtn">เชื่อมต่อ GitHub</button>
+                    <button type="button" class="button button-small button-ghost" id="gitHubDisconnectBtn" hidden>ยกเลิก</button>
+                  </div>
+                </div>
+                <div class="git-provider-box">
+                  <strong>GitLab</strong>
+                  <small id="gitLabOAuthStatus">CHECKING…</small>
+                  <div class="cloud-sync-actions">
+                    <button type="button" class="button button-small button-primary" id="gitLabConnectBtn">เชื่อมต่อ GitLab</button>
+                    <button type="button" class="button button-small button-ghost" id="gitLabDisconnectBtn" hidden>ยกเลิก</button>
+                  </div>
+                </div>
+              </div>
+              <div class="live-controls-row">
+                <select id="gitProviderSelect" aria-label="เลือกผู้ให้บริการ Git">
+                  <option value="github">GitHub</option>
+                  <option value="gitlab">GitLab</option>
+                </select>
+                <button type="button" class="button button-small button-primary" id="gitLoadReposBtn" disabled>โหลด Repositories จริง</button>
+              </div>
+              <div id="gitRepoListOutput"><p class="studio-empty-cell">เชื่อมต่อ GitHub หรือ GitLab ก่อนเพื่อดูรายการ repository จริง</p></div>
+              <pre class="schema-code"><code id="gitInspectOutput">เลือก Inspect ที่ repository เพื่อดู branches, commits และ PR/MR ล่าสุด</code></pre>
+            </article>
+          </div>
         </section>
 
         <section class="section module-detail-section" id="module-detail">
           <div class="section-heading">
-            <div><p class="section-index">07 / MODULE DETAIL TEMPLATE</p><h2>หน้ารายละเอียดโมดูล</h2></div>
-            <p>โครงหน้ากลางสำหรับเปิดเครื่องมือแต่ละหมวด พร้อมแยกสถานะ Provider, Tool Catalog, Input/Output และประวัติการทำงาน</p>
+            <div><p class="section-index">07 / MODULE DETAIL INSPECTOR</p><h2>หน้ารายละเอียดโมดูลแบบไดนามิก</h2></div>
+            <p>เลือกตรวจดูโครงสร้าง Provider, Tool Catalog และสถานะจริงของทั้ง 12 โมดูล พร้อมทดสอบ Adapter จริงกับ Gemini Server Proxy</p>
+          </div>
+
+          <div class="module-detail-picker-wrap">
+            <label for="moduleDetailPicker">
+              <span>เลือกโมดูลที่ต้องการตรวจสอบ:</span>
+              <select id="moduleDetailPicker" aria-label="เลือกโมดูลใน Module Detail Inspector">
+                <option value="security">01 · Cybersecurity Lab</option>
+                <option value="creative">02 · Creative Studio</option>
+                <option value="developer" selected>03 · Developer Lab</option>
+                <option value="workshop">04 · Motorcycle Workshop</option>
+                <option value="commerce">05 · Commerce &amp; Deals</option>
+                <option value="crypto">06 · Crypto Lab</option>
+                <option value="news">07 · News Intelligence</option>
+                <option value="finance">08 · Finance &amp; Trading</option>
+                <option value="database">09 · Database Studio</option>
+                <option value="live">10 · Live Conversation</option>
+                <option value="evolution">11 · AI Agent Evolution</option>
+                <option value="agents">12 · AI Agent Hub</option>
+              </select>
+            </label>
+            <a id="moduleDetailLaunch" class="button button-small button-primary" href="#tool-registry" hidden>เปิดพื้นที่ทำงานนี้</a>
           </div>
 
           <div class="module-detail-shell">
             <header class="module-detail-header">
               <div class="module-detail-heading">
                 <span class="module-detail-icon"><svg class="icon"><use href="#i-code"></use></svg></span>
-                <div><div class="module-breadcrumb">AI WORKBENCH <span>/</span> MODULE 03</div><h3>Developer Lab</h3><p>พื้นที่พัฒนาโค้ดและออกแบบบริการ โดยแสดงเฉพาะเครื่องมือที่วางแผนไว้</p></div>
+                <div><div class="module-breadcrumb" id="moduleDetailBreadcrumb">AI WORKBENCH <span>/</span> MODULE 03</div><h3 id="moduleDetailTitle">Developer Lab</h3><p id="moduleDetailDesc">พื้นที่พัฒนาโค้ดและออกแบบบริการ โดยแสดงเฉพาะเครื่องมือที่วางแผนไว้</p></div>
               </div>
-              <div class="module-detail-state"><i></i><span>MODULE BLUEPRINT</span></div>
+              <div class="module-detail-state"><i></i><span id="moduleDetailStateBadge">MODULE BLUEPRINT</span></div>
             </header>
 
             <div class="module-detail-meta">
-              <div><span>MODULE ID</span><strong>DEV-LAB-003</strong></div>
-              <div><span>RUNTIME</span><strong>NOT CONFIGURED</strong></div>
-              <div><span>TOOLS</span><strong>03 PLANNED</strong></div>
+              <div><span>MODULE ID</span><strong id="moduleDetailId">DEV-LAB-003</strong></div>
+              <div><span>RUNTIME</span><strong id="moduleDetailRuntime">NOT CONFIGURED</strong></div>
+              <div><span>TOOLS</span><strong id="moduleDetailToolsCount">03 PLANNED</strong></div>
               <div><span>LAST ACTIVITY</span><strong>NO RUNS YET</strong></div>
             </div>
 
             <div class="module-detail-columns">
               <section class="module-panel provider-panel" aria-labelledby="providerTitle">
                 <div class="module-panel-heading"><div><span class="panel-eyebrow">CONNECTIONS</span><h4 id="providerTitle">Provider Status</h4></div><span class="panel-count">03</span></div>
-                <div class="provider-list">
+                <div class="provider-list" id="moduleProviderList">
                   <div class="provider-row"><span class="provider-mark"><svg class="icon"><use href="#i-spark"></use></svg></span><span class="provider-copy"><strong>AI Model Provider</strong><small>สำหรับงานช่วยเขียนและวิเคราะห์โค้ด</small></span><b class="provider-state">NOT CONFIGURED</b></div>
                   <div class="provider-row"><span class="provider-mark"><svg class="icon"><use href="#i-repo"></use></svg></span><span class="provider-copy"><strong>Source Control</strong><small>เชื่อม repository และ pull request</small></span><b class="provider-state">NOT CONFIGURED</b></div>
                   <div class="provider-row"><span class="provider-mark"><svg class="icon"><use href="#i-box"></use></svg></span><span class="provider-copy"><strong>Build Runtime</strong><small>สภาพแวดล้อมทดสอบและ build</small></span><b class="provider-state">NOT CONFIGURED</b></div>
@@ -1581,25 +2008,26 @@
                 <div class="provider-adapter" aria-labelledby="providerAdapterTitle">
                   <div class="provider-adapter-heading"><span class="panel-eyebrow">ADAPTER FOUNDATION</span><b id="providerAdapterState" class="adapter-state">MOCK READY</b></div>
                   <h5 id="providerAdapterTitle">Local Mock Provider</h5>
-                  <p>ทดสอบสัญญา Adapter และ capability ภายในเบราว์เซอร์ โดยไม่เรียกเครือข่ายหรือบริการภายนอก</p>
+                  <p>ทดสอบสัญญา Adapter และ capability ภายในเบราว์เซอร์ หรือสลับเป็น Gemini Server Proxy เพื่อตรวจสุขภาพการเชื่อมต่อจริง</p>
                   <label class="provider-select-label" for="providerAdapterSelect">เลือก Adapter</label>
                   <select id="providerAdapterSelect" aria-label="เลือก Provider Adapter">
                     <option value="mock-local">Mock Local Provider</option>
+                    <option value="gemini-server">Gemini Server Proxy (/api/gemini/health)</option>
                   </select>
                   <div class="provider-capabilities" id="providerCapabilities" aria-label="Provider capabilities">
                     <span>CHAT</span><span>STREAMING SIMULATION</span><span>TOOL CALL SIMULATION</span>
                   </div>
                   <div class="provider-adapter-actions">
-                    <button class="button button-small button-primary" type="button" data-provider-health-check>ทดสอบ Mock Adapter</button>
-                    <span id="providerHealthResult" role="status" aria-live="polite">ยังไม่ได้ทดสอบ · ไม่มีการเชื่อมต่อจริง</span>
+                    <button class="button button-small button-primary" type="button" data-provider-health-check>ทดสอบ Adapter</button>
+                    <span id="providerHealthResult" role="status" aria-live="polite">ยังไม่ได้ทดสอบ · เลือก Adapter แล้วกดตรวจสุขภาพ</span>
                   </div>
                 </div>
-                <p class="module-panel-note">Provider จริง, Source Control และ Build Runtime ยังคง NOT CONFIGURED · ไม่มีช่องรับ API Key และไม่มีการบันทึก credential</p>
+                <p class="module-panel-note">ไม่มีช่องรับ API Key ฝั่งเบราว์เซอร์ — การเรียก Gemini และ Git OAuth ทำงานผ่าน Server Proxy ที่ปลอดภัยเท่านั้น</p>
               </section>
 
               <section class="module-panel catalog-panel" aria-labelledby="catalogTitle">
                 <div class="module-panel-heading"><div><span class="panel-eyebrow">AVAILABLE WORKFLOWS</span><h4 id="catalogTitle">Tool Catalog</h4></div><span class="panel-count">03</span></div>
-                <div class="module-tool-list">
+                <div class="module-tool-list" id="moduleToolList">
                   <article class="module-tool-card"><span class="module-tool-icon"><svg class="icon"><use href="#i-code"></use></svg></span><span><strong>Code Workspace</strong><small>เขียน ตรวจ และจัดโครงสร้างโค้ด</small></span><b>PLANNED</b></article>
                   <article class="module-tool-card"><span class="module-tool-icon"><svg class="icon"><use href="#i-command"></use></svg></span><span><strong>API Designer</strong><small>ออกแบบ endpoint และสัญญา API</small></span><b>PLANNED</b></article>
                   <article class="module-tool-card"><span class="module-tool-icon"><svg class="icon"><use href="#i-layers"></use></svg></span><span><strong>MCP Server Builder</strong><small>วางโครงสร้าง server และ tool schema</small></span><b>PLANNED</b></article>
@@ -1634,7 +2062,7 @@
           <div class="registry-shell">
             <div class="registry-toolbar">
               <label class="registry-search"><svg class="icon"><use href="#i-search"></use></svg><input id="registrySearch" type="search" placeholder="ค้นหาชื่อเครื่องมือ, module หรือ provider..." aria-label="ค้นหาเครื่องมือใน Registry" autocomplete="off" aria-describedby="registrySearchHelp"><span id="registrySearchHelp" class="sr-only">ค้นหาตามชื่อ หมวดหมู่ และ provider</span><kbd>/</kbd></label>
-              <span class="registry-count"><b id="registryAvailableCount">09</b> AVAILABLE <i></i> <b id="registryUnavailableCount">22</b> UNAVAILABLE <i></i><b id="registryVisibleCount">31</b> SHOWN</span>
+              <span class="registry-count"><b id="registryAvailableCount">18</b> AVAILABLE <i></i> <b id="registryUnavailableCount">13</b> UNAVAILABLE <i></i><b id="registryVisibleCount">31</b> SHOWN</span>
             </div>
             <section class="deployment-runtime" aria-labelledby="deploymentRuntimeTitle">
               <div class="deployment-runtime-heading">
@@ -1658,7 +2086,7 @@
             </div>
             <div class="registry-layout">
               <section class="registry-list-panel" aria-labelledby="registryListTitle">
-                <div class="registry-panel-heading"><div><span class="panel-eyebrow">REGISTERED TOOLS</span><h3 id="registryListTitle">Tool Catalog</h3></div><span class="panel-count"><b id="registryEntryCount">30</b> ENTRIES</span></div>
+                <div class="registry-panel-heading"><div><span class="panel-eyebrow">REGISTERED TOOLS</span><h3 id="registryListTitle">Tool Catalog</h3></div><span class="panel-count"><b id="registryEntryCount">31</b> ENTRIES</span></div>
                 <div class="registry-tool-list">
                   <article class="registry-tool selected" role="button" tabindex="0" aria-pressed="true" data-registry-tool="dtc" data-registry-category="workshop" data-registry-search="DTC Lookup Workshop Local dictionary Browser sandbox"><span class="registry-tool-mark"><svg class="icon"><use href="#i-wrench"></use></svg></span><span class="registry-tool-copy"><strong>DTC Lookup</strong><small>Workshop · Local dictionary</small></span><b class="registry-status available">AVAILABLE</b></article>
                   <article class="registry-tool" role="button" tabindex="0" aria-pressed="false" data-registry-tool="vin" data-registry-category="workshop" data-registry-search="VIN Inspector Workshop VIN validation Browser local"><span class="registry-tool-mark"><svg class="icon"><use href="#i-search"></use></svg></span><span class="registry-tool-copy"><strong>VIN Inspector</strong><small>Workshop · VIN validation</small></span><b class="registry-status available">AVAILABLE</b></article>
@@ -1666,21 +2094,21 @@
                   <article class="registry-tool" role="button" tabindex="0" aria-pressed="false" data-registry-tool="base64" data-registry-category="developer" data-registry-search="Text Encoder Developer UTF-8 Base64 Browser local"><span class="registry-tool-mark"><svg class="icon"><use href="#i-command"></use></svg></span><span class="registry-tool-copy"><strong>Text Encoder</strong><small>Developer · UTF-8 / Base64</small></span><b class="registry-status available">AVAILABLE</b></article>
                   <article class="registry-tool" role="button" tabindex="0" aria-pressed="false" data-registry-tool="hash" data-registry-category="security" data-registry-search="SHA-256 Checksum Security Integrity Browser local"><span class="registry-tool-mark"><svg class="icon"><use href="#i-shield"></use></svg></span><span class="registry-tool-copy"><strong>SHA-256 Checksum</strong><small>Security · Integrity check</small></span><b class="registry-status available">AVAILABLE</b></article>
                   <article class="registry-tool" role="button" tabindex="0" aria-pressed="false" data-registry-tool="catalog" data-registry-category="data" data-registry-search="Catalog Health Data Local catalog Browser local"><span class="registry-tool-mark"><svg class="icon"><use href="#i-database"></use></svg></span><span class="registry-tool-copy"><strong>Catalog Health</strong><small>Data · Local catalog status</small></span><b class="registry-status available">AVAILABLE</b></article>
-                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="ai-code" data-registry-category="developer" data-registry-search="AI Code Assistant Developer Model adapter Not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-spark"></use></svg></span><span class="registry-tool-copy"><strong>AI Code Assistant</strong><small>Developer · Model adapter</small></span><b class="registry-status planned">PLANNED</b></article>
-                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="api-designer" data-registry-category="developer" data-registry-search="API Designer Developer API contracts Not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-command"></use></svg></span><span class="registry-tool-copy"><strong>API Designer</strong><small>Developer · API contracts</small></span><b class="registry-status planned">PLANNED</b></article>
-                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="security-audit" data-registry-category="security" data-registry-search="Security Audit Planner Security Defensive checks Not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-shield"></use></svg></span><span class="registry-tool-copy"><strong>Security Audit Planner</strong><small>Security · Defensive checks</small></span><b class="registry-status planned">PLANNED</b></article>
-                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="schema" data-registry-category="data" data-registry-search="Schema Explorer Data Database metadata Not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-database"></use></svg></span><span class="registry-tool-copy"><strong>Schema Explorer</strong><small>Data · Database metadata</small></span><b class="registry-status planned">PLANNED</b></article>
-                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="agent" data-registry-category="ai" data-registry-search="Agent Orchestrator AI Agents Workflow planning Not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-layers"></use></svg></span><span class="registry-tool-copy"><strong>Agent Orchestrator</strong><small>AI / Agents · Workflow planning</small></span><b class="registry-status planned">PLANNED</b></article>
-                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="git" data-registry-category="version-control" data-registry-search="Git Version Control DEVELOPER LAB Git CLI runtime LOCAL COMMAND · CONFIRM REMOTE WRITES planned not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-branch"></use></svg></span><span class="registry-tool-copy"><strong>Git</strong><small>Version Control · Git CLI runtime</small></span><b class="registry-status planned">PLANNED</b></article>
-                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="gh" data-registry-category="version-control" data-registry-search="GitHub CLI (gh) Version Control DEVELOPER LAB GitHub CLI runtime LOCAL COMMAND · CONFIRM REMOTE WRITES planned not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-branch"></use></svg></span><span class="registry-tool-copy"><strong>GitHub CLI (gh)</strong><small>Version Control · GitHub CLI runtime</small></span><b class="registry-status planned">PLANNED</b></article>
-                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="gitlab" data-registry-category="version-control" data-registry-search="GitLab Version Control DEVELOPER LAB GitLab API / CLI adapter REMOTE API · CONFIRM EACH WRITE planned not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-branch"></use></svg></span><span class="registry-tool-copy"><strong>GitLab</strong><small>Version Control · GitLab API / CLI adapter</small></span><b class="registry-status planned">PLANNED</b></article>
-                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="python" data-registry-category="programming" data-registry-search="Python Programming Languages DEVELOPER LAB Python interpreter LOCAL RUNTIME · SANDBOX REQUIRED planned not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-code"></use></svg></span><span class="registry-tool-copy"><strong>Python</strong><small>Programming Languages · Python interpreter</small></span><b class="registry-status planned">PLANNED</b></article>
+                  <article class="registry-tool" role="button" tabindex="0" aria-pressed="false" data-registry-tool="ai-code" data-registry-category="developer" data-registry-search="AI Code Assistant Developer Gemini server proxy available"><span class="registry-tool-mark"><svg class="icon"><use href="#i-spark"></use></svg></span><span class="registry-tool-copy"><strong>AI Code Assistant</strong><small>Developer · Gemini server proxy</small></span><b class="registry-status available">AVAILABLE</b></article>
+                  <article class="registry-tool" role="button" tabindex="0" aria-pressed="false" data-registry-tool="api-designer" data-registry-category="developer" data-registry-search="API Designer Developer OpenAPI Gemini server proxy available"><span class="registry-tool-mark"><svg class="icon"><use href="#i-command"></use></svg></span><span class="registry-tool-copy"><strong>API Designer</strong><small>Developer · Gemini API contracts</small></span><b class="registry-status available">AVAILABLE</b></article>
+                  <article class="registry-tool" role="button" tabindex="0" aria-pressed="false" data-registry-tool="security-audit" data-registry-category="security" data-registry-search="Security Audit Planner Security Defensive OWASP Gemini available"><span class="registry-tool-mark"><svg class="icon"><use href="#i-shield"></use></svg></span><span class="registry-tool-copy"><strong>Security Audit Planner</strong><small>Security · Gemini defensive checks</small></span><b class="registry-status available">AVAILABLE</b></article>
+                  <article class="registry-tool" role="button" tabindex="0" aria-pressed="false" data-registry-tool="schema" data-registry-category="data" data-registry-search="Schema Explorer Data Firestore Database Gemini available"><span class="registry-tool-mark"><svg class="icon"><use href="#i-database"></use></svg></span><span class="registry-tool-copy"><strong>Schema Explorer</strong><small>Data · Gemini schema analysis</small></span><b class="registry-status available">AVAILABLE</b></article>
+                  <article class="registry-tool" role="button" tabindex="0" aria-pressed="false" data-registry-tool="agent" data-registry-category="ai" data-registry-search="Agent Orchestrator AI Agents Workflow planning Gemini available"><span class="registry-tool-mark"><svg class="icon"><use href="#i-layers"></use></svg></span><span class="registry-tool-copy"><strong>Agent Orchestrator</strong><small>AI / Agents · Gemini planner</small></span><b class="registry-status available">AVAILABLE</b></article>
+                  <article class="registry-tool" role="button" tabindex="0" aria-pressed="false" data-registry-tool="git" data-registry-category="version-control" data-registry-search="Git Version Control DEVELOPER LAB GitHub GitLab OAuth Inspector available"><span class="registry-tool-mark"><svg class="icon"><use href="#i-branch"></use></svg></span><span class="registry-tool-copy"><strong>Git</strong><small>Version Control · OAuth repo inspector</small></span><b class="registry-status available">AVAILABLE</b></article>
+                  <article class="registry-tool" role="button" tabindex="0" aria-pressed="false" data-registry-tool="gh" data-registry-category="version-control" data-registry-search="GitHub CLI gh Version Control DEVELOPER LAB GitHub OAuth API available"><span class="registry-tool-mark"><svg class="icon"><use href="#i-branch"></use></svg></span><span class="registry-tool-copy"><strong>GitHub CLI (gh)</strong><small>Version Control · GitHub OAuth API</small></span><b class="registry-status available">AVAILABLE</b></article>
+                  <article class="registry-tool" role="button" tabindex="0" aria-pressed="false" data-registry-tool="gitlab" data-registry-category="version-control" data-registry-search="GitLab Version Control DEVELOPER LAB GitLab OAuth API available"><span class="registry-tool-mark"><svg class="icon"><use href="#i-branch"></use></svg></span><span class="registry-tool-copy"><strong>GitLab</strong><small>Version Control · GitLab OAuth API</small></span><b class="registry-status available">AVAILABLE</b></article>
+                  <article class="registry-tool" role="button" tabindex="0" aria-pressed="false" data-registry-tool="python" data-registry-category="programming" data-registry-search="Python Programming Languages DEVELOPER LAB Pyodide WebAssembly Worker sandbox available"><span class="registry-tool-mark"><svg class="icon"><use href="#i-code"></use></svg></span><span class="registry-tool-copy"><strong>Python</strong><small>Programming Languages · Pyodide WASM</small></span><b class="registry-status available">AVAILABLE</b></article>
                   <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="java" data-registry-category="programming" data-registry-search="Java Programming Languages DEVELOPER LAB JDK runtime LOCAL RUNTIME · SANDBOX REQUIRED planned not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-code"></use></svg></span><span class="registry-tool-copy"><strong>Java</strong><small>Programming Languages · JDK runtime</small></span><b class="registry-status planned">PLANNED</b></article>
                   <article class="registry-tool" role="button" tabindex="0" aria-pressed="false" data-registry-tool="javascript" data-registry-category="programming" data-registry-search="JavaScript Programming Languages DEVELOPER LAB QuickJS WebAssembly isolate available serverless"><span class="registry-tool-mark"><svg class="icon"><use href="#i-code"></use></svg></span><span class="registry-tool-copy"><strong>JavaScript</strong><small>Programming Languages · QuickJS isolate</small></span><b class="registry-status available">AVAILABLE</b></article>
                   <article class="registry-tool" role="button" tabindex="0" aria-pressed="false" data-registry-tool="typescript" data-registry-category="programming" data-registry-search="TypeScript Programming Languages DEVELOPER LAB Sucrase QuickJS WebAssembly isolate available transpile"><span class="registry-tool-mark"><svg class="icon"><use href="#i-code"></use></svg></span><span class="registry-tool-copy"><strong>TypeScript</strong><small>Programming Languages · Transpile + QuickJS</small></span><b class="registry-status available">AVAILABLE</b></article>
                   <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="serial-port" data-registry-category="serial-hardware" data-registry-search="Serial Port Serial & Hardware Web Serial API read-only browser hardware"><span class="registry-tool-mark"><svg class="icon"><use href="#i-hard-drive"></use></svg></span><span class="registry-tool-copy"><strong>Serial Port</strong><small>Serial & Hardware · Web Serial read-only</small></span><b class="registry-status planned">UNAVAILABLE</b></article>
                   <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="ttl" data-registry-category="serial-hardware" data-registry-search="TTL Interface Serial & Hardware Web Serial API USB-TTL read-only browser hardware"><span class="registry-tool-mark"><svg class="icon"><use href="#i-hard-drive"></use></svg></span><span class="registry-tool-copy"><strong>TTL Interface</strong><small>Serial & Hardware · Web Serial read-only</small></span><b class="registry-status planned">UNAVAILABLE</b></article>
-                  <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="k-line" data-registry-category="serial-hardware" data-registry-search="K-Line Interface Serial & Hardware MOTORCYCLE WORKSHOP K-Line interface driver HARDWARE · SIMULATION ONLY planned not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-hard-drive"></use></svg></span><span class="registry-tool-copy"><strong>K-Line Interface</strong><small>Serial & Hardware · K-Line interface driver</small></span><b class="registry-status planned">PLANNED</b></article>
+                  <article class="registry-tool" role="button" tabindex="0" aria-pressed="false" data-registry-tool="k-line" data-registry-category="serial-hardware" data-registry-search="K-Line Interface Honda ECU Smongrot SDK Serial & Hardware MOTORCYCLE WORKSHOP WebSerial Bench read-only available"><span class="registry-tool-mark"><svg class="icon"><use href="#i-hard-drive"></use></svg></span><span class="registry-tool-copy"><strong>K-Line Interface</strong><small>Serial & Hardware · @smongrot/sdk Read-Only</small></span><b class="registry-status available">AVAILABLE</b></article>
                   <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="ftdi" data-registry-category="serial-hardware" data-registry-search="FTDI Adapter Serial & Hardware Web Serial API FTDI read-only browser hardware"><span class="registry-tool-mark"><svg class="icon"><use href="#i-hard-drive"></use></svg></span><span class="registry-tool-copy"><strong>FTDI Adapter</strong><small>Serial & Hardware · Web Serial read-only</small></span><b class="registry-status planned">UNAVAILABLE</b></article>
                   <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="ch340" data-registry-category="serial-hardware" data-registry-search="CH340 Adapter Serial & Hardware Web Serial API CH340 CH341 read-only browser hardware"><span class="registry-tool-mark"><svg class="icon"><use href="#i-hard-drive"></use></svg></span><span class="registry-tool-copy"><strong>CH340 Adapter</strong><small>Serial & Hardware · Web Serial read-only</small></span><b class="registry-status planned">UNAVAILABLE</b></article>
                   <article class="registry-tool planned" role="button" tabindex="0" aria-pressed="false" data-registry-tool="wifi" data-registry-category="network-transfer" data-registry-search="Wi-Fi Network & Transfer DEVELOPER LAB OS network adapter NETWORK · NOT CONNECTED planned not configured"><span class="registry-tool-mark"><svg class="icon"><use href="#i-wifi-off"></use></svg></span><span class="registry-tool-copy"><strong>Wi-Fi</strong><small>Network & Transfer · OS network adapter</small></span><b class="registry-status planned">PLANNED</b></article>
@@ -1732,6 +2160,10 @@
                 <div class="registry-footnote"><svg class="icon"><use href="#i-lock"></use></svg><span>เครื่องมือที่ AVAILABLE เรียกใช้ผ่าน browser runtime หรือ serverless isolate ที่ allowlist เท่านั้น · รายการ PLANNED จะไม่ถูกเปิดการ Execute และไม่มี arbitrary host command</span></div>
               </div>
             </div>
+            <aside class="local-bridge-strip" aria-label="Phase 4 Local Shop Bridge Roadmap">
+              <strong>PHASE 4 · LOCAL SHOP BRIDGE (6 HARDWARE &amp; HOST TOOLS)</strong>
+              <p>เครื่องมือที่ต้องเข้าถึงระบบปฏิบัติการหรือเครือข่ายโฮสต์โดยตรง — <strong>Wi-Fi, FTP/SFTP, SSH, ADB, Java JDK และ Virtual Machine (VM)</strong> — ถูกแยกสถานะเป็น <code>PLANNED</code> อย่างซื่อสัตย์ (fail-closed) เพื่อรอเชื่อมต่อกับ Local Shop Bridge Agent บนคอมพิวเตอร์หน้าร้าน (ส่วน <strong>K-Line Interface</strong> ปลดล็อกใช้งานจริงผ่าน <code>@smongrot/sdk</code> WebSerial แล้ว)</p>
+            </aside>
           </div>
         </section>
 
@@ -1845,10 +2277,21 @@
       <div class="terminal-title"><span class="terminal-lights"><i></i><i></i><i></i></span><svg class="icon"><use href="#i-terminal"></use></svg><span>operator@mb-node: ~/shop-server</span></div>
       <div class="terminal-head-actions"><button id="terminalTools" aria-label="เปิด Sandbox Tools" title="Sandbox Tools"><svg class="icon"><use href="#i-command"></use></svg></button><span id="terminalCore">antiX-core</span><button id="terminalMinimize" aria-label="ย่อ Terminal">—</button><button id="terminalClose" aria-label="ปิด Terminal"><svg class="icon"><use href="#i-x"></use></svg></button></div>
     </div>
+    <div class="terminal-quickbar" aria-label="คำสั่งด่วน Terminal">
+      <button type="button" class="terminal-quick-btn" data-terminal-quick="help">help</button>
+      <button type="button" class="terminal-quick-btn" data-terminal-quick="quota">quota</button>
+      <button type="button" class="terminal-quick-btn" data-terminal-quick="kline">kline</button>
+      <button type="button" class="terminal-quick-btn" data-terminal-quick="kline bench">kline bench</button>
+      <button type="button" class="terminal-quick-btn" data-terminal-quick="dtc P0300">dtc P0300</button>
+      <button type="button" class="terminal-quick-btn" data-terminal-quick="sync">sync</button>
+      <button type="button" class="terminal-quick-btn" data-terminal-quick="backup">backup</button>
+      <button type="button" class="terminal-quick-btn" data-terminal-quick="crypto">crypto</button>
+      <button type="button" class="terminal-quick-btn" data-terminal-quick="news">news</button>
+    </div>
     <div class="terminal-output" id="terminalOutput" role="log" aria-live="polite"></div>
     <form class="terminal-form" id="terminalForm">
       <label for="terminalInput" id="terminalPrompt">operator@mb-node:~$</label>
-      <input id="terminalInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="พิมพ์ help เพื่อดูคำสั่ง" aria-label="คำสั่ง Terminal">
+      <input id="terminalInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="พิมพ์ help, ask <คำถาม>, kline, dtc, sync, quota…" aria-label="คำสั่ง Terminal">
     </form>
   </section>
 
@@ -1902,6 +2345,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="./assets/hardware-tools.js"></script>
+  <script src="./assets/kline-client.js"></script>
   <script src="./assets/mascot-offline.js"></script>
   <script src="./assets/app.js"></script>
   <script src="./assets/model-lab.js"></script>
@@ -1912,5 +2356,7 @@
   <script src="./assets/atlas.js"></script>
   <script src="./assets/study.js"></script>
   <script src="./assets/mascot.js"></script>
+  <script src="./assets/firebase-cloud.js"></script>
+  <script src="./assets/studio-modules.js"></script>
 </body>
 </html>

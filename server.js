@@ -2,6 +2,7 @@
 
 const path = require("node:path");
 const express = require("express");
+const cookieParser = require("cookie-parser");
 
 const catalogHandler = require("./api/catalog");
 const studyHandler = require("./api/study");
@@ -14,6 +15,11 @@ const agentJobsHandler = require("./api/agent/jobs");
 const agentRunHandler = require("./api/agent/run");
 const agentStatusHandler = require("./api/agent/status");
 const agentWorkerHandler = require("./api/agent/worker");
+const { createGeminiRouter } = require("./core/gemini/routes");
+const { createPublicFeedsRouter } = require("./core/http/public-feeds");
+const { createGitOAuthRouter } = require("./core/oauth/git-oauth");
+const { createOwnerPinSyncRouter } = require("./core/auth/owner-pin-sync");
+const { createKLineRouter } = require("./core/kline/routes");
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT) || 3000;
@@ -22,13 +28,14 @@ const HOST = process.env.HOST || "0.0.0.0";
 const app = express();
 app.disable("x-powered-by");
 app.set("trust proxy", true);
+app.use(cookieParser());
 
 app.use((_req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "no-referrer");
   res.setHeader(
     "Permissions-Policy",
-    "camera=(), microphone=(), geolocation=(), payment=(), usb=(self), serial=(self), bluetooth=(self)"
+    "camera=(self), microphone=(self), geolocation=(), payment=(), usb=(self), serial=(self), bluetooth=(self)"
   );
   next();
 });
@@ -72,6 +79,13 @@ app.all("/api/agent/run", wrapHandler(agentRunHandler));
 app.all("/api/agent/status", wrapHandler(agentStatusHandler));
 app.all("/api/agent/worker", wrapHandler(agentWorkerHandler));
 
+// Phase 0–3 modular routers (Gemini Server Proxy, Public Feeds, GitHub/GitLab OAuth, Owner 6-Digit PIN Sync, K-Line @smongrot/sdk)
+app.use("/api/owner-sync", createOwnerPinSyncRouter());
+app.use("/api/kline", createKLineRouter());
+app.use("/api/gemini", createGeminiRouter());
+app.use("/api", createPublicFeedsRouter());
+app.use(createGitOAuthRouter());
+
 app.use("/api", (_req, res) => {
   res.status(404).json({ ok: false, error: "not_found" });
 });
@@ -80,6 +94,10 @@ app.use("/api", (_req, res) => {
 app.get("/", (_req, res) => res.sendFile(path.join(ROOT, "index.html")));
 app.get("/index.html", (_req, res) => res.sendFile(path.join(ROOT, "index.html")));
 app.get("/manifest.webmanifest", (_req, res) => res.sendFile(path.join(ROOT, "manifest.webmanifest")));
+app.get("/firebase-applet-config.json", (_req, res) => {
+  res.setHeader("Cache-Control", "no-store, max-age=0");
+  res.sendFile(path.join(ROOT, "firebase-applet-config.json"));
+});
 app.get("/sw.js", (_req, res) => {
   res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
   res.sendFile(path.join(ROOT, "sw.js"));

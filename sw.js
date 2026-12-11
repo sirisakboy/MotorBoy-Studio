@@ -1,8 +1,9 @@
-const CACHE_NAME = "motorboy-studio-v19";
+const CACHE_NAME = "motorboy-studio-v23";
 const APP_SHELL = [
   "./",
   "./assets/styles.css",
   "./assets/hardware-tools.js",
+  "./assets/kline-client.js",
   "./assets/mascot-offline.js",
   "./assets/mascot.js",
   "./assets/mascot/rcmb_idle.webp",
@@ -28,6 +29,8 @@ const APP_SHELL = [
   "./assets/translation-lab.js",
   "./assets/atlas.js",
   "./assets/study.js",
+  "./assets/firebase-cloud.js",
+  "./assets/studio-modules.js",
   "./atlas/project-index.json",
   "./study/allowlist.json",
   "./manifest.webmanifest",
@@ -58,7 +61,14 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
+  if (
+    url.origin !== self.location.origin ||
+    url.pathname.startsWith("/api/") ||
+    url.pathname.startsWith("/auth/") ||
+    url.pathname === "/firebase-applet-config.json"
+  ) {
+    return;
+  }
 
   event.respondWith(
     caches.match(request).then((cached) => {

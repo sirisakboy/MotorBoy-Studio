@@ -1121,6 +1121,60 @@
       "modelAccess": "Explicit workbench progress JSON export only"
     },
     {
+      "id": "data.commerce-items",
+      "backend": "localStorage + Firebase Firestore",
+      "key": "motorboy.studio.commerce.v1",
+      "owner": "assets/studio-modules.js",
+      "contains": "Parts supplier prices, cost/sell margin calculations, and stock counts",
+      "privacy": "local-first; synced to private Firestore when signed in",
+      "modelAccess": "CSV and JSON export"
+    },
+    {
+      "id": "data.creative-assets",
+      "backend": "localStorage + Firebase Firestore",
+      "key": "motorboy.studio.creative.v1",
+      "owner": "assets/studio-modules.js",
+      "contains": "Saved Neon Garage poster art direction specs and ad captions",
+      "privacy": "local-first; synced to private Firestore when signed in",
+      "modelAccess": "PNG/SVG export"
+    },
+    {
+      "id": "data.agent-evals",
+      "backend": "localStorage + Firebase Firestore",
+      "key": "motorboy.studio.agentEvals.v1",
+      "owner": "assets/studio-modules.js",
+      "contains": "Gemini rubric evaluation runs and operator approval workflow status",
+      "privacy": "local-first; synced to private Firestore when signed in",
+      "modelAccess": "operator review only"
+    },
+    {
+      "id": "data.free-quota",
+      "backend": "localStorage",
+      "key": "motorboy.studio.freeQuota.v1",
+      "owner": "assets/studio-modules.js",
+      "contains": "Daily local usage counters for AI calls, cache hits, and cloud sync writes",
+      "privacy": "local-only; numeric counters per date without personal data",
+      "modelAccess": "UI meter and terminal quota command only"
+    },
+    {
+      "id": "data.ai-answer-cache",
+      "backend": "localStorage",
+      "key": "motorboy.studio.aiAnswerCache.v1",
+      "owner": "assets/studio-modules.js",
+      "contains": "24-hour local cache of recent Gemini answers (up to 40 entries) to save free-tier AI quota",
+      "privacy": "local-only; cleared on manual refresh or TTL expiry",
+      "modelAccess": "local cache lookup only"
+    },
+    {
+      "id": "data.full-backup",
+      "backend": "JSON export/import",
+      "key": "motorboy.studio.full-backup.v1",
+      "owner": "assets/studio-modules.js",
+      "contains": "Full-studio JSON backup snapshot schema for all MotorBoy localStorage domains",
+      "privacy": "user-initiated local download and import only",
+      "modelAccess": "explicit JSON export/import only"
+    },
+    {
       "id": "data.study-durable",
       "backend": "Supabase Postgres",
       "database": "postgres",
@@ -1549,8 +1603,18 @@
     "privacy": "Paths, byte sizes, and public browser storage keys only; no file contents, browser memory contents, environment values, or credentials.",
     "files": [
       {
+        "path": ".aistudio/artifacts/brain/38623626-699d-4f82-8242-ff4a6dd83ddc/implementation_plan.md",
+        "bytes": 37638,
+        "extension": "md"
+      },
+      {
+        "path": ".aistudio/artifacts/brain/38623626-699d-4f82-8242-ff4a6dd83ddc/implementation_plan.md.metadata.json",
+        "bytes": 478,
+        "extension": "json"
+      },
+      {
         "path": ".env.example",
-        "bytes": 477,
+        "bytes": 615,
         "extension": "example"
       },
       {
@@ -1565,7 +1629,7 @@
       },
       {
         "path": ".gitignore",
-        "bytes": 93,
+        "bytes": 101,
         "extension": "none"
       },
       {
@@ -1625,7 +1689,7 @@
       },
       {
         "path": "assets/app.js",
-        "bytes": 154128,
+        "bytes": 204632,
         "extension": "js"
       },
       {
@@ -1636,6 +1700,11 @@
       {
         "path": "assets/finance-lab.js",
         "bytes": 30840,
+        "extension": "js"
+      },
+      {
+        "path": "assets/firebase-cloud.js",
+        "bytes": 671008,
         "extension": "js"
       },
       {
@@ -1676,6 +1745,11 @@
       {
         "path": "assets/hardware-tools.js",
         "bytes": 9131,
+        "extension": "js"
+      },
+      {
+        "path": "assets/kline-client.js",
+        "bytes": 53392,
         "extension": "js"
       },
       {
@@ -1744,13 +1818,18 @@
         "extension": "jpg"
       },
       {
+        "path": "assets/studio-modules.js",
+        "bytes": 93535,
+        "extension": "js"
+      },
+      {
         "path": "assets/study.js",
         "bytes": 20161,
         "extension": "js"
       },
       {
         "path": "assets/styles.css",
-        "bytes": 165273,
+        "bytes": 178717,
         "extension": "css"
       },
       {
@@ -1765,12 +1844,12 @@
       },
       {
         "path": "atlas/project-index.json",
-        "bytes": 67445,
+        "bytes": 72998,
         "extension": "json"
       },
       {
         "path": "bun.lock",
-        "bytes": 33760,
+        "bytes": 91402,
         "extension": "lock"
       },
       {
@@ -1804,6 +1883,11 @@
         "extension": "js"
       },
       {
+        "path": "core/auth/owner-pin-sync.js",
+        "bytes": 22973,
+        "extension": "js"
+      },
+      {
         "path": "core/catalogs/ecu-catalog.js",
         "bytes": 8657,
         "extension": "js"
@@ -1811,6 +1895,16 @@
       {
         "path": "core/catalogs/skill-catalog.js",
         "bytes": 16953,
+        "extension": "js"
+      },
+      {
+        "path": "core/gemini/client.js",
+        "bytes": 1043,
+        "extension": "js"
+      },
+      {
+        "path": "core/gemini/routes.js",
+        "bytes": 17879,
         "extension": "js"
       },
       {
@@ -1826,6 +1920,11 @@
       {
         "path": "core/http/plugins.js",
         "bytes": 1016,
+        "extension": "js"
+      },
+      {
+        "path": "core/http/public-feeds.js",
+        "bytes": 8281,
         "extension": "js"
       },
       {
@@ -1854,9 +1953,19 @@
         "extension": "js"
       },
       {
+        "path": "core/kline/routes.js",
+        "bytes": 5481,
+        "extension": "js"
+      },
+      {
         "path": "core/mascot/chat-backend.cjs",
         "bytes": 161794,
         "extension": "cjs"
+      },
+      {
+        "path": "core/oauth/git-oauth.js",
+        "bytes": 20785,
+        "extension": "js"
       },
       {
         "path": "core/sandbox/cloudflare-free-policy.json",
@@ -1984,6 +2093,26 @@
         "extension": "md"
       },
       {
+        "path": "eslint.config.mjs",
+        "bytes": 294,
+        "extension": "mjs"
+      },
+      {
+        "path": "firebase-applet-config.json",
+        "bytes": 565,
+        "extension": "json"
+      },
+      {
+        "path": "firebase-blueprint.json",
+        "bytes": 6561,
+        "extension": "json"
+      },
+      {
+        "path": "firestore.rules",
+        "bytes": 12780,
+        "extension": "rules"
+      },
+      {
         "path": "icons/icon-192.png",
         "bytes": 10669,
         "extension": "png"
@@ -2005,7 +2134,7 @@
       },
       {
         "path": "index.html",
-        "bytes": 191069,
+        "bytes": 227717,
         "extension": "html"
       },
       {
@@ -2060,7 +2189,7 @@
       },
       {
         "path": "package.json",
-        "bytes": 827,
+        "bytes": 1232,
         "extension": "json"
       },
       {
@@ -2079,6 +2208,16 @@
         "extension": "mjs"
       },
       {
+        "path": "scripts/build-firebase-client.mjs",
+        "bytes": 588,
+        "extension": "mjs"
+      },
+      {
+        "path": "scripts/build-kline-client.mjs",
+        "bytes": 593,
+        "extension": "mjs"
+      },
+      {
         "path": "scripts/build-mascot-backend.mjs",
         "bytes": 1341,
         "extension": "mjs"
@@ -2089,8 +2228,23 @@
         "extension": "mjs"
       },
       {
+        "path": "security_spec.md",
+        "bytes": 2642,
+        "extension": "md"
+      },
+      {
         "path": "server.js",
-        "bytes": 4238,
+        "bytes": 5201,
+        "extension": "js"
+      },
+      {
+        "path": "src/firebase-cloud.js",
+        "bytes": 13995,
+        "extension": "js"
+      },
+      {
+        "path": "src/kline-client.js",
+        "bytes": 4696,
         "extension": "js"
       },
       {
@@ -2105,7 +2259,7 @@
       },
       {
         "path": "sw.js",
-        "bytes": 2529,
+        "bytes": 2741,
         "extension": "js"
       },
       {
@@ -2135,7 +2289,7 @@
       },
       {
         "path": "tests/app.test.cjs",
-        "bytes": 118259,
+        "bytes": 118623,
         "extension": "cjs"
       },
       {
@@ -2181,6 +2335,11 @@
       {
         "path": "tests/mcp-api.test.cjs",
         "bytes": 18937,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/phase0-3.test.cjs",
+        "bytes": 19034,
         "extension": "cjs"
       },
       {
@@ -2311,15 +2470,39 @@
     ],
     "storageKeys": [
       {
+        "key": "motorboy.studio.agentEvals.v1",
+        "owners": [
+          "assets/studio-modules.js"
+        ]
+      },
+      {
+        "key": "motorboy.studio.aiAnswerCache.v1",
+        "owners": [
+          "assets/studio-modules.js"
+        ]
+      },
+      {
         "key": "motorboy.studio.catalog.v1",
         "owners": [
           "assets/app.js"
         ]
       },
       {
+        "key": "motorboy.studio.commerce.v1",
+        "owners": [
+          "assets/studio-modules.js"
+        ]
+      },
+      {
         "key": "motorboy.studio.core.v1",
         "owners": [
           "assets/app.js"
+        ]
+      },
+      {
+        "key": "motorboy.studio.creative.v1",
+        "owners": [
+          "assets/studio-modules.js"
         ]
       },
       {
@@ -2339,6 +2522,18 @@
         "owners": [
           "assets/atlas.js",
           "assets/finance-lab.js"
+        ]
+      },
+      {
+        "key": "motorboy.studio.freeQuota.v1",
+        "owners": [
+          "assets/studio-modules.js"
+        ]
+      },
+      {
+        "key": "motorboy.studio.full-backup.v1",
+        "owners": [
+          "assets/studio-modules.js"
         ]
       },
       {
@@ -2420,7 +2615,8 @@
       {
         "key": "motorboy.studio.workbench.trainingProgress.v1",
         "owners": [
-          "assets/app.js"
+          "assets/app.js",
+          "assets/studio-modules.js"
         ]
       }
     ]

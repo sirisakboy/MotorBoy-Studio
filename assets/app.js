@@ -153,36 +153,38 @@
     base64: { code: "TB-004", name: "Text Encoder", category: "developer", module: "DEVELOPER LAB", runtime: "BROWSER", execution: "LOCAL ONLY", permissions: "NONE", provider: "Web Platform TextEncoder", fallback: "Not assigned", description: "เข้ารหัสและถอดรหัส Base64 / URL ด้วย UTF-8 รองรับภาษาไทย", input: { text: { type: "string", required: true }, operation: { enum: ["base64-encode", "base64-decode", "url-encode", "url-decode"] } }, output: { result: "string", success: "boolean" } },
     hash: { code: "TB-005", name: "SHA-256 Checksum", category: "security", module: "SECURITY LAB", runtime: "BROWSER CRYPTO", execution: "LOCAL ONLY", permissions: "FILE PICKER ON DEMAND", provider: "Web Crypto API", fallback: "Not assigned", description: "คำนวณ SHA-256 ของข้อความหรือไฟล์ที่ผู้ใช้เลือก เพื่อใช้ตรวจความถูกต้องของข้อมูล", input: { source: { type: "string|File", required: true } }, output: { algorithm: "SHA-256", digest: "hex string" } },
     catalog: { code: "TB-006", name: "Catalog Health", category: "data", module: "DATA STUDIO", runtime: "BROWSER", execution: "LOCAL ONLY", permissions: "LOCAL STORAGE", provider: "Local browser catalog", fallback: "Not assigned", description: "ตรวจสุขภาพ metadata repository และสถานะข้อมูลตัวอย่างที่จัดเก็บใน browser", input: { scope: { type: "string", enum: ["repositories", "all"] } }, output: { repositoryCount: "number", categoryCounts: "object", storage: "string" } },
-    "ai-code": { code: "TB-007", name: "AI Code Assistant", category: "developer", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "NOT ENABLED", permissions: "NONE", provider: "Not configured", fallback: "Not configured", description: "ผู้ช่วยวิเคราะห์และอธิบายโค้ด — ยังไม่เชื่อมต่อโมเดล AI", input: { prompt: { type: "string", required: true } }, output: { response: "string", status: "planned" } },
-    "api-designer": { code: "TB-008", name: "API Designer", category: "developer", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "NOT ENABLED", permissions: "NONE", provider: "Not configured", fallback: "Not configured", description: "ออกแบบ API contract และ endpoint specification — ยังไม่เปิดใช้งาน", input: { specification: { type: "object", required: true } }, output: { openapi: "object", status: "planned" } },
-    "security-audit": { code: "TB-009", name: "Security Audit Planner", category: "security", module: "SECURITY LAB", runtime: "NOT CONFIGURED", execution: "PLANNING ONLY", permissions: "NONE", provider: "Not configured", fallback: "Not configured", description: "วางแผนตรวจสอบความปลอดภัยเชิงป้องกัน — ไม่มีการสแกนหรือทดสอบระบบจริง", input: { targetDescription: { type: "string", required: true } }, output: { checklist: "array", status: "planned" } },
-    schema: { code: "TB-010", name: "Schema Explorer", category: "data", module: "DATABASE STUDIO", runtime: "NOT CONFIGURED", execution: "NOT ENABLED", permissions: "NONE", provider: "Not configured", fallback: "Not configured", description: "สำรวจโครงสร้าง schema และ metadata — ยังไม่มีการเชื่อมต่อฐานข้อมูล", input: { source: { type: "string", required: true } }, output: { entities: "array", status: "planned" } },
-    agent: { code: "TB-011", name: "Agent Orchestrator", category: "ai", module: "AI AGENT HUB", runtime: "NOT CONFIGURED", execution: "PLANNING ONLY", permissions: "NONE", provider: "Not configured", fallback: "Not configured", description: "วางแผนลำดับงานและการประสาน Agent — ยังไม่สั่งทำงานอัตโนมัติ", input: { workflow: { type: "object", required: true } }, output: { plan: "array", status: "planned" } },
+    "ai-code": { code: "TB-007", name: "AI Code Assistant", category: "developer", module: "DEVELOPER LAB", runtime: "GEMINI SERVER PROXY", execution: "ALLOWLISTED · SERVER PROXY", permissions: "Sends prompt to /api/gemini/dev-tool (no API key in browser)", provider: "Gemini Server Proxy (gemini-4-hydrogen)", fallback: "Unavailable when GEMINI_API_KEY is unset", description: "ผู้ช่วยวิเคราะห์ อธิบาย และรีแฟกเตอร์โค้ดผ่าน Gemini Server Proxy โดยไม่เปิดเผยคีย์ในเบราว์เซอร์", input: { prompt: { type: "string", required: true }, context: { type: "string", required: false } }, output: { output: "markdown string", model: "string" } },
+    "api-designer": { code: "TB-008", name: "API Designer", category: "developer", module: "DEVELOPER LAB", runtime: "GEMINI SERVER PROXY", execution: "ALLOWLISTED · SERVER PROXY", permissions: "Sends spec request to /api/gemini/dev-tool", provider: "Gemini Server Proxy (gemini-4-hydrogen)", fallback: "Unavailable when GEMINI_API_KEY is unset", description: "ออกแบบ REST/JSON API contract, status codes และ OpenAPI schema ผ่าน Gemini Server Proxy", input: { prompt: { type: "string", required: true } }, output: { output: "markdown/openapi string", model: "string" } },
+    "security-audit": { code: "TB-009", name: "Security Audit Planner", category: "security", module: "SECURITY LAB", runtime: "GEMINI SERVER PROXY", execution: "DEFENSIVE CHECKLIST ONLY", permissions: "Defensive review only; never scans external systems", provider: "Gemini Server Proxy (gemini-4-hydrogen)", fallback: "Unavailable when GEMINI_API_KEY is unset", description: "วางแผนตรวจสอบความปลอดภัยเชิงป้องกัน (OWASP, Auth, SSRF, Firestore Rules) โดยไม่สแกนระบบภายนอก", input: { prompt: { type: "string", required: true } }, output: { output: "defensive checklist string", model: "string" } },
+    schema: { code: "TB-010", name: "Schema Explorer", category: "data", module: "DATABASE STUDIO", runtime: "GEMINI SERVER PROXY", execution: "ALLOWLISTED · SERVER PROXY", permissions: "Analyzes schema metadata via /api/gemini/dev-tool", provider: "Gemini Server Proxy (gemini-4-hydrogen)", fallback: "Unavailable when GEMINI_API_KEY is unset", description: "สำรวจและออกแบบโครงสร้าง Firestore/SQL entities, indexes และสิทธิ์เข้าถึงข้อมูล", input: { prompt: { type: "string", required: true } }, output: { output: "schema design string", model: "string" } },
+    agent: { code: "TB-011", name: "Agent Orchestrator", category: "ai", module: "AI AGENT HUB", runtime: "GEMINI SERVER PROXY", execution: "WORKFLOW PLAN + APPROVAL GATE", permissions: "Plans multi-step workflows without auto-executing external mutations", provider: "Gemini Server Proxy (gemini-4-hydrogen)", fallback: "Unavailable when GEMINI_API_KEY is unset", description: "วางแผนลำดับงาน Agent พร้อมเครื่องมือ จุดตรวจสอบ และ Human Approval Gate", input: { prompt: { type: "string", required: true } }, output: { output: "workflow plan string", model: "string" } },
     knowledge: { code: "TB-012", name: "Knowledge Retriever", category: "ai", module: "AI AGENT HUB", runtime: "BROWSER INDEXEDDB", execution: "LOCAL KEYWORD RETRIEVAL", permissions: "READ LOCAL SHOP AI DATABASE", provider: "Shop AI Database local keyword index", fallback: "Not assigned", description: "ค้นคืนสินค้า บริการ นโยบาย และ Customer Memory จาก IndexedDB ในเครื่อง — ไม่ใช่ vector search และไม่ส่งข้อมูลออก", input: { query: { type: "string", required: true } }, output: { matches: "array", storage: "IndexedDB" } },
-    "git": { code: "TB-013", name: "Git", category: "version-control", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "LOCAL COMMAND · CONFIRM REMOTE WRITES", permissions: "Repository read/write access; confirm push, merge, delete", provider: "Not configured (Git runtime adapter)", fallback: "Not configured", description: "Inspect status, diff, branches and commits; remote mutations require explicit confirmation — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
-    "gh": { code: "TB-014", name: "GitHub CLI (gh)", category: "version-control", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "LOCAL COMMAND · CONFIRM REMOTE WRITES", permissions: "GitHub repository scope; confirm PR, merge and release actions", provider: "Not configured (GitHub CLI adapter)", fallback: "Not configured", description: "Plan and inspect GitHub issues, pull requests and workflows; consequential remote changes require confirmation — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
-    "gitlab": { code: "TB-015", name: "GitLab", category: "version-control", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "REMOTE API · CONFIRM EACH WRITE", permissions: "Project-scoped access; no credential storage; confirm remote writes", provider: "Not configured (GitLab adapter)", fallback: "Not configured", description: "Connect GitLab projects and inspect repository metadata after an approved adapter is configured — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
-    "python": { code: "TB-016", name: "Python", category: "programming", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "LOCAL RUNTIME · SANDBOX REQUIRED", permissions: "Workspace file access only; network disabled by default", provider: "Not configured (Python runtime adapter)", fallback: "Not configured", description: "Run approved Python scripts in an isolated workspace after runtime installation — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
-    "java": { code: "TB-017", name: "Java", category: "programming", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "LOCAL RUNTIME · SANDBOX REQUIRED", permissions: "Workspace file access only; no unrestricted process or network access", provider: "Not configured (Java runtime adapter)", fallback: "Not configured", description: "Compile and run Java projects in a restricted JDK environment — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
+    "git": { code: "TB-013", name: "Git", category: "version-control", module: "DEVELOPER LAB", runtime: "OAUTH 2.0 + API ADAPTER", execution: "READ-ONLY INSPECT · CONFIRM WRITES", permissions: "User-approved GitHub/GitLab OAuth session; confirm remote writes", provider: "GitHub / GitLab OAuth 2.0 Server Proxy", fallback: "Requires OAuth popup sign-in", description: "ตรวจสอบสาขา คอมมิต และสถานะ repository จริงผ่าน GitHub/GitLab OAuth 2.0 — การเปลี่ยนแปลงฝั่งรีโมตต้องยืนยันทุกครั้ง", input: { provider: { enum: ["github", "gitlab"] }, repo: { type: "string", required: true } }, output: { branches: "string[]", commits: "array", pullRequests: "array" } },
+    "gh": { code: "TB-014", name: "GitHub CLI (gh)", category: "version-control", module: "DEVELOPER LAB", runtime: "GITHUB OAUTH 2.0 ADAPTER", execution: "READ-ONLY + CONFIRMED ISSUE", permissions: "GitHub OAuth popup session; HttpOnly cookie; confirm writes", provider: "GitHub REST API via Server OAuth Proxy", fallback: "Requires GITHUB_CLIENT_ID/SECRET", description: "ตรวจรายการ repository, branches, commits และ Pull Requests จากบัญชี GitHub จริงผ่าน OAuth 2.0", input: { repo: { type: "string", required: true } }, output: { repos: "array", pullRequests: "array" } },
+    "gitlab": { code: "TB-015", name: "GitLab", category: "version-control", module: "DEVELOPER LAB", runtime: "GITLAB OAUTH 2.0 ADAPTER", execution: "READ-ONLY PROJECT INSPECT", permissions: "GitLab OAuth popup session; HttpOnly cookie", provider: "GitLab REST API v4 via Server OAuth Proxy", fallback: "Requires GITLAB_CLIENT_ID/SECRET", description: "เชื่อมต่อโปรเจกต์ GitLab จริงเพื่อตรวจสาขา คอมมิต และ Merge Requests แบบปลอดภัย", input: { repo: { type: "string", required: true } }, output: { repos: "array", mergeRequests: "array" } },
+    "python": { code: "TB-016", name: "Python", category: "programming", module: "DEVELOPER LAB", runtime: "PYODIDE WASM SANDBOX", execution: "BROWSER WORKER · 15S TIMEOUT", permissions: "Browser WebAssembly isolate only; no host shell or filesystem", provider: "Pyodide WebAssembly (in-browser worker)", fallback: "Requires Web Worker + network for first WASM load", description: "รันโค้ด Python ใน WebAssembly Worker บนเบราว์เซอร์แบบแยกส่วน ไม่มีสิทธิ์เข้าถึงโฮสต์หรือไฟล์ระบบ", input: { source: { type: "string", required: true, maxBytes: 20000 } }, output: { stdout: "string", stderr: "string", result: "string|null" } },
+    "java": { code: "TB-017", name: "Java", category: "programming", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "LOCAL RUNTIME · SANDBOX REQUIRED", permissions: "Workspace file access only; no unrestricted process or network access", provider: "Not configured (Phase 4 Local Shop Bridge JDK)", fallback: "Not configured", description: "Compile and run Java projects in a restricted JDK environment — รอเชื่อมต่อ Phase 4 Local Shop Bridge บนเครื่องคอมที่ร้าน", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
     "javascript": { code: "TB-018", name: "JavaScript", category: "programming", module: "DEVELOPER LAB", runtime: "QUICKJS WASM ISOLATE", execution: "ALLOWLISTED · 500 MS / 16 MB", permissions: "No host, network, filesystem, timer, or process access", provider: "QuickJS WebAssembly serverless runtime", fallback: "Not configured", description: "รัน JavaScript แบบจำกัดเวลาและหน่วยความจำใน QuickJS isolate ที่แยกจากโฮสต์และเบราว์เซอร์", input: { source: { type: "string", required: true, maxBytes: 20000 } }, output: { result: "JSON value", logs: "string[]", error: "string|null" } },
     "typescript": { code: "TB-019", name: "TypeScript", category: "programming", module: "DEVELOPER LAB", runtime: "SUCRASE + QUICKJS WASM", execution: "TRANSPILE + EXECUTE · NO TYPE CHECK", permissions: "No host, network, filesystem, module resolution, or process access", provider: "Sucrase transpiler + QuickJS WebAssembly", fallback: "Not configured", description: "ตัด type ออกจาก TypeScript แล้วรันใน QuickJS isolate — ไม่ได้ type-check และไม่รองรับ import/module resolution", input: { source: { type: "string", required: true, maxBytes: 20000 } }, output: { result: "JSON value", logs: "string[]", error: "string|null" } },
     "serial-port": { code: "TB-020", name: "Serial Port", category: "serial-hardware", module: "MOTORCYCLE WORKSHOP", runtime: "WEB SERIAL · BROWSER API", execution: "READ-ONLY · USER SELECTS PORT", permissions: "Explicit port selection; no transmit, ECU write, or firmware commands", provider: "Web Serial API (Chromium / secure context)", fallback: "Unavailable when Web Serial or an adapter is absent", description: "เปิดพอร์ตอนุกรมที่ผู้ใช้เลือกและอ่านข้อมูลแบบ real-time โดยไม่ส่งข้อมูลออกไปยังอุปกรณ์", input: { baudRate: { enum: [9600, 19200, 38400, 57600, 115200] }, access: { enum: ["read"] } }, output: { bytes: "number", text: "string", hex: "string" } },
     "ttl": { code: "TB-021", name: "TTL Interface", category: "serial-hardware", module: "MOTORCYCLE WORKSHOP", runtime: "WEB SERIAL · BROWSER API", execution: "READ-ONLY UART MONITOR", permissions: "Explicit adapter selection; verify voltage/pinout; no transmit", provider: "Web Serial API (USB-TTL adapter)", fallback: "Unavailable when Web Serial or an adapter is absent", description: "อ่านข้อมูล UART จากอะแดปเตอร์ USB-TTL ที่ผู้ใช้เลือก ต้องตรวจแรงดันและ pinout ก่อนต่อวงจรจริง", input: { baudRate: { enum: [9600, 19200, 38400, 57600, 115200] }, access: { enum: ["read"] } }, output: { bytes: "number", text: "string", hex: "string" } },
-    "k-line": { code: "TB-022", name: "K-Line Interface", category: "serial-hardware", module: "MOTORCYCLE WORKSHOP", runtime: "NOT CONFIGURED", execution: "HARDWARE · SIMULATION ONLY", permissions: "Read-only diagnostic scope; no ECU programming or flashing", provider: "Not configured (K-Line adapter)", fallback: "Not configured", description: "Catalog K-Line communication interface for future safe diagnostic integration — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
+    "k-line": { code: "TB-022", name: "K-Line Interface", category: "serial-hardware", module: "MOTORCYCLE WORKSHOP", runtime: "WEBSERIAL + @SMONGROT/SDK", execution: "READ-ONLY · WEBSERIAL & BENCH", permissions: "Explicit serial port selection; strictly read-only — never writes or flashes ECU", provider: "@smongrot/sdk (WebSerial 10400 8N1 + Server Model Proxy)", fallback: "Built-in Bench ECU Self-Test (FakeEcuTransport)", description: "สแกนกล่อง ECU มอเตอร์ไซค์ Honda ผ่านสาย USB K-Line (KKL/FTDI) ด้วย @smongrot/sdk: อ่าน ECM-ID, รุ่นรถ, ค่าสด (RPM/ความร้อน/แบต/O2) และโค้ดเสีย DTC แบบอ่านอย่างเดียว", input: { mode: { enum: ["webserial", "bench"] }, makerHint: { enum: ["auto", "keihin", "shindengen"] } }, output: { identity: "object", live: "LiveFrame", dtc: "DtcResult (beta)" } },
     "ftdi": { code: "TB-023", name: "FTDI Adapter", category: "serial-hardware", module: "MOTORCYCLE WORKSHOP", runtime: "WEB SERIAL · FTDI FILTER", execution: "READ-ONLY · USER SELECTS PORT", permissions: "FTDI vendor filter (0x0403); no transmit or firmware operations", provider: "Web Serial API + FTDI USB-serial adapter", fallback: "Unavailable when Web Serial or an FTDI adapter is absent", description: "เลือกพอร์ต FTDI (USB vendor 0x0403) และอ่านข้อมูลอนุกรมโดยไม่เขียนแฟลชหรือส่งคำสั่ง", input: { baudRate: { enum: [9600, 19200, 38400, 57600, 115200] }, access: { enum: ["read"] } }, output: { bytes: "number", text: "string", hex: "string" } },
     "ch340": { code: "TB-024", name: "CH340 Adapter", category: "serial-hardware", module: "MOTORCYCLE WORKSHOP", runtime: "WEB SERIAL · CH340 FILTER", execution: "READ-ONLY · USER SELECTS PORT", permissions: "WCH vendor filter (0x1A86); no transmit or firmware operations", provider: "Web Serial API + CH340/CH341 USB-serial adapter", fallback: "Unavailable when Web Serial or a CH340 adapter is absent", description: "เลือกพอร์ต CH340/CH341 (USB vendor 0x1A86) และอ่านข้อมูลอนุกรมโดยไม่ส่งคำสั่งหรือแฟลชอุปกรณ์", input: { baudRate: { enum: [9600, 19200, 38400, 57600, 115200] }, access: { enum: ["read"] } }, output: { bytes: "number", text: "string", hex: "string" } },
-    "wifi": { code: "TB-025", name: "Wi-Fi", category: "network-transfer", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "NETWORK · NOT CONNECTED", permissions: "User-approved network scope; no credential collection", provider: "Not configured (Wi-Fi adapter)", fallback: "Not configured", description: "Display planned Wi-Fi interface and connectivity metadata without changing network settings — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
+    "wifi": { code: "TB-025", name: "Wi-Fi", category: "network-transfer", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "NETWORK · NOT CONNECTED", permissions: "User-approved network scope; no credential collection", provider: "Not configured (Phase 4 Local Shop Bridge OS Network)", fallback: "Not configured", description: "Display planned Wi-Fi interface and connectivity metadata without changing network settings — รอติดตั้ง Phase 4 Local Shop Bridge", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
     "bluetooth": { code: "TB-026", name: "Bluetooth", category: "network-transfer", module: "DEVELOPER LAB", runtime: "WEB BLUETOOTH · BROWSER API", execution: "READ-ONLY GATT · USER SELECTS DEVICE", permissions: "Explicit device chooser; standard metadata reads only; disconnects after inspection", provider: "Web Bluetooth API (Chromium / secure context)", fallback: "Unavailable when Web Bluetooth or a compatible BLE device is absent", description: "เลือกอุปกรณ์ BLE และอ่านชื่อ รุ่น ผู้ผลิต แบตเตอรี่จาก GATT characteristics มาตรฐาน แล้วตัดการเชื่อมต่อ", input: { namePrefix: { type: "string", required: false, maxLength: 60 } }, output: { device: "object", services: "array", disconnected: "boolean" } },
-    "ftp": { code: "TB-027", name: "FTP / SFTP", category: "network-transfer", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "NETWORK · NOT CONNECTED", permissions: "Explicit host and path scope; no password storage; confirm uploads/deletes", provider: "Not configured (File transfer adapter)", fallback: "Not configured", description: "Plan scoped file transfers; uploads and deletes require explicit confirmation — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
-    "ssh": { code: "TB-028", name: "SSH", category: "network-transfer", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "REMOTE · NOT CONNECTED", permissions: "Host allowlist and user confirmation; no arbitrary remote command execution", provider: "Not configured (SSH adapter)", fallback: "Not configured", description: "Plan secure remote connectivity and status inspection without enabling remote shell execution — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
-    "adb": { code: "TB-029", name: "Android Debug Bridge (ADB)", category: "device-management", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "DEVICE · NOT CONNECTED", permissions: "Explicit device selection; confirm install, uninstall and data-changing actions", provider: "Not configured (ADB adapter)", fallback: "Not configured", description: "Inspect Android device metadata and prepare safe development workflows after setup — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
-    "vm": { code: "TB-030", name: "Virtual Machine (VM)", category: "device-management", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "LOCAL VIRTUALIZATION · NOT CONNECTED", permissions: "Explicit VM selection; confirm start, stop, snapshot and disk changes", provider: "Not configured (Virtualization adapter)", fallback: "Not configured", description: "Catalog virtual machine lifecycle and resource metadata; no VM is started by this registry — ยังไม่มี adapter/runtime ที่เชื่อมต่อจริง", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
+    "ftp": { code: "TB-027", name: "FTP / SFTP", category: "network-transfer", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "NETWORK · NOT CONNECTED", permissions: "Explicit host and path scope; no password storage; confirm uploads/deletes", provider: "Not configured (Phase 4 Local Shop Bridge Transfer)", fallback: "Not configured", description: "Plan scoped file transfers; uploads and deletes require explicit confirmation — รอติดตั้ง Phase 4 Local Shop Bridge", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
+    "ssh": { code: "TB-028", name: "SSH", category: "network-transfer", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "REMOTE · NOT CONNECTED", permissions: "Host allowlist and user confirmation; no arbitrary remote command execution", provider: "Not configured (Phase 4 Local Shop Bridge SSH)", fallback: "Not configured", description: "Plan secure remote connectivity and status inspection without enabling remote shell execution — รอติดตั้ง Phase 4 Local Shop Bridge", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
+    "adb": { code: "TB-029", name: "Android Debug Bridge (ADB)", category: "device-management", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "DEVICE · NOT CONNECTED", permissions: "Explicit device selection; confirm install, uninstall and data-changing actions", provider: "Not configured (Phase 4 Local Shop Bridge ADB)", fallback: "Not configured", description: "Inspect Android device metadata and prepare safe development workflows after setup — รอติดตั้ง Phase 4 Local Shop Bridge", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
+    "vm": { code: "TB-030", name: "Virtual Machine (VM)", category: "device-management", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "LOCAL VIRTUALIZATION · NOT CONNECTED", permissions: "Explicit VM selection; confirm start, stop, snapshot and disk changes", provider: "Not configured (Phase 4 Local Shop Bridge Hypervisor)", fallback: "Not configured", description: "Catalog virtual machine lifecycle and resource metadata; no VM is started by this registry — รอติดตั้ง Phase 4 Local Shop Bridge", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
     "usb": { code: "TB-031", name: "USB Device Inspector", category: "device-management", module: "DEVELOPER LAB", runtime: "WEBUSB · BROWSER API", execution: "DESCRIPTOR READ · USER SELECTS DEVICE", permissions: "Explicit device chooser; descriptor metadata only; no control transfers or writes", provider: "WebUSB API (Chromium / secure context)", fallback: "Unavailable when WebUSB is absent or the device is protected", description: "เลือกอุปกรณ์ USB และอ่าน descriptor เช่น vendor, product, serial และ configuration โดยไม่ claim interface หรือส่ง control transfer", input: {}, output: { vendorId: "string", productId: "string", product: "string", configurations: "array" } }
   };
 
   const CORE_REGISTRY_TOOLS = new Set([
     "dtc", "vin", "json", "base64", "hash", "catalog",
-    "knowledge", "javascript", "typescript"
+    "knowledge", "javascript", "typescript",
+    "ai-code", "api-designer", "security-audit", "schema", "agent",
+    "python", "git", "gh", "gitlab", "k-line"
   ]);
   const RUNNABLE_REGISTRY_TOOLS = new Set([
     ...CORE_REGISTRY_TOOLS,
@@ -655,7 +657,10 @@
   function closeDialog(id) {
     const dialog = document.getElementById(id);
     if (!dialog) return;
-    if (id === "toolDialog") stopHardwareSerial(true);
+    if (id === "toolDialog") {
+      stopHardwareSerial(true);
+      window.MotorBoyKLine?.stopLive?.();
+    }
     if (typeof dialog.close === "function") dialog.close();
     else dialog.removeAttribute("open");
   }
@@ -703,6 +708,8 @@
     anchor.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+
+  let workbenchApplyRemote = null;
 
   function initWorkbenchTraining() {
     const missions = $$("#workbench .workbench-mission[data-training-mission]");
@@ -764,8 +771,13 @@
 
     function persist() {
       try {
-        localStorage.setItem(storageKey, JSON.stringify({ version: 1, completedSteps: [...savedSteps].sort() }));
+        const sortedSteps = [...savedSteps].sort();
+        localStorage.setItem(storageKey, JSON.stringify({ version: 1, completedSteps: sortedSteps }));
         storageReadable = true;
+        if (window.MotorBoyCloud?.getState()?.user?.isOwner) {
+          window.MotorBoyCloud.saveWorkbenchProgress(sortedSteps).catch(() => {});
+        }
+        window.MotorBoyOwnerSync?.schedulePush?.({ replaceWorkbench: true });
         return true;
       } catch {
         storageReadable = false;
@@ -848,7 +860,28 @@
       }
       updateProgress();
       if (storageReadable) storageStatus.textContent = "ล้าง progress ในเบราว์เซอร์นี้แล้ว · เริ่มฝึกรอบใหม่ได้";
+      window.MotorBoyOwnerSync?.schedulePush?.({ replaceWorkbench: true });
     });
+
+    workbenchApplyRemote = (remoteSteps) => {
+      if (!Array.isArray(remoteSteps)) return;
+      let changed = false;
+      remoteSteps.forEach((stepId) => {
+        if (validStepIds.has(stepId) && !savedSteps.has(stepId)) {
+          savedSteps.add(stepId);
+          changed = true;
+        }
+      });
+      if (!changed) return;
+      allSteps.forEach((step) => {
+        step.checkbox.checked = savedSteps.has(step.id);
+      });
+      try {
+        localStorage.setItem(storageKey, JSON.stringify({ version: 1, completedSteps: [...savedSteps].sort() }));
+        storageReadable = true;
+      } catch { /* ignore */ }
+      updateProgress();
+    };
 
     updateProgress();
   }
@@ -1091,6 +1124,10 @@
       renderKnowledge();
       closeDialog("knowledgeDialog");
       showToast(existing ? "อัปเดตความรู้แล้ว" : "เพิ่มความรู้ใน Shop AI Database แล้ว");
+      if (window.MotorBoyCloud?.getState()?.user?.isOwner) {
+        window.MotorBoyCloud.saveShopKnowledgeRecord(record).catch(() => {});
+      }
+      window.MotorBoyOwnerSync?.schedulePush?.();
     } catch (error) {
       showToast(`บันทึกไม่สำเร็จ: ${error.message}`, true);
     }
@@ -1106,6 +1143,10 @@
       renderKnowledge();
       closeDialog("knowledgeDialog");
       showToast("ลบความรู้แล้ว");
+      if (window.MotorBoyCloud?.getState()?.user?.isOwner) {
+        window.MotorBoyCloud.removeDoc("shopKnowledge", id).catch(() => {});
+      }
+      window.MotorBoyOwnerSync?.schedulePush?.({ deletedKnowledgeIds: [id] });
     } catch (error) {
       showToast(`ลบไม่สำเร็จ: ${error.message}`, true);
     }
@@ -1188,7 +1229,7 @@
     }).sort((a, b) => Number(b.updatedAt) - Number(a.updatedAt));
   }
 
-  // Provider Adapter Foundation — local mock contract only; no network or credentials.
+  // Provider Adapter Foundation — supports local mock contract + real Gemini Server Proxy probe.
   const PROVIDER_ADAPTERS = Object.freeze({
     "mock-local": Object.freeze({
       id: "mock-local",
@@ -1197,6 +1238,23 @@
       capabilities: Object.freeze(["CHAT", "STREAMING SIMULATION", "TOOL CALL SIMULATION"]),
       async healthCheck() {
         return { ok: true, status: "MOCK READY", detail: "Local adapter contract responded; no external request was made." };
+      }
+    }),
+    "gemini-server": Object.freeze({
+      id: "gemini-server",
+      name: "Gemini Server Proxy (@google/genai)",
+      mode: "LIVE SERVER PROXY",
+      capabilities: Object.freeze(["TEXT + JSON", "5 AI DEV TOOLS", "TRANSCRIBE + TTS", "EVAL HARNESS"]),
+      async healthCheck() {
+        const resp = await window.fetch("/api/gemini/health", { headers: { Accept: "application/json" }, cache: "no-store" });
+        const data = await resp.json();
+        return {
+          ok: Boolean(resp.ok && data.ok && data.configured),
+          status: data.status || (resp.ok ? "READY" : "UNAVAILABLE"),
+          detail: data.configured
+            ? `เชื่อมต่อ Gemini Server Proxy แล้ว (${data.models?.text || "gemini-4-hydrogen"})`
+            : "Server พร้อม แต่ยังไม่ได้ตั้งค่า GEMINI_API_KEY"
+        };
       }
     })
   });
@@ -1207,7 +1265,10 @@
     const adapter = PROVIDER_ADAPTERS[providerAdapterId];
     if (!adapter) return;
     $("#providerAdapterTitle").textContent = adapter.name;
-    $("#providerAdapterState").textContent = providerTested ? "MOCK HEALTHY" : "MOCK READY";
+    $("#providerAdapterState").textContent =
+      providerAdapterId === "mock-local"
+        ? (providerTested ? "MOCK HEALTHY" : "MOCK READY")
+        : (providerTested ? "GEMINI HEALTHY" : "SERVER PROXY");
     $("#providerCapabilities").replaceChildren(...adapter.capabilities.map((capability) => {
       const tag = document.createElement("span");
       tag.textContent = capability;
@@ -1221,23 +1282,27 @@
     const result = $("#providerHealthResult");
     button.disabled = true;
     button.textContent = "กำลังทดสอบ...";
-    result.textContent = "กำลังตรวจ Mock Adapter ภายในเครื่อง";
+    result.textContent = providerAdapterId === "mock-local" ? "กำลังตรวจ Mock Adapter ภายในเครื่อง" : "กำลังตรวจสอบ /api/gemini/health…";
     try {
       const health = await adapter.healthCheck();
       providerTested = health.ok;
-      $("#providerAdapterState").textContent = health.ok ? "MOCK HEALTHY" : health.status;
-      result.textContent = health.ok
-        ? "ผ่าน · Mock Adapter ตอบกลับ · ไม่มีการเชื่อมต่อเครือข่าย"
-        : "ไม่ผ่าน · Mock Adapter ไม่พร้อม";
+      $("#providerAdapterState").textContent =
+        providerAdapterId === "mock-local"
+          ? (health.ok ? "MOCK HEALTHY" : health.status)
+          : (health.ok ? "GEMINI HEALTHY" : health.status);
+      result.textContent =
+        providerAdapterId === "mock-local"
+          ? (health.ok ? "ผ่าน · Mock Adapter ตอบกลับ · ไม่มีการเชื่อมต่อเครือข่าย" : "ไม่ผ่าน · Mock Adapter ไม่พร้อม")
+          : (health.ok ? `ผ่าน · ${health.detail}` : `ยังไม่พร้อม · ${health.detail}`);
       result.dataset.result = health.ok ? "success" : "error";
     } catch (error) {
       providerTested = false;
-      $("#providerAdapterState").textContent = "MOCK ERROR";
+      $("#providerAdapterState").textContent = providerAdapterId === "mock-local" ? "MOCK ERROR" : "ERROR";
       result.textContent = "ทดสอบไม่สำเร็จ · " + String(error.message || error);
       result.dataset.result = "error";
     } finally {
       button.disabled = false;
-      button.textContent = "ทดสอบ Mock Adapter";
+      button.textContent = providerAdapterId === "mock-local" ? "ทดสอบ Mock Adapter" : "ตรวจสอบ Gemini Proxy";
     }
   }
 
@@ -1468,7 +1533,84 @@ total;</textarea></label>
           <button class="button button-small button-ghost" type="button" data-catalog-action="export">${icon("download")} Export catalog</button>
         </div>
         <div class="tool-health-grid" id="catalogHealth" aria-live="polite"></div>
-        <div class="tool-result" id="catalogResult">กำลังตรวจ catalog…</div>`
+        <div class="tool-result" id="catalogResult">กำลังตรวจ catalog…</div>`,
+      "ai-code": `
+        <label class="form-field tool-stack"><span>โค้ดหรือคำถามด้านพัฒนาโปรแกรม</span><textarea id="geminiDevPrompt" rows="7" spellcheck="false" placeholder="วางโค้ดที่อยากให้รีวิว รีแฟกเตอร์ หรืออธิบาย...">function calcMargin(cost, sell) { return ((sell - cost) / sell) * 100; }</textarea></label>
+        <div class="tool-actions"><button class="button button-small button-primary" type="button" data-gemini-dev-run="ai-code">${icon("spark")} วิเคราะห์ด้วย Gemini</button></div>
+        <p class="tool-status" id="geminiDevStatus" aria-live="polite">Gemini Server Proxy (gemini-4-hydrogen) · ไม่มี API Key ในเบราว์เซอร์</p>
+        <label class="form-field tool-stack"><span>ผลลัพธ์จาก AI Code Assistant</span><textarea id="geminiDevOutput" readonly rows="10" spellcheck="false"></textarea></label>
+        <div class="tool-actions"><button class="button button-small button-ghost" type="button" data-copy-target="geminiDevOutput">${icon("command")} Copy output</button></div>`,
+      "api-designer": `
+        <label class="form-field tool-stack"><span>ระบุระบบหรือ Endpoint ที่ต้องการออกแบบ</span><textarea id="geminiDevPrompt" rows="6" spellcheck="false" placeholder="เช่น REST API สำหรับใบงานซ่อมรถ (สร้าง ดู อัปเดตสถานะ)">ออกแบบ REST API สำหรับระบบนัดคิวซ่อมรถ MotorBoy Studio พร้อมสถานะงานและ validation</textarea></label>
+        <div class="tool-actions"><button class="button button-small button-primary" type="button" data-gemini-dev-run="api-designer">${icon("spark")} ออกแบบ API Contract</button></div>
+        <p class="tool-status" id="geminiDevStatus" aria-live="polite">Gemini Server Proxy · สร้าง OpenAPI + Security Checklist</p>
+        <label class="form-field tool-stack"><span>API Specification</span><textarea id="geminiDevOutput" readonly rows="10" spellcheck="false"></textarea></label>
+        <div class="tool-actions"><button class="button button-small button-ghost" type="button" data-copy-target="geminiDevOutput">${icon("command")} Copy spec</button></div>`,
+      "security-audit": `
+        <label class="form-field tool-stack"><span>อธิบายฟีเจอร์หรือสถาปัตยกรรมที่ต้องการตรวจเชิงป้องกัน</span><textarea id="geminiDevPrompt" rows="6" spellcheck="false" placeholder="เช่น Endpoint อัปโหลดรูปและซิงก์ Firestore">ตรวจความเสี่ยงเชิงป้องกันสำหรับ Express API ที่รับ URL ภายนอกและเก็บข้อมูลร้านใน Firestore</textarea></label>
+        <div class="tool-actions"><button class="button button-small button-primary" type="button" data-gemini-dev-run="security-audit">${icon("shield")} สร้าง Defensive Checklist</button></div>
+        <p class="tool-status" id="geminiDevStatus" aria-live="polite">Defensive Security Only · ไม่สแกนหรือทดสอบระบบภายนอก</p>
+        <label class="form-field tool-stack"><span>Defensive Audit Plan</span><textarea id="geminiDevOutput" readonly rows="10" spellcheck="false"></textarea></label>
+        <div class="tool-actions"><button class="button button-small button-ghost" type="button" data-copy-target="geminiDevOutput">${icon("command")} Copy checklist</button></div>`,
+      schema: `
+        <label class="form-field tool-stack"><span>ระบุ Entities หรือตัวอย่าง JSON</span><textarea id="geminiDevPrompt" rows="6" spellcheck="false" placeholder="เช่น อะไหล่ ซัพพลายเออร์ ใบงานซ่อม ประวัติลูกค้า">ออกแบบ Firestore schema + indexes สำหรับระบบใบงานซ่อมรถ อะไหล่ และประวัติการรับประกันของร้าน</textarea></label>
+        <div class="tool-actions"><button class="button button-small button-primary" type="button" data-gemini-dev-run="schema">${icon("database")} วิเคราะห์ Schema</button></div>
+        <p class="tool-status" id="geminiDevStatus" aria-live="polite">Gemini Schema Explorer · ออกแบบ Entity, Index และ Rules</p>
+        <label class="form-field tool-stack"><span>Schema Blueprint</span><textarea id="geminiDevOutput" readonly rows="10" spellcheck="false"></textarea></label>
+        <div class="tool-actions"><button class="button button-small button-ghost" type="button" data-copy-target="geminiDevOutput">${icon("command")} Copy schema</button></div>`,
+      agent: `
+        <label class="form-field tool-stack"><span>เป้าหมาย Workflow ที่ต้องการวางแผน</span><textarea id="geminiDevPrompt" rows="6" spellcheck="false" placeholder="เช่น รับคำถามลูกค้า -> ค้นสต็อก -> เสนอราคาให้ช่างยืนยัน">วางแผน Agent workflow สำหรับรับอาการรถจากลูกค้า ค้นหาอะไหล่ในคลัง และส่งใบประเมินราคาให้ช่างกดอนุมัติ</textarea></label>
+        <div class="tool-actions"><button class="button button-small button-primary" type="button" data-gemini-dev-run="agent">${icon("layers")} วางแผน Workflow</button></div>
+        <p class="tool-status" id="geminiDevStatus" aria-live="polite">Planning Mode + Approval Gates · ไม่สั่งรันอัตโนมัติ</p>
+        <label class="form-field tool-stack"><span>Orchestration Plan</span><textarea id="geminiDevOutput" readonly rows="10" spellcheck="false"></textarea></label>
+        <div class="tool-actions"><button class="button button-small button-ghost" type="button" data-copy-target="geminiDevOutput">${icon("command")} Copy plan</button></div>`,
+      python: `
+        <label class="form-field tool-stack"><span>Python source (Pyodide WebAssembly Sandbox)</span><textarea id="pythonSource" rows="9" spellcheck="false">parts = [
+    {"name": "Brake Pad", "cost": 145, "sell": 260},
+    {"name": "Drive Belt", "cost": 410, "sell": 680},
+]
+total_profit = sum(p["sell"] - p["cost"] for p in parts)
+print("Total unit profit (THB):", total_profit)
+total_profit</textarea></label>
+        <div class="tool-actions"><button class="button button-small button-primary" type="button" data-python-run>${icon("code")} Run Python (WASM)</button></div>
+        <p class="tool-status" id="pythonStatus" aria-live="polite">Browser Pyodide WebAssembly Worker · 15s timeout · no host shell</p>
+        <label class="form-field tool-stack"><span>Python Output</span><textarea id="pythonOutput" readonly rows="8" spellcheck="false"></textarea></label>
+        <div class="tool-actions"><button class="button button-small button-ghost" type="button" data-copy-target="pythonOutput">${icon("command")} Copy output</button></div>`,
+      git: gitToolTemplate("github", "Git"),
+      gh: gitToolTemplate("github", "GitHub CLI (gh)"),
+      gitlab: gitToolTemplate("gitlab", "GitLab"),
+      "k-line": `
+        <div class="tool-form-row">
+          <label class="form-field"><span>ECU Maker Hint (optional)</span>
+            <select id="klineMakerHint">
+              <option value="auto">Auto-detect (แนะนำ)</option>
+              <option value="keihin">Keihin (อ่าน DTC ได้)</option>
+              <option value="shindengen">Shindengen</option>
+            </select>
+          </label>
+          <button class="button button-primary" type="button" data-kline-action="connect-webserial">${icon("hard-drive")} ต่อสาย K-Line (WebSerial)</button>
+        </div>
+        <div class="tool-actions">
+          <button class="button button-small button-ghost" type="button" data-kline-action="connect-bench">ทดสอบ Bench ECU (ไม่ต้องต่อรถ)</button>
+          <button class="button button-small button-primary" type="button" data-kline-action="identify" id="klineIdentifyBtn" disabled>1. แสกนกล่อง (identify)</button>
+          <button class="button button-small button-ghost" type="button" data-kline-action="live-toggle" id="klineLiveBtn" disabled>2. อ่านค่าสด (live)</button>
+          <button class="button button-small button-ghost" type="button" data-kline-action="dtc" id="klineDtcBtn" disabled>3. อ่านโค้ดเสีย (dtc.read)</button>
+          <button class="button button-small button-ghost" type="button" data-kline-action="disconnect" id="klineDisconnectBtn" disabled>ตัดการเชื่อมต่อ</button>
+        </div>
+        <p class="tool-status" id="klineStatus" aria-live="polite">พร้อมเชื่อมต่อ @smongrot/sdk (10400 baud 8N1 · Read-Only ไม่เขียน/แฟลช ECU)</p>
+        <div class="kline-telemetry-grid" aria-label="Honda ECU Live Telemetry">
+          <div class="kline-metric"><small>ECM-ID</small><strong id="klineValEcm">—</strong></div>
+          <div class="kline-metric"><small>RPM</small><strong id="klineValRpm">—</strong></div>
+          <div class="kline-metric"><small>COOLANT (ECT)</small><strong id="klineValTemp">—</strong></div>
+          <div class="kline-metric"><small>BATTERY (V)</small><strong id="klineValBatt">—</strong></div>
+          <div class="kline-metric"><small>O2 / TPS</small><strong id="klineValO2">—</strong></div>
+          <div class="kline-metric"><small>ENGINE</small><strong id="klineValEngine">—</strong></div>
+        </div>
+        <label class="form-field tool-stack"><span>K-Line Diagnostic Output (@smongrot/sdk JSON)</span><textarea id="klineOutput" readonly rows="9" spellcheck="false"></textarea></label>
+        <div class="tool-actions">
+          <button class="button button-small button-ghost" type="button" data-copy-target="klineOutput">${icon("command")} Copy JSON</button>
+          <button class="button button-small button-ghost" type="button" data-kline-action="save-kb" id="klineSaveKbBtn" disabled>บันทึกผลสแกนลงคลังร้าน</button>
+        </div>`
     };
     const notes = {
       dtc: "พจนานุกรมนี้เป็นข้อมูลเริ่มต้น ไม่ใช่ฐานข้อมูล OEM ครบถ้วน ต้องอ่านรหัสจริงจากรถและตรวจตาม service manual",
@@ -1485,14 +1627,328 @@ total;</textarea></label>
       typescript: "Sucrase ตัด type เท่านั้น ไม่ได้ type-check และไม่ resolve import โค้ดที่ได้รันใน QuickJS isolate เช่นเดียวกับ JavaScript",
       knowledge: "ค้นคืนแบบ keyword จากข้อมูล Shop AI Database ใน IndexedDB ของเบราว์เซอร์นี้ ไม่ใช่ vector search และไม่มีการส่งข้อมูลออก",
       hash: "SHA-256 ใช้ตรวจความเหมือนกันของข้อมูล ไม่ใช่การรับรองตัวตนผู้ส่ง และไม่ต้องใช้อินเทอร์เน็ต",
-      catalog: "การตรวจนี้ไม่แก้ไขข้อมูล การ Export เป็นไฟล์ JSON ที่คุณเลือกบันทึกเอง"
+      catalog: "การตรวจนี้ไม่แก้ไขข้อมูล การ Export เป็นไฟล์ JSON ที่คุณเลือกบันทึกเอง",
+      "ai-code": "เรียกผ่าน /api/gemini/dev-tool บนเซิร์ฟเวอร์ — อย่าใส่รหัสผ่านหรือความลับในโค้ดที่ส่งตรวจ",
+      "api-designer": "สร้างข้อเสนอ API contract เพื่อนำไปตรวจทานก่อนใช้งานจริง",
+      "security-audit": "สร้างเช็กลิสต์ป้องกันเท่านั้น ไม่มีการสแกนหรือทดสอบเจาะระบบจริง",
+      schema: "ใช้เป็นแบบร่างโครงสร้างข้อมูลและตรวจร่วมกับ security rules ก่อนใช้งานจริง",
+      agent: "วางแผนขั้นตอนและจุดยืนยันโดยมนุษย์ ไม่มีการรันคำสั่งภายนอกอัตโนมัติ",
+      python: "รัน Python ภายในเบราว์เซอร์ด้วย Pyodide WebAssembly Worker แยกจากระบบปฏิบัติการและเซิร์ฟเวอร์ (ครั้งแรกอาจโหลด WASM สักครู่)",
+      git: "เชื่อมต่อผ่าน OAuth 2.0 แบบ HttpOnly cookie เพื่อดูสาขาและคอมมิตแบบปลอดภัย",
+      gh: "ใช้ GitHub OAuth 2.0 ผ่านเซิร์ฟเวอร์ — ไม่เก็บ Personal Access Token ในเบราว์เซอร์",
+      gitlab: "ใช้ GitLab OAuth 2.0 ผ่านเซิร์ฟเวอร์ — อ่านข้อมูลโปรเจกต์และ Merge Requests แบบปลอดภัย",
+      "k-line": "READ-ONLY 100% (@smongrot/sdk v0.1.3) — ไม่ส่งเฟรมเขียน ลบโค้ด หรือแฟลชกล่อง ECU · สาย USB K-Line จริงใช้ผ่าน Chrome/Edge Desktop (WebSerial) ส่วนปุ่มทดสอบ Bench ECU ใช้งานได้ทุกเครื่อง"
     };
     $("#toolContent").innerHTML = `<div class="tool-wrap">${toolHeader(id)}${templates[id]}<div class="dialog-note">${icon("shield")}<span>${escapeHTML(notes[id])}</span></div></div>`;
     if (typeof toolDialog.showModal === "function") toolDialog.showModal();
     else toolDialog.setAttribute("open", "");
     if (id === "hash") runHashText();
     if (id === "catalog") runCatalogHealth();
+    if (id === "git" || id === "gh" || id === "gitlab") loadGitDialogStatus(id === "gitlab" ? "gitlab" : "github");
+    if (id === "k-line") syncKLineDialogState();
     setTimeout(() => $(".tool-wrap input:not([type=file]), .tool-wrap textarea:not([readonly])", toolDialog)?.focus(), 60);
+  }
+
+  let lastKLineReport = null;
+
+  function formatKLineField(reading, unit = "", digits = 0) {
+    if (!reading || reading.status !== "ok" || reading.value === undefined || reading.value === null) return "—";
+    const num = Number(reading.value);
+    if (!Number.isFinite(num)) return "—";
+    return `${digits > 0 ? num.toFixed(digits) : Math.round(num)}${unit}`;
+  }
+
+  function syncKLineDialogState() {
+    const kline = window.MotorBoyKLine;
+    const status = $("#klineStatus", toolDialog);
+    const idBtn = $("#klineIdentifyBtn", toolDialog);
+    const liveBtn = $("#klineLiveBtn", toolDialog);
+    const dtcBtn = $("#klineDtcBtn", toolDialog);
+    const discBtn = $("#klineDisconnectBtn", toolDialog);
+    const saveBtn = $("#klineSaveKbBtn", toolDialog);
+    const wsBtn = $('[data-kline-action="connect-webserial"]', toolDialog);
+    if (!status) return;
+    if (!kline) {
+      status.textContent = "กำลังโหลดโมดูล @smongrot/sdk…";
+      return;
+    }
+    const st = kline.getState();
+    if (wsBtn && !kline.isWebSerialAvailable()) {
+      wsBtn.title = "ต้องใช้ Chrome/Edge บนเดสก์ท็อปที่รองรับ Web Serial";
+    }
+    [idBtn, liveBtn, dtcBtn, discBtn].forEach((b) => { if (b) b.disabled = !st.connected; });
+    if (liveBtn) liveBtn.textContent = st.liveRunning ? "หยุดอ่านค่าสด" : "2. อ่านค่าสด (live)";
+    if (saveBtn) saveBtn.disabled = !lastKLineReport;
+    if (st.connected) {
+      status.textContent = st.mode === "webserial"
+        ? "CONNECTED · สาย K-Line จริง (WebSerial 10400 8N1 Read-Only)"
+        : "CONNECTED · Bench ECU Self-Test (@smongrot/sdk FakeEcuTransport)";
+    }
+  }
+
+  async function runKLineAction(action, button) {
+    const kline = window.MotorBoyKLine;
+    const status = $("#klineStatus", toolDialog);
+    const out = $("#klineOutput", toolDialog);
+    const makerHintRaw = $("#klineMakerHint", toolDialog)?.value || "auto";
+    const makerHint = makerHintRaw === "keihin" || makerHintRaw === "shindengen" ? makerHintRaw : undefined;
+    if (!status || !out) return;
+    if (!kline) {
+      status.textContent = "ไม่พบ @smongrot/sdk browser client (ลองรีเฟรชหน้า)";
+      return;
+    }
+
+    if (action === "save-kb") {
+      if (!lastKLineReport || !knowledgeReady) {
+        showToast("ยังไม่มีผลสแกน K-Line หรือฐานข้อมูลไม่พร้อม", true);
+        return;
+      }
+      const ecmId = lastKLineReport.identity?.ecmId || "UNKNOWN-ECM";
+      const modelName = lastKLineReport.identity?.model?.model || "Honda K-Line ECU";
+      const dtcList = (lastKLineReport.dtc?.codes || []).map((c) => `${c.label}${c.meaning ? ` (${c.meaning})` : ""}`).join(", ") || "ไม่พบโค้ดเสีย";
+      const record = {
+        id: knowledgeId(),
+        title: `K-Line Scan · ${modelName} (${ecmId})`,
+        type: "service",
+        sku: ecmId,
+        price: null,
+        stock: null,
+        tags: ["K-Line", "ECU", "Smongrot", lastKLineReport.mode || "scan"],
+        content: `Mode: ${lastKLineReport.mode}\nECM-ID: ${ecmId}\nDTC: ${dtcList}\nLive Snapshot: ${JSON.stringify(lastKLineReport.liveSummary || {})}`,
+        source: "@smongrot/sdk K-Line Read-Only",
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+      };
+      try {
+        await putKnowledgeRecord(record);
+        state.knowledge = [record, ...state.knowledge];
+        renderKnowledge();
+        window.MotorBoyOwnerSync?.schedulePush?.();
+        showToast(`บันทึกผลสแกน ${ecmId} ลง Shop AI Database แล้ว`);
+      } catch (err) {
+        showToast(`บันทึกไม่สำเร็จ: ${err?.message || err}`, true);
+      }
+      return;
+    }
+
+    if (button) button.disabled = true;
+    try {
+      if (action === "connect-webserial") {
+        status.textContent = "กำลังเปิดหน้าต่างเลือกพอร์ต USB K-Line (WebSerial 10400 8N1)…";
+        await kline.connectWebSerial({ makerHint });
+        lastKLineReport = { mode: "webserial", at: new Date().toISOString() };
+        out.value = JSON.stringify({ connected: true, mode: "webserial", sdk: kline.sdkName, readOnly: true }, null, 2);
+        syncKLineDialogState();
+        showToast("เชื่อมต่อสาย K-Line (WebSerial) สำเร็จ");
+      } else if (action === "connect-bench") {
+        status.textContent = "กำลังเชื่อมต่อ Bench ECU Self-Test (@smongrot/sdk)…";
+        await kline.connectBench({ makerHint });
+        lastKLineReport = { mode: "bench-self-test", at: new Date().toISOString() };
+        out.value = JSON.stringify({ connected: true, mode: "bench-self-test", sdk: kline.sdkName, note: "กด 1. identify, 2. live, 3. dtc.read เพื่อทดสอบทุกขั้นตอน" }, null, 2);
+        syncKLineDialogState();
+      } else if (action === "identify") {
+        status.textContent = "กำลังแสกนหากล่อง ECU (identify)…";
+        const identity = await kline.identify();
+        const ecmEl = $("#klineValEcm", toolDialog);
+        if (ecmEl) ecmEl.textContent = identity?.ecmId || "—";
+        lastKLineReport = { ...(lastKLineReport || {}), identity };
+        out.value = JSON.stringify({ step: "identify", identity }, null, 2);
+        status.textContent = identity?.ecmId
+          ? `พบกล่อง ECU: ${identity.ecmId}${identity.model?.model ? ` · ${identity.model.model}` : " (ออฟไลน์ — ตั้ง SMONGROT_API_KEY เพื่อดึงชื่อรุ่น)"}`
+          : "ไม่สามารถอ่าน ECM-ID ได้";
+        syncKLineDialogState();
+      } else if (action === "live-toggle") {
+        if (kline.getState().liveRunning) {
+          kline.stopLive();
+          status.textContent = "หยุดการอ่านค่าสดแล้ว";
+          syncKLineDialogState();
+          return;
+        }
+        status.textContent = "กำลังอ่านค่าสดจากกล่อง ECU (live stream)…";
+        syncKLineDialogState();
+        await kline.startLive(
+          (frame, count) => {
+            const f = frame?.fields || {};
+            const rpmText = formatKLineField(f.rpm, " rpm", 0);
+            const tempText = formatKLineField(f.ect ?? f.ect_c ?? f.eot_c ?? f.coolant_c ?? f.temp_c, "°C", 1);
+            const battText = formatKLineField(f.batt ?? f.battery_v ?? f.batt_v ?? f.vbatt, " V", 1);
+            const o2Val = formatKLineField(f.o2r ?? f.o2_v ?? f.o2, " V", 2);
+            const tpsVal = formatKLineField(f.tps ?? f.tps_pct ?? f.tps_deg, "%", 1);
+            const o2Tps = o2Val !== "—" ? o2Val : tpsVal;
+            if ($("#klineValRpm", toolDialog)) $("#klineValRpm", toolDialog).textContent = rpmText;
+            if ($("#klineValTemp", toolDialog)) $("#klineValTemp", toolDialog).textContent = tempText;
+            if ($("#klineValBatt", toolDialog)) $("#klineValBatt", toolDialog).textContent = battText;
+            if ($("#klineValO2", toolDialog)) $("#klineValO2", toolDialog).textContent = o2Tps;
+            if ($("#klineValEngine", toolDialog)) $("#klineValEngine", toolDialog).textContent = String(frame?.engine || "unknown").toUpperCase();
+            lastKLineReport = {
+              ...(lastKLineReport || {}),
+              liveSummary: { rpm: rpmText, temp: tempText, battery: battText, o2OrTps: o2Tps, engine: frame?.engine || "unknown" },
+              liveFrame: frame
+            };
+            out.value = JSON.stringify({ step: "live", frameCount: count, profile: frame?.profile, engine: frame?.engine, fields: f }, null, 2);
+            status.textContent = `LIVE · Frame #${count} · Profile ${frame?.profile || "auto"} · Engine ${frame?.engine || "unknown"}`;
+            syncKLineDialogState();
+          },
+          (err) => {
+            if (err) status.textContent = `LIVE หยุดเนื่องจาก: ${err?.message || err}`;
+            syncKLineDialogState();
+          }
+        );
+      } else if (action === "dtc") {
+        status.textContent = "กำลังอ่านโค้ดเสียจากกล่อง ECU (dtc.read · beta)…";
+        const dtc = await kline.readDtc({ maker: makerHint });
+        lastKLineReport = { ...(lastKLineReport || {}), dtc };
+        out.value = JSON.stringify({ step: "dtc.read", dtc }, null, 2);
+        status.textContent = `DTC (${dtc.outcome.toUpperCase()}) · พบ ${dtc.codes?.length || 0} โค้ด${dtc.reason ? ` · reason: ${dtc.reason}` : ""} (beta read-only)`;
+        syncKLineDialogState();
+      } else if (action === "disconnect") {
+        await kline.disconnect();
+        status.textContent = "ตัดการเชื่อมต่อ K-Line เรียบร้อยแล้ว";
+        syncKLineDialogState();
+      }
+    } catch (err) {
+      status.textContent = `ไม่สำเร็จ: ${err?.message || err}`;
+      out.value = JSON.stringify({ ok: false, action, error: err?.code || "KLINE_ERROR", message: err?.message || String(err) }, null, 2);
+      syncKLineDialogState();
+    } finally {
+      if (button && action !== "live-toggle") button.disabled = false;
+      syncKLineDialogState();
+    }
+  }
+
+  function gitToolTemplate(defaultProvider, label) {
+    return `
+      <div class="tool-actions">
+        <button class="button button-small button-primary" type="button" data-git-dialog-connect="${defaultProvider}">${icon("branch")} Connect ${defaultProvider === "gitlab" ? "GitLab" : "GitHub"} OAuth</button>
+        <button class="button button-small button-ghost" type="button" data-git-dialog-repos="${defaultProvider}">Load Repositories</button>
+      </div>
+      <p class="tool-status" id="gitDialogStatus" aria-live="polite">กำลังตรวจสถานะ OAuth สำหรับ ${escapeHTML(label)}…</p>
+      <div class="tool-form-row">
+        <label class="form-field"><span>Repository (owner/repo)</span><input id="gitDialogRepoInput" placeholder="เช่น username/motorboy-studio" autocomplete="off" spellcheck="false"></label>
+        <button class="button button-primary" type="button" data-git-dialog-inspect="${defaultProvider}">Inspect</button>
+      </div>
+      <label class="form-field tool-stack"><span>Branches / Commits / PRs</span><textarea id="gitDialogOutput" readonly rows="10" spellcheck="false"></textarea></label>`;
+  }
+
+  async function loadGitDialogStatus(provider) {
+    const status = $("#gitDialogStatus", toolDialog);
+    if (!status) return;
+    try {
+      const resp = await window.fetch("/api/auth/status", { cache: "no-store" });
+      const data = await resp.json();
+      const info = provider === "gitlab" ? data.gitlab : data.github;
+      status.textContent = info?.connected
+        ? `CONNECTED · @${info.login} (${provider})`
+        : info?.configured
+          ? `NOT CONNECTED · กดปุ่ม Connect เพื่อล็อกอินผ่าน Popup OAuth`
+          : `OAUTH SECRETS NOT SET · ตั้งค่า Client ID/Secret ใน AI Studio Secrets ก่อนเชื่อมต่อ`;
+    } catch {
+      status.textContent = "ไม่สามารถตรวจสอบสถานะ OAuth ได้ในขณะนี้";
+    }
+  }
+
+  async function runGeminiDevTool(toolId, button) {
+    const prompt = $("#geminiDevPrompt", toolDialog)?.value.trim() || "";
+    const status = $("#geminiDevStatus", toolDialog);
+    const output = $("#geminiDevOutput", toolDialog);
+    if (!prompt || !status || !output) return;
+    button.disabled = true;
+    status.textContent = "กำลังประมวลผลผ่าน Gemini Server Proxy…";
+    output.value = "";
+    try {
+      const resp = await window.fetch("/api/gemini/dev-tool", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tool: toolId, prompt })
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.ok) throw new Error(data.message || data.error || `HTTP ${resp.status}`);
+      output.value = data.output || "";
+      status.textContent = `COMPLETE · ${data.model}`;
+    } catch (err) {
+      status.textContent = `FAILED · ${err?.message || err}`;
+      output.value = String(err?.message || err);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  let pyodideWorker = null;
+  function runPythonWasmSandbox(button) {
+    const source = $("#pythonSource", toolDialog)?.value || "";
+    const status = $("#pythonStatus", toolDialog);
+    const output = $("#pythonOutput", toolDialog);
+    if (!status || !output) return;
+    if (typeof window.Worker !== "function") {
+      status.textContent = "UNAVAILABLE · Web Worker ไม่รองรับในสภาพแวดล้อมนี้";
+      output.value = "Pyodide WebAssembly Worker requires a browser with Web Worker support.";
+      return;
+    }
+    button.disabled = true;
+    status.textContent = "LOADING / RUNNING · Pyodide WebAssembly Sandbox…";
+    output.value = "";
+
+    const workerScript = `
+      let pyodideReady = null;
+      self.onmessage = async (event) => {
+        const { source } = event.data;
+        try {
+          if (!pyodideReady) {
+            importScripts("https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js");
+            pyodideReady = loadPyodide();
+          }
+          const pyodide = await pyodideReady;
+          let stdout = "";
+          let stderr = "";
+          pyodide.setStdout({ batched: (msg) => { stdout += msg + "\\n"; } });
+          pyodide.setStderr({ batched: (msg) => { stderr += msg + "\\n"; } });
+          const res = await pyodide.runPythonAsync(source);
+          self.postMessage({ ok: true, stdout, stderr, result: res === undefined ? null : String(res) });
+        } catch (err) {
+          self.postMessage({ ok: false, error: err && err.message ? err.message : String(err) });
+        }
+      };
+    `;
+
+    try {
+      if (!pyodideWorker) {
+        const blobUrl = URL.createObjectURL(new Blob([workerScript], { type: "application/javascript" }));
+        pyodideWorker = new Worker(blobUrl);
+      }
+      const timeout = setTimeout(() => {
+        pyodideWorker?.terminate();
+        pyodideWorker = null;
+        status.textContent = "TIMEOUT · เกินกำหนด 15 วินาที (Worker ถูกหยุดอย่างปลอดภัย)";
+        button.disabled = false;
+      }, 15_000);
+
+      pyodideWorker.onmessage = (event) => {
+        clearTimeout(timeout);
+        const res = event.data || {};
+        if (res.ok) {
+          const parts = [];
+          if (res.stdout) parts.push(`stdout:\n${res.stdout.trimEnd()}`);
+          if (res.stderr) parts.push(`stderr:\n${res.stderr.trimEnd()}`);
+          if (res.result !== null && res.result !== undefined) parts.push(`result:\n${res.result}`);
+          output.value = parts.join("\n\n") || "(no output)";
+          status.textContent = "COMPLETE · Pyodide WebAssembly Sandbox";
+        } else {
+          output.value = res.error || "Python execution error";
+          status.textContent = "ERROR · ตรวจโค้ดหรือการเชื่อมต่อ CDN Pyodide";
+        }
+        button.disabled = false;
+      };
+      pyodideWorker.onerror = (err) => {
+        clearTimeout(timeout);
+        output.value = err?.message || "Pyodide Worker failed to load";
+        status.textContent = "UNAVAILABLE · โหลด Pyodide ไม่สำเร็จ (ต้องต่ออินเทอร์เน็ตในครั้งแรก)";
+        button.disabled = false;
+      };
+      pyodideWorker.postMessage({ source });
+    } catch (err) {
+      status.textContent = `UNAVAILABLE · ${err?.message || err}`;
+      button.disabled = false;
+    }
   }
 
   function setToolResult(selector, message, type = "") {
@@ -2089,26 +2545,237 @@ total;</textarea></label>
 
     if (cmd === "help") {
       [
-        "Available safe commands:",
-        "  status                 แสดงสถานะโหนดและเครือข่าย",
-        "  repos | ls             แสดง repository ทั้งหมด",
-        "  categories             แสดง 3 หมวดหมู่หลัก",
-        "  ai status              สถานะ Shop AI Database",
-        "  ai search <คำค้น>      ค้นความรู้ในเครื่อง",
-        "  ai add                 เพิ่มความรู้ใหม่",
-        "  core [antix|tails|shop] เปลี่ยน Core profile",
-        "  open <repository>      เปิดรายละเอียด repository",
-        "  sandbox <repository>   เปิด safe sandbox profile",
-        "  tools                  แสดง Sandbox Tools ที่รันได้จริง",
-        "  tool <id>              เปิดเครื่องมือ เช่น tool json",
-        "  export                 ส่งออก catalog เป็น JSON",
-        "  neofetch | date        ข้อมูลระบบและเวลา",
-        "  clear                  ล้างหน้าจอ"
-      ].forEach((line) => printTerminal(line, line.endsWith(":") ? "success" : ""));
+        "MotorBoy Command Center (Free-Tier First · No Host Shell):",
+        "  [FREE LOCAL · 0 QUOTA]",
+        "  quota                  สรุปการใช้โควต้าฟรีวันนี้ (AI / Cache / Sync)",
+        "  kline [open|bench|status] เปิดสแกน K-Line หรือรัน Bench Test (@smongrot/sdk)",
+        "  dtc <รหัส>             ค้นรหัสเสีย DTC ออฟไลน์ เช่น dtc P0300",
+        "  vin <17 หลัก>          ตรวจสอบเลขตัวถัง VIN ออฟไลน์",
+        "  ai search <คำค้น>      ค้นความรู้ใน Shop AI Database (IndexedDB)",
+        "  ai status | ai add     สถานะ / เพิ่มความรู้ร้าน",
+        "  js <โค้ด>              รัน JavaScript จริงใน QuickJS WASM Sandbox",
+        "  sync | lock            ซิงก์ข้อมูล PIN 6 หลัก หรือ ล็อกเซสชัน PIN",
+        "  backup | export        สำรองข้อมูลสตูดิโอทั้งหมด (JSON) / catalog",
+        "  repos | ls | categories | core [antix|tails|shop] | tools | tool <id>",
+        "  [ON-DEMAND CLOUD / PUBLIC API]",
+        "  ask [--fresh] <คำถาม>  ถาม RCMB (ตรวจแคชในเครื่องก่อน ประหยัดโควต้า AI)",
+        "  study <https://...>    ส่งลิงก์เว็บให้โมเดลศึกษาและสรุป",
+        "  crypto                 ดึงราคาตลาดและค่าธรรมเนียม BTC แบบ Read-Only",
+        "  news [all|moto|ev|ai]  ดึงหัวข้อข่าว RSS สาธารณะล่าสุด",
+        "  neofetch | date | clear"
+      ].forEach((line) => printTerminal(line, line.endsWith(":") || line.trim().startsWith("[") ? "success" : ""));
+    } else if (cmd === "quota") {
+      const q = window.MotorBoyQuota?.getSummary?.() || { date: new Date().toISOString().slice(0, 10), aiCalls: 0, aiCacheHits: 0, cloudSyncs: 0, cacheEntries: 0 };
+      printTerminal(`Free-Tier Quota Monitor (${q.date})`, "success");
+      printTerminal(`  AI Calls วันนี้:     ${q.aiCalls} ครั้ง (ประหยัดด้วย Local Cache แล้ว ${q.aiCacheHits} ครั้ง)`);
+      printTerminal(`  Cloud Sync วันนี้:   ${q.cloudSyncs} ครั้ง (Firestore Spark ฟรี 50k Read / 20k Write ต่อวัน)`);
+      printTerminal(`  Local Answer Cache:  ${q.cacheEntries} รายการ · Shop KB: ${state.knowledge.length} รายการ (0 quota)`);
+      printTerminal(`  Owner PIN Sync:      ${window.MotorBoyOwnerSync?.isUnlocked?.() ? "UNLOCKED" : "LOCKED (Local-only)"}`, "muted");
+    } else if (cmd === "kline") {
+      const sub = String(args[0] || "open").toLowerCase();
+      if (sub === "open") {
+        printTerminal("Opening K-Line Interface (@smongrot/sdk Read-Only)…", "success");
+        openTool("k-line");
+      } else if (sub === "status") {
+        const ws = window.MotorBoyKLine?.isWebSerialAvailable?.() ? "READY (Chrome/Edge)" : "UNAVAILABLE ON THIS BROWSER";
+        printTerminal("@smongrot/sdk v0.1.3 · Read-Only Honda K-Line Diagnostics", "success");
+        printTerminal(`  WebSerial (สายจริง): ${ws}`);
+        printTerminal("  Bench Self-Test:     READY (ใช้ได้ทุกเครื่องด้วยคำสั่ง 'kline bench')");
+        printTerminal("  Safety Boundary:     Read-only 100% — ไม่เขียน ลบ หรือแฟลช ECU", "muted");
+      } else if (sub === "bench") {
+        printTerminal("Running @smongrot/sdk Bench Self-Test (FakeEcuTransport)…", "muted");
+        window.fetch("/api/kline/bench-test", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({}) })
+          .then((r) => r.json())
+          .then((data) => {
+            if (!data.ok) {
+              printTerminal(`K-Line bench test error: ${data.message || data.error}`, "error");
+              return;
+            }
+            const f = data.live?.fields || {};
+            printTerminal(`K-Line Bench OK · SDK ${data.sdk} · ${data.framesWritten} frames (0 bad checksum)`, "success");
+            printTerminal(`  ECM-ID: ${data.identity?.ecmId || "—"} · Source: ${data.identity?.source || "—"}`);
+            printTerminal(`  Live:   RPM=${formatKLineField(f.rpm)} · Temp=${formatKLineField(f.ect ?? f.ect_c, "°C", 1)} · Batt=${formatKLineField(f.batt ?? f.battery_v ?? f.batt_v, "V", 1)} · Engine=${data.live?.engine || "unknown"}`);
+            printTerminal(`  DTC:    ${data.dtc?.outcome || "unknown"} (${data.dtc?.codes?.length || 0} codes · beta)`, "muted");
+          })
+          .catch((err) => printTerminal(`K-Line bench request failed: ${err?.message || err}`, "error"));
+      } else {
+        printTerminal("ใช้: kline | kline bench | kline status", "warning");
+      }
+    } else if (cmd === "dtc") {
+      const code = String(args[0] || "").trim().toUpperCase();
+      if (!code) {
+        printTerminal("ใช้: dtc <รหัส> เช่น dtc P0300", "warning");
+      } else {
+        const localHit = DTC_CODES[code];
+        const smongrotHit = window.MotorBoyKLine?.describeDtc?.(code);
+        if (localHit) {
+          printTerminal(`[LOCAL DTC] ${code} — ${localHit.system}`, "success");
+          printTerminal(`  ${localHit.title}`);
+          if (localHit.note) printTerminal(`  ตรวจเบื้องต้น: ${localHit.note}`, "muted");
+        } else if (smongrotHit) {
+          printTerminal(`[HONDA @smongrot/sdk DTC] ${code}${smongrotHit.critical ? " (CRITICAL)" : ""}`, "success");
+          printTerminal(`  ${smongrotHit.meaning}`);
+        } else {
+          printTerminal(`ไม่พบ ${code} ในพจนานุกรมออฟไลน์ — ใช้ 'tool dtc' หรือ 'ask โค้ด ${code} คืออะไร'`, "warning");
+        }
+      }
+    } else if (cmd === "vin") {
+      const vin = String(args[0] || "").trim().toUpperCase();
+      if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) {
+        printTerminal("VIN ต้องมี 17 ตัวอักษร (A-Z, 0-9 และห้ามมี I, O, Q)", "error");
+      } else {
+        printTerminal(`[LOCAL VIN] ${vin}`, "success");
+        printTerminal(`  WMI (ผู้ผลิต): ${vin.slice(0, 3)} · VDS: ${vin.slice(3, 9)} · VIS: ${vin.slice(9)} · Year code: ${vin[9]}`);
+      }
+    } else if (cmd === "js") {
+      const source = raw.slice(command.length).trim();
+      if (!source) {
+        printTerminal("ใช้: js <โค้ด> เช่น js 145 * 12", "warning");
+      } else {
+        printTerminal("Running in QuickJS WASM isolate…", "muted");
+        window.fetch("/api/tools/execute", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ tool: "javascript", source })
+        })
+          .then((r) => r.json())
+          .then((data) => {
+            if (!data.ok) {
+              printTerminal(`JS Error: ${data.error || "execution failed"}`, "error");
+              return;
+            }
+            (data.logs || []).forEach((line) => printTerminal(`  log: ${line}`, "muted"));
+            printTerminal(`=> ${JSON.stringify(data.result)}`, "success");
+          })
+          .catch((err) => printTerminal(`QuickJS request failed: ${err?.message || err}`, "error"));
+      }
+    } else if (cmd === "ask") {
+      const fresh = args[0] === "--fresh";
+      const question = (fresh ? args.slice(1) : args).join(" ").trim();
+      if (!question) {
+        printTerminal("ใช้: ask <คำถาม> (หรือ ask --fresh <คำถาม> เพื่อข้ามแคช)", "warning");
+      } else {
+        const cached = !fresh ? window.MotorBoyQuota?.getCachedAnswer?.(question) : null;
+        if (cached) {
+          window.MotorBoyQuota?.recordCacheHit?.();
+          printTerminal("[LOCAL CACHE · 0 AI QUOTA]", "success");
+          printTerminal(cached);
+        } else {
+          const kbHits = knowledgeReady ? searchKnowledge(question).slice(0, 2) : [];
+          if (kbHits.length) {
+            printTerminal(`[SHOP KB MATCH] พบ ${kbHits.length} รายการในเครื่อง: ${kbHits.map((k) => k.title).join(" / ")}`, "muted");
+          }
+          printTerminal("กำลังถาม RCMB AI…", "muted");
+          window.fetch("/api/mascot/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              message: question,
+              context: {
+                section: "console-terminal",
+                knowledgeHints: kbHits.map((k) => `${k.title}: ${k.content.slice(0, 160)}`)
+              }
+            })
+          })
+            .then((r) => r.json())
+            .then((data) => {
+              const reply = data?.reply || data?.message || data?.error || "ไม่มีคำตอบจากเซิร์ฟเวอร์";
+              if (data?.ok) {
+                window.MotorBoyQuota?.recordAiCall?.();
+                window.MotorBoyQuota?.setCachedAnswer?.(question, reply);
+                printTerminal(`[RCMB · ${data.provider || "AI"}]`, "success");
+                printTerminal(reply);
+              } else {
+                printTerminal(`AI error: ${reply}`, "error");
+              }
+            })
+            .catch((err) => printTerminal(`ถาม AI ไม่สำเร็จ: ${err?.message || err}`, "error"));
+        }
+      }
+    } else if (cmd === "study") {
+      const targetUrl = String(args[0] || "").trim();
+      if (!/^https:\/\//i.test(targetUrl)) {
+        printTerminal("ใช้: study https://example.com/article", "warning");
+      } else {
+        printTerminal(`กำลังส่งลิงก์ให้ Study Library อ่านและสรุป: ${targetUrl}`, "muted");
+        window.fetch("/api/study/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: targetUrl })
+        })
+          .then((r) => r.json())
+          .then((data) => {
+            if (!data.ok) {
+              printTerminal(`Study failed: ${data.message || data.error || "unknown error"}`, "error");
+              return;
+            }
+            window.MotorBoyQuota?.recordAiCall?.();
+            printTerminal(`[STUDY OK] ${data.knowledge?.title || targetUrl}`, "success");
+            printTerminal(data.knowledge?.summary || "สรุปสำเร็จแล้ว ดูรายละเอียดเพิ่มเติมในหน้า Study Library");
+          })
+          .catch((err) => printTerminal(`Study request failed: ${err?.message || err}`, "error"));
+      }
+    } else if (cmd === "crypto") {
+      printTerminal("กำลังดึงข้อมูลตลาดสาธารณะ (Read-Only CoinGecko + mempool)…", "muted");
+      window.fetch("/api/crypto/overview", { cache: "no-store" })
+        .then((r) => r.json())
+        .then((data) => {
+          if (!data.ok) {
+            printTerminal(`Crypto API unavailable: ${data.error || "error"}`, "error");
+            return;
+          }
+          const p = data.prices || {};
+          const net = data.bitcoinNetwork || {};
+          printTerminal("Crypto Public Overview (Read-Only · 0 AI Quota):", "success");
+          if (p.bitcoin) printTerminal(`  BTC: ฿${Math.round(p.bitcoin.thb || 0).toLocaleString("th-TH")} ($${p.bitcoin.usd || 0})`);
+          if (p.ethereum) printTerminal(`  ETH: ฿${Math.round(p.ethereum.thb || 0).toLocaleString("th-TH")} ($${p.ethereum.usd || 0})`);
+          if (p.solana) printTerminal(`  SOL: ฿${Math.round(p.solana.thb || 0).toLocaleString("th-TH")} ($${p.solana.usd || 0})`);
+          if (net.blockHeight) printTerminal(`  BTC Block #${net.blockHeight} · Fee ${net.fastestFeeSatVb || "—"} sat/vB`, "muted");
+        })
+        .catch((err) => printTerminal(`Crypto fetch failed: ${err?.message || err}`, "error"));
+    } else if (cmd === "news") {
+      const topic = String(args[0] || "all").toLowerCase();
+      printTerminal(`กำลังดึงฟีดข่าว RSS สาธารณะ (${topic})…`, "muted");
+      window.fetch(`/api/news/feeds?topic=${encodeURIComponent(topic)}`, { cache: "no-store" })
+        .then((r) => r.json())
+        .then((data) => {
+          const items = Array.isArray(data.items) ? data.items.slice(0, 5) : [];
+          if (!items.length) {
+            printTerminal("ไม่พบรายการข่าวในขณะนี้", "warning");
+            return;
+          }
+          printTerminal(`Latest Headlines (${items.length} items · 0 AI Quota):`, "success");
+          items.forEach((it, idx) => printTerminal(`  ${idx + 1}. [${it.sourceName}] ${it.title}`));
+        })
+        .catch((err) => printTerminal(`News fetch failed: ${err?.message || err}`, "error"));
+    } else if (cmd === "sync") {
+      if (!window.MotorBoyOwnerSync?.isUnlocked?.()) {
+        printTerminal("ยังไม่ได้ปลดล็อก PIN 6 หลัก — ใส่ PIN ที่การ์ดด้านซ้ายก่อนซิงก์", "warning");
+      } else {
+        printTerminal("กำลังซิงก์ข้อมูลด้วย PIN 6 หลัก (pull + push)…", "muted");
+        window.MotorBoyOwnerSync.pullNow()
+          .then(() => window.MotorBoyOwnerSync.pushNow())
+          .then((res) => printTerminal(res ? `Sync สำเร็จ (Rev #${res.revision})` : "Sync เสร็จสิ้น", "success"))
+          .catch((err) => printTerminal(`Sync failed: ${err?.message || err}`, "error"));
+      }
+    } else if (cmd === "lock") {
+      if (window.MotorBoyOwnerSync?.lock) {
+        window.MotorBoyOwnerSync.lock().then(() => printTerminal("ล็อกเซสชัน PIN แล้ว — กลับสู่โหมด Local-only", "success"));
+      } else {
+        printTerminal("อยู่ในโหมด Local-only อยู่แล้ว", "muted");
+      }
+    } else if (cmd === "backup") {
+      if (window.MotorBoyBackup?.exportFullBackup) {
+        window.MotorBoyBackup.exportFullBackup();
+        printTerminal("ส่งออกไฟล์สำรองข้อมูลทั้งสตูดิโอ (Full JSON Backup) เรียบร้อย", "success");
+      } else {
+        downloadJSON({ exportedAt: new Date().toISOString(), core: state.core, repositories: state.repositories, knowledge: state.knowledge }, "motorboy-studio-backup.json");
+        printTerminal("Exported motorboy-studio-backup.json", "success");
+      }
     } else if (cmd === "status" || cmd === "server") {
       printTerminal(`node: MB-NODE-01 | core: ${state.core}`, "success");
       printTerminal(`network: ${navigator.onLine ? "online" : "offline"} | mode: local-first`);
-      printTerminal(`catalog: ${state.repositories.length} repositories | shop-ai: workspace 03`);
+      printTerminal(`catalog: ${state.repositories.length} repositories | shop-ai: ${state.knowledge.length} records | k-line: @smongrot/sdk ready`);
       printTerminal("web-console: ready | host-shell: not attached", "warning");
     } else if (cmd === "repos" || cmd === "ls") {
       state.repositories.forEach((repo) => printTerminal(`${repo.offline ? "●" : "○"} ${repo.name.padEnd(38)} ${CATEGORIES[repo.category]?.name || repo.category}`));
@@ -2140,8 +2807,7 @@ total;</textarea></label>
         printTerminal("Shop AI Database / workspace 03", "success");
         printTerminal(`storage: IndexedDB | records: ${state.knowledge.length} | status: ${knowledgeReady ? "ready" : "unavailable"}`);
         printTerminal(`repositories: ${state.repositories.filter((repo) => repo.category === "ai").length} | product records: ${state.knowledge.filter((record) => record.type === "product").length}`);
-        printTerminal("retrieval: local keyword search | vector-index: not connected", "warning");
-        printTerminal("ai-runtime: not connected | no data leaves this browser", "warning");
+        printTerminal("retrieval: local keyword search (0 AI quota)", "muted");
       }
     } else if (cmd === "core") {
       const aliases = { antix: "antiX-core", tails: "TailsOS-core", shop: "Shop-AI-Core" };
@@ -2162,6 +2828,7 @@ total;</textarea></label>
       printTerminal("Browser Sandbox Tools / callable core:", "success");
       Object.entries(TOOLS).forEach(([id, tool]) => printTerminal(`  ${id.padEnd(12)} ${tool.name} — ${tool.eyebrow}`));
       [
+        ["k-line", "K-Line Interface", "@SMONGROT/SDK READ-ONLY"],
         ["knowledge", "Knowledge Retriever", "SHOP AI / INDEXEDDB"],
         ["javascript", "JavaScript", "QUICKJS WASM ISOLATE"],
         ["typescript", "TypeScript", "SUCRASE + QUICKJS WASM"]
@@ -2194,9 +2861,9 @@ total;</textarea></label>
         "      ▄██████▄      -----------------",
         "      ██ ▀██ ██     OS: MotorBoy Studio UI",
         `      ██    ██      Core: ${state.core}`,
-        "      ▀██████▀      Shell: safe-console 1.0",
-        "        ▀▀▀▀        Mode: local-first / offline-ready",
-        `                    Repos: ${state.repositories.length}`
+        "      ▀██████▀      Shell: command-center 2.0 (safe)",
+        "        ▀▀▀▀        K-Line: @smongrot/sdk v0.1.3 (read-only)",
+        `                    Repos: ${state.repositories.length} · KB: ${state.knowledge.length}`
       ].forEach((line, index) => printTerminal(line, index < 6 ? "success" : ""));
     } else if (cmd === "clear") {
       terminalOutput.replaceChildren();
@@ -2438,6 +3105,50 @@ total;</textarea></label>
     const codeRun = event.target.closest("[data-code-run]");
     if (codeRun) runSandboxedCodeTool(codeRun.dataset.codeRun, codeRun);
 
+    const geminiDevRun = event.target.closest("[data-gemini-dev-run]");
+    if (geminiDevRun) runGeminiDevTool(geminiDevRun.dataset.geminiDevRun, geminiDevRun);
+
+    const pythonRun = event.target.closest("[data-python-run]");
+    if (pythonRun) runPythonWasmSandbox(pythonRun);
+
+    const klineBtn = event.target.closest("[data-kline-action]");
+    if (klineBtn) runKLineAction(klineBtn.dataset.klineAction, klineBtn);
+
+    const termQuick = event.target.closest("[data-terminal-quick]");
+    if (termQuick) runCommand(termQuick.dataset.terminalQuick);
+
+    const gitConnect = event.target.closest("[data-git-dialog-connect]");
+    if (gitConnect) window.MotorBoyGitOAuth?.connect?.(gitConnect.dataset.gitDialogConnect);
+
+    const gitRepos = event.target.closest("[data-git-dialog-repos]");
+    if (gitRepos) {
+      const provider = gitRepos.dataset.gitDialogRepos;
+      const out = $("#gitDialogOutput", toolDialog);
+      if (out) out.value = `กำลังดึงรายการ repository จาก ${provider}…`;
+      window.fetch(`/api/git/repos?provider=${encodeURIComponent(provider)}`, { cache: "no-store" })
+        .then((r) => r.json())
+        .then((d) => {
+          if (out) out.value = JSON.stringify(d, null, 2);
+          if (d.repos?.[0]?.fullName && $("#gitDialogRepoInput", toolDialog)) {
+            $("#gitDialogRepoInput", toolDialog).value = d.repos[0].fullName;
+          }
+        })
+        .catch((err) => { if (out) out.value = String(err?.message || err); });
+    }
+
+    const gitInspect = event.target.closest("[data-git-dialog-inspect]");
+    if (gitInspect) {
+      const provider = gitInspect.dataset.gitDialogInspect;
+      const repo = $("#gitDialogRepoInput", toolDialog)?.value.trim() || "";
+      const out = $("#gitDialogOutput", toolDialog);
+      if (!repo) { if (out) out.value = "กรุณาระบุชื่อ repository เช่น owner/repo"; return; }
+      if (out) out.value = `กำลัง inspect ${repo}…`;
+      window.fetch(`/api/git/inspect?provider=${encodeURIComponent(provider)}&repo=${encodeURIComponent(repo)}`, { cache: "no-store" })
+        .then((r) => r.json())
+        .then((d) => { if (out) out.value = JSON.stringify(d, null, 2); })
+        .catch((err) => { if (out) out.value = String(err?.message || err); });
+    }
+
     const jsonAction = event.target.closest("[data-json-action]");
     if (jsonAction) runJSONTool(jsonAction.dataset.jsonAction);
 
@@ -2579,6 +3290,34 @@ total;</textarea></label>
       sections.forEach((section) => observer.observe(section));
     }
   }
+
+  window.MotorBoyStudioHooks = {
+    scrollToSection,
+    showToast,
+    openTool,
+    getKnowledge: () => state.knowledge.slice(),
+    mergeKnowledge: async (remoteRecords) => {
+      if (!Array.isArray(remoteRecords) || !remoteRecords.length || !knowledgeReady) return 0;
+      const byId = new Map(state.knowledge.map((rec) => [rec.id, rec]));
+      const toPersist = [];
+      for (const remote of remoteRecords) {
+        if (!remote?.id || !remote?.title || !remote?.content) continue;
+        const local = byId.get(remote.id);
+        if (!local || (Number(remote.updatedAt) || 0) > (Number(local.updatedAt) || 0)) {
+          byId.set(remote.id, remote);
+          toPersist.push(remote);
+        }
+      }
+      if (!toPersist.length) return 0;
+      await putKnowledgeRecords(toPersist);
+      state.knowledge = [...byId.values()].sort((a, b) => Number(b.updatedAt) - Number(a.updatedAt));
+      renderKnowledge();
+      return toPersist.length;
+    },
+    applyWorkbenchProgress: (remoteSteps) => {
+      if (typeof workbenchApplyRemote === "function") workbenchApplyRemote(remoteSteps);
+    }
+  };
 
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
     window.addEventListener("load", () => {

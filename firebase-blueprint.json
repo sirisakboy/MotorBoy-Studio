@@ -1,0 +1,132 @@
+{
+  "entities": {
+    "ShopKnowledge": {
+      "title": "ShopKnowledge",
+      "description": "Shop AI database record (product, service, policy, or customer memory) owned by an authenticated operator.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "recordType": { "type": "string", "enum": ["product", "service", "policy", "memory"] },
+        "sku": { "type": "string", "maxLength": 64 },
+        "price": { "type": "number" },
+        "stock": { "type": "number" },
+        "tags": { "type": "array" },
+        "content": { "type": "string", "minLength": 1, "maxLength": 5000 },
+        "source": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "recordType", "content", "createdAt", "updatedAt"]
+    },
+    "StudyNote": {
+      "title": "StudyNote",
+      "description": "Compiled knowledge note produced by Study Library from a user-submitted HTTPS URL.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "url": { "type": "string", "minLength": 8, "maxLength": 500 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "topic": { "type": "string", "maxLength": 80 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 3000 },
+        "keyPoints": { "type": "array" },
+        "tags": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "url", "title", "summary", "createdAt", "updatedAt"]
+    },
+    "WorkbenchProgress": {
+      "title": "WorkbenchProgress",
+      "description": "Synced checklist progress across the 6 AI Workbench practice missions (24 steps).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "completedSteps": { "type": "array" },
+        "version": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "completedSteps", "version", "createdAt", "updatedAt"]
+    },
+    "CommerceItem": {
+      "title": "CommerceItem",
+      "description": "Motorcycle parts pricing and supplier comparison record in Commerce & Deals.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "partName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "sku": { "type": "string", "maxLength": 64 },
+        "supplier": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "costPrice": { "type": "number" },
+        "sellPrice": { "type": "number" },
+        "stockQty": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "partName", "supplier", "costPrice", "sellPrice", "createdAt", "updatedAt"]
+    },
+    "CreativeAsset": {
+      "title": "CreativeAsset",
+      "description": "Metadata and prompt record for a Creative Studio banner or poster (no large binary blobs).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "headline": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "subheadline": { "type": "string", "maxLength": 240 },
+        "aspectRatio": { "type": "string", "enum": ["1:1", "4:5", "16:9"] },
+        "theme": { "type": "string", "maxLength": 60 },
+        "prompt": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "badgeText": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "headline", "aspectRatio", "prompt", "createdAt", "updatedAt"]
+    },
+    "AgentEvalRun": {
+      "title": "AgentEvalRun",
+      "description": "Evaluation run recorded by AI Agent Evolution Eval Harness with pass/fail rubric score.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "skillName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "promptSample": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "responseSample": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "score": { "type": "number" },
+        "passed": { "type": "boolean" },
+        "rationale": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["evaluated", "approved", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "skillName", "promptSample", "responseSample", "score", "passed", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/shopKnowledge/{docId}": {
+      "schema": "ShopKnowledge",
+      "description": "Synced Shop AI Database items scoped to ownerId."
+    },
+    "/studyNotes/{docId}": {
+      "schema": "StudyNote",
+      "description": "Durable Study Library compiled notes scoped to ownerId."
+    },
+    "/workbenchProgress/{docId}": {
+      "schema": "WorkbenchProgress",
+      "description": "Synced AI Workbench 24-step training progress scoped to ownerId."
+    },
+    "/commerceItems/{docId}": {
+      "schema": "CommerceItem",
+      "description": "Parts pricing and supplier comparison records scoped to ownerId."
+    },
+    "/creativeAssets/{docId}": {
+      "schema": "CreativeAsset",
+      "description": "Creative Studio banner metadata and prompts scoped to ownerId."
+    },
+    "/agentEvals/{docId}": {
+      "schema": "AgentEvalRun",
+      "description": "AI Agent Evolution evaluation runs and approval statuses scoped to ownerId."
+    }
+  }
+}

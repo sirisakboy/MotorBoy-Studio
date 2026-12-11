@@ -196,11 +196,10 @@ test("AI Workbench publishes an operational runbook with accurate module states"
     assert.equal(app.document.querySelectorAll("#workbench .workbench-card-bottom b").length, 12);
     const live = modules.filter((card) => card.dataset.workbenchState === "live");
     const planned = modules.filter((card) => card.dataset.workbenchState === "planned");
-    assert.equal(live.length, 6);
-    assert.equal(planned.length, 6);
+    assert.equal(live.length, 12);
+    assert.equal(planned.length, 0);
     assert.ok(live.every((card) => card.querySelector(".workbench-card-bottom b").textContent === "AVAILABLE"));
     assert.ok(live.every((card) => card.querySelector(".workbench-card-action")?.getAttribute("href").startsWith("#")));
-    assert.ok(planned.every((card) => card.querySelector(".workbench-card-bottom b").textContent === "PLANNED"));
     assert.equal(app.document.querySelectorAll('#workbench [data-workbench-state="planned"] [data-registry-launch]').length, 0);
     assert.equal(app.document.querySelectorAll("#workbench .workbench-launch-card").length, 6);
     assert.equal(app.document.querySelectorAll("#workbench .workbench-mission").length, 6);
@@ -366,13 +365,13 @@ test("Tool Registry category filters and keyboard selection update selected tool
 test("Tool Registry keeps planned tools visibly unconfigured and never enables execution", () => {
   const app = harness();
   try {
-    const planned = app.document.querySelector('[data-registry-tool="agent"]');
+    const planned = app.document.querySelector('[data-registry-tool="ssh"]');
     planned.click();
-    assert.equal(app.document.querySelector("#registryDetailTitle").textContent, "Agent Orchestrator");
+    assert.equal(app.document.querySelector("#registryDetailTitle").textContent, "SSH");
     assert.equal(app.document.querySelector("#registryDetailStatus").textContent, "PLANNED");
     assert.equal(app.document.querySelector("#registryDetailRuntime").textContent, "NOT CONFIGURED");
-    assert.equal(app.document.querySelector("#registryPrimaryProvider").textContent, "Not configured");
-    assert.match(app.document.querySelector("#registryDetailExecution").textContent, /PLANNING ONLY/);
+    assert.equal(app.document.querySelector("#registryPrimaryProvider").textContent.startsWith("Not configured"), true);
+    assert.match(app.document.querySelector("#registryDetailExecution").textContent, /NOT CONNECTED|SIMULATION ONLY|LOCAL BRIDGE/);
     assert.equal(app.document.querySelectorAll("#tool-registry [data-execute]").length, 0);
     assert.equal(app.document.querySelectorAll("#tools [data-tool]").length, 6);
   } finally {
@@ -381,12 +380,11 @@ test("Tool Registry keeps planned tools visibly unconfigured and never enables e
 });
 
 
-test("Extended Tool Registry exposes all requested tool groups as planned metadata", () => {
+test("Extended Tool Registry exposes Phase 4 Local Bridge tools as planned metadata", () => {
   const app = harness();
   try {
     const expected = [
-      "git", "gh", "gitlab", "python", "java",
-      "k-line", "wifi", "ftp", "ssh", "adb", "vm"
+      "java", "wifi", "ftp", "ssh", "adb", "vm"
     ];
     for (const id of expected) {
       const card = app.document.querySelector(`[data-registry-tool="${id}"]`);
@@ -396,7 +394,7 @@ test("Extended Tool Registry exposes all requested tool groups as planned metada
       assert.equal(app.document.querySelector("#registryDetailStatus").textContent, "PLANNED");
       assert.equal(app.document.querySelector("#registryDetailRuntime").textContent, "NOT CONFIGURED");
       assert.equal(app.document.querySelector("#registryPrimaryProvider").textContent.startsWith("Not configured"), true);
-      assert.match(app.document.querySelector("#registryDetailExecution").textContent, /NOT CONNECTED|NOT CONFIGURED|SIMULATION ONLY|SANDBOX REQUIRED|CONFIRM/);
+      assert.match(app.document.querySelector("#registryDetailExecution").textContent, /NOT CONNECTED|NOT CONFIGURED|SIMULATION ONLY|SANDBOX REQUIRED|CONFIRM|LOCAL BRIDGE/);
       assert.equal(app.document.querySelectorAll("#tool-registry [data-execute]").length, 0);
       assert.doesNotMatch(app.document.querySelector("#registryInputSchema").textContent, /password|secret|token|apiKey/i);
     }
@@ -414,7 +412,7 @@ test("Extended Tool Registry exposes all requested tool groups as planned metada
       assert.doesNotMatch(app.document.querySelector("#registryInputSchema").textContent, /password|secret|token|apiKey/i);
     }
     assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool").length, 31);
-    assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool.planned").length, 22);
+    assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool.planned").length, 12);
     assert.equal(app.document.querySelector("#registryVisibleCount").textContent, "31");
   } finally {
     app.close();
@@ -474,8 +472,8 @@ test("Browser hardware tools become available only when their APIs are exposed",
   };
   const app = harness({ browserApis });
   try {
-    assert.equal(app.document.querySelector("#registryAvailableCount").textContent, "15");
-    assert.equal(app.document.querySelector("#registryUnavailableCount").textContent, "16");
+    assert.equal(app.document.querySelector("#registryAvailableCount").textContent, "25");
+    assert.equal(app.document.querySelector("#registryUnavailableCount").textContent, "06");
     for (const id of ["usb", "serial-port", "ttl", "ftdi", "ch340", "bluetooth"]) {
       const card = app.document.querySelector(`[data-registry-tool="${id}"]`);
       assert.doesNotMatch(card.className, /planned/);
@@ -530,7 +528,7 @@ test("Web Serial UI reads data and can reopen after its dialog closes", async ()
     }
   });
   try {
-    assert.equal(app.document.querySelector("#registryAvailableCount").textContent, "13");
+    assert.equal(app.document.querySelector("#registryAvailableCount").textContent, "23");
     app.document.querySelector('[data-registry-tool="serial-port"]').click();
     assert.equal(app.document.querySelector("#registryRunTool").disabled, false);
     app.click("#registryRunTool");
@@ -561,7 +559,10 @@ test("Web Serial UI reads data and can reopen after its dialog closes", async ()
 test("Tool Registry exposes callable controls only for verified runtimes", () => {
   const app = harness();
   try {
-    for (const id of ["dtc", "vin", "json", "base64", "hash", "catalog", "knowledge", "javascript", "typescript"]) {
+    for (const id of [
+      "dtc", "vin", "json", "base64", "hash", "catalog", "knowledge", "javascript", "typescript",
+      "ai-code", "api-designer", "security-audit", "schema", "agent", "python", "git", "gh", "gitlab", "k-line"
+    ]) {
       const card = app.document.querySelector(`[data-registry-tool="${id}"]`);
       assert.ok(card, `missing runnable tool: ${id}`);
       assert.doesNotMatch(card.className, /planned/);
@@ -571,7 +572,7 @@ test("Tool Registry exposes callable controls only for verified runtimes", () =>
       assert.equal(run.dataset.registryRun, id);
       assert.notEqual(run.textContent, "RUNTIME UNAVAILABLE");
     }
-    for (const id of ["python", "git", "ssh", "vm"]) {
+    for (const id of ["java", "ssh", "vm"]) {
       const card = app.document.querySelector(`[data-registry-tool="${id}"]`);
       card.click();
       const run = app.document.querySelector("#registryRunTool");
@@ -580,9 +581,9 @@ test("Tool Registry exposes callable controls only for verified runtimes", () =>
       assert.equal(run.textContent, "RUNTIME UNAVAILABLE");
       assert.match(app.document.querySelector("#registryRunStatus").textContent, /Fail-closed/);
     }
-    assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool.planned").length, 22);
-    assert.equal(app.document.querySelector("#registryAvailableCount").textContent, "09");
-    assert.equal(app.document.querySelector("#registryUnavailableCount").textContent, "22");
+    assert.equal(app.document.querySelectorAll("#tool-registry .registry-tool.planned").length, 12);
+    assert.equal(app.document.querySelector("#registryAvailableCount").textContent, "19");
+    assert.equal(app.document.querySelector("#registryUnavailableCount").textContent, "12");
   } finally {
     app.close();
   }
@@ -699,7 +700,7 @@ test("initial shell renders three workspaces, nine repositories, and six sandbox
     assert.equal(app.document.querySelector("#statOffline").textContent, "07");
     assert.equal(app.document.querySelector("#navToolCount").textContent, "06");
     assert.equal(app.document.querySelector("#activeCore").textContent, "antiX-core");
-    assert.match(app.document.querySelector("#systemRuntime").textContent, /9 callable tools/);
+    assert.match(app.document.querySelector("#systemRuntime").textContent, /19 callable tools/);
     const scripts = Array.from(app.document.scripts).filter((script) => script.src);
     assert.ok(scripts.every((script) => script.src.startsWith("https://motorboy.test/")));
   } finally {
@@ -1483,6 +1484,13 @@ test("terminal tool commands close the drawer and expose all nine callable tools
     for (const id of ["dtc", "vin", "json", "base64", "hash", "catalog", "knowledge", "javascript", "typescript"]) {
       assert.match(output, new RegExp(id));
     }
+
+    app.click('[data-terminal-quick="dtc P0300"]');
+    app.click('[data-terminal-quick="quota"]');
+    const quickOutput = app.document.querySelector("#terminalOutput").textContent;
+    assert.match(quickOutput, /\[LOCAL DTC\] P0300/);
+    assert.match(quickOutput, /Random or multiple cylinder misfire/);
+    assert.match(quickOutput, /Free-Tier Quota Monitor/);
 
     setValue(app.window, "#terminalInput", "tool javascript");
     submit(app.window, "#terminalForm");

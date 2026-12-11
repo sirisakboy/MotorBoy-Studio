@@ -1,0 +1,239 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Default-deny global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared hardened primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    // Single-owner gate: requires verified Google email matching the account owner
+    function isAccountOwner() {
+      return isVerified() && request.auth.token.email == 'sirisakkhacha@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptionalNumber(data, key, minVal, maxVal) {
+      return !(key in data) || data[key] == null || (data[key] is number && data[key] >= minVal && data[key] <= maxVal);
+    }
+
+    function isBoundedStringList(val, maxItems) {
+      return val is list && val.size() <= maxItems && (val.size() == 0 || (val[0] is string && val[0].size() <= 200));
+    }
+
+    function isValidShopKnowledge(data) {
+      return data.keys().hasAll(['ownerId', 'title', 'recordType', 'content', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'title', 'recordType', 'sku', 'price', 'stock', 'tags', 'content', 'source', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isBoundedString(data.title, 1, 160)
+        && data.recordType in ['product', 'service', 'policy', 'memory']
+        && isOptionalString(data, 'sku', 64)
+        && isOptionalNumber(data, 'price', 0, 100000000)
+        && isOptionalNumber(data, 'stock', 0, 10000000)
+        && (!('tags' in data) || isBoundedStringList(data.tags, 20))
+        && isBoundedString(data.content, 1, 5000)
+        && isOptionalString(data, 'source', 200)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStudyNote(data) {
+      return data.keys().hasAll(['ownerId', 'url', 'title', 'summary', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'url', 'title', 'topic', 'summary', 'keyPoints', 'tags', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isBoundedString(data.url, 8, 500)
+        && isBoundedString(data.title, 1, 200)
+        && isOptionalString(data, 'topic', 80)
+        && isBoundedString(data.summary, 1, 3000)
+        && (!('keyPoints' in data) || isBoundedStringList(data.keyPoints, 20))
+        && (!('tags' in data) || isBoundedStringList(data.tags, 20))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWorkbenchProgress(data) {
+      return data.keys().hasAll(['ownerId', 'completedSteps', 'version', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'completedSteps', 'version', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isBoundedStringList(data.completedSteps, 32)
+        && data.version is number
+        && data.version >= 1
+        && data.version <= 10
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCommerceItem(data) {
+      return data.keys().hasAll(['ownerId', 'partName', 'supplier', 'costPrice', 'sellPrice', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'partName', 'sku', 'supplier', 'costPrice', 'sellPrice', 'stockQty', 'notes', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isBoundedString(data.partName, 1, 160)
+        && isOptionalString(data, 'sku', 64)
+        && isBoundedString(data.supplier, 1, 120)
+        && data.costPrice is number && data.costPrice >= 0 && data.costPrice <= 100000000
+        && data.sellPrice is number && data.sellPrice >= 0 && data.sellPrice <= 100000000
+        && isOptionalNumber(data, 'stockQty', 0, 10000000)
+        && isOptionalString(data, 'notes', 400)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCreativeAsset(data) {
+      return data.keys().hasAll(['ownerId', 'headline', 'aspectRatio', 'prompt', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'headline', 'subheadline', 'aspectRatio', 'theme', 'prompt', 'badgeText', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isBoundedString(data.headline, 1, 140)
+        && isOptionalString(data, 'subheadline', 240)
+        && data.aspectRatio in ['1:1', '4:5', '16:9']
+        && isOptionalString(data, 'theme', 60)
+        && isBoundedString(data.prompt, 1, 1200)
+        && isOptionalString(data, 'badgeText', 60)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAgentEvalRun(data) {
+      return data.keys().hasAll(['ownerId', 'skillName', 'promptSample', 'responseSample', 'score', 'passed', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'skillName', 'promptSample', 'responseSample', 'score', 'passed', 'rationale', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isBoundedString(data.skillName, 1, 100)
+        && isBoundedString(data.promptSample, 1, 1000)
+        && isBoundedString(data.responseSample, 1, 2000)
+        && data.score is number && data.score >= 0 && data.score <= 100
+        && data.passed is bool
+        && isOptionalString(data, 'rationale', 1000)
+        && data.status in ['evaluated', 'approved', 'archived']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // 1. Shop AI Database records (owner-only)
+    match /shopKnowledge/{docId} {
+      allow get: if isAccountOwner() && isValidId(docId) && existing().ownerId == request.auth.uid;
+      allow list: if isAccountOwner() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAccountOwner() && isValidId(docId) && isValidShopKnowledge(incoming())
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAccountOwner() && isValidId(docId) && isValidShopKnowledge(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'recordType', 'sku', 'price', 'stock', 'tags', 'content', 'source', 'updatedAt']);
+      allow delete: if isAccountOwner() && isValidId(docId) && existing().ownerId == request.auth.uid;
+    }
+
+    // 2. Study Library compiled notes (owner-only)
+    match /studyNotes/{docId} {
+      allow get: if isAccountOwner() && isValidId(docId) && existing().ownerId == request.auth.uid;
+      allow list: if isAccountOwner() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAccountOwner() && isValidId(docId) && isValidStudyNote(incoming())
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAccountOwner() && isValidId(docId) && isValidStudyNote(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'topic', 'summary', 'keyPoints', 'tags', 'updatedAt']);
+      allow delete: if isAccountOwner() && isValidId(docId) && existing().ownerId == request.auth.uid;
+    }
+
+    // 3. AI Workbench 24-step training progress (docId == owner uid, owner-only)
+    match /workbenchProgress/{docId} {
+      allow get: if isAccountOwner() && isValidId(docId) && docId == request.auth.uid && existing().ownerId == request.auth.uid;
+      allow list: if isAccountOwner() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAccountOwner() && isValidId(docId) && docId == request.auth.uid && isValidWorkbenchProgress(incoming())
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAccountOwner() && isValidId(docId) && docId == request.auth.uid && isValidWorkbenchProgress(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['completedSteps', 'version', 'updatedAt']);
+      allow delete: if isAccountOwner() && isValidId(docId) && docId == request.auth.uid && existing().ownerId == request.auth.uid;
+    }
+
+    // 4. Commerce & Deals parts pricing records (owner-only)
+    match /commerceItems/{docId} {
+      allow get: if isAccountOwner() && isValidId(docId) && existing().ownerId == request.auth.uid;
+      allow list: if isAccountOwner() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAccountOwner() && isValidId(docId) && isValidCommerceItem(incoming())
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAccountOwner() && isValidId(docId) && isValidCommerceItem(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['partName', 'sku', 'supplier', 'costPrice', 'sellPrice', 'stockQty', 'notes', 'updatedAt']);
+      allow delete: if isAccountOwner() && isValidId(docId) && existing().ownerId == request.auth.uid;
+    }
+
+    // 5. Creative Studio asset metadata (owner-only)
+    match /creativeAssets/{docId} {
+      allow get: if isAccountOwner() && isValidId(docId) && existing().ownerId == request.auth.uid;
+      allow list: if isAccountOwner() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAccountOwner() && isValidId(docId) && isValidCreativeAsset(incoming())
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAccountOwner() && isValidId(docId) && isValidCreativeAsset(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['headline', 'subheadline', 'aspectRatio', 'theme', 'prompt', 'badgeText', 'updatedAt']);
+      allow delete: if isAccountOwner() && isValidId(docId) && existing().ownerId == request.auth.uid;
+    }
+
+    // 6. AI Agent Evolution evaluation runs (owner-only, terminal lock on archived)
+    match /agentEvals/{docId} {
+      allow get: if isAccountOwner() && isValidId(docId) && existing().ownerId == request.auth.uid;
+      allow list: if isAccountOwner() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAccountOwner() && isValidId(docId) && isValidAgentEvalRun(incoming())
+        && incoming().status == 'evaluated'
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAccountOwner() && isValidId(docId) && isValidAgentEvalRun(incoming())
+        && existing().ownerId == request.auth.uid
+        && existing().status != 'archived'
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (incoming().status == 'approved' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+          || (incoming().status == 'archived' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+        );
+      allow delete: if isAccountOwner() && isValidId(docId) && existing().ownerId == request.auth.uid;
+    }
+  }
+}
