@@ -37,7 +37,7 @@ module.exports = async function studyStatus(req, res) {
     ok: true,
     mode: allowlist.mode,
     capabilities: {
-      read: "one exact HTTPS URL inside an enabled origin/path allowlist",
+      read: "one public HTTPS URL supplied by the user",
       copy: "readable text is extracted for summarization; raw page text is not stored",
       webSearch: Boolean(allowlist.webSearch),
       crawling: Boolean(allowlist.crawling),
@@ -47,7 +47,7 @@ module.exports = async function studyStatus(req, res) {
       javascriptExecution: false,
       redirects: "none",
       dns: "A/AAAA answers must all be public; the HTTPS connection is pinned to those checked addresses",
-      arbitraryUrls: false
+      arbitraryUrls: true
     },
     allowlist: publicAllowlist(allowlist),
     store: {
