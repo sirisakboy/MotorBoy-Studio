@@ -3758,3 +3758,44 @@ button, a, .repo-card, .category-card, .registry-tool, .workbench-card { -webkit
 }
 
 
+
+/* RCMB Configuration Manager */
+.rcmb-config-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(260px, 0.75fr);
+  gap: 16px;
+  align-items: start;
+}
+.rcmb-config-form { display: grid; gap: 14px; }
+.rcmb-config-form .form-field { display: grid; gap: 7px; min-width: 0; }
+.rcmb-config-form .form-field > span { color: var(--muted); font-size: 12px; }
+.rcmb-config-form input:not([type="checkbox"]),
+.rcmb-config-form textarea,
+.rcmb-config-form select {
+  width: 100%; min-width: 0; border: 1px solid rgba(56,243,255,.2);
+  border-radius: 10px; background: rgba(8,7,16,.78); color: var(--text);
+  padding: 11px 12px; font: inherit; font-size: 13px;
+}
+.rcmb-config-form textarea { resize: vertical; line-height: 1.55; }
+.rcmb-toggle { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+.rcmb-presentation-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.rcmb-config-actions { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.rcmb-preview-panel { position: sticky; top: 18px; display: grid; gap: 14px; }
+.rcmb-preview-avatar { width: 104px; aspect-ratio: 1; overflow: hidden; border-radius: 22px; border: 1px solid rgba(56,243,255,.25); background: #0c0c14; }
+.rcmb-preview-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.rcmb-preview-copy { display: grid; gap: 6px; }
+.rcmb-preview-copy strong { font: 800 22px "Barlow Condensed",sans-serif; letter-spacing: .04em; color: #38f3ff; }
+.rcmb-preview-copy p, .rcmb-preview-copy small { margin: 0; color: var(--text); line-height: 1.55; overflow-wrap: anywhere; }
+.rcmb-preview-state { color: #38f3ff; font: 700 10px var(--mono); letter-spacing: .08em; }
+.rcmb-contract-note { padding: 12px; border: 1px solid rgba(157,78,221,.24); border-radius: 12px; background: rgba(157,78,221,.06); }
+.rcmb-contract-note strong { font-size: 12px; }
+.rcmb-contract-note ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+.rcmb-storage-note { color: var(--muted); font-size: 10px; line-height: 1.5; }
+#rcmbConfigStatus[data-state="success"] { color: #39ff14; }
+#rcmbConfigStatus[data-state="error"] { color: #ff6b81; }
+@media (max-width: 960px) {
+  .rcmb-config-layout { grid-template-columns: minmax(0,1fr); }
+  .rcmb-preview-panel { position: static; }
+  .rcmb-presentation-grid { grid-template-columns: 1fr; }
+  .rcmb-config-actions .button { flex: 1 1 140px; min-height: 44px; }
+}
