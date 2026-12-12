@@ -75,7 +75,6 @@ test("study status exposes public URL capabilities and SSRF protections without 
 });
 
 test("study source submission accepts public HTTPS URLs before persistence", async () => {
-  const previous = process.env.MOTORBOY_STUDY_ALLOWLIST_JSON;
   resetRateLimits();
   const app = await listen(sourcesHandler);
   try {
@@ -116,15 +115,12 @@ test("study source submission accepts public HTTPS URLs before persistence", asy
     assert.equal(badRefresh.status, 400);
   } finally {
     await app.close();
-    if (previous === undefined) delete process.env.MOTORBOY_STUDY_ALLOWLIST_JSON;
-    else process.env.MOTORBOY_STUDY_ALLOWLIST_JSON = previous;
   }
 });
 
 test("study run reads public HTTPS pages and returns non-durable knowledge without Supabase", async () => {
   const originalFetch = global.fetch;
   const originalDnsLookup = dns.lookup;
-  process.env.MOTORBOY_STUDY_ALLOWLIST_JSON = ALLOWLIST;
   dns.lookup = async () => [{ address: "93.184.216.34", family: 4 }];
   resetRateLimits();
   let calls = 0;
@@ -191,7 +187,6 @@ test("study knowledge and worker fail safely without durable infrastructure", as
 
 test("authenticated study worker claims a due source, reads once, and persists compiled knowledge", async () => {
   const names = [
-    "MOTORBOY_STUDY_ALLOWLIST_JSON",
     "MOTORBOY_AGENT_WORKER_SECRET",
     "SUPABASE_URL",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -207,7 +202,6 @@ test("authenticated study worker claims a due source, reads once, and persists c
   const calls = [];
   try {
     dns.lookup = async () => [{ address: "93.184.216.34", family: 4 }];
-    process.env.MOTORBOY_STUDY_ALLOWLIST_JSON = ALLOWLIST;
     process.env.MOTORBOY_AGENT_WORKER_SECRET = "worker-secret-for-study-test-1234567890";
     process.env.SUPABASE_URL = "https://project-ref.supabase.co";
     process.env.SUPABASE_SERVICE_ROLE_KEY = "service-role-test-key";
