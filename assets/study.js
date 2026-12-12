@@ -1,6 +1,6 @@
-/* MotorBoy Studio — allowlisted Study Library.
- * User supplies exact URLs. The server reads only owner-allowlisted pages.
- * There is no web search, crawler, link following, or arbitrary URL proxy.
+/* MotorBoy Studio — public-URL Study Library.
+ * User supplies exact URLs. The server accepts public HTTPS URLs and blocks private-network destinations.
+ * There is no web search, crawler, link following, or general-purpose proxy.
  */
 (() => {
   "use strict";
@@ -10,7 +10,7 @@
   const state = {
     apiAvailable: false,
     durable: false,
-    allowlist: { sources: [] },
+    allowlist: { mode: "public-url", sources: [] },
     sources: [],
     knowledge: []
   };
@@ -99,14 +99,11 @@
   let submitting = false;
 
   function hasEnabledAllowlist() {
-    return state.apiAvailable && Array.isArray(state.allowlist?.sources) && state.allowlist.sources.some((source) =>
-      source && source.enabled !== false && Array.isArray(source.origins) && source.origins.length > 0 &&
-      Array.isArray(source.pathPrefixes) && source.pathPrefixes.length > 0
-    );
+    return state.apiAvailable;
   }
 
   function allowlistSetupMessage() {
-    return "ยังไม่มีเว็บไซต์ที่เปิดใช้งานใน allowlist — เจ้าของระบบต้องกำหนด HTTPS origin และ path prefix ก่อน";
+    return "Study API ยังไม่พร้อม — เปิดผ่าน serverless deployment เพื่อส่ง URL สาธารณะ";
   }
 
   function setBusy(busy) {
@@ -139,7 +136,7 @@
       url_query_credentials_forbidden: "ไม่อนุญาต URL ที่มีพารามิเตอร์ token/key/password",
       local_network_forbidden: "ไม่อนุญาต URL ภายในเครื่องหรือ hostname ที่ resolve ไปยัง IP ส่วนตัว",
       study_dns_resolution_failed: "ตรวจสอบ DNS ของเว็บไซต์ไม่สำเร็จ — ลองใหม่ภายหลัง",
-      url_not_allowlisted: "URL นี้ไม่อยู่ในรายการที่อนุญาต",
+      url_not_allowlisted: "URL นี้ไม่ผ่านเงื่อนไขความปลอดภัย",
       study_store_not_configured: "ยังไม่ได้ตั้งค่า Supabase",
       store_network_error: "เชื่อมต่อฐานข้อมูล Supabase ไม่ได้ — เปลี่ยนมาเก็บในเครื่องแทน",
       redirect_blocked: payload?.redirectUrl
@@ -159,38 +156,17 @@
   function renderAllowlist() {
     const list = $("#studyAllowlist");
     const count = $("#studyAllowlistCount");
-    const sources = Array.isArray(state.allowlist?.sources) ? state.allowlist.sources : [];
-    const enabled = sources.filter((source) =>
-      source && source.enabled !== false && Array.isArray(source.origins) && source.origins.length > 0 &&
-      Array.isArray(source.pathPrefixes) && source.pathPrefixes.length > 0
-    );
-    if (count) count.textContent = String(enabled.length).padStart(2, "0");
+    if (count) count.textContent = state.apiAvailable ? "PUBLIC" : "OFFLINE";
     if (!list) return;
     list.replaceChildren();
-    if (!sources.length) {
-      const info = document.createElement("p");
-      info.className = "model-empty";
-      info.textContent = "ยังไม่มีเว็บที่อนุญาต — เจ้าของระบบต้องกำหนด HTTPS origin และ path prefix ก่อนจึงจะส่ง URL เพื่อศึกษาได้";
-      list.append(info);
-    } else if (!enabled.length) {
-      const empty = document.createElement("p");
-      empty.className = "model-empty";
-      empty.textContent = "ไม่มีเว็บไซต์ที่เปิดใช้งานอยู่ใน allowlist";
-      list.append(empty);
-    } else {
-      for (const source of enabled) {
-        const item = document.createElement("div");
-        item.className = "study-allowlist-item";
-        const title = document.createElement("strong");
-        title.textContent = text(source.name, 160) || "Allowed website";
-        const origins = document.createElement("code");
-        origins.textContent = `${source.origins.join(", ")} · ${source.pathPrefixes.join(", ")}`;
-        item.append(title, origins);
-        list.append(item);
-      }
-    }
+    const info = document.createElement("p");
+    info.className = "model-empty";
+    info.textContent = state.apiAvailable
+      ? "รับ URL HTTPS สาธารณะจากผู้ใช้โดยตรง · ไม่ต้องลงทะเบียนโดเมนล่วงหน้า · ระบบป้องกัน IP ภายในและ private network"
+      : "Study API ยังไม่พร้อมใช้งาน";
+    list.append(info);
     const submit = $("#studySubmit");
-    if (submit && !submitting) submit.disabled = !hasEnabledAllowlist();
+    if (submit && !submitting) submit.disabled = !state.apiAvailable;
   }
 
   function renderSources() {
@@ -322,15 +298,15 @@
       if (!sources.ok || !knowledge.ok) {
         state.durable = false;
         loadLocal();
-        setStatus("ready", "ALLOWLIST ONLY · Supabase ไม่ตอบสนอง — ใช้ local/export สำหรับ notes; URL ยังถูกจำกัดด้วย HTTPS origin/path ที่อนุญาต");
+        setStatus("ready", "PUBLIC HTTPS · Supabase ไม่ตอบสนอง — ใช้ local/export สำหรับ notes");
       } else {
         state.sources = sources.payload.sources || [];
         state.knowledge = (knowledge.payload.results || []).map(normalizeKnowledge).filter(Boolean);
-        setStatus("ready", `ALLOWLIST ONLY · ${state.knowledge.length} durable notes · อ่านเฉพาะ HTTPS origin/path ที่อนุญาต`);
+        setStatus("ready", `PUBLIC HTTPS · ${state.knowledge.length} durable notes`);
       }
     } else {
       loadLocal();
-      setStatus("ready", "ALLOWLIST ONLY · Supabase ยังไม่พร้อม — notes เป็น local/export และ URL ยังจำกัดตาม allowlist");
+      setStatus("ready", "PUBLIC HTTPS · Supabase ยังไม่พร้อม — notes เป็น local/export");
     }
     renderAll();
   }
