@@ -527,6 +527,7 @@
     workbench: "AI Workbench",
     "model-lab": "ฝึกโมเดล AI",
     "translation-lab": "แปลภาษา 2 ฝ่าย",
+    "rcmb-config": "RCMB Configuration",
     atlas: "Project Atlas",
     study: "ส่งลิงก์ศึกษา",
     "module-detail": "โครงสร้างโมดูล",
