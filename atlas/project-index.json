@@ -929,6 +929,37 @@
       "runtime": "serverless",
       "modelUse": "Use for model retrieval of compiled knowledge; no internet access.",
       "endpoint": "study_knowledge_search"
+    },
+    {
+      "id": "file.rcmb-brand-core",
+      "category": "file",
+      "title": "RCMB Brand Core and app adapters",
+      "description": "Versioned shared character identity, interaction-state contract, and per-app configuration profiles.",
+      "tags": [
+        "rcmb",
+        "brand",
+        "mascot",
+        "adapter",
+        "configuration"
+      ],
+      "runtime": "static",
+      "modelUse": "Read before integrating RCMB into any MotorBoy app; shared state meanings are authoritative.",
+      "path": "brand/rcmb/brand-core.v1.json"
+    },
+    {
+      "id": "file.rcmb-brand-docs",
+      "category": "file",
+      "title": "RCMB Brand System guide",
+      "description": "Cross-app architecture, adapter responsibilities, runtime integration, and versioning policy.",
+      "tags": [
+        "rcmb",
+        "brand",
+        "docs",
+        "architecture"
+      ],
+      "runtime": "static",
+      "modelUse": "Read before changing RCMB identity or app-specific behavior.",
+      "path": "docs/rcmb-brand-system.md"
     }
   ],
   "storage": [
