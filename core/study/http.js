@@ -34,20 +34,14 @@ async function readJson(req, maxBytes = 8 * 1024) {
   return readJsonBody(req, maxBytes);
 }
 
-function publicAllowlist(allowlist) {
+function publicAllowlist() {
   return {
     schemaVersion: 1,
-    mode: "allowlist-only",
-    webSearch: Boolean(allowlist.webSearch),
-    crawling: Boolean(allowlist.crawling),
-    linkFollowing: Boolean(allowlist.linkFollowing),
-    sources: (allowlist.sources || []).map((source) => ({
-      id: source.id,
-      name: source.name,
-      origins: source.origins,
-      pathPrefixes: source.pathPrefixes,
-      enabled: source.enabled
-    }))
+    mode: "public-url",
+    webSearch: false,
+    crawling: false,
+    linkFollowing: false,
+    sources: []
   };
 }
 
@@ -79,7 +73,7 @@ function refreshMinutes(value) {
 
 function studyErrorStatus(error) {
   if (["url_required", "url_invalid", "url_path_invalid", "https_required", "url_credentials_forbidden", "url_query_credentials_forbidden", "local_network_forbidden"].includes(error)) return 400;
-  if (error === "url_not_allowlisted") return 403;
+  
   if (error === "study_fetch_timeout") return 504;
   if (error === "study_page_too_large") return 413;
   if (error === "unsupported_content_type") return 415;
