@@ -1679,7 +1679,7 @@
       },
       {
         "path": "assets/app.js",
-        "bytes": 213375,
+        "bytes": 220531,
         "extension": "js"
       },
       {
@@ -1694,7 +1694,7 @@
       },
       {
         "path": "assets/firebase-cloud.js",
-        "bytes": 671008,
+        "bytes": 670971,
         "extension": "js"
       },
       {
@@ -1739,7 +1739,7 @@
       },
       {
         "path": "assets/kline-client.js",
-        "bytes": 57970,
+        "bytes": 59358,
         "extension": "js"
       },
       {
@@ -1819,7 +1819,7 @@
       },
       {
         "path": "assets/styles.css",
-        "bytes": 179201,
+        "bytes": 179323,
         "extension": "css"
       },
       {
@@ -1834,7 +1834,7 @@
       },
       {
         "path": "atlas/project-index.json",
-        "bytes": 72858,
+        "bytes": 73347,
         "extension": "json"
       },
       {
@@ -1944,12 +1944,22 @@
       },
       {
         "path": "core/kline/capabilities.js",
-        "bytes": 1488,
+        "bytes": 3135,
+        "extension": "js"
+      },
+      {
+        "path": "core/kline/honda-profile-candidates.js",
+        "bytes": 3857,
+        "extension": "js"
+      },
+      {
+        "path": "core/kline/honda-rom-reader.js",
+        "bytes": 8472,
         "extension": "js"
       },
       {
         "path": "core/kline/routes.js",
-        "bytes": 5764,
+        "bytes": 6704,
         "extension": "js"
       },
       {
@@ -2073,6 +2083,11 @@
         "extension": "md"
       },
       {
+        "path": "docs/kline-honda-rom-read-candidate-review.md",
+        "bytes": 3980,
+        "extension": "md"
+      },
+      {
         "path": "docs/project-organization.md",
         "bytes": 8848,
         "extension": "md"
@@ -2184,7 +2199,7 @@
       },
       {
         "path": "package-lock.json",
-        "bytes": 73314,
+        "bytes": 191661,
         "extension": "json"
       },
       {
@@ -2289,7 +2304,7 @@
       },
       {
         "path": "tests/app.test.cjs",
-        "bytes": 127660,
+        "bytes": 129803,
         "extension": "cjs"
       },
       {
@@ -2323,6 +2338,11 @@
         "extension": "cjs"
       },
       {
+        "path": "tests/honda-rom-reader.test.cjs",
+        "bytes": 5452,
+        "extension": "cjs"
+      },
+      {
         "path": "tests/market-data-api.test.cjs",
         "bytes": 9059,
         "extension": "cjs"
@@ -2339,7 +2359,7 @@
       },
       {
         "path": "tests/phase0-3.test.cjs",
-        "bytes": 20001,
+        "bytes": 21937,
         "extension": "cjs"
       },
       {

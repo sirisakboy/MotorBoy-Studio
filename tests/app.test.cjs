@@ -874,13 +874,41 @@ test("K-Line client is fail-closed for unsupported ROM, clear, and write operati
   }
 });
 
-test("K-Line dialog disables ROM read, DTC clear, and BIN save; Bench output is marked as simulation", async () => {
-  const app = harness();
+test("K-Line dialog displays only unverified Honda candidates and keeps ROM read, DTC clear, and BIN save disabled", async () => {
+  const { SOURCE_REPO, SOURCE_BRANCH, SOURCE_REF, SOURCE_INDEX_URL, getHondaProfileCandidates } = require("../core/kline/honda-profile-candidates.js");
+  const candidates = getHondaProfileCandidates();
+  const app = harness({
+    fetch: async (url) => url === "/api/kline/profile-candidates"
+      ? {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            ok: true,
+            sourceRepo: SOURCE_REPO,
+            sourceBranch: SOURCE_BRANCH,
+            sourceRef: SOURCE_REF,
+            sourceIndexUrl: SOURCE_INDEX_URL,
+            profileCompatibilityConfirmed: false,
+            romReadRangeInference: false,
+            binaryContentReturned: false,
+            candidates
+          })
+        }
+      : { ok: false, status: 404, json: async () => ({ ok: false }) }
+  });
   try {
     app.window.eval(KLINE_CLIENT);
     app.click('[data-registry-tool="k-line"]');
     app.click("#registryRunTool");
     assert.equal(app.document.querySelector("#toolDialog").hasAttribute("open"), true);
+    await waitFor(() => app.document.querySelectorAll("#klineProfileCandidate option").length === 5, "metadata-only Honda candidate index");
+    const candidateSelect = app.document.querySelector("#klineProfileCandidate");
+    candidateSelect.value = "MBS-DRAFT-K0FA103";
+    candidateSelect.dispatchEvent(new app.window.Event("change", { bubbles: true }));
+    assert.match(app.document.querySelector("#klineCandidateDetails").textContent, /Candidate ROM ID: K0FA103.*ไม่ใช่ ECU ID/);
+    assert.match(app.document.querySelector("#klineCandidateDetails").textContent, /ROM read range: ไม่มี/);
+    assert.match(app.document.querySelector("#klineCandidateDetails").textContent, /ไม่ใช่ ROM read length/);
+    assert.match(app.document.querySelector("#klineCandidateSourceLink").href, /651b64ec71415ffcabf10bb5663a33b2870ab339\/MOTORBOY-STUDIO-PROFILE-INDEX\.csv$/);
     assert.equal(app.document.querySelector('[data-kline-action="read-rom"]').disabled, true);
     assert.equal(app.document.querySelector('[data-kline-action="dtc-clear"]').disabled, true);
     assert.equal(app.document.querySelector("#klineSaveBinBtn").disabled, true);
@@ -889,6 +917,10 @@ test("K-Line dialog disables ROM read, DTC clear, and BIN save; Bench output is 
     assert.equal(app.document.querySelector('[data-kline-action="rom-write"]'), null);
     assert.equal(app.document.querySelector('[data-kline-action="flash"]'), null);
     assert.match(app.document.querySelector(".kline-safety-panel").textContent, /Bench.*ข้อมูลสังเคราะห์/);
+    app.document.querySelector('[data-kline-action="read-rom"]').dispatchEvent(new app.window.MouseEvent("click", { bubbles: true }));
+    assert.match(app.document.querySelector("#klineOutput").value, /"framesSent": 0/);
+    assert.match(app.document.querySelector("#klineOutput").value, /ต้องยืนยันกับ ECU จริง/);
+    assert.match(app.document.querySelector("#klineOutput").value, /exact-match profile/);
     app.document.querySelector('[data-kline-action="dtc-clear"]').dispatchEvent(new app.window.MouseEvent("click", { bubbles: true }));
     assert.match(app.document.querySelector("#klineOutput").value, /"framesSent": 0/);
     assert.match(app.document.querySelector("#klineStatus").textContent, /DTC CLEAR ปิดไว้/);

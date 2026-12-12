@@ -1598,12 +1598,22 @@ total_profit</textarea></label>
           <button class="button button-small button-ghost" type="button" data-kline-action="disconnect" id="klineDisconnectBtn" disabled>ตัดการเชื่อมต่อ</button>
         </div>
         <div class="kline-safety-panel" role="note" aria-label="K-Line capability and safety limits">
-          <strong>ขอบเขตที่ SDK ยืนยัน</strong>
-          <span>อ่าน ECU ID / ค่าสด / DTC แบบ read-only ได้ · ROM/calibration READ และ DTC CLEAR ยังไม่รองรับ จึงปิดไว้ · ไม่มี WRITE / FLASH / ROM WRITE</span>
-          <span>Bench เป็นข้อมูลสังเคราะห์สำหรับทดสอบเท่านั้น ห้ามใช้หรือบันทึกแทนผลจากรถจริง</span>
+          <strong>ขอบเขตความปลอดภัย</strong>
+          <span>อ่าน ECU ID / ค่าสด / DTC แบบ read-only ได้ · ROM READ และ DTC CLEAR ยังปิดไว้: routine ที่พบยังต้องยืนยันกับ ECU จริง และไม่มี exact-match profile ที่ระบุช่วงอ่าน ROM ที่ยืนยันแล้ว</span>
+          <span>Bench เป็นข้อมูลสังเคราะห์สำหรับทดสอบเท่านั้น ห้ามใช้หรือบันทึกแทนผลจากรถจริง · ไม่มี WRITE / FLASH / ROM WRITE</span>
+        </div>
+        <div class="kline-safety-panel" role="note" aria-label="Unverified Honda profile candidate index">
+          <strong>Honda source candidates — ดูได้อย่างเดียว</strong>
+          <span>นำเข้าเฉพาะ metadata จาก index ของ sirisakboy/file; ทั้งหมดเป็น draft/unverified ไม่ใช่ native profile, ไม่ auto-match กับ ECU ID และไม่กำหนด ROM range</span>
+          <label class="form-field tool-stack"><span>Candidate ROM ID (ไม่ใช่ ECU ID)</span>
+            <select id="klineProfileCandidate"><option value="">กำลังโหลด candidate index…</option></select>
+          </label>
+          <span id="klineCandidateSource" aria-live="polite">ยังไม่โหลด source index</span>
+          <a id="klineCandidateSourceLink" href="https://github.com/sirisakboy/file/blob/651b64ec71415ffcabf10bb5663a33b2870ab339/MOTORBOY-STUDIO-PROFILE-INDEX.csv" target="_blank" rel="noopener noreferrer">เปิด source index (commit pinned)</a>
+          <span id="klineCandidateDetails" class="kline-candidate-details">เลือก candidate เพื่อดู inventory metadata เท่านั้น</span>
         </div>
         <div class="tool-actions kline-disabled-actions" aria-label="Unsupported K-Line operations">
-          <button class="button button-small button-ghost" type="button" data-kline-action="read-rom" disabled aria-disabled="true" title="SDK v0.1.3 ไม่มี ROM/calibration read protocol">ROM READ / สร้าง .bin — ปิดไว้</button>
+          <button class="button button-small button-ghost" type="button" data-kline-action="read-rom" disabled aria-disabled="true" title="ปิดไว้: ยังไม่มี hardware-verified protocol และ exact-ECU profile พร้อมช่วงอ่านที่ยืนยัน">ROM READ / สร้าง .bin — ปิดไว้</button>
           <button class="button button-small button-ghost" type="button" data-kline-action="dtc-clear" disabled aria-disabled="true" title="ปิดไว้จนกว่าจะยืนยันโปรโตคอล DTC CLEAR ได้">DTC CLEAR — ปิดไว้</button>
           <button class="button button-small button-ghost" type="button" data-kline-action="save-bin-server" id="klineSaveBinBtn" disabled aria-disabled="true" title="ไม่มีไฟล์ .bin จากการอ่าน ROM จริง">บันทึก .bin ขึ้น Server — ปิดไว้</button>
         </div>
@@ -1648,7 +1658,7 @@ total_profit</textarea></label>
       git: "เชื่อมต่อผ่าน OAuth 2.0 แบบ HttpOnly cookie เพื่อดูสาขาและคอมมิตแบบปลอดภัย",
       gh: "ใช้ GitHub OAuth 2.0 ผ่านเซิร์ฟเวอร์ — ไม่เก็บ Personal Access Token ในเบราว์เซอร์",
       gitlab: "ใช้ GitLab OAuth 2.0 ผ่านเซิร์ฟเวอร์ — อ่านข้อมูลโปรเจกต์และ Merge Requests แบบปลอดภัย",
-      "k-line": "Read-only (@smongrot/sdk v0.1.3): ECU ID, live data และ DTC READ beta เท่านั้น · ROM/calibration READ และ DTC CLEAR ปิดไว้เพราะ SDK ยังไม่รองรับ · Bench เป็นข้อมูลสังเคราะห์ · ไม่มี WRITE/FLASH/ROM WRITE"
+      "k-line": "Read-only (@smongrot/sdk v0.1.3): ECU ID, live data และ DTC READ beta · ROM READ ปิดไว้จนกว่าจะยืนยัน protocol กับ ECU จริงและมี profile ระบุ ROM range ที่ยืนยันแล้ว · candidate index เป็น metadata unverified · DTC CLEAR, WRITE, FLASH และ ROM WRITE ปิดไว้"
     };
     $("#toolContent").innerHTML = `<div class="tool-wrap">${toolHeader(id)}${templates[id]}<div class="dialog-note">${icon("shield")}<span>${escapeHTML(notes[id])}</span></div></div>`;
     if (typeof toolDialog.showModal === "function") toolDialog.showModal();
@@ -1656,11 +1666,98 @@ total_profit</textarea></label>
     if (id === "hash") runHashText();
     if (id === "catalog") runCatalogHealth();
     if (id === "git" || id === "gh" || id === "gitlab") loadGitDialogStatus(id === "gitlab" ? "gitlab" : "github");
-    if (id === "k-line") syncKLineDialogState();
+    if (id === "k-line") {
+      syncKLineDialogState();
+      loadHondaProfileCandidates();
+    }
     setTimeout(() => $(".tool-wrap input:not([type=file]), .tool-wrap textarea:not([readonly])", toolDialog)?.focus(), 60);
   }
 
   let lastKLineReport = null;
+  let klineCandidateIndex = new Map();
+
+  function renderKLineCandidateDetails() {
+    const select = $("#klineProfileCandidate", toolDialog);
+    const details = $("#klineCandidateDetails", toolDialog);
+    if (!select || !details) return;
+    const candidate = klineCandidateIndex.get(select.value);
+    if (!candidate) {
+      details.textContent = "เลือก candidate เพื่อดู inventory metadata เท่านั้น; ไม่มีรายการใดใช้ auto-match หรือกำหนด ROM range";
+      return;
+    }
+
+    const sizes = Array.isArray(candidate.inventoryBinSizesBytes) && candidate.inventoryBinSizesBytes.length
+      ? candidate.inventoryBinSizesBytes.map((bytes) => `${bytes} bytes`).join(", ")
+      : "not listed";
+    const modelClaims = Array.isArray(candidate.sourceModelPartYearClaims) && candidate.sourceModelPartYearClaims.length
+      ? candidate.sourceModelPartYearClaims.join("; ")
+      : "ไม่มี model/year claim ใน index แถวนี้";
+    details.textContent = [
+      `Source key: ${candidate.profileKey} · status: ${candidate.profileStatus}`,
+      `Candidate ROM ID: ${candidate.candidateRomId} (${candidate.romIdStatus}); ไม่ใช่ ECU ID และไม่ใช้จับคู่กล่อง`,
+      `Source group: ${candidate.sourcePathGroup || "not listed"} · ยังไม่ยืนยัน model/year: ${modelClaims}`,
+      `ไฟล์ BIN ใน inventory: ${candidate.inventoryBinFileCount}; ขนาดที่พบ: ${sizes} · เป็นสถิติไฟล์ต้นทางเท่านั้น ไม่ใช่ ROM read length`,
+      `Unique SHA-256 count: ${candidate.uniqueSha256Count} · checksum ของ calibration ยังไม่ยืนยัน`,
+      `MotorBoy native format: ${candidate.motorboyNativeFormatStatus} · XDF: ${candidate.xdfLinkStatus}`,
+      `ROM read range: ไม่มี · auto-match: ปิด · ${candidate.verificationGaps}`
+    ].join("\n");
+  }
+
+  function populateKLineProfileCandidateOptions(candidates) {
+    const select = $("#klineProfileCandidate", toolDialog);
+    if (!select) return new Map();
+    const nextIndex = new Map();
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "เลือก source candidate…";
+    select.replaceChildren(placeholder);
+    for (const candidate of candidates) {
+      if (!candidate || typeof candidate.profileKey !== "string" || typeof candidate.candidateRomId !== "string"
+        || candidate.romReadRange !== null || candidate.profileStatus !== "draft_candidate_unverified") continue;
+      const option = document.createElement("option");
+      option.value = candidate.profileKey;
+      option.textContent = `${candidate.candidateRomId} · ${candidate.profileKey} · unverified`;
+      select.append(option);
+      nextIndex.set(candidate.profileKey, candidate);
+    }
+    return nextIndex;
+  }
+
+  async function loadHondaProfileCandidates() {
+    const select = $("#klineProfileCandidate", toolDialog);
+    const sourceStatus = $("#klineCandidateSource", toolDialog);
+    if (!select || !sourceStatus) return;
+    if (klineCandidateIndex.size) {
+      klineCandidateIndex = populateKLineProfileCandidateOptions([...klineCandidateIndex.values()]);
+      sourceStatus.textContent = `${klineCandidateIndex.size} candidate records · metadata-only · compatibility and ROM bounds unverified`;
+      renderKLineCandidateDetails();
+      return;
+    }
+    if (typeof window.fetch !== "function") {
+      sourceStatus.textContent = "Source index unavailable in this environment; ROM READ remains disabled";
+      return;
+    }
+
+    sourceStatus.textContent = "กำลังโหลด metadata จาก source index…";
+    try {
+      const response = await window.fetch("/api/kline/profile-candidates", {
+        headers: { Accept: "application/json" },
+        cache: "no-store"
+      });
+      const data = await response.json();
+      if (!response.ok || data?.ok !== true || data.profileCompatibilityConfirmed !== false
+        || data.romReadRangeInference !== false || data.binaryContentReturned !== false
+        || !Array.isArray(data.candidates)) {
+        throw new Error("candidate index response failed its safety checks");
+      }
+
+      klineCandidateIndex = populateKLineProfileCandidateOptions(data.candidates);
+      sourceStatus.textContent = `${klineCandidateIndex.size} candidate records · metadata-only · no native profiles or verified ROM bounds · source: ${String(data.sourceRef || "unknown")}`;
+      renderKLineCandidateDetails();
+    } catch (error) {
+      sourceStatus.textContent = `โหลด source candidate index ไม่สำเร็จ: ${error?.message || error} · ROM READ remains disabled`;
+    }
+  }
 
   function formatKLineField(reading, unit = "", digits = 0) {
     if (!reading || reading.status !== "ok" || reading.value === undefined || reading.value === null) return "—";
@@ -1719,7 +1816,7 @@ total_profit</textarea></label>
     });
     if (st.connected) {
       status.textContent = st.mode === "webserial"
-        ? "CONNECTED · กล่องจริงผ่าน WebSerial (10400 8N1) · ROM READ / DTC CLEAR ปิดไว้"
+        ? "CONNECTED · กล่องจริงผ่าน WebSerial (10400 8N1) · ROM READ / DTC CLEAR ปิดไว้ (รอ protocol และ exact-profile range ที่ยืนยันแล้ว)"
         : "CONNECTED · BENCH SIMULATION (ข้อมูลจำลอง ไม่ใช่ผลจากรถจริง)";
     }
   }
@@ -1742,9 +1839,11 @@ total_profit</textarea></label>
     if (disabledActions.has(action)) {
       const reason = action === "dtc-clear"
         ? "DTC CLEAR ปิดไว้: ยังไม่มีโปรโตคอลที่ยืนยันได้ และคำสั่งนี้เปลี่ยนสถานะ ECU"
-        : action === "read-rom" || action === "save-bin-server"
-          ? "ROM/calibration READ และไฟล์ .bin ปิดไว้: @smongrot/sdk v0.1.3 ไม่มี ROM read protocol จึงไม่มีข้อมูลจริงให้บันทึก"
-          : "WRITE / FLASH / ROM WRITE ไม่รองรับและไม่มีทางส่งคำสั่งนี้ไปยัง ECU";
+        : action === "read-rom"
+          ? "ROM READ ปิดไว้: source routine ระบุคำสั่งนี้เป็น convention ที่ต้องยืนยันกับ ECU จริง และ candidate index ไม่มี exact-match profile ที่ยืนยัน address/length; ไม่มี frame ถูกส่งและไม่มี .bin ถูกสร้าง"
+          : action === "save-bin-server"
+            ? "Raw .bin upload ปิดไว้: ไม่มี upload endpoint และยังไม่มี ROM capture ที่ผ่านการยืนยัน; บันทึก diagnostic JSON เท่านั้น"
+            : "WRITE / FLASH / ROM WRITE ไม่รองรับและไม่มีทางส่งคำสั่งนี้ไปยัง ECU";
       status.textContent = reason;
       out.value = JSON.stringify({ ok: false, action, enabled: false, framesSent: 0, reason }, null, 2);
       return;
@@ -3146,6 +3245,7 @@ total_profit</textarea></label>
   });
   toolDialog.addEventListener("change", (event) => {
     if (event.target.id === "hashFile") runHashFile(event.target.files?.[0]);
+    else if (event.target.id === "klineProfileCandidate") renderKLineCandidateDetails();
   });
 
   $("#repoCategory").addEventListener("change", updateSubcategories);

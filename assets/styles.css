@@ -3692,6 +3692,13 @@ button, a, .repo-card, .category-card, .registry-tool, .workbench-card { -webkit
   color: #d8d0c3;
 }
 
+.kline-candidate-details {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
 .kline-disabled-actions .button:disabled {
   cursor: not-allowed;
   opacity: 0.52;
