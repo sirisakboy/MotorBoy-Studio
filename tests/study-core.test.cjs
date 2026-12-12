@@ -33,24 +33,20 @@ function htmlResponse(html, contentType = "text/html; charset=utf-8") {
   return new Response(html, { status: 200, headers: { "content-type": contentType } });
 }
 
-test("study allowlist is deny-by-default and requires an exact HTTPS origin and path prefix", () => {
-  assert.equal(loadAllowlist({}).mode, "allowlist-only");
+test("Study accepts public HTTPS URLs without a domain allowlist", () => {
+  assert.equal(loadAllowlist({}).mode, "public-url");
   assert.deepEqual(loadAllowlist({}).sources, []);
-  assert.equal(validateStudyUrl("https://docs.example.com/guide/start").error, "url_not_allowlisted");
-  assert.equal(validateStudyUrl("https://docs.example.com/guide/start", allowlist).ok, true);
-  assert.equal(validateStudyUrl("https://docs.example.com/guide/start#section", allowlist).url, "https://docs.example.com/guide/start");
-  assert.equal(validateStudyUrl("https://docs.example.com/other", allowlist).error, "url_not_allowlisted");
-  assert.equal(validateStudyUrl("https://evil.example.com/guide/start", allowlist).error, "url_not_allowlisted");
-  assert.equal(validateStudyUrl("http://docs.example.com/guide", allowlist).error, "https_required");
-  assert.equal(validateStudyUrl("https://user:pass@docs.example.com/guide", allowlist).error, "url_credentials_forbidden");
-  assert.equal(validateStudyUrl("https://docs.example.com/guide?api_key=value", allowlist).error, "url_query_credentials_forbidden");
-  assert.equal(validateStudyUrl("https://localhost/guide", allowlist).error, "local_network_forbidden");
-  assert.equal(validateStudyUrl("https://169.254.169.254/latest/meta-data", allowlist).error, "local_network_forbidden");
-  assert.equal(validateStudyUrl("https://[::1]/guide", allowlist).error, "local_network_forbidden");
-  assert.equal(validateStudyUrl("https://docs.example.com/guide%2F..%2Fprivate", allowlist).error, "url_path_invalid");
-  assert.equal(validateStudyUrl("https://docs.example.com/guide/evil", { ...allowlist, sources: [{ ...allowlist.sources[0], pathPrefixes: ["/guide"] }] }).ok, true);
-  assert.equal(validateStudyUrl("https://docs.example.com/guide-evil", { ...allowlist, sources: [{ ...allowlist.sources[0], pathPrefixes: ["/guide"] }] }).error, "url_not_allowlisted");
-  assert.equal(validateStudyUrl("https://docs.example.com/guide", { mode: "open", sources: [] }).error, "url_not_allowlisted");
+  assert.equal(validateStudyUrl("https://docs.example.com/guide/start").ok, true);
+  assert.equal(validateStudyUrl("https://arbitrary-public.example/articles?id=7").ok, true);
+  assert.equal(validateStudyUrl("https://docs.example.com/guide/start#section").url, "https://docs.example.com/guide/start");
+  assert.equal(validateStudyUrl("http://docs.example.com/guide").error, "https_required");
+  assert.equal(validateStudyUrl("https://user:pass@docs.example.com/guide").error, "url_credentials_forbidden");
+  assert.equal(validateStudyUrl("https://docs.example.com/guide?api_key=value").error, "url_query_credentials_forbidden");
+  assert.equal(validateStudyUrl("https://localhost/guide").error, "local_network_forbidden");
+  assert.equal(validateStudyUrl("https://169.254.169.254/latest/meta-data").error, "local_network_forbidden");
+  assert.equal(validateStudyUrl("https://[::1]/guide").error, "local_network_forbidden");
+  assert.equal(validateStudyUrl("https://docs.example.com/guide%2F..%2Fprivate").error, "url_path_invalid");
+  assert.equal(validateStudyUrl("https://docs.example.com/guide/start").source.name, "docs.example.com");
 });
 
 test("Study DNS rejects private/special answers and pins every connection to vetted addresses", async () => {
@@ -112,7 +108,7 @@ test("readable extraction keeps article text and removes active/embedded content
   assert.doesNotMatch(extracted.text, /evil\.example|display:none|navigation should go|footer text/);
 });
 
-test("study fetch is one-page, allowlisted, redirect-blocked, and excludes linked URLs", async () => {
+test("study fetch accepts public URLs, reads one page, blocks redirects, and excludes linked URLs", async () => {
   const calls = [];
   const page = await fetchStudyPage("https://docs.example.com/guide/start", {
     allowlist,
@@ -168,7 +164,7 @@ test("study fetch is one-page, allowlisted, redirect-blocked, and excludes linke
     allowlist,
     fetchImpl: async () => { unexpectedFetches += 1; throw new Error("must not fetch"); }
   });
-  assert.equal(unlisted.error, "url_not_allowlisted");
+  assert.equal(unlisted.error, "study_dns_resolution_failed");
   assert.equal(unexpectedFetches, 0);
 
   const blocked = await fetchStudyPage("http://insecure.example/guide", {
