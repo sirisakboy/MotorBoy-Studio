@@ -136,7 +136,6 @@
       url_query_credentials_forbidden: "ไม่อนุญาต URL ที่มีพารามิเตอร์ token/key/password",
       local_network_forbidden: "ไม่อนุญาต URL ภายในเครื่องหรือ hostname ที่ resolve ไปยัง IP ส่วนตัว",
       study_dns_resolution_failed: "ตรวจสอบ DNS ของเว็บไซต์ไม่สำเร็จ — ลองใหม่ภายหลัง",
-      url_not_allowlisted: "URL นี้ไม่ผ่านเงื่อนไขความปลอดภัย",
       study_store_not_configured: "ยังไม่ได้ตั้งค่า Supabase",
       store_network_error: "เชื่อมต่อฐานข้อมูล Supabase ไม่ได้ — เปลี่ยนมาเก็บในเครื่องแทน",
       redirect_blocked: payload?.redirectUrl
