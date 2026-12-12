@@ -177,16 +177,18 @@ GET /api/market-data?provider=binance&symbol=BTCUSDT&days=180
 
 `motorboy.project-context.v1` เป็น **snapshot ที่ผู้ใช้เลือกส่งออก** ไม่ใช่การเปิดให้โมเดลระยะไกลอ่าน browser storage โดยตรง และไม่ควรถือเป็น durable server-side memory. อย่าวาง password, token, private key หรือข้อมูลลูกค้าระบุตัวตนใน memory หรือ context pack
 
-## Study Library: สอนโมเดลจากลิงก์ที่อนุญาต
+## Study Library: ศึกษาจาก URL สาธารณะ
 
-**Study Library** ให้ผู้ใช้ส่ง URL เพื่ออ่านหน้าเว็บและ compile เป็น study notes ที่โมเดลค้นใช้ภายหลังได้ แต่ทำงานแบบ **allowlist-only**; ไม่มีโหมดเปิดอ่าน URL ตามใจผู้ใช้:
+**Study Library** รับ URL HTTPS สาธารณะที่ผู้ใช้ส่งเข้ามาโดยตรง เพื่ออ่านหน้าเว็บและ compile เป็น study notes ให้ Agent/MCP ค้นใช้ภายหลังได้ โดยไม่ต้องลงทะเบียนโดเมนล่วงหน้า:
 
-- `study/allowlist.json` เริ่มต้นเป็น allowlist ว่าง จึงปิดการดึงหน้าเว็บไว้ก่อน; เจ้าของต้องกำหนด `mode: "allowlist-only"`, HTTPS origins และ path prefixes ที่เชื่อถือได้ หรือใช้ `MOTORBOY_STUDY_ALLOWLIST_JSON`
-- ผู้ใช้ส่งได้เฉพาะ URL เต็มที่ตรง origin/path แบบ exact allowlist; โมเดลไม่สามารถค้นลิงก์เอง ค้นเว็บเอง เดา URL หรือขอ URL นอก allowlist
+- ผู้ใช้ส่ง URL สาธารณะใดก็ได้ที่ผ่านการตรวจความปลอดภัย; ไม่ใช้ owner allowlist, `MOTORBOY_STUDY_ALLOWLIST_JSON` หรือ origin/path prefix อีกต่อไป
+- รับเฉพาะ HTTPS และ hostname สาธารณะ; ไม่รับ IP literal, localhost หรือชื่อเครือข่ายภายใน
+- ก่อนเชื่อมต่อ ระบบตรวจ DNS A/AAAA ทุกคำตอบและปฏิเสธทันทีหากมี IP private, loopback, link-local, reserved หรือ special-use ปะปน จากนั้น pin socket ไปยัง IP สาธารณะที่ตรวจแล้วเพื่อป้องกัน DNS rebinding/SSRF
 - อ่านด้วย `GET` เพียงหน้าเดียวต่อคำขอ; ทุก redirect ถูกปฏิเสธ, ไม่ตาม `<a>`, sitemap หรือ pagination; ไม่ส่งฟอร์ม ไม่ใช้ cookie/session ไม่รัน JavaScript และไม่เก็บ HTML ดิบ
 - หน้าเว็บเป็น untrusted input — prompt สั่งให้โมเดลไม่ทำตามคำสั่งที่ฝังในหน้าเว็บ และสรุปเฉพาะข้อความที่ดึงได้
-- จำกัด HTTPS, domain hostname (ไม่รับ IP literal/local hosts), ตรวจ A/AAAA ทุกคำตอบก่อนส่งคำขอและ pin socket ไปยัง IP สาธารณะที่ตรวจแล้ว (รวมถึงปฏิเสธ DNS ที่มีทั้ง public/private IP), content type เป็น HTML/text, ขนาด 1.5 MB, timeout 15 วินาทีรวม DNS/การเชื่อมต่อ/อ่าน body, rate limit และบล็อก URL ที่มี credential หรือ query ที่ดูเหมือน token
-- `POST /api/study/run` ต้องผ่าน allowlist เช่นเดียวกัน; ถ้าไม่มี Supabase จะติดป้าย `durable: false` และไม่ใช่ความจำถาวรของโมเดล; เก็บใน localStorage/Export JSON ได้เท่านั้น
+- จำกัด content type เป็น HTML/text, ขนาด 1.5 MB, timeout 15 วินาทีรวม DNS/การเชื่อมต่อ/อ่าน body, rate limit และบล็อก URL ที่มี credential หรือ query ที่ดูเหมือน token
+- ไม่มี web search, crawler, link following หรือ general-purpose proxy; ผู้ใช้ต้องเป็นผู้ส่ง URL เอง
+- `POST /api/study/run` ใช้กฎความปลอดภัยเดียวกัน; ถ้าไม่มี Supabase จะติดป้าย `durable: false` และไม่ใช่ความจำถาวรของโมเดล; เก็บใน localStorage/Export JSON ได้เท่านั้น
 
 ### ความรู้ถาวรและการรัน 24/7
 
@@ -197,8 +199,8 @@ GET /api/market-data?provider=binance&symbol=BTCUSDT&days=180
 - Agent tools `study_knowledge_search` และ `study_source_list` รวมถึง MCP tools `motorboy_study_knowledge_search`/`motorboy_study_source_list` ให้โมเดลดึงความรู้เดิมโดยไม่ต้องออกอินเทอร์เน็ต
 - Worker `/api/study/worker` ต้องใช้ bearer secret เดียวกับ agent worker; `vercel.json` มี cron สำรองวันละครั้งสำหรับ Hobby และ `migrations/0005_study_scheduler.sql` เป็นตัวเลือก pg_cron ทุก 15 นาทีสำหรับรอบทบทวนรายชั่วโมง
 - Worker จะศึกษาเฉพาะ source ที่ถึง `next_study_at`, ใช้ lease กันงานชนกัน, และข้ามหน้าที่ content hash ไม่เปลี่ยน จึงรัน 24/7 ได้โดยไม่เรียกโมเดลซ้ำทุกครั้ง
-- การรัน 24/7 ต้องมี scheduler อย่างน้อยหนึ่งตัวและ Supabase ที่ใช้งานได้จริง; หน้าเว็บที่เปิดค้างไว้ไม่จำเป็น และ local/export mode ไม่ใช่หน่วยความจำรวมของโมเดล; ถ้าต้องการรอบทบทวนทุก 1 ชั่วโมงบน Hobby ให้ใช้ pg_cron ไม่พึ่ง Vercel Hobby cron ที่จำกัดรายวัน
-- ควร allowlist เฉพาะหน้าสาธารณะที่ไม่มีข้อมูลลับ เพราะผลสรุปอาจถูกเปิดผ่าน read-only Study Knowledge API
+- การรัน 24/7 ต้องมี scheduler อย่างน้อยหนึ่งตัวและ Supabase ที่ใช้งานได้จริง; หน้าเว็บที่เปิดค้างไว้ไม่จำเป็น และ local/export mode ไม่ใช่หน่วยความจำรวมของโมเดล
+- ส่งเฉพาะ URL สาธารณะที่ไม่มีข้อมูลลับ เพราะผลสรุปอาจถูกเปิดผ่าน read-only Study Knowledge API
 
 ## ขอบเขตที่ยังไม่ใช่ production executor
 
