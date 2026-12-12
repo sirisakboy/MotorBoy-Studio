@@ -7,7 +7,7 @@
     "dev": "node server.js",
     "build": "node scripts/build-firebase-client.mjs && node scripts/build-kline-client.mjs && node scripts/build-atlas.mjs && node -e \"console.log('MotorBoy Studio ready')\"",
     "start": "node server.js",
-    "lint": "node --check server.js && node --check api/v1.js && node --check core/integrations/api.js && node --check core/integrations/auth.js && node --check core/integrations/store.js && node --check core/integrations/storage.js && node --check core/study/network.js && node --check core/study/fetch-page.js && node --check core/study/scheduler.js && node --check assets/study.js && node --check assets/motorboy-api-client.js",
+    "lint": "node --check server.js && node --check api/v1.js && node --check core/integrations/api.js && node --check core/integrations/auth.js && node --check core/integrations/store.js && node --check core/integrations/storage.js && node --check core/study/network.js && node --check core/study/fetch-page.js && node --check core/study/scheduler.js && node --check assets/game-lab.js && node --check assets/study.js && node --check assets/motorboy-api-client.js",
     "test": "node --test tests/*.test.cjs",
     "build:firebase": "node scripts/build-firebase-client.mjs",
     "build:kline": "node scripts/build-kline-client.mjs",

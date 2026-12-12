@@ -2180,14 +2180,21 @@ test("Video Teacher learns visual labels from frame features and reports honest 
   }
 });
 
-test("Grid Runner Q-learning trains a policy that solves the built-in game", async () => {
+test("Grid Runner Q-learning updates a finite policy that actually completes the built-in game", async () => {
   const app = harness();
   try {
     const lab = app.window.MotorBoyGameLab;
-    const trained = lab.trainBatch(lab.createModel(), 2000);
+    const untrained = lab.createModel();
+    assert.equal(lab.greedyPath(untrained).success, false);
+    const trained = lab.trainBatch(untrained, 2000);
     assert.equal(trained.episodes, 2000);
+    assert.equal(trained.algorithmVersion, 2);
+    assert.equal(trained.alpha, 0.5);
+    assert.equal(trained.gamma, 0.95);
     assert.equal(trained.q.length, lab.ROWS * lab.COLS * 4);
+    assert.equal(trained.q.every(Number.isFinite), true);
     assert.ok(trained.epsilon >= 0.01 && trained.epsilon <= 0.04);
+    assert.ok(trained.successes > 0);
     const result = lab.greedyPath(trained);
     assert.equal(result.success, true);
     assert.ok(result.steps <= lab.MAX_STEPS);
@@ -2200,12 +2207,58 @@ test("Grid Runner Q-learning trains a policy that solves the built-in game", asy
     app.click("#gameTrain");
     await waitFor(() => app.document.querySelector("#gameStatus").textContent.includes("TRAINED"), "game training");
     assert.equal(app.document.querySelector("#gameEpisodes").textContent, "100");
+    assert.notEqual(app.document.querySelector("#gameAvgReward").textContent, "—");
+    assert.equal(app.document.querySelector("#gameSuccessRate").textContent, "100%");
     assert.equal(app.document.querySelector("#gameExport").disabled, false);
     const saved = JSON.parse(app.window.localStorage.getItem("motorboy.studio.gameLab.model.v1"));
-    assert.equal(saved.type, "motorboy-grid-qlearning-v1");
+    assert.equal(saved.type, "motorboy-grid-qlearning-v2");
+    assert.equal(saved.algorithmVersion, 2);
     assert.equal(saved.episodes, 100);
     app.click('[data-game-action="down"]');
     assert.match(app.document.querySelector("#gamePlayState").textContent, /STEP 1/);
+    app.click("#gameWatch");
+    await waitFor(() => app.document.querySelector("#gameStatus").textContent.includes("AI ผ่านด่าน 1"), "trained game autoplay");
+    await new Promise((resolve) => setTimeout(resolve, 1_100));
+    assert.equal(app.document.querySelector("#gameStageNum").textContent, "STG 2 / 5");
+    assert.equal(JSON.parse(app.window.localStorage.getItem("motorboy.studio.gameLab.model.v1")).episodes, 0);
+
+    for (let stageIndex = 0; stageIndex < lab.MAX_STAGES; stageIndex += 1) {
+      let seed = stageIndex + 1;
+      const random = () => {
+        seed = (1664525 * seed + 1013904223) >>> 0;
+        return seed / 0x1_0000_0000;
+      };
+      const stageModel = lab.trainBatch(lab.createModel(stageIndex), 2000, random);
+      assert.equal(stageModel.q.every(Number.isFinite), true, `stage ${stageIndex + 1} Q-table must remain finite`);
+      assert.equal(lab.greedyPath(stageModel).success, true, `stage ${stageIndex + 1} trained policy must finish the actual game`);
+    }
+  } finally {
+    app.close();
+  }
+});
+
+test("Grid Runner resets non-finite legacy Q tables and asks for retraining", () => {
+  const app = harness({
+    gameModel: {
+      type: "motorboy-grid-qlearning-v1",
+      stage: 1,
+      q: Array(6 * 6 * 4).fill(null),
+      episodes: 250,
+      epsilon: 0.02,
+      successes: 190,
+      recentRewards: [1, 2, 3]
+    }
+  });
+  try {
+    assert.match(app.document.querySelector("#gameStatus").textContent, /รีเซ็ต Q-table รุ่นเดิม/);
+    const saved = JSON.parse(app.window.localStorage.getItem("motorboy.studio.gameLab.model.v1"));
+    assert.equal(saved.type, "motorboy-grid-qlearning-v2");
+    assert.equal(saved.algorithmVersion, 2);
+    assert.equal(saved.episodes, 0);
+    assert.equal(saved.epsilon, 1);
+    assert.equal(saved.successes, 0);
+    assert.equal(saved.q.length, 6 * 6 * 4);
+    assert.equal(saved.q.every((value) => value === 0), true);
   } finally {
     app.close();
   }

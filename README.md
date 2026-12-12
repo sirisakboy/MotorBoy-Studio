@@ -130,12 +130,12 @@ GET /api/market-data?provider=binance&symbol=BTCUSDT&days=180
 - ประเมิน Leave-one-out และแสดง relative visual similarity ไม่ใช่ semantic confidence; ไม่ได้อ้างว่ารู้จักวัตถุ เข้าใจเนื้อเรื่อง หรือวิเคราะห์ภาพถ่ายเพื่อระบุตัวบุคคล
 - ใช้สอนหมวดภาพง่าย ๆ เช่น engine/brake/normal ได้ แต่ไม่ควรใช้เป็นระบบความปลอดภัยหรือการตัดสินใจอัตโนมัติ
 
-**Grid Runner** เป็นเกมตาราง 6×6 ที่ฝังมาใน Studio:
+**Grid Runner** เป็น tabular Q-learning demo ที่รันในเบราว์เซอร์ มีบอร์ด preset 5 ด่าน (6×6 ถึง 15×15):
 
-- Q-learning ใช้ state เป็นตำแหน่ง agent, 4 actions, reward จาก goal/step/สิ่งกีดขวาง และ epsilon-greedy exploration
-- ฝึกทีละ 100–2,000 episodes, ดู AI เล่นแบบ greedy, เล่นเองด้วยปุ่มลูกศร/คีย์บอร์ด และ Export Q-table JSON
-- Q-table และสถิติอยู่ใน `localStorage`; การฝึกทั้งหมดเกิดในเบราว์เซอร์
-- ไม่เชื่อมต่อหรือควบคุมเกมภายนอก เกมออนไลน์ API แข่งขัน หรือระบบเดิมพัน
+- Agent เรียนรู้ตาราง Q จาก state ตำแหน่ง, 4 actions และ reward ของ goal/step/สิ่งกีดขวาง; ไม่มีการฝังเส้นทางเฉลยล่วงหน้า
+- ฝึกครั้งละ 100–2,000 episodes, ดูนโยบาย greedy เล่นจริง, เล่นเองด้วยปุ่มลูกศร/คีย์บอร์ด และ Export Q-table JSON
+- แสดง average reward 100 episodes ล่าสุดและ episode success rate; Q-table กับสถิติอยู่ใน `localStorage`
+- นี่ไม่ใช่การฝึกหรือ fine-tune LLM และไม่ได้สอนให้เข้าใจภาษา/เนื้อหาทั่วไป; ไม่เชื่อมต่อหรือควบคุมเกมภายนอก เกมออนไลน์ API แข่งขัน หรือระบบเดิมพัน
 
 ### MCP Server
 

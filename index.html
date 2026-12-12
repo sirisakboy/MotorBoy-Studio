@@ -1316,10 +1316,10 @@
 
             <section class="model-panel" id="game-lab" aria-labelledby="gameTitle">
               <div class="model-panel-heading">
-                <div><span class="panel-eyebrow">REINFORCEMENT LEARNING & ADAPTIVE STAGES</span><h3 id="gameTitle">Grid Runner · Progressive X3 Lab</h3></div>
-                <span class="model-runtime-badge" id="gameStageBadge">STAGE 1 · X3 DIFFICULTY</span>
+                <div><span class="panel-eyebrow">REINFORCEMENT LEARNING · BROWSER-LOCAL</span><h3 id="gameTitle">Grid Runner · Q-learning Lab</h3></div>
+                <span class="model-runtime-badge" id="gameStageBadge">STAGE 1 / 5</span>
               </div>
-              <p class="model-panel-description">ฝึก agent และระบบเข้าใจคำแบบโปรเกรสซีฟ — เมื่อผ่านด่าน โมเดลจะสร้างด่านถัดไปอัตโนมัติด้วยความยากเพิ่มขึ้น X3 (สูงสุด 15×15 ตามขีดจำกัดหน่วยความจำและประสิทธิภาพเบราว์เซอร์)</p>
+              <p class="model-panel-description">ฝึก tabular Q-learning จาก reward เพื่อหาทางไปเป้าหมายในเกมตารางนี้เท่านั้น — ไม่ได้ฝึก LLM หรือสอนให้เข้าใจภาษา เมื่อผ่านด่านจะเปิดกระดาน preset ถัดไปที่กำหนดไว้ล่วงหน้า ขนาด 6×6 ถึง 15×15</p>
 
               <div class="game-canvas-wrap">
                 <canvas id="gameCanvas" width="360" height="360" tabindex="0" role="img" aria-label="เกมตารางสำหรับฝึก Q-learning"></canvas>
@@ -1329,8 +1329,8 @@
               <div class="model-stat-grid game-stat-grid">
                 <div><small>STAGE</small><strong id="gameStageNum">STG 1 / 5</strong></div>
                 <div><small>EPISODES</small><strong id="gameEpisodes">000</strong></div>
-                <div><small>INTENT ACCURACY</small><strong id="gameIntentAcc">85%</strong></div>
-                <div><small>SUCCESS RATE</small><strong id="gameSuccessRate">0%</strong></div>
+                <div><small>AVG REWARD · LAST 100</small><strong id="gameAvgReward">—</strong></div>
+                <div><small>EPISODE SUCCESS</small><strong id="gameSuccessRate">0%</strong></div>
               </div>
 
               <div class="game-controls">

@@ -1734,7 +1734,7 @@
       },
       {
         "path": "assets/game-lab.js",
-        "bytes": 23018,
+        "bytes": 21561,
         "extension": "js"
       },
       {
@@ -2214,7 +2214,7 @@
       },
       {
         "path": "index.html",
-        "bytes": 227717,
+        "bytes": 227698,
         "extension": "html"
       },
       {
@@ -2279,7 +2279,7 @@
       },
       {
         "path": "package.json",
-        "bytes": 1684,
+        "bytes": 1719,
         "extension": "json"
       },
       {
@@ -2289,7 +2289,7 @@
       },
       {
         "path": "README.md",
-        "bytes": 42682,
+        "bytes": 43063,
         "extension": "md"
       },
       {
@@ -2379,7 +2379,7 @@
       },
       {
         "path": "tests/app.test.cjs",
-        "bytes": 131569,
+        "bytes": 134064,
         "extension": "cjs"
       },
       {
