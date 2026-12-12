@@ -8,9 +8,10 @@ async function studyUrl(rawUrl, {
   allowlist = DEFAULT_ALLOWLIST,
   provider = null,
   fetchImpl,
-  timeoutMs
+  timeoutMs,
+  dnsLookup
 } = {}) {
-  const page = await fetchStudyPage(rawUrl, { allowlist, fetchImpl, timeoutMs });
+  const page = await fetchStudyPage(rawUrl, { allowlist, fetchImpl, timeoutMs, dnsLookup });
   if (!page.ok) return page;
   const knowledge = await compileKnowledge({ page, provider });
   return { ok: true, page, knowledge };

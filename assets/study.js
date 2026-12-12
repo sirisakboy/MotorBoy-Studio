@@ -98,11 +98,22 @@
 
   let submitting = false;
 
+  function hasEnabledAllowlist() {
+    return state.apiAvailable && Array.isArray(state.allowlist?.sources) && state.allowlist.sources.some((source) =>
+      source && source.enabled !== false && Array.isArray(source.origins) && source.origins.length > 0 &&
+      Array.isArray(source.pathPrefixes) && source.pathPrefixes.length > 0
+    );
+  }
+
+  function allowlistSetupMessage() {
+    return "ยังไม่มีเว็บไซต์ที่เปิดใช้งานใน allowlist — เจ้าของระบบต้องกำหนด HTTPS origin และ path prefix ก่อน";
+  }
+
   function setBusy(busy) {
     submitting = Boolean(busy);
     const submit = $("#studySubmit");
     if (!submit) return;
-    submit.disabled = submitting;
+    submit.disabled = submitting || !hasEnabledAllowlist();
     const label = submit.querySelector("[data-study-submit-label]") || submit;
     if (label !== submit) {
       label.textContent = submitting ? "กำลังอ่านเว็บและสรุป…" : "ส่งลิงก์และศึกษา";
@@ -126,7 +137,8 @@
       https_required: "รองรับเฉพาะลิงก์ HTTPS เท่านั้น (ขึ้นต้นด้วย https://)",
       url_credentials_forbidden: "ไม่อนุญาต URL ที่มี username/password ฝังอยู่",
       url_query_credentials_forbidden: "ไม่อนุญาต URL ที่มีพารามิเตอร์ token/key/password",
-      local_network_forbidden: "ไม่อนุญาต URL ภายในเครื่องหรือ localhost",
+      local_network_forbidden: "ไม่อนุญาต URL ภายในเครื่องหรือ hostname ที่ resolve ไปยัง IP ส่วนตัว",
+      study_dns_resolution_failed: "ตรวจสอบ DNS ของเว็บไซต์ไม่สำเร็จ — ลองใหม่ภายหลัง",
       url_not_allowlisted: "URL นี้ไม่อยู่ในรายการที่อนุญาต",
       study_store_not_configured: "ยังไม่ได้ตั้งค่า Supabase",
       store_network_error: "เชื่อมต่อฐานข้อมูล Supabase ไม่ได้ — เปลี่ยนมาเก็บในเครื่องแทน",
@@ -147,26 +159,30 @@
   function renderAllowlist() {
     const list = $("#studyAllowlist");
     const count = $("#studyAllowlistCount");
-    const enabled = state.allowlist.sources.filter((source) => source.enabled !== false);
-    if (count) count.textContent = state.allowlist.mode === "open" ? "OPEN" : String(enabled.length).padStart(2, "0");
+    const sources = Array.isArray(state.allowlist?.sources) ? state.allowlist.sources : [];
+    const enabled = sources.filter((source) =>
+      source && source.enabled !== false && Array.isArray(source.origins) && source.origins.length > 0 &&
+      Array.isArray(source.pathPrefixes) && source.pathPrefixes.length > 0
+    );
+    if (count) count.textContent = String(enabled.length).padStart(2, "0");
     if (!list) return;
     list.replaceChildren();
-    if (state.allowlist.mode === "open" || !state.allowlist.sources?.length) {
+    if (!sources.length) {
       const info = document.createElement("p");
       info.className = "model-empty";
-      info.textContent = "เปิดเสรี — เพิ่ม URL เว็บไซต์ HTTPS ใดก็ได้เพื่อให้โมเดลศึกษาแบบอ่านอย่างเดียวโดยไม่จำกัด";
+      info.textContent = "ยังไม่มีเว็บที่อนุญาต — เจ้าของระบบต้องกำหนด HTTPS origin และ path prefix ก่อนจึงจะส่ง URL เพื่อศึกษาได้";
       list.append(info);
     } else if (!enabled.length) {
       const empty = document.createElement("p");
       empty.className = "model-empty";
-      empty.textContent = "ยังไม่มีเว็บที่อนุญาต";
+      empty.textContent = "ไม่มีเว็บไซต์ที่เปิดใช้งานอยู่ใน allowlist";
       list.append(empty);
     } else {
       for (const source of enabled) {
         const item = document.createElement("div");
         item.className = "study-allowlist-item";
         const title = document.createElement("strong");
-        title.textContent = source.name;
+        title.textContent = text(source.name, 160) || "Allowed website";
         const origins = document.createElement("code");
         origins.textContent = `${source.origins.join(", ")} · ${source.pathPrefixes.join(", ")}`;
         item.append(title, origins);
@@ -174,7 +190,7 @@
       }
     }
     const submit = $("#studySubmit");
-    if (submit && !submitting) submit.disabled = false;
+    if (submit && !submitting) submit.disabled = !hasEnabledAllowlist();
   }
 
   function renderSources() {
@@ -306,20 +322,24 @@
       if (!sources.ok || !knowledge.ok) {
         state.durable = false;
         loadLocal();
-        setStatus("ready", "OPEN WEB · Supabase ไม่ตอบสนอง — สลับมาใช้โหมดเก็บในเครื่อง (ส่งลิงก์ศึกษาได้ปกติ)");
+        setStatus("ready", "ALLOWLIST ONLY · Supabase ไม่ตอบสนอง — ใช้ local/export สำหรับ notes; URL ยังถูกจำกัดด้วย HTTPS origin/path ที่อนุญาต");
       } else {
         state.sources = sources.payload.sources || [];
         state.knowledge = (knowledge.payload.results || []).map(normalizeKnowledge).filter(Boolean);
-        setStatus("ready", `OPEN WEB · ${state.knowledge.length} durable notes · ศึกษา URL ได้ทุกเว็บไซต์ HTTPS`);
+        setStatus("ready", `ALLOWLIST ONLY · ${state.knowledge.length} durable notes · อ่านเฉพาะ HTTPS origin/path ที่อนุญาต`);
       }
     } else {
       loadLocal();
-      setStatus("ready", "OPEN WEB · Supabase ยังไม่พร้อม — notes จะเป็น local/export เท่านั้น");
+      setStatus("ready", "ALLOWLIST ONLY · Supabase ยังไม่พร้อม — notes เป็น local/export และ URL ยังจำกัดตาม allowlist");
     }
     renderAll();
   }
 
   async function runStudy(body) {
+    if (!hasEnabledAllowlist()) {
+      setStatus("error", allowlistSetupMessage());
+      return null;
+    }
     setBusy(true);
     setStatus("loading", "กำลังอ่าน URL และ compile study notes…");
     try {
@@ -363,6 +383,10 @@
   async function submitStudy(event) {
     event.preventDefault();
     if (submitting) return;
+    if (!hasEnabledAllowlist()) {
+      setStatus("error", allowlistSetupMessage());
+      return;
+    }
     const input = $("#studyUrl");
     const url = normalizeStudyInput(input?.value);
     const refreshHours = Number($("#studyRefresh")?.value || 24);

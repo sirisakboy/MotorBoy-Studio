@@ -1,0 +1,259 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "MotorBoy Studio Integration API",
+    "version": "1.0.0",
+    "description": "Versioned, tenant-scoped API for MotorBoy Studio project metadata, owner workspace records, and private signed file delivery. Writes require a scoped credential. Study source records are metadata only and never trigger a fetch. ECU/ROM binaries and hardware actions are not exposed."
+  },
+  "servers": [
+    { "url": "/api/v1" }
+  ],
+  "security": [{ "bearerAuth": [] }],
+  "tags": [
+    { "name": "Discovery" },
+    { "name": "Catalog" },
+    { "name": "Resources" },
+    { "name": "Files" }
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "tags": ["Discovery"],
+        "security": [],
+        "summary": "Service configuration status",
+        "responses": {
+          "200": { "description": "API and feature configuration booleans; does not validate live database connectivity and never includes credentials." }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": ["Discovery"],
+        "security": [],
+        "summary": "Service configuration status",
+        "responses": { "200": { "description": "API and feature configuration booleans; does not validate live database connectivity and never includes credentials." } }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "tags": ["Discovery"],
+        "security": [],
+        "summary": "OpenAPI contract",
+        "responses": { "200": { "description": "This OpenAPI document." } }
+      }
+    },
+    "/catalog": {
+      "get": {
+        "tags": ["Catalog"],
+        "summary": "Search curated read-only Project Atlas metadata",
+        "description": "Does not return repository file contents, browser memory, ECU binaries, or executable code.",
+        "x-required-scopes": ["catalog:read"],
+        "parameters": [
+          { "name": "q", "in": "query", "schema": { "type": "string", "maxLength": 200 } },
+          { "name": "category", "in": "query", "schema": { "type": "string", "enum": ["file", "data", "skill", "tool", "memory"] } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 } }
+        ],
+        "responses": { "200": { "description": "Atlas search results." }, "403": { "$ref": "#/components/responses/ScopeRequired" } }
+      }
+    },
+    "/resources": {
+      "get": {
+        "tags": ["Resources"],
+        "summary": "List resource types available to this credential",
+        "responses": { "200": { "description": "Only resource types covered by the credential's scopes." } }
+      }
+    },
+    "/resources/{resource}": {
+      "parameters": [
+        { "$ref": "#/components/parameters/Resource" }
+      ],
+      "get": {
+        "tags": ["Resources"],
+        "summary": "List records",
+        "parameters": [
+          { "$ref": "#/components/parameters/Limit" },
+          { "$ref": "#/components/parameters/Offset" },
+          { "name": "recordType", "in": "query", "schema": { "type": "string", "enum": ["product", "service", "policy", "memory"] }, "description": "Only for shopKnowledge; memory records additionally require customer:read." },
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["evaluated", "approved", "archived"] }, "description": "Only for agentEvals." }
+        ],
+        "responses": {
+          "200": { "description": "A project-scoped page of records." },
+          "403": { "$ref": "#/components/responses/ScopeRequired" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      },
+      "post": {
+        "tags": ["Resources"],
+        "summary": "Create a record",
+        "description": "Accepts {record, id?}. An ID is generated if omitted, except workbenchProgress uses the singleton ID default. The request cannot set owner, timestamps, or revision fields.",
+        "parameters": [{ "$ref": "#/components/parameters/Resource" }],
+        "requestBody": { "$ref": "#/components/requestBodies/ResourceCreate" },
+        "responses": {
+          "201": { "description": "Record created." },
+          "400": { "$ref": "#/components/responses/InvalidRequest" },
+          "403": { "$ref": "#/components/responses/ScopeRequired" },
+          "409": { "description": "ID already exists." },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
+    },
+    "/resources/{resource}/{id}": {
+      "parameters": [
+        { "$ref": "#/components/parameters/Resource" },
+        { "$ref": "#/components/parameters/Id" }
+      ],
+      "get": {
+        "tags": ["Resources"],
+        "summary": "Read one record",
+        "responses": { "200": { "description": "Record." }, "403": { "$ref": "#/components/responses/ScopeRequired" }, "404": { "description": "Record not found." } }
+      },
+      "put": {
+        "tags": ["Resources"],
+        "summary": "Replace a record using its current revision",
+        "description": "Requires the resource write scope. Response includes a monotonically increasing revision; concurrent updates fail with 409 revision_conflict. agentEvals permits only status transitions and never changes evaluation content.",
+        "requestBody": { "$ref": "#/components/requestBodies/ResourceUpdate" },
+        "responses": { "200": { "description": "Record updated." }, "400": { "$ref": "#/components/responses/InvalidRequest" }, "403": { "$ref": "#/components/responses/ScopeRequired" }, "404": { "description": "Record not found." }, "409": { "description": "Revision conflict or invalid evaluation transition." } }
+      },
+      "delete": {
+        "tags": ["Resources"],
+        "summary": "Delete a record",
+        "description": "agentEvals requires eval:archive and cannot delete already archived runs. Customer memory records require customer:write in addition to shop:write.",
+        "responses": { "200": { "description": "Record deleted." }, "403": { "$ref": "#/components/responses/ScopeRequired" }, "404": { "description": "Record not found." }, "409": { "description": "Revision conflict or terminal evaluation state." } }
+      }
+    },
+    "/files": {
+      "get": {
+        "tags": ["Files"],
+        "summary": "List completed private files",
+        "parameters": [{ "$ref": "#/components/parameters/Limit" }, { "$ref": "#/components/parameters/Offset" }],
+        "responses": { "200": { "description": "Private metadata only; no storage paths or public URLs." }, "403": { "$ref": "#/components/responses/ScopeRequired" } }
+      },
+      "post": {
+        "tags": ["Files"],
+        "summary": "Request a bounded private upload",
+        "description": "Returns a five-minute, single-object Google Cloud Storage signed POST policy. The browser must POST the returned fields as multipart/form-data and then call the completion endpoint. The object remains private and is not cacheable. Allowed types: JPEG, PNG, WebP, AVIF, PDF. Maximum 10 MiB. SVG, ECU/ROM data, public ACLs, and arbitrary object paths are not supported.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "contentType", "sizeBytes"],
+                "properties": {
+                  "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+                  "contentType": { "type": "string", "enum": ["image/avif", "image/jpeg", "image/png", "image/webp", "application/pdf"] },
+                  "sizeBytes": { "type": "integer", "minimum": 1, "maximum": 10485760 }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Upload policy and pending file ID." }, "400": { "$ref": "#/components/responses/InvalidRequest" }, "403": { "$ref": "#/components/responses/ScopeRequired" }, "503": { "$ref": "#/components/responses/Unavailable" } }
+      }
+    },
+    "/files/{id}": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "get": { "tags": ["Files"], "summary": "Read private file metadata", "responses": { "200": { "description": "File metadata without an object URL." }, "403": { "$ref": "#/components/responses/ScopeRequired" }, "404": { "description": "File not found." } } },
+      "delete": { "tags": ["Files"], "summary": "Delete a private file", "responses": { "200": { "description": "Object and metadata deleted." }, "403": { "$ref": "#/components/responses/ScopeRequired" }, "404": { "description": "File not found." }, "409": { "description": "Revision conflict." } } }
+    },
+    "/files/{id}/complete": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "post": {
+        "tags": ["Files"],
+        "summary": "Verify and finalize an upload",
+        "description": "The server verifies the object generation, expected size, MIME type, and signed metadata before marking the file available.",
+        "requestBody": { "required": false, "content": { "application/json": { "schema": { "type": "object", "additionalProperties": false } } } },
+        "responses": { "200": { "description": "Verified file." }, "403": { "$ref": "#/components/responses/ScopeRequired" }, "409": { "description": "Upload could not be verified." }, "410": { "description": "Upload policy expired." } }
+      }
+    },
+    "/files/{id}/download": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "get": {
+        "tags": ["Files"],
+        "summary": "Issue a short-lived private download URL",
+        "description": "Returns a 60-second, generation-verified signed URL with attachment disposition. No public or permanent file URL is created.",
+        "responses": { "200": { "description": "Signed download URL and expiry." }, "403": { "$ref": "#/components/responses/ScopeRequired" }, "404": { "description": "File not found." }, "409": { "description": "Stored object verification failed." } }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "MotorBoy API key or verified Firebase owner ID token",
+        "description": "Server integrations use an mb_<id>.<secret> token; only its SHA-256 hash is stored in MOTORBOY_API_KEYS_JSON. Browser clients use a verified Google Firebase owner ID token."
+      }
+    },
+    "parameters": {
+      "Resource": {
+        "name": "resource",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "string", "enum": ["shopKnowledge", "studyNotes", "studySources", "workbenchProgress", "commerceItems", "creativeAssets", "agentEvals"] }
+      },
+      "Id": { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,128}$" } },
+      "Limit": { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 50 } },
+      "Offset": { "name": "offset", "in": "query", "schema": { "type": "integer", "minimum": 0, "maximum": 100000, "default": 0 } }
+    },
+    "requestBodies": {
+      "ResourceCreate": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["record"],
+              "properties": {
+                "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,128}$" },
+                "record": { "type": "object", "description": "Resource schema is strict and specific to the resource. Unknown fields are rejected." }
+              }
+            }
+          }
+        }
+      },
+      "ResourceUpdate": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["record"],
+              "properties": { "record": { "type": "object" } }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "ScopeRequired": { "description": "Credential is missing one or more required scopes." },
+      "InvalidRequest": { "description": "Request failed strict schema or bounds validation." },
+      "Unavailable": { "description": "Durable store or private storage is not configured or unavailable." }
+    }
+  },
+  "x-motorboy-scopes": {
+    "catalog:read": "Read curated project Atlas metadata.",
+    "study:read": "Read Study notes and metadata-only source records.",
+    "study:write": "Create, replace, and delete Study notes and source metadata. Does not fetch URLs.",
+    "shop:read": "Read Shop AI knowledge records.",
+    "shop:write": "Write Shop AI knowledge records.",
+    "customer:read": "Additional permission required to read customer-memory records.",
+    "customer:write": "Additional permission required to write or delete customer-memory records.",
+    "inventory:read": "Read Commerce & Deals inventory records.",
+    "inventory:write": "Write Commerce & Deals inventory records.",
+    "workspace:read": "Read Workbench progress.",
+    "workspace:write": "Write Workbench progress.",
+    "creative:read": "Read Creative Studio asset metadata and prompts.",
+    "creative:write": "Write Creative Studio asset metadata and prompts.",
+    "eval:read": "Read agent evaluation samples and results.",
+    "eval:write": "Create immutable evaluated runs.",
+    "eval:approve": "Approve an evaluated run without changing its samples.",
+    "eval:archive": "Archive or delete a non-archived evaluation run.",
+    "files:read": "Read file metadata and request short-lived private downloads.",
+    "files:write": "Create bounded private uploads and finalize verified objects.",
+    "files:delete": "Delete files in the credential's project namespace."
+  }
+}

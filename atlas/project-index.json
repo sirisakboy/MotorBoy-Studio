@@ -1604,7 +1604,7 @@
     "files": [
       {
         "path": ".env.example",
-        "bytes": 615,
+        "bytes": 818,
         "extension": "example"
       },
       {
@@ -1678,6 +1678,11 @@
         "extension": "js"
       },
       {
+        "path": "api/v1.js",
+        "bytes": 221,
+        "extension": "js"
+      },
+      {
         "path": "assets/app.js",
         "bytes": 220531,
         "extension": "js"
@@ -1694,7 +1699,7 @@
       },
       {
         "path": "assets/firebase-cloud.js",
-        "bytes": 670971,
+        "bytes": 671064,
         "extension": "js"
       },
       {
@@ -1798,6 +1803,11 @@
         "extension": "js"
       },
       {
+        "path": "assets/motorboy-api-client.js",
+        "bytes": 8881,
+        "extension": "js"
+      },
+      {
         "path": "assets/motorboy-neon-city.jpg",
         "bytes": 420506,
         "extension": "jpg"
@@ -1814,7 +1824,7 @@
       },
       {
         "path": "assets/study.js",
-        "bytes": 20161,
+        "bytes": 21542,
         "extension": "js"
       },
       {
@@ -1834,7 +1844,7 @@
       },
       {
         "path": "atlas/project-index.json",
-        "bytes": 73347,
+        "bytes": 75158,
         "extension": "json"
       },
       {
@@ -1934,12 +1944,52 @@
       },
       {
         "path": "core/http/study/status.js",
-        "bytes": 2425,
+        "bytes": 2509,
         "extension": "js"
       },
       {
         "path": "core/http/study/worker.js",
         "bytes": 1941,
+        "extension": "js"
+      },
+      {
+        "path": "core/integrations/api.js",
+        "bytes": 55398,
+        "extension": "js"
+      },
+      {
+        "path": "core/integrations/audit.js",
+        "bytes": 1578,
+        "extension": "js"
+      },
+      {
+        "path": "core/integrations/auth.js",
+        "bytes": 6474,
+        "extension": "js"
+      },
+      {
+        "path": "core/integrations/cors.js",
+        "bytes": 2563,
+        "extension": "js"
+      },
+      {
+        "path": "core/integrations/firebase-admin.js",
+        "bytes": 4029,
+        "extension": "js"
+      },
+      {
+        "path": "core/integrations/rate-limit.js",
+        "bytes": 1738,
+        "extension": "js"
+      },
+      {
+        "path": "core/integrations/storage.js",
+        "bytes": 5940,
+        "extension": "js"
+      },
+      {
+        "path": "core/integrations/store.js",
+        "bytes": 8889,
         "extension": "js"
       },
       {
@@ -2024,12 +2074,12 @@
       },
       {
         "path": "core/study/allowlist.js",
-        "bytes": 4171,
+        "bytes": 5799,
         "extension": "js"
       },
       {
         "path": "core/study/engine.js",
-        "bytes": 547,
+        "bytes": 571,
         "extension": "js"
       },
       {
@@ -2039,17 +2089,22 @@
       },
       {
         "path": "core/study/fetch-page.js",
-        "bytes": 7120,
+        "bytes": 5792,
         "extension": "js"
       },
       {
         "path": "core/study/http.js",
-        "bytes": 3617,
+        "bytes": 3590,
+        "extension": "js"
+      },
+      {
+        "path": "core/study/network.js",
+        "bytes": 5665,
         "extension": "js"
       },
       {
         "path": "core/study/scheduler.js",
-        "bytes": 1778,
+        "bytes": 1913,
         "extension": "js"
       },
       {
@@ -2061,6 +2116,11 @@
         "path": "docs/agent-runtime.md",
         "bytes": 9705,
         "extension": "md"
+      },
+      {
+        "path": "docs/api-v1.openapi.json",
+        "bytes": 13842,
+        "extension": "json"
       },
       {
         "path": "docs/catalog-sync.md",
@@ -2075,6 +2135,11 @@
       {
         "path": "docs/dual-sandbox-architecture.md",
         "bytes": 5960,
+        "extension": "md"
+      },
+      {
+        "path": "docs/external-api.md",
+        "bytes": 11853,
         "extension": "md"
       },
       {
@@ -2101,6 +2166,11 @@
         "path": "docs/sandbox-runtime-architecture.md",
         "bytes": 4928,
         "extension": "md"
+      },
+      {
+        "path": "docs/storage-cors.example.json",
+        "bytes": 271,
+        "extension": "json"
       },
       {
         "path": "eslint.config.mjs",
@@ -2198,13 +2268,18 @@
         "extension": "sql"
       },
       {
+        "path": "migrations/0010_external_integrations.sql",
+        "bytes": 11798,
+        "extension": "sql"
+      },
+      {
         "path": "package-lock.json",
-        "bytes": 191661,
+        "bytes": 222177,
         "extension": "json"
       },
       {
         "path": "package.json",
-        "bytes": 1232,
+        "bytes": 1684,
         "extension": "json"
       },
       {
@@ -2214,7 +2289,7 @@
       },
       {
         "path": "README.md",
-        "bytes": 41353,
+        "bytes": 42682,
         "extension": "md"
       },
       {
@@ -2249,12 +2324,12 @@
       },
       {
         "path": "server.js",
-        "bytes": 5201,
+        "bytes": 5321,
         "extension": "js"
       },
       {
         "path": "src/firebase-cloud.js",
-        "bytes": 13995,
+        "bytes": 14126,
         "extension": "js"
       },
       {
@@ -2264,7 +2339,7 @@
       },
       {
         "path": "study/allowlist.json",
-        "bytes": 126,
+        "bytes": 139,
         "extension": "json"
       },
       {
@@ -2304,7 +2379,7 @@
       },
       {
         "path": "tests/app.test.cjs",
-        "bytes": 129803,
+        "bytes": 131569,
         "extension": "cjs"
       },
       {
@@ -2340,6 +2415,11 @@
       {
         "path": "tests/honda-rom-reader.test.cjs",
         "bytes": 5452,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/integration-api.test.cjs",
+        "bytes": 27461,
         "extension": "cjs"
       },
       {
@@ -2389,12 +2469,12 @@
       },
       {
         "path": "tests/study-api.test.cjs",
-        "bytes": 10701,
+        "bytes": 12211,
         "extension": "cjs"
       },
       {
         "path": "tests/study-core.test.cjs",
-        "bytes": 9954,
+        "bytes": 13429,
         "extension": "cjs"
       },
       {
@@ -2484,7 +2564,7 @@
       },
       {
         "path": "vercel.json",
-        "bytes": 2221,
+        "bytes": 2311,
         "extension": "json"
       }
     ],
