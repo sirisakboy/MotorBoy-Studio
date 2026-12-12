@@ -162,6 +162,7 @@ test("study fetch accepts public URLs, reads one page, blocks redirects, and exc
   let unexpectedFetches = 0;
   const unlisted = await fetchStudyPage("https://evil.example/guide", {
     allowlist,
+    dnsLookup: async () => { throw new Error("NXDOMAIN"); },
     fetchImpl: async () => { unexpectedFetches += 1; throw new Error("must not fetch"); }
   });
   assert.equal(unlisted.error, "study_dns_resolution_failed");
