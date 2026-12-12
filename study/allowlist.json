@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "mode": "allowlist-only",
+  "mode": "public-url",
   "webSearch": false,
   "crawling": false,
   "linkFollowing": false,
