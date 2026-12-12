@@ -63,6 +63,7 @@ test("study status exposes public URL capabilities and SSRF protections without 
     assert.equal(payload.ok, true);
     assert.equal(payload.mode, "public-url");
     assert.equal(payload.capabilities.webSearch, false);
+    assert.equal(payload.capabilities.urlProxy, false);
     assert.equal(payload.capabilities.arbitraryUrls, false);
     assert.equal(payload.capabilities.publicUrls, true);
     assert.equal(payload.capabilities.redirects, "none");
