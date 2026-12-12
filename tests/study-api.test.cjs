@@ -12,16 +12,6 @@ const knowledgeHandler = require("../core/http/study/knowledge");
 const workerHandler = require("../core/http/study/worker");
 const { resetRateLimits } = require("../core/agent/http");
 
-const ALLOWLIST = JSON.stringify({
-  schemaVersion: 1,
-  mode: "public-url",
-  sources: [{
-    id: "test-docs",
-    name: "Test docs",
-    origins: ["https://docs.example.com"],
-    pathPrefixes: ["/guide"]
-  }]
-});
 const TEXT = [
   "The project atlas describes files, data, skills, tools, and memory for model discovery.",
   "Study Library reads one user-submitted public HTTPS URL.",
@@ -65,8 +55,6 @@ function request(url, { method = "GET", body, headers = {} } = {}) {
 }
 
 test("study status exposes public URL capabilities and SSRF protections without secrets", async () => {
-  const previous = process.env.MOTORBOY_STUDY_ALLOWLIST_JSON;
-  process.env.MOTORBOY_STUDY_ALLOWLIST_JSON = ALLOWLIST;
   const app = await listen(statusHandler);
   try {
     const response = await request(`${app.url}/api/study/status`);
@@ -83,14 +71,11 @@ test("study status exposes public URL capabilities and SSRF protections without 
     assert.doesNotMatch(response.text, /Bearer\s|AIza[0-9A-Za-z_-]{10,}|sk-[0-9A-Za-z]{10,}|test-service-role/);
   } finally {
     await app.close();
-    if (previous === undefined) delete process.env.MOTORBOY_STUDY_ALLOWLIST_JSON;
-    else process.env.MOTORBOY_STUDY_ALLOWLIST_JSON = previous;
   }
 });
 
 test("study source submission accepts public HTTPS URLs before persistence", async () => {
   const previous = process.env.MOTORBOY_STUDY_ALLOWLIST_JSON;
-  process.env.MOTORBOY_STUDY_ALLOWLIST_JSON = ALLOWLIST;
   resetRateLimits();
   const app = await listen(sourcesHandler);
   try {
@@ -137,7 +122,6 @@ test("study source submission accepts public HTTPS URLs before persistence", asy
 });
 
 test("study run reads public HTTPS pages and returns non-durable knowledge without Supabase", async () => {
-  const previousAllowlist = process.env.MOTORBOY_STUDY_ALLOWLIST_JSON;
   const originalFetch = global.fetch;
   const originalDnsLookup = dns.lookup;
   process.env.MOTORBOY_STUDY_ALLOWLIST_JSON = ALLOWLIST;
@@ -182,8 +166,6 @@ test("study run reads public HTTPS pages and returns non-durable knowledge witho
     await app.close();
     global.fetch = originalFetch;
     dns.lookup = originalDnsLookup;
-    if (previousAllowlist === undefined) delete process.env.MOTORBOY_STUDY_ALLOWLIST_JSON;
-    else process.env.MOTORBOY_STUDY_ALLOWLIST_JSON = previousAllowlist;
   }
 });
 
