@@ -1,4 +1,4 @@
--- Optional 24/7 scheduler for the allowlisted Study Library.
+-- Optional 24/7 scheduler for the public-URL Study Library.
 -- Run after 0004_study_knowledge.sql and 0003_agent_scheduler.sql.
 -- Reuses the Supabase Vault secret `motorboy_agent_worker_secret`.
 -- The worker endpoint still requires the same bearer token as the agent worker.
