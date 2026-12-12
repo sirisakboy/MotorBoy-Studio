@@ -1603,16 +1603,6 @@
     "privacy": "Paths, byte sizes, and public browser storage keys only; no file contents, browser memory contents, environment values, or credentials.",
     "files": [
       {
-        "path": ".aistudio/artifacts/brain/38623626-699d-4f82-8242-ff4a6dd83ddc/implementation_plan.md",
-        "bytes": 37638,
-        "extension": "md"
-      },
-      {
-        "path": ".aistudio/artifacts/brain/38623626-699d-4f82-8242-ff4a6dd83ddc/implementation_plan.md.metadata.json",
-        "bytes": 478,
-        "extension": "json"
-      },
-      {
         "path": ".env.example",
         "bytes": 615,
         "extension": "example"
@@ -1689,7 +1679,7 @@
       },
       {
         "path": "assets/app.js",
-        "bytes": 204632,
+        "bytes": 220531,
         "extension": "js"
       },
       {
@@ -1704,7 +1694,7 @@
       },
       {
         "path": "assets/firebase-cloud.js",
-        "bytes": 671008,
+        "bytes": 670971,
         "extension": "js"
       },
       {
@@ -1749,7 +1739,7 @@
       },
       {
         "path": "assets/kline-client.js",
-        "bytes": 53392,
+        "bytes": 59358,
         "extension": "js"
       },
       {
@@ -1829,7 +1819,7 @@
       },
       {
         "path": "assets/styles.css",
-        "bytes": 178717,
+        "bytes": 179323,
         "extension": "css"
       },
       {
@@ -1844,7 +1834,7 @@
       },
       {
         "path": "atlas/project-index.json",
-        "bytes": 72998,
+        "bytes": 73347,
         "extension": "json"
       },
       {
@@ -1953,8 +1943,23 @@
         "extension": "js"
       },
       {
+        "path": "core/kline/capabilities.js",
+        "bytes": 3135,
+        "extension": "js"
+      },
+      {
+        "path": "core/kline/honda-profile-candidates.js",
+        "bytes": 3857,
+        "extension": "js"
+      },
+      {
+        "path": "core/kline/honda-rom-reader.js",
+        "bytes": 8472,
+        "extension": "js"
+      },
+      {
         "path": "core/kline/routes.js",
-        "bytes": 5481,
+        "bytes": 6704,
         "extension": "js"
       },
       {
@@ -2078,6 +2083,11 @@
         "extension": "md"
       },
       {
+        "path": "docs/kline-honda-rom-read-candidate-review.md",
+        "bytes": 3980,
+        "extension": "md"
+      },
+      {
         "path": "docs/project-organization.md",
         "bytes": 8848,
         "extension": "md"
@@ -2188,6 +2198,11 @@
         "extension": "sql"
       },
       {
+        "path": "package-lock.json",
+        "bytes": 191661,
+        "extension": "json"
+      },
+      {
         "path": "package.json",
         "bytes": 1232,
         "extension": "json"
@@ -2244,7 +2259,7 @@
       },
       {
         "path": "src/kline-client.js",
-        "bytes": 4696,
+        "bytes": 9282,
         "extension": "js"
       },
       {
@@ -2289,7 +2304,7 @@
       },
       {
         "path": "tests/app.test.cjs",
-        "bytes": 118623,
+        "bytes": 129803,
         "extension": "cjs"
       },
       {
@@ -2323,6 +2338,11 @@
         "extension": "cjs"
       },
       {
+        "path": "tests/honda-rom-reader.test.cjs",
+        "bytes": 5452,
+        "extension": "cjs"
+      },
+      {
         "path": "tests/market-data-api.test.cjs",
         "bytes": 9059,
         "extension": "cjs"
@@ -2339,7 +2359,7 @@
       },
       {
         "path": "tests/phase0-3.test.cjs",
-        "bytes": 19034,
+        "bytes": 21937,
         "extension": "cjs"
       },
       {

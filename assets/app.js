@@ -168,7 +168,7 @@
     "typescript": { code: "TB-019", name: "TypeScript", category: "programming", module: "DEVELOPER LAB", runtime: "SUCRASE + QUICKJS WASM", execution: "TRANSPILE + EXECUTE · NO TYPE CHECK", permissions: "No host, network, filesystem, module resolution, or process access", provider: "Sucrase transpiler + QuickJS WebAssembly", fallback: "Not configured", description: "ตัด type ออกจาก TypeScript แล้วรันใน QuickJS isolate — ไม่ได้ type-check และไม่รองรับ import/module resolution", input: { source: { type: "string", required: true, maxBytes: 20000 } }, output: { result: "JSON value", logs: "string[]", error: "string|null" } },
     "serial-port": { code: "TB-020", name: "Serial Port", category: "serial-hardware", module: "MOTORCYCLE WORKSHOP", runtime: "WEB SERIAL · BROWSER API", execution: "READ-ONLY · USER SELECTS PORT", permissions: "Explicit port selection; no transmit, ECU write, or firmware commands", provider: "Web Serial API (Chromium / secure context)", fallback: "Unavailable when Web Serial or an adapter is absent", description: "เปิดพอร์ตอนุกรมที่ผู้ใช้เลือกและอ่านข้อมูลแบบ real-time โดยไม่ส่งข้อมูลออกไปยังอุปกรณ์", input: { baudRate: { enum: [9600, 19200, 38400, 57600, 115200] }, access: { enum: ["read"] } }, output: { bytes: "number", text: "string", hex: "string" } },
     "ttl": { code: "TB-021", name: "TTL Interface", category: "serial-hardware", module: "MOTORCYCLE WORKSHOP", runtime: "WEB SERIAL · BROWSER API", execution: "READ-ONLY UART MONITOR", permissions: "Explicit adapter selection; verify voltage/pinout; no transmit", provider: "Web Serial API (USB-TTL adapter)", fallback: "Unavailable when Web Serial or an adapter is absent", description: "อ่านข้อมูล UART จากอะแดปเตอร์ USB-TTL ที่ผู้ใช้เลือก ต้องตรวจแรงดันและ pinout ก่อนต่อวงจรจริง", input: { baudRate: { enum: [9600, 19200, 38400, 57600, 115200] }, access: { enum: ["read"] } }, output: { bytes: "number", text: "string", hex: "string" } },
-    "k-line": { code: "TB-022", name: "K-Line Interface", category: "serial-hardware", module: "MOTORCYCLE WORKSHOP", runtime: "WEBSERIAL + @SMONGROT/SDK", execution: "READ-ONLY · WEBSERIAL & BENCH", permissions: "Explicit serial port selection; strictly read-only — never writes or flashes ECU", provider: "@smongrot/sdk (WebSerial 10400 8N1 + Server Model Proxy)", fallback: "Built-in Bench ECU Self-Test (FakeEcuTransport)", description: "สแกนกล่อง ECU มอเตอร์ไซค์ Honda ผ่านสาย USB K-Line (KKL/FTDI) ด้วย @smongrot/sdk: อ่าน ECM-ID, รุ่นรถ, ค่าสด (RPM/ความร้อน/แบต/O2) และโค้ดเสีย DTC แบบอ่านอย่างเดียว", input: { mode: { enum: ["webserial", "bench"] }, makerHint: { enum: ["auto", "keihin", "shindengen"] } }, output: { identity: "object", live: "LiveFrame", dtc: "DtcResult (beta)" } },
+    "k-line": { code: "TB-022", name: "K-Line Interface", category: "serial-hardware", module: "MOTORCYCLE WORKSHOP", runtime: "WEBSERIAL + @SMONGROT/SDK", execution: "READ-ONLY · WEBSERIAL & BENCH", permissions: "Explicit serial port selection; never writes, clears, or flashes ECU", provider: "@smongrot/sdk v0.1.3 (WebSerial 10400 8N1 + model lookup)", fallback: "Clearly labelled Bench Self-Test (synthetic; never treated as vehicle data)", description: "อ่าน ECM-ID, ค่าสด และ DTC แบบ beta จาก Honda K-Line; ROM/calibration READ และ DTC CLEAR ยังไม่รองรับและปิดไว้; ไม่มี WRITE/FLASH/ROM WRITE", input: { mode: { enum: ["webserial", "bench"] }, makerHint: { enum: ["auto", "keihin", "shindengen"] } }, output: { identity: "object", live: "LiveFrame", dtc: "DtcResult (beta; known Thai mapping only)" } },
     "ftdi": { code: "TB-023", name: "FTDI Adapter", category: "serial-hardware", module: "MOTORCYCLE WORKSHOP", runtime: "WEB SERIAL · FTDI FILTER", execution: "READ-ONLY · USER SELECTS PORT", permissions: "FTDI vendor filter (0x0403); no transmit or firmware operations", provider: "Web Serial API + FTDI USB-serial adapter", fallback: "Unavailable when Web Serial or an FTDI adapter is absent", description: "เลือกพอร์ต FTDI (USB vendor 0x0403) และอ่านข้อมูลอนุกรมโดยไม่เขียนแฟลชหรือส่งคำสั่ง", input: { baudRate: { enum: [9600, 19200, 38400, 57600, 115200] }, access: { enum: ["read"] } }, output: { bytes: "number", text: "string", hex: "string" } },
     "ch340": { code: "TB-024", name: "CH340 Adapter", category: "serial-hardware", module: "MOTORCYCLE WORKSHOP", runtime: "WEB SERIAL · CH340 FILTER", execution: "READ-ONLY · USER SELECTS PORT", permissions: "WCH vendor filter (0x1A86); no transmit or firmware operations", provider: "Web Serial API + CH340/CH341 USB-serial adapter", fallback: "Unavailable when Web Serial or a CH340 adapter is absent", description: "เลือกพอร์ต CH340/CH341 (USB vendor 0x1A86) และอ่านข้อมูลอนุกรมโดยไม่ส่งคำสั่งหรือแฟลชอุปกรณ์", input: { baudRate: { enum: [9600, 19200, 38400, 57600, 115200] }, access: { enum: ["read"] } }, output: { bytes: "number", text: "string", hex: "string" } },
     "wifi": { code: "TB-025", name: "Wi-Fi", category: "network-transfer", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "NETWORK · NOT CONNECTED", permissions: "User-approved network scope; no credential collection", provider: "Not configured (Phase 4 Local Shop Bridge OS Network)", fallback: "Not configured", description: "Display planned Wi-Fi interface and connectivity metadata without changing network settings — รอติดตั้ง Phase 4 Local Shop Bridge", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
@@ -1584,20 +1584,40 @@ total_profit</textarea></label>
           <label class="form-field"><span>ECU Maker Hint (optional)</span>
             <select id="klineMakerHint">
               <option value="auto">Auto-detect (แนะนำ)</option>
-              <option value="keihin">Keihin (อ่าน DTC ได้)</option>
+              <option value="keihin">Keihin (DTC READ beta)</option>
               <option value="shindengen">Shindengen</option>
             </select>
           </label>
           <button class="button button-primary" type="button" data-kline-action="connect-webserial">${icon("hard-drive")} ต่อสาย K-Line (WebSerial)</button>
         </div>
         <div class="tool-actions">
-          <button class="button button-small button-ghost" type="button" data-kline-action="connect-bench">ทดสอบ Bench ECU (ไม่ต้องต่อรถ)</button>
-          <button class="button button-small button-primary" type="button" data-kline-action="identify" id="klineIdentifyBtn" disabled>1. แสกนกล่อง (identify)</button>
+          <button class="button button-small button-ghost" type="button" data-kline-action="connect-bench">ทดสอบ Bench ECU (ข้อมูลจำลอง)</button>
+          <button class="button button-small button-primary" type="button" data-kline-action="identify" id="klineIdentifyBtn" disabled>1. อ่าน ECU ID จริง (identify)</button>
           <button class="button button-small button-ghost" type="button" data-kline-action="live-toggle" id="klineLiveBtn" disabled>2. อ่านค่าสด (live)</button>
-          <button class="button button-small button-ghost" type="button" data-kline-action="dtc" id="klineDtcBtn" disabled>3. อ่านโค้ดเสีย (dtc.read)</button>
+          <button class="button button-small button-ghost" type="button" data-kline-action="dtc" id="klineDtcBtn" disabled>3. อ่าน DTC (beta)</button>
           <button class="button button-small button-ghost" type="button" data-kline-action="disconnect" id="klineDisconnectBtn" disabled>ตัดการเชื่อมต่อ</button>
         </div>
-        <p class="tool-status" id="klineStatus" aria-live="polite">พร้อมเชื่อมต่อ @smongrot/sdk (10400 baud 8N1 · Read-Only ไม่เขียน/แฟลช ECU)</p>
+        <div class="kline-safety-panel" role="note" aria-label="K-Line capability and safety limits">
+          <strong>ขอบเขตความปลอดภัย</strong>
+          <span>อ่าน ECU ID / ค่าสด / DTC แบบ read-only ได้ · ROM READ และ DTC CLEAR ยังปิดไว้: routine ที่พบยังต้องยืนยันกับ ECU จริง และไม่มี exact-match profile ที่ระบุช่วงอ่าน ROM ที่ยืนยันแล้ว</span>
+          <span>Bench เป็นข้อมูลสังเคราะห์สำหรับทดสอบเท่านั้น ห้ามใช้หรือบันทึกแทนผลจากรถจริง · ไม่มี WRITE / FLASH / ROM WRITE</span>
+        </div>
+        <div class="kline-safety-panel" role="note" aria-label="Unverified Honda profile candidate index">
+          <strong>Honda source candidates — ดูได้อย่างเดียว</strong>
+          <span>นำเข้าเฉพาะ metadata จาก index ของ sirisakboy/file; ทั้งหมดเป็น draft/unverified ไม่ใช่ native profile, ไม่ auto-match กับ ECU ID และไม่กำหนด ROM range</span>
+          <label class="form-field tool-stack"><span>Candidate ROM ID (ไม่ใช่ ECU ID)</span>
+            <select id="klineProfileCandidate"><option value="">กำลังโหลด candidate index…</option></select>
+          </label>
+          <span id="klineCandidateSource" aria-live="polite">ยังไม่โหลด source index</span>
+          <a id="klineCandidateSourceLink" href="https://github.com/sirisakboy/file/blob/651b64ec71415ffcabf10bb5663a33b2870ab339/MOTORBOY-STUDIO-PROFILE-INDEX.csv" target="_blank" rel="noopener noreferrer">เปิด source index (commit pinned)</a>
+          <span id="klineCandidateDetails" class="kline-candidate-details">เลือก candidate เพื่อดู inventory metadata เท่านั้น</span>
+        </div>
+        <div class="tool-actions kline-disabled-actions" aria-label="Unsupported K-Line operations">
+          <button class="button button-small button-ghost" type="button" data-kline-action="read-rom" disabled aria-disabled="true" title="ปิดไว้: ยังไม่มี hardware-verified protocol และ exact-ECU profile พร้อมช่วงอ่านที่ยืนยัน">ROM READ / สร้าง .bin — ปิดไว้</button>
+          <button class="button button-small button-ghost" type="button" data-kline-action="dtc-clear" disabled aria-disabled="true" title="ปิดไว้จนกว่าจะยืนยันโปรโตคอล DTC CLEAR ได้">DTC CLEAR — ปิดไว้</button>
+          <button class="button button-small button-ghost" type="button" data-kline-action="save-bin-server" id="klineSaveBinBtn" disabled aria-disabled="true" title="ไม่มีไฟล์ .bin จากการอ่าน ROM จริง">บันทึก .bin ขึ้น Server — ปิดไว้</button>
+        </div>
+        <p class="tool-status" id="klineStatus" aria-live="polite">พร้อมเชื่อมต่อ @smongrot/sdk v0.1.3 (10400 baud 8N1 · read-only · ROM READ / DTC CLEAR ปิดไว้)</p>
         <div class="kline-telemetry-grid" aria-label="Honda ECU Live Telemetry">
           <div class="kline-metric"><small>ECM-ID</small><strong id="klineValEcm">—</strong></div>
           <div class="kline-metric"><small>RPM</small><strong id="klineValRpm">—</strong></div>
@@ -1606,10 +1626,11 @@ total_profit</textarea></label>
           <div class="kline-metric"><small>O2 / TPS</small><strong id="klineValO2">—</strong></div>
           <div class="kline-metric"><small>ENGINE</small><strong id="klineValEngine">—</strong></div>
         </div>
-        <label class="form-field tool-stack"><span>K-Line Diagnostic Output (@smongrot/sdk JSON)</span><textarea id="klineOutput" readonly rows="9" spellcheck="false"></textarea></label>
+        <label class="form-field tool-stack"><span>K-Line Diagnostic Output (real ECU data or explicitly labelled Bench JSON)</span><textarea id="klineOutput" readonly rows="10" spellcheck="false"></textarea></label>
         <div class="tool-actions">
           <button class="button button-small button-ghost" type="button" data-copy-target="klineOutput">${icon("command")} Copy JSON</button>
-          <button class="button button-small button-ghost" type="button" data-kline-action="save-kb" id="klineSaveKbBtn" disabled>บันทึกผลสแกนลงคลังร้าน</button>
+          <button class="button button-small button-ghost" type="button" data-kline-action="export-profile" id="klineExportJsonBtn" disabled>Export Diagnostic JSON (ตั้งชื่อตาม ECU ID)</button>
+          <button class="button button-small button-ghost" type="button" data-kline-action="save-server-profile" id="klineSaveServerBtn" disabled title="ต้องอ่าน ECU ID จากกล่องจริงและเข้าสู่ระบบบัญชีเจ้าของร้าน">Save Diagnostic JSON to Server</button>
         </div>`
     };
     const notes = {
@@ -1637,7 +1658,7 @@ total_profit</textarea></label>
       git: "เชื่อมต่อผ่าน OAuth 2.0 แบบ HttpOnly cookie เพื่อดูสาขาและคอมมิตแบบปลอดภัย",
       gh: "ใช้ GitHub OAuth 2.0 ผ่านเซิร์ฟเวอร์ — ไม่เก็บ Personal Access Token ในเบราว์เซอร์",
       gitlab: "ใช้ GitLab OAuth 2.0 ผ่านเซิร์ฟเวอร์ — อ่านข้อมูลโปรเจกต์และ Merge Requests แบบปลอดภัย",
-      "k-line": "READ-ONLY 100% (@smongrot/sdk v0.1.3) — ไม่ส่งเฟรมเขียน ลบโค้ด หรือแฟลชกล่อง ECU · สาย USB K-Line จริงใช้ผ่าน Chrome/Edge Desktop (WebSerial) ส่วนปุ่มทดสอบ Bench ECU ใช้งานได้ทุกเครื่อง"
+      "k-line": "Read-only (@smongrot/sdk v0.1.3): ECU ID, live data และ DTC READ beta · ROM READ ปิดไว้จนกว่าจะยืนยัน protocol กับ ECU จริงและมี profile ระบุ ROM range ที่ยืนยันแล้ว · candidate index เป็น metadata unverified · DTC CLEAR, WRITE, FLASH และ ROM WRITE ปิดไว้"
     };
     $("#toolContent").innerHTML = `<div class="tool-wrap">${toolHeader(id)}${templates[id]}<div class="dialog-note">${icon("shield")}<span>${escapeHTML(notes[id])}</span></div></div>`;
     if (typeof toolDialog.showModal === "function") toolDialog.showModal();
@@ -1645,11 +1666,98 @@ total_profit</textarea></label>
     if (id === "hash") runHashText();
     if (id === "catalog") runCatalogHealth();
     if (id === "git" || id === "gh" || id === "gitlab") loadGitDialogStatus(id === "gitlab" ? "gitlab" : "github");
-    if (id === "k-line") syncKLineDialogState();
+    if (id === "k-line") {
+      syncKLineDialogState();
+      loadHondaProfileCandidates();
+    }
     setTimeout(() => $(".tool-wrap input:not([type=file]), .tool-wrap textarea:not([readonly])", toolDialog)?.focus(), 60);
   }
 
   let lastKLineReport = null;
+  let klineCandidateIndex = new Map();
+
+  function renderKLineCandidateDetails() {
+    const select = $("#klineProfileCandidate", toolDialog);
+    const details = $("#klineCandidateDetails", toolDialog);
+    if (!select || !details) return;
+    const candidate = klineCandidateIndex.get(select.value);
+    if (!candidate) {
+      details.textContent = "เลือก candidate เพื่อดู inventory metadata เท่านั้น; ไม่มีรายการใดใช้ auto-match หรือกำหนด ROM range";
+      return;
+    }
+
+    const sizes = Array.isArray(candidate.inventoryBinSizesBytes) && candidate.inventoryBinSizesBytes.length
+      ? candidate.inventoryBinSizesBytes.map((bytes) => `${bytes} bytes`).join(", ")
+      : "not listed";
+    const modelClaims = Array.isArray(candidate.sourceModelPartYearClaims) && candidate.sourceModelPartYearClaims.length
+      ? candidate.sourceModelPartYearClaims.join("; ")
+      : "ไม่มี model/year claim ใน index แถวนี้";
+    details.textContent = [
+      `Source key: ${candidate.profileKey} · status: ${candidate.profileStatus}`,
+      `Candidate ROM ID: ${candidate.candidateRomId} (${candidate.romIdStatus}); ไม่ใช่ ECU ID และไม่ใช้จับคู่กล่อง`,
+      `Source group: ${candidate.sourcePathGroup || "not listed"} · ยังไม่ยืนยัน model/year: ${modelClaims}`,
+      `ไฟล์ BIN ใน inventory: ${candidate.inventoryBinFileCount}; ขนาดที่พบ: ${sizes} · เป็นสถิติไฟล์ต้นทางเท่านั้น ไม่ใช่ ROM read length`,
+      `Unique SHA-256 count: ${candidate.uniqueSha256Count} · checksum ของ calibration ยังไม่ยืนยัน`,
+      `MotorBoy native format: ${candidate.motorboyNativeFormatStatus} · XDF: ${candidate.xdfLinkStatus}`,
+      `ROM read range: ไม่มี · auto-match: ปิด · ${candidate.verificationGaps}`
+    ].join("\n");
+  }
+
+  function populateKLineProfileCandidateOptions(candidates) {
+    const select = $("#klineProfileCandidate", toolDialog);
+    if (!select) return new Map();
+    const nextIndex = new Map();
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "เลือก source candidate…";
+    select.replaceChildren(placeholder);
+    for (const candidate of candidates) {
+      if (!candidate || typeof candidate.profileKey !== "string" || typeof candidate.candidateRomId !== "string"
+        || candidate.romReadRange !== null || candidate.profileStatus !== "draft_candidate_unverified") continue;
+      const option = document.createElement("option");
+      option.value = candidate.profileKey;
+      option.textContent = `${candidate.candidateRomId} · ${candidate.profileKey} · unverified`;
+      select.append(option);
+      nextIndex.set(candidate.profileKey, candidate);
+    }
+    return nextIndex;
+  }
+
+  async function loadHondaProfileCandidates() {
+    const select = $("#klineProfileCandidate", toolDialog);
+    const sourceStatus = $("#klineCandidateSource", toolDialog);
+    if (!select || !sourceStatus) return;
+    if (klineCandidateIndex.size) {
+      klineCandidateIndex = populateKLineProfileCandidateOptions([...klineCandidateIndex.values()]);
+      sourceStatus.textContent = `${klineCandidateIndex.size} candidate records · metadata-only · compatibility and ROM bounds unverified`;
+      renderKLineCandidateDetails();
+      return;
+    }
+    if (typeof window.fetch !== "function") {
+      sourceStatus.textContent = "Source index unavailable in this environment; ROM READ remains disabled";
+      return;
+    }
+
+    sourceStatus.textContent = "กำลังโหลด metadata จาก source index…";
+    try {
+      const response = await window.fetch("/api/kline/profile-candidates", {
+        headers: { Accept: "application/json" },
+        cache: "no-store"
+      });
+      const data = await response.json();
+      if (!response.ok || data?.ok !== true || data.profileCompatibilityConfirmed !== false
+        || data.romReadRangeInference !== false || data.binaryContentReturned !== false
+        || !Array.isArray(data.candidates)) {
+        throw new Error("candidate index response failed its safety checks");
+      }
+
+      klineCandidateIndex = populateKLineProfileCandidateOptions(data.candidates);
+      sourceStatus.textContent = `${klineCandidateIndex.size} candidate records · metadata-only · no native profiles or verified ROM bounds · source: ${String(data.sourceRef || "unknown")}`;
+      renderKLineCandidateDetails();
+    } catch (error) {
+      sourceStatus.textContent = `โหลด source candidate index ไม่สำเร็จ: ${error?.message || error} · ROM READ remains disabled`;
+    }
+  }
 
   function formatKLineField(reading, unit = "", digits = 0) {
     if (!reading || reading.status !== "ok" || reading.value === undefined || reading.value === null) return "—";
@@ -1665,7 +1773,11 @@ total_profit</textarea></label>
     const liveBtn = $("#klineLiveBtn", toolDialog);
     const dtcBtn = $("#klineDtcBtn", toolDialog);
     const discBtn = $("#klineDisconnectBtn", toolDialog);
-    const saveBtn = $("#klineSaveKbBtn", toolDialog);
+    const exportJsonBtn = $("#klineExportJsonBtn", toolDialog);
+    const saveServerBtn = $("#klineSaveServerBtn", toolDialog);
+    const saveBinBtn = $("#klineSaveBinBtn", toolDialog);
+    const romReadBtn = $('[data-kline-action="read-rom"]', toolDialog);
+    const dtcClearBtn = $('[data-kline-action="dtc-clear"]', toolDialog);
     const wsBtn = $('[data-kline-action="connect-webserial"]', toolDialog);
     if (!status) return;
     if (!kline) {
@@ -1677,14 +1789,39 @@ total_profit</textarea></label>
       wsBtn.title = "ต้องใช้ Chrome/Edge บนเดสก์ท็อปที่รองรับ Web Serial";
     }
     [idBtn, liveBtn, dtcBtn, discBtn].forEach((b) => { if (b) b.disabled = !st.connected; });
-    if (liveBtn) liveBtn.textContent = st.liveRunning ? "หยุดอ่านค่าสด" : "2. อ่านค่าสด (live)";
-    if (saveBtn) saveBtn.disabled = !lastKLineReport;
+    if (idBtn) idBtn.textContent = st.mode === "bench" ? "1. Bench ECU ID (simulation)" : "1. อ่าน ECU ID จริง (identify)";
+    if (dtcBtn) dtcBtn.textContent = st.mode === "bench" ? "3. Bench DTC simulation" : "3. อ่าน DTC (beta)";
+    if (liveBtn) liveBtn.textContent = st.liveRunning
+      ? st.mode === "bench" ? "หยุด Bench simulation" : "หยุดอ่านค่าสด"
+      : st.mode === "bench" ? "2. Bench live (simulation)" : "2. อ่านค่าสด (live)";
+
+    const profile = kline.createDiagnosticProfile?.(lastKLineReport) || null;
+    const cloud = window.MotorBoyCloud;
+    const ownerSignedIn = cloud?.getState?.()?.user?.isOwner === true
+      && typeof cloud.saveShopKnowledgeRecord === "function";
+    if (exportJsonBtn) exportJsonBtn.disabled = !profile;
+    if (saveServerBtn) {
+      saveServerBtn.disabled = !profile || !ownerSignedIn;
+      saveServerBtn.title = !profile
+        ? "ต้องอ่าน ECU ID จากกล่องจริงก่อน; Bench ไม่ใช่ข้อมูลรถ"
+        : ownerSignedIn
+          ? "บันทึกรายงาน JSON ไปยัง Firebase Cloud ของบัญชีเจ้าของร้าน"
+          : "ต้องเข้าสู่ระบบบัญชี Google เจ้าของร้านที่ยืนยันแล้วก่อนบันทึกขึ้น Server";
+    }
+    [saveBinBtn, romReadBtn, dtcClearBtn].forEach((b) => {
+      if (b) {
+        b.disabled = true;
+        b.setAttribute("aria-disabled", "true");
+      }
+    });
     if (st.connected) {
       status.textContent = st.mode === "webserial"
-        ? "CONNECTED · สาย K-Line จริง (WebSerial 10400 8N1 Read-Only)"
-        : "CONNECTED · Bench ECU Self-Test (@smongrot/sdk FakeEcuTransport)";
+        ? "CONNECTED · กล่องจริงผ่าน WebSerial (10400 8N1) · ROM READ / DTC CLEAR ปิดไว้ (รอ protocol และ exact-profile range ที่ยืนยันแล้ว)"
+        : "CONNECTED · BENCH SIMULATION (ข้อมูลจำลอง ไม่ใช่ผลจากรถจริง)";
     }
   }
+
+  window.addEventListener("motorboy:cloud-state", syncKLineDialogState);
 
   async function runKLineAction(action, button) {
     const kline = window.MotorBoyKLine;
@@ -1698,64 +1835,106 @@ total_profit</textarea></label>
       return;
     }
 
-    if (action === "save-kb") {
-      if (!lastKLineReport || !knowledgeReady) {
-        showToast("ยังไม่มีผลสแกน K-Line หรือฐานข้อมูลไม่พร้อม", true);
-        return;
-      }
-      const ecmId = lastKLineReport.identity?.ecmId || "UNKNOWN-ECM";
-      const modelName = lastKLineReport.identity?.model?.model || "Honda K-Line ECU";
-      const dtcList = (lastKLineReport.dtc?.codes || []).map((c) => `${c.label}${c.meaning ? ` (${c.meaning})` : ""}`).join(", ") || "ไม่พบโค้ดเสีย";
-      const record = {
-        id: knowledgeId(),
-        title: `K-Line Scan · ${modelName} (${ecmId})`,
-        type: "service",
-        sku: ecmId,
-        price: null,
-        stock: null,
-        tags: ["K-Line", "ECU", "Smongrot", lastKLineReport.mode || "scan"],
-        content: `Mode: ${lastKLineReport.mode}\nECM-ID: ${ecmId}\nDTC: ${dtcList}\nLive Snapshot: ${JSON.stringify(lastKLineReport.liveSummary || {})}`,
-        source: "@smongrot/sdk K-Line Read-Only",
-        createdAt: Date.now(),
-        updatedAt: Date.now()
-      };
-      try {
-        await putKnowledgeRecord(record);
-        state.knowledge = [record, ...state.knowledge];
-        renderKnowledge();
-        window.MotorBoyOwnerSync?.schedulePush?.();
-        showToast(`บันทึกผลสแกน ${ecmId} ลง Shop AI Database แล้ว`);
-      } catch (err) {
-        showToast(`บันทึกไม่สำเร็จ: ${err?.message || err}`, true);
-      }
+    const disabledActions = new Set(["read-rom", "dtc-clear", "save-bin-server", "write", "ecu-write", "flash", "ecu-flash", "rom-write"]);
+    if (disabledActions.has(action)) {
+      const reason = action === "dtc-clear"
+        ? "DTC CLEAR ปิดไว้: ยังไม่มีโปรโตคอลที่ยืนยันได้ และคำสั่งนี้เปลี่ยนสถานะ ECU"
+        : action === "read-rom"
+          ? "ROM READ ปิดไว้: source routine ระบุคำสั่งนี้เป็น convention ที่ต้องยืนยันกับ ECU จริง และ candidate index ไม่มี exact-match profile ที่ยืนยัน address/length; ไม่มี frame ถูกส่งและไม่มี .bin ถูกสร้าง"
+          : action === "save-bin-server"
+            ? "Raw .bin upload ปิดไว้: ไม่มี upload endpoint และยังไม่มี ROM capture ที่ผ่านการยืนยัน; บันทึก diagnostic JSON เท่านั้น"
+            : "WRITE / FLASH / ROM WRITE ไม่รองรับและไม่มีทางส่งคำสั่งนี้ไปยัง ECU";
+      status.textContent = reason;
+      out.value = JSON.stringify({ ok: false, action, enabled: false, framesSent: 0, reason }, null, 2);
       return;
     }
 
     if (button) button.disabled = true;
     try {
+      if (action === "export-profile" || action === "save-server-profile") {
+        const profile = kline.createDiagnosticProfile?.(lastKLineReport) || null;
+        if (!profile) {
+          throw new Error("ต้องอ่าน ECU ID 10 หลักจากกล่องจริงผ่าน WebSerial ก่อน; Bench/Part Number ใช้สร้างหรือบันทึกโปรไฟล์รถจริงไม่ได้");
+        }
+        const ecuId = profile.metadata.ecuId;
+        const compactReadAt = String(profile.metadata.readAt || "").replace(/\D/g, "").slice(0, 17);
+        const fileName = `ECU-${ecuId}-${compactReadAt || Date.now()}.json`;
+        profile.metadata.fileName = fileName;
+        const serializedProfile = JSON.stringify(profile, null, 2);
+
+        if (action === "export-profile") {
+          downloadJSON(profile, fileName);
+          status.textContent = `Exported ${fileName} · Diagnostic JSON only; no ROM .bin was read or created`;
+          out.value = JSON.stringify({ exported: true, fileName, ecuId, kind: profile.kind, rawBinCreated: false }, null, 2);
+          return;
+        }
+
+        const cloud = window.MotorBoyCloud;
+        if (cloud?.getState?.()?.user?.isOwner !== true || typeof cloud.saveShopKnowledgeRecord !== "function") {
+          throw new Error("บันทึกขึ้น Server ได้เมื่อเข้าสู่ระบบบัญชี Google เจ้าของร้านที่ยืนยันแล้วเท่านั้น");
+        }
+        if (serializedProfile.length > 4800) {
+          throw new Error("โปรไฟล์ JSON ยาวเกินขนาดที่จัดเก็บใน Shop Knowledge ได้; Export ลงเครื่องแทนได้");
+        }
+        const recordId = `kline-${ecuId}-${compactReadAt || Date.now()}`;
+        const record = {
+          id: recordId,
+          title: `K-Line Diagnostic JSON · ECU ${ecuId}`,
+          type: "service",
+          sku: "",
+          price: null,
+          stock: null,
+          tags: ["K-Line", "ECU", "diagnostic-json", "read-only"],
+          content: serializedProfile,
+          source: "@smongrot/sdk v0.1.3 · real ECU via WebSerial",
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        };
+        await cloud.saveShopKnowledgeRecord(record);
+        if (knowledgeReady) {
+          try {
+            await putKnowledgeRecord(record);
+            state.knowledge = [record, ...state.knowledge.filter((entry) => entry.id !== recordId)];
+            renderKnowledge();
+          } catch {
+            // The server save has succeeded; local search indexing is optional.
+          }
+        }
+        status.textContent = `Saved diagnostic JSON for ECU ${ecuId} to Firebase Cloud · no ROM .bin exists`;
+        out.value = JSON.stringify({ saved: true, storage: "Firebase Cloud shopKnowledge", recordId, ecuId, fileName, rawBinUploaded: false }, null, 2);
+        showToast(`บันทึก Diagnostic JSON ของ ECU ${ecuId} ขึ้น Firebase Cloud แล้ว (ไม่มี .bin)`);
+        return;
+      }
+
       if (action === "connect-webserial") {
         status.textContent = "กำลังเปิดหน้าต่างเลือกพอร์ต USB K-Line (WebSerial 10400 8N1)…";
         await kline.connectWebSerial({ makerHint });
-        lastKLineReport = { mode: "webserial", at: new Date().toISOString() };
-        out.value = JSON.stringify({ connected: true, mode: "webserial", sdk: kline.sdkName, readOnly: true }, null, 2);
+        const connectedAt = new Date().toISOString();
+        lastKLineReport = { mode: "webserial", connectedAt, at: connectedAt };
+        out.value = JSON.stringify({ connected: true, mode: "webserial", sdk: kline.sdkName, readOnly: true, romRead: false, dtcClear: false, ecuWrite: false, flash: false, romWrite: false }, null, 2);
         syncKLineDialogState();
         showToast("เชื่อมต่อสาย K-Line (WebSerial) สำเร็จ");
       } else if (action === "connect-bench") {
         status.textContent = "กำลังเชื่อมต่อ Bench ECU Self-Test (@smongrot/sdk)…";
         await kline.connectBench({ makerHint });
-        lastKLineReport = { mode: "bench-self-test", at: new Date().toISOString() };
-        out.value = JSON.stringify({ connected: true, mode: "bench-self-test", sdk: kline.sdkName, note: "กด 1. identify, 2. live, 3. dtc.read เพื่อทดสอบทุกขั้นตอน" }, null, 2);
+        const connectedAt = new Date().toISOString();
+        lastKLineReport = { mode: "bench-self-test", connectedAt, at: connectedAt };
+        out.value = JSON.stringify({ connected: true, mode: "bench-self-test", source: "bench-simulation-not-vehicle-data", sdk: kline.sdkName, note: "ข้อมูลสังเคราะห์สำหรับทดสอบเท่านั้น; ห้ามบันทึกเป็นโปรไฟล์รถจริง" }, null, 2);
         syncKLineDialogState();
       } else if (action === "identify") {
         status.textContent = "กำลังแสกนหากล่อง ECU (identify)…";
         const identity = await kline.identify();
+        const identityReadAt = new Date().toISOString();
+        const source = kline.getState().mode === "webserial" ? "real-ecu" : "bench-simulation";
         const ecmEl = $("#klineValEcm", toolDialog);
-        if (ecmEl) ecmEl.textContent = identity?.ecmId || "—";
-        lastKLineReport = { ...(lastKLineReport || {}), identity };
-        out.value = JSON.stringify({ step: "identify", identity }, null, 2);
-        status.textContent = identity?.ecmId
-          ? `พบกล่อง ECU: ${identity.ecmId}${identity.model?.model ? ` · ${identity.model.model}` : " (ออฟไลน์ — ตั้ง SMONGROT_API_KEY เพื่อดึงชื่อรุ่น)"}`
-          : "ไม่สามารถอ่าน ECM-ID ได้";
+        if (ecmEl) ecmEl.textContent = identity?.ecmId ? (source === "real-ecu" ? identity.ecmId : `BENCH · ${identity.ecmId}`) : "—";
+        lastKLineReport = { ...(lastKLineReport || {}), identity, identityReadAt, lastReadAt: identityReadAt };
+        out.value = JSON.stringify({ step: "identify", mode: lastKLineReport.mode, source, identity }, null, 2);
+        status.textContent = source === "real-ecu"
+          ? identity?.ecmId
+            ? `อ่าน ECU ID จากกล่องจริง: ${identity.ecmId}${identity.model?.model ? ` · ${identity.model.model}` : " (ไม่มีข้อมูลรุ่นที่ยืนยันได้)"}`
+            : "ไม่สามารถอ่าน ECU ID จากกล่องจริงได้"
+          : `BENCH SIMULATION · ID ${identity?.ecmId || "—"} เป็นข้อมูลทดสอบ ไม่ใช่ ECU ID ของรถจริง`;
         syncKLineDialogState();
       } else if (action === "live-toggle") {
         if (kline.getState().liveRunning) {
@@ -1780,13 +1959,18 @@ total_profit</textarea></label>
             if ($("#klineValBatt", toolDialog)) $("#klineValBatt", toolDialog).textContent = battText;
             if ($("#klineValO2", toolDialog)) $("#klineValO2", toolDialog).textContent = o2Tps;
             if ($("#klineValEngine", toolDialog)) $("#klineValEngine", toolDialog).textContent = String(frame?.engine || "unknown").toUpperCase();
+            const liveReadAt = Number.isFinite(Number(frame?.at)) ? new Date(Number(frame.at)).toISOString() : new Date().toISOString();
             lastKLineReport = {
               ...(lastKLineReport || {}),
               liveSummary: { rpm: rpmText, temp: tempText, battery: battText, o2OrTps: o2Tps, engine: frame?.engine || "unknown" },
-              liveFrame: frame
+              liveFrame: frame,
+              lastReadAt: liveReadAt
             };
-            out.value = JSON.stringify({ step: "live", frameCount: count, profile: frame?.profile, engine: frame?.engine, fields: f }, null, 2);
-            status.textContent = `LIVE · Frame #${count} · Profile ${frame?.profile || "auto"} · Engine ${frame?.engine || "unknown"}`;
+            const liveSource = kline.getState().mode === "webserial" ? "real-ecu" : "bench-simulation";
+            out.value = JSON.stringify({ step: "live", mode: lastKLineReport.mode, source: liveSource, frameCount: count, profile: frame?.profile, engine: frame?.engine, fields: f }, null, 2);
+            status.textContent = liveSource === "real-ecu"
+              ? `LIVE · Frame #${count} · Profile ${frame?.profile || "auto"} · Engine ${frame?.engine || "unknown"}`
+              : `BENCH SIMULATION LIVE · Frame #${count} · not vehicle data`;
             syncKLineDialogState();
           },
           (err) => {
@@ -1797,9 +1981,21 @@ total_profit</textarea></label>
       } else if (action === "dtc") {
         status.textContent = "กำลังอ่านโค้ดเสียจากกล่อง ECU (dtc.read · beta)…";
         const dtc = await kline.readDtc({ maker: makerHint });
-        lastKLineReport = { ...(lastKLineReport || {}), dtc };
-        out.value = JSON.stringify({ step: "dtc.read", dtc }, null, 2);
-        status.textContent = `DTC (${dtc.outcome.toUpperCase()}) · พบ ${dtc.codes?.length || 0} โค้ด${dtc.reason ? ` · reason: ${dtc.reason}` : ""} (beta read-only)`;
+        const dtcReadAt = new Date().toISOString();
+        const source = kline.getState().mode === "webserial" ? "real-ecu" : "bench-simulation";
+        const codes = Array.isArray(dtc.codes) ? dtc.codes.map((code) => {
+          const thai = kline.describeDtcThai?.(code.label) || null;
+          return {
+            ...code,
+            meaningTh: thai?.meaningTh || null,
+            translationStatus: thai ? "mapped-beta" : "unknown"
+          };
+        }) : [];
+        const dtcReport = { ...dtc, codes, source, readAt: dtcReadAt };
+        lastKLineReport = { ...(lastKLineReport || {}), dtc: dtcReport, lastReadAt: dtcReadAt };
+        out.value = JSON.stringify({ step: "dtc.read", mode: lastKLineReport.mode, source, dtc: dtcReport }, null, 2);
+        const sourceLabel = source === "real-ecu" ? "อ่านจาก ECU จริง" : "BENCH SIMULATION · ไม่ใช่ข้อมูลรถจริง";
+        status.textContent = `${sourceLabel} · DTC (${String(dtc.outcome || "unknown").toUpperCase()}) · พบ ${codes.length} โค้ด${dtc.reason ? ` · reason: ${dtc.reason}` : ""} · คำแปลไทยเฉพาะรหัสที่มีในตาราง (beta)`;
         syncKLineDialogState();
       } else if (action === "disconnect") {
         await kline.disconnect();
@@ -3049,6 +3245,7 @@ total_profit</textarea></label>
   });
   toolDialog.addEventListener("change", (event) => {
     if (event.target.id === "hashFile") runHashFile(event.target.files?.[0]);
+    else if (event.target.id === "klineProfileCandidate") renderKLineCandidateDetails();
   });
 
   $("#repoCategory").addEventListener("change", updateSubcategories);

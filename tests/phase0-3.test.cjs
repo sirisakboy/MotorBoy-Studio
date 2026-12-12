@@ -398,6 +398,48 @@ test("K-Line @smongrot/sdk router exposes read-only status, validates ECM-ID loo
     assert.equal(status.sdk, "@smongrot/sdk");
     assert.equal(status.mode, "read-only");
     assert.equal(status.modelLookupConfigured, false);
+    assert.equal(status.capabilities.ecuIdentity.supported, true);
+    assert.equal(status.capabilities.liveDataRead.supported, true);
+    assert.equal(status.capabilities.dtcRead.beta, true);
+    assert.equal(status.capabilities.romRead.supported, false);
+    assert.equal(status.capabilities.romRead.enabled, false);
+    assert.equal(status.capabilities.romRead.researchHelperAvailable, true);
+    assert.equal(status.capabilities.romRead.protocolResearch.profileGeometry.includes("no exact-match candidate"), true);
+    assert.equal(status.capabilities.rawBinExport.enabled, false);
+    assert.equal(status.capabilities.rawBinUpload.enabled, false);
+    assert.equal(status.capabilities.romMetadataJsonExport.enabled, false);
+    assert.equal(status.capabilities.profileCatalog.candidateCount, 4);
+    assert.equal(status.capabilities.profileCatalog.nativeProfileCount, 0);
+    assert.equal(status.capabilities.profileCatalog.romReadRangeInference, false);
+    assert.equal(status.capabilities.dtcClear.enabled, false);
+    assert.equal(status.capabilities.ecuWrite.enabled, false);
+    assert.equal(status.capabilities.ecuFlash.enabled, false);
+    assert.equal(status.capabilities.romWrite.enabled, false);
+    assert.match(status.safety, /ROM READ and DTC CLEAR remain unsupported/);
+
+    const candidateResponse = await fetch(`${srv.baseUrl}/api/kline/profile-candidates`);
+    assert.equal(candidateResponse.status, 200);
+    const candidateIndex = await candidateResponse.json();
+    assert.equal(candidateIndex.ok, true);
+    assert.equal(candidateIndex.sourceBranch, "main");
+    assert.equal(candidateIndex.sourceRef, "651b64ec71415ffcabf10bb5663a33b2870ab339");
+    assert.equal(candidateIndex.candidateCount, 4);
+    assert.equal(candidateIndex.nativeProfileCount, 0);
+    assert.equal(candidateIndex.autoMatch, false);
+    assert.equal(candidateIndex.profileCompatibilityConfirmed, false);
+    assert.equal(candidateIndex.romReadRangeInference, false);
+    assert.equal(candidateIndex.binaryContentReturned, false);
+    assert.match(candidateIndex.sourceIndexUrl, /MOTORBOY-STUDIO-PROFILE-INDEX\.csv$/);
+    assert.deepEqual(candidateIndex.candidates.map((candidate) => candidate.candidateRomId), ["K0FA103", "K1MA101", "K2EA103", "X58M101"]);
+    assert.ok(candidateIndex.candidates.every((candidate) => candidate.profileStatus === "draft_candidate_unverified"));
+    assert.ok(candidateIndex.candidates.every((candidate) => candidate.romReadRange === null));
+    assert.ok(candidateIndex.candidates.every((candidate) => !Object.hasOwn(candidate, "bin_paths")));
+
+    // No route exists for unsupported ROM read, DTC clear, or raw file upload.
+    for (const path of ["/read-rom", "/dtc/clear", "/rom-upload"]) {
+      const response = await fetch(`${srv.baseUrl}/api/kline${path}`, { method: "POST" });
+      assert.equal(response.status, 404, `${path} must remain unavailable`);
+    }
 
     // Invalid ECM-ID format rejected cleanly with 400
     const badLookup = await fetch(`${srv.baseUrl}/api/kline/lookup-model?ecmId=not-hex!!`);

@@ -1,6 +1,14 @@
 "use strict";
 
 const express = require("express");
+const KLINE_CAPABILITIES = require("./capabilities.js");
+const {
+  SOURCE_REPO,
+  SOURCE_BRANCH,
+  SOURCE_REF,
+  SOURCE_INDEX_URL,
+  getHondaProfileCandidates
+} = require("./honda-profile-candidates.js");
 
 const ECM_ID_PATTERN = /^[0-9A-Fa-f]{8,16}$/;
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
@@ -52,7 +60,7 @@ function createKLineRouter(options = {}) {
     next();
   });
 
-  // GET /api/kline/status — Read-only K-Line SDK capability summary
+  // GET /api/kline/status — shared read-only K-Line capability summary.
   router.get("/status", (_req, res) => {
     const apiKeyConfigured = Boolean(getApiKey());
     return res.json({
@@ -62,7 +70,29 @@ function createKLineRouter(options = {}) {
       mode: "read-only",
       transports: ["webserial", "bench-self-test"],
       modelLookupConfigured: apiKeyConfigured,
-      safety: "Never sends write, erase, or ECU flash frames"
+      capabilities: KLINE_CAPABILITIES,
+      safety: "ROM READ and DTC CLEAR remain unsupported; no write, erase, recovery, flash, or ROM WRITE frames are exposed"
+    });
+  });
+
+  // GET /api/kline/profile-candidates — recent Honda source-index metadata only.
+  // Candidate ROM IDs are not the real ECU ID and never provide a read range.
+  router.get("/profile-candidates", (_req, res) => {
+    const candidates = getHondaProfileCandidates();
+    return res.json({
+      ok: true,
+      sourceRepo: SOURCE_REPO,
+      sourceBranch: SOURCE_BRANCH,
+      sourceRef: SOURCE_REF,
+      sourceIndexUrl: SOURCE_INDEX_URL,
+      status: "unverified source-inventory candidates; not native ECU compatibility profiles",
+      candidateCount: candidates.length,
+      nativeProfileCount: 0,
+      autoMatch: false,
+      profileCompatibilityConfirmed: false,
+      romReadRangeInference: false,
+      binaryContentReturned: false,
+      candidates
     });
   });
 
@@ -85,7 +115,7 @@ function createKLineRouter(options = {}) {
         configured: false,
         cached: false,
         model: null,
-        message: "ทำงานออฟไลน์ครบทุกฟังก์ชัน (หากต้องการดึงชื่อรุ่นรถจาก ECM-ID ให้ตั้งค่า SMONGROT_API_KEY)"
+        message: "อ่าน ECM-ID, ค่าสด และ DTC ตามขอบเขต read-only ของ SDK ได้โดยไม่ใช้ API key; ROM/calibration read และ DTC clear ยังไม่รองรับ (หากต้องการชื่อรุ่นจาก ECM-ID ให้ตั้งค่า SMONGROT_API_KEY)"
       });
     }
 
