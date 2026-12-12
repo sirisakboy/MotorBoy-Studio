@@ -47,7 +47,8 @@ module.exports = async function studyStatus(req, res) {
       javascriptExecution: false,
       redirects: "none",
       dns: "A/AAAA answers must all be public; the HTTPS connection is pinned to those checked addresses",
-      arbitraryUrls: true
+      publicUrls: true,
+      arbitraryUrls: false
     },
     allowlist: publicAllowlist(allowlist),
     store: {
