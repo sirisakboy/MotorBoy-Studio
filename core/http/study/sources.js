@@ -45,7 +45,7 @@ module.exports = async function studySources(req, res) {
   }
   const validated = validateStudyUrl(body.value.url, loadAllowlist());
   if (!validated.ok) {
-    sendJson(res, validated.error === "url_not_allowlisted" ? 403 : 400, { ok: false, error: validated.error });
+    sendJson(res, 400, { ok: false, error: validated.error });
     return;
   }
   if (!store.status.configured) {
