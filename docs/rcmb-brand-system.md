@@ -82,3 +82,19 @@ Adapters may not:
 ## Current implementation boundary
 
 This commit establishes the configuration contract and documentation in Studio. It does **not** yet replace `assets/mascot.js`, migrate the existing Shop implementation, add an interactive profile editor, or connect other repositories. Those are separate integration tasks that should be reviewed against each app's current code before changes are made.
+
+## Configuration Manager (Studio)
+
+The Studio page `#rcmb-config` provides an initial editor for the four registered app adapters.
+
+- Loads the canonical `brand/rcmb/brand-core.v1.json` at runtime.
+- Allows editing enabled state, role, focus, priorities, vocabulary, capability hints, and presentation preferences (voice, outfit, surface).
+- Saves per-app overrides in browser Local Storage under `motorboy.rcmb.adapters.v1`.
+- Reset removes only the selected app override and restores its Brand Core defaults.
+- The editor never writes to the canonical Brand Core file and does not sync settings to other apps.
+- Presentation values are preferences only; a host app must implement the corresponding voice, asset, and layout behavior.
+- Adapter configuration does not grant permissions, enable tools, or execute ECU/device operations.
+
+### Current boundary
+
+This is a local configuration editor and preview, not a cloud configuration service or a live integration to Shop, ECU Remap, or ECU Tuner. Cross-app distribution, schema validation beyond safe field handling, and version compatibility checks remain follow-up work.
