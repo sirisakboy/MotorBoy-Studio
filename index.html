@@ -171,6 +171,11 @@
           <span class="collection-icon cyan"><svg class="icon"><use href="#i-code"></use></svg></span>
           <span class="nav-text"><b>Developer Lab</b><small>งานเว็บ API และสคริปต์</small></span>
         </button>
+        <button class="nav-item" data-scroll-target="rcmb-config">
+          <svg class="icon"><use href="#i-spark"></use></svg>
+          <span class="nav-text"><b>RCMB Configuration</b><small>Brand Core และ App Profiles</small></span>
+          <span class="nav-key">BRAND</span>
+        </button>
         <button class="nav-item" data-scroll-target="atlas">
           <svg class="icon"><use href="#i-grid"></use></svg>
           <span class="nav-text"><b>Project Atlas</b><small>แผนที่ไฟล์และหน่วยความจำ</small></span>
@@ -1526,6 +1531,44 @@
           </div>
         </section>
 
+        <section class="section rcmb-config-section" id="rcmb-config" aria-labelledby="rcmbConfigTitle">
+          <div class="section-heading">
+            <div><p class="section-index">RCMB / BRAND CONTROL</p><h2 id="rcmbConfigTitle">RCMB Configuration Manager</h2></div>
+            <p>จัดบทบาทของ RCMB แยกตามแอป โดยรักษา Brand Core และความหมายของสถานะร่วมให้เหมือนกันทุกโปรเจกต์</p>
+          </div>
+          <div class="rcmb-config-layout">
+            <form class="model-panel rcmb-config-form" id="rcmbConfigForm">
+              <div class="model-panel-heading">
+                <div><span class="panel-eyebrow">APP ADAPTER</span><h3>ตั้งค่าโปรไฟล์แอป</h3></div>
+                <label class="rcmb-toggle"><input id="rcmbEnabled" type="checkbox"><span>เปิดใช้ Adapter</span></label>
+              </div>
+              <label class="form-field"><span>Application</span><select id="rcmbAppSelect" required></select></label>
+              <label class="form-field"><span>Role / บทบาท</span><input id="rcmbRole" maxlength="240" required></label>
+              <label class="form-field"><span>Focus / จุดเน้น (หนึ่งรายการต่อบรรทัด)</span><textarea id="rcmbFocus" rows="4" maxlength="1600"></textarea></label>
+              <label class="form-field"><span>Priorities / ลำดับความสำคัญ</span><textarea id="rcmbPriorities" rows="3" maxlength="1200"></textarea></label>
+              <label class="form-field"><span>Vocabulary / รูปแบบภาษา</span><input id="rcmbVocabulary" maxlength="240"></label>
+              <label class="form-field"><span>Capabilities / ความสามารถที่แสดง (หนึ่งรายการต่อบรรทัด)</span><textarea id="rcmbCapabilities" rows="3" maxlength="1200"></textarea></label>
+              <div class="rcmb-presentation-grid">
+                <label class="form-field"><span>Voice</span><select id="rcmbVoice"><option value="host-default">Host default</option><option value="thai-neutral">Thai neutral</option><option value="thai-technical">Thai technical</option><option value="silent">Silent</option></select></label>
+                <label class="form-field"><span>Outfit</span><select id="rcmbOutfit"><option value="host-default">Host default</option><option value="workshop">Workshop</option><option value="technical">Technical</option><option value="studio">Studio</option></select></label>
+                <label class="form-field"><span>Presentation</span><select id="rcmbPresentation"><option value="host-default">Host default</option><option value="compact">Compact</option><option value="standard">Standard</option><option value="expanded">Expanded</option></select></label>
+              </div>
+              <div class="rcmb-config-actions">
+                <button class="button button-ghost" type="button" id="rcmbResetProfile">คืนค่า Default</button>
+                <button class="button button-primary" type="submit">บันทึกโปรไฟล์</button>
+              </div>
+              <p class="model-panel-note" id="rcmbConfigStatus" role="status" aria-live="polite">กำลังโหลด Brand Core…</p>
+            </form>
+            <aside class="model-panel rcmb-preview-panel" aria-label="RCMB profile preview">
+              <span class="panel-eyebrow">LIVE PROFILE PREVIEW</span>
+              <div class="rcmb-preview-avatar"><img src="./assets/mascot/rcmb-avatar.jpg" alt="RCMB brand character" loading="lazy"></div>
+              <div id="rcmbConfigPreview" class="rcmb-preview-copy"><strong>RCMB</strong><p>Loading app profile…</p></div>
+              <div class="rcmb-contract-note"><strong>Shared Brand Contract</strong><ul><li>Identity and core personality remain shared.</li><li>Processing and success require verified host events.</li><li>Adapter settings do not grant permissions or execute actions.</li><li>Reduced-motion behavior remains controlled by the host app.</li></ul></div>
+              <small class="rcmb-storage-note">LOCAL CONFIG · บันทึกเฉพาะเบราว์เซอร์นี้ ยังไม่ Sync ไปยัง Cloud หรือแอปอื่น</small>
+            </aside>
+          </div>
+        </section>
+
         <section class="section atlas-section" id="atlas">
           <div class="section-heading">
             <div><p class="section-index">06 / PROJECT ATLAS</p><h2>ค้นหาไฟล์ ข้อมูล ทักษะ เครื่องมือ และความจำ</h2></div>
@@ -2358,5 +2401,6 @@
   <script src="./assets/mascot.js"></script>
   <script src="./assets/firebase-cloud.js"></script>
   <script src="./assets/studio-modules.js"></script>
+  <script src="./assets/rcmb-config.js"></script>
 </body>
 </html>
