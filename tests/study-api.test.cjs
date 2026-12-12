@@ -14,7 +14,7 @@ const { resetRateLimits } = require("../core/agent/http");
 
 const ALLOWLIST = JSON.stringify({
   schemaVersion: 1,
-  mode: "allowlist-only",
+  mode: "public-url",
   sources: [{
     id: "test-docs",
     name: "Test docs",
@@ -24,7 +24,7 @@ const ALLOWLIST = JSON.stringify({
 });
 const TEXT = [
   "The project atlas describes files, data, skills, tools, and memory for model discovery.",
-  "Study Library reads one HTTPS page inside an owner-configured origin and path allowlist.",
+  "Study Library reads one user-submitted public HTTPS URL.",
   "It does not search the internet, follow links, submit forms, or execute JavaScript from the page.",
   "Compiled notes can become durable model knowledge when the server store is configured."
 ].join(" ");
@@ -64,7 +64,7 @@ function request(url, { method = "GET", body, headers = {} } = {}) {
   });
 }
 
-test("study status exposes deny-by-default allowlist capabilities without secrets", async () => {
+test("study status exposes public URL capabilities and SSRF protections without secrets", async () => {
   const previous = process.env.MOTORBOY_STUDY_ALLOWLIST_JSON;
   process.env.MOTORBOY_STUDY_ALLOWLIST_JSON = ALLOWLIST;
   const app = await listen(statusHandler);
@@ -73,12 +73,13 @@ test("study status exposes deny-by-default allowlist capabilities without secret
     assert.equal(response.status, 200);
     const payload = JSON.parse(response.text);
     assert.equal(payload.ok, true);
-    assert.equal(payload.mode, "allowlist-only");
+    assert.equal(payload.mode, "public-url");
     assert.equal(payload.capabilities.webSearch, false);
     assert.equal(payload.capabilities.arbitraryUrls, false);
+    assert.equal(payload.capabilities.publicUrls, true);
     assert.equal(payload.capabilities.redirects, "none");
     assert.match(payload.capabilities.dns, /pinned/);
-    assert.equal(payload.allowlist.sources.length, 1);
+    assert.equal(payload.allowlist.sources.length, 0);
     assert.doesNotMatch(response.text, /Bearer\s|AIza[0-9A-Za-z_-]{10,}|sk-[0-9A-Za-z]{10,}|test-service-role/);
   } finally {
     await app.close();
@@ -87,7 +88,7 @@ test("study status exposes deny-by-default allowlist capabilities without secret
   }
 });
 
-test("study source submission enforces configured origin/path allowlist before persistence", async () => {
+test("study source submission accepts public HTTPS URLs before persistence", async () => {
   const previous = process.env.MOTORBOY_STUDY_ALLOWLIST_JSON;
   process.env.MOTORBOY_STUDY_ALLOWLIST_JSON = ALLOWLIST;
   resetRateLimits();
@@ -106,14 +107,16 @@ test("study source submission enforces configured origin/path allowlist before p
       method: "POST",
       body: { url: "https://arbitrary-website.example/guide/article" }
     });
-    assert.equal(otherOrigin.status, 403);
-    assert.equal(JSON.parse(otherOrigin.text).error, "url_not_allowlisted");
+    assert.equal(otherOrigin.status, 503);
+    assert.equal(JSON.parse(otherOrigin.text).error, "study_store_not_configured");
+    assert.equal(JSON.parse(otherOrigin.text).validated.url, "https://arbitrary-website.example/guide/article");
 
     const otherPath = await request(`${app.url}/api/study/sources`, {
       method: "POST",
       body: { url: "https://docs.example.com/private/article" }
     });
-    assert.equal(otherPath.status, 403);
+    assert.equal(otherPath.status, 503);
+    assert.equal(JSON.parse(otherPath.text).error, "study_store_not_configured");
 
     const invalid = await request(`${app.url}/api/study/sources`, {
       method: "POST",
@@ -133,7 +136,7 @@ test("study source submission enforces configured origin/path allowlist before p
   }
 });
 
-test("study run reads an allowlisted HTTPS page and returns non-durable knowledge without Supabase", async () => {
+test("study run reads public HTTPS pages and returns non-durable knowledge without Supabase", async () => {
   const previousAllowlist = process.env.MOTORBOY_STUDY_ALLOWLIST_JSON;
   const originalFetch = global.fetch;
   const originalDnsLookup = dns.lookup;
@@ -167,13 +170,14 @@ test("study run reads an allowlisted HTTPS page and returns non-durable knowledg
     assert.match(payload.note, /not durable server-side model memory/);
     assert.equal(calls, 1);
 
-    const denied = await request(`${app.url}/api/study/run`, {
+    const publicUrl = await request(`${app.url}/api/study/run`, {
       method: "POST",
       body: { url: "https://other.example/guide/article" }
     });
-    assert.equal(denied.status, 403);
-    assert.equal(JSON.parse(denied.text).error, "url_not_allowlisted");
-    assert.equal(calls, 1);
+    assert.equal(publicUrl.status, 200);
+    assert.equal(JSON.parse(publicUrl.text).ok, true);
+    assert.equal(JSON.parse(publicUrl.text).source.url, "https://other.example/guide/article");
+    assert.equal(calls, 2);
   } finally {
     await app.close();
     global.fetch = originalFetch;
