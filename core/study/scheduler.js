@@ -9,16 +9,17 @@ async function processClaimedSource(source, {
   provider,
   allowlist = DEFAULT_ALLOWLIST,
   fetchImpl,
-  timeoutMs
+  timeoutMs,
+  dnsLookup
 } = {}) {
   const validated = validateStudyUrl(source.url, allowlist);
   if (!validated.ok) {
     const failed = await store.failStudySource(source.id, source.lease_id, validated.error, false);
     return { ok: false, sourceId: source.id, error: validated.error, stored: failed.ok };
   }
-  const page = await fetchStudyPage(validated.url, { allowlist, fetchImpl, timeoutMs });
+  const page = await fetchStudyPage(validated.url, { allowlist, fetchImpl, timeoutMs, dnsLookup });
   if (!page.ok) {
-    const retryable = !["redirect_blocked", "unsupported_content_type", "url_not_allowlisted", "https_required"].includes(page.error);
+    const retryable = !["redirect_blocked", "unsupported_content_type", "url_not_allowlisted", "https_required", "url_path_invalid", "local_network_forbidden", "url_credentials_forbidden", "url_query_credentials_forbidden"].includes(page.error);
     const failed = await store.failStudySource(source.id, source.lease_id, page.error, retryable);
     return { ok: false, sourceId: source.id, error: page.error, stored: failed.ok };
   }

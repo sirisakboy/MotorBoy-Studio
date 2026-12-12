@@ -37,7 +37,7 @@ async function readJson(req, maxBytes = 8 * 1024) {
 function publicAllowlist(allowlist) {
   return {
     schemaVersion: 1,
-    mode: allowlist.mode === "allowlist-only" ? "allowlist-only" : "open",
+    mode: "allowlist-only",
     webSearch: Boolean(allowlist.webSearch),
     crawling: Boolean(allowlist.crawling),
     linkFollowing: Boolean(allowlist.linkFollowing),
@@ -78,7 +78,7 @@ function refreshMinutes(value) {
 }
 
 function studyErrorStatus(error) {
-  if (["url_required", "url_invalid", "https_required", "url_credentials_forbidden", "url_query_credentials_forbidden", "local_network_forbidden"].includes(error)) return 400;
+  if (["url_required", "url_invalid", "url_path_invalid", "https_required", "url_credentials_forbidden", "url_query_credentials_forbidden", "local_network_forbidden"].includes(error)) return 400;
   if (error === "url_not_allowlisted") return 403;
   if (error === "study_fetch_timeout") return 504;
   if (error === "study_page_too_large") return 413;

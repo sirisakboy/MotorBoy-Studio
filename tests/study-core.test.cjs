@@ -7,6 +7,9 @@ const { extractReadable } = require("../core/study/extract");
 const { fetchStudyPage } = require("../core/study/fetch-page");
 const { compileKnowledge, localSummary, searchKnowledge } = require("../core/study/summarize");
 const { processClaimedSource } = require("../core/study/scheduler");
+const { createPinnedLookup, isPublicAddress, resolvePublicAddresses } = require("../core/study/network");
+
+const publicDnsLookup = async () => [{ address: "93.184.216.34", family: 4 }];
 
 const allowlist = {
   sources: [{
@@ -30,17 +33,70 @@ function htmlResponse(html, contentType = "text/html; charset=utf-8") {
   return new Response(html, { status: 200, headers: { "content-type": contentType } });
 }
 
-test("study allowlist accepts any valid HTTPS URL in open mode", () => {
-  const openConfig = { mode: "open", sources: [] };
-  assert.equal(validateStudyUrl("https://docs.example.com/guide/start", openConfig).ok, true);
-  assert.equal(validateStudyUrl("https://docs.example.com/guide/start#section", openConfig).url, "https://docs.example.com/guide/start");
-  assert.equal(validateStudyUrl("https://docs.example.com/other", openConfig).ok, true);
-  assert.equal(validateStudyUrl("https://evil.example.com/guide/start", openConfig).ok, true);
-  assert.equal(validateStudyUrl("http://docs.example.com/guide", openConfig).error, "https_required");
-  assert.equal(validateStudyUrl("https://user:pass@docs.example.com/guide", openConfig).error, "url_credentials_forbidden");
-  assert.equal(validateStudyUrl("https://docs.example.com/guide?api_key=value", openConfig).error, "url_query_credentials_forbidden");
-  assert.equal(validateStudyUrl("https://localhost/guide", openConfig).error, "local_network_forbidden");
-  assert.equal(loadAllowlist({}).mode, "open");
+test("study allowlist is deny-by-default and requires an exact HTTPS origin and path prefix", () => {
+  assert.equal(loadAllowlist({}).mode, "allowlist-only");
+  assert.deepEqual(loadAllowlist({}).sources, []);
+  assert.equal(validateStudyUrl("https://docs.example.com/guide/start").error, "url_not_allowlisted");
+  assert.equal(validateStudyUrl("https://docs.example.com/guide/start", allowlist).ok, true);
+  assert.equal(validateStudyUrl("https://docs.example.com/guide/start#section", allowlist).url, "https://docs.example.com/guide/start");
+  assert.equal(validateStudyUrl("https://docs.example.com/other", allowlist).error, "url_not_allowlisted");
+  assert.equal(validateStudyUrl("https://evil.example.com/guide/start", allowlist).error, "url_not_allowlisted");
+  assert.equal(validateStudyUrl("http://docs.example.com/guide", allowlist).error, "https_required");
+  assert.equal(validateStudyUrl("https://user:pass@docs.example.com/guide", allowlist).error, "url_credentials_forbidden");
+  assert.equal(validateStudyUrl("https://docs.example.com/guide?api_key=value", allowlist).error, "url_query_credentials_forbidden");
+  assert.equal(validateStudyUrl("https://localhost/guide", allowlist).error, "local_network_forbidden");
+  assert.equal(validateStudyUrl("https://169.254.169.254/latest/meta-data", allowlist).error, "local_network_forbidden");
+  assert.equal(validateStudyUrl("https://[::1]/guide", allowlist).error, "local_network_forbidden");
+  assert.equal(validateStudyUrl("https://docs.example.com/guide%2F..%2Fprivate", allowlist).error, "url_path_invalid");
+  assert.equal(validateStudyUrl("https://docs.example.com/guide/evil", { ...allowlist, sources: [{ ...allowlist.sources[0], pathPrefixes: ["/guide"] }] }).ok, true);
+  assert.equal(validateStudyUrl("https://docs.example.com/guide-evil", { ...allowlist, sources: [{ ...allowlist.sources[0], pathPrefixes: ["/guide"] }] }).error, "url_not_allowlisted");
+  assert.equal(validateStudyUrl("https://docs.example.com/guide", { mode: "open", sources: [] }).error, "url_not_allowlisted");
+});
+
+test("Study DNS rejects private/special answers and pins every connection to vetted addresses", async () => {
+  for (const address of [
+    "0.0.0.0", "10.1.2.3", "100.64.0.1", "127.0.0.1", "169.254.169.254", "172.16.0.1",
+    "192.0.2.1", "192.168.1.1", "198.18.0.1", "203.0.113.1", "224.0.0.1", "240.0.0.1",
+    "::", "::1", "fc00::1", "fe80::1", "ff02::1", "2001:db8::1", "2002:0808:0808::1",
+    "3fff::1", "::ffff:127.0.0.1", "::ffff:169.254.169.254"
+  ]) assert.equal(isPublicAddress(address), false, `${address} must not be treated as public`);
+  assert.equal(isPublicAddress("93.184.216.34"), true);
+  assert.equal(isPublicAddress("2606:4700:4700::1111"), true);
+  assert.equal(isPublicAddress("::ffff:8.8.8.8"), true);
+
+  assert.equal((await resolvePublicAddresses("docs.example.com", {
+    dnsLookup: async () => [{ address: "8.8.8.8", family: 4 }, { address: "10.0.0.8", family: 4 }]
+  })).error, "local_network_forbidden");
+  assert.equal((await resolvePublicAddresses("docs.example.com", {
+    dnsLookup: async () => { throw new Error("NXDOMAIN"); }
+  })).error, "study_dns_resolution_failed");
+  assert.equal((await resolvePublicAddresses("docs.example.com", { dnsLookup: async () => [] })).error, "study_dns_resolution_failed");
+
+  const pinned = createPinnedLookup("docs.example.com", [
+    { address: "8.8.8.8", family: 4 },
+    { address: "2606:4700:4700::1111", family: 6 }
+  ]);
+  const answer = await new Promise((resolve, reject) => pinned("docs.example.com", { all: true }, (error, addresses) => {
+    if (error) reject(error);
+    else resolve(addresses);
+  }));
+  assert.deepEqual(answer, [
+    { address: "8.8.8.8", family: 4 },
+    { address: "2606:4700:4700::1111", family: 6 }
+  ]);
+  await assert.rejects(new Promise((resolve, reject) => pinned("other.example", {}, (error, result) => {
+    if (error) reject(error);
+    else resolve(result);
+  })), { code: "EHOSTUNREACH" });
+
+  let calls = 0;
+  const blocked = await fetchStudyPage("https://docs.example.com/guide/start", {
+    allowlist,
+    dnsLookup: async () => [{ address: "127.0.0.1", family: 4 }],
+    fetchImpl: async () => { calls += 1; throw new Error("private DNS must not reach fetch"); }
+  });
+  assert.equal(blocked.error, "local_network_forbidden");
+  assert.equal(calls, 0);
 });
 
 test("readable extraction keeps article text and removes active/embedded content", () => {
@@ -56,56 +112,67 @@ test("readable extraction keeps article text and removes active/embedded content
   assert.doesNotMatch(extracted.text, /evil\.example|display:none|navigation should go|footer text/);
 });
 
-test("study fetch is read-only, allowlisted, and blocks redirects and non-text content", async () => {
+test("study fetch is one-page, allowlisted, redirect-blocked, and excludes linked URLs", async () => {
   const calls = [];
   const page = await fetchStudyPage("https://docs.example.com/guide/start", {
     allowlist,
+    dnsLookup: publicDnsLookup,
     fetchImpl: async (url, init) => {
       calls.push({ url, init });
-      return htmlResponse(`<html><head><title>Guide</title></head><body><main>${pageText}</main></body></html>`);
+      return htmlResponse(`<html><head><title>Guide</title></head><body><main>${pageText}<a href="/guide/next">next</a><a href="/admin/private">private</a></main></body></html>`);
     }
   });
   assert.equal(page.ok, true);
   assert.equal(page.title, "Guide");
   assert.equal(page.contentHash.length, 64);
   assert.match(page.text, /curated project atlas/);
+  assert.deepEqual(page.crawledUrls, ["https://docs.example.com/guide/start"]);
+  assert.equal(calls.length, 1);
   assert.equal(calls[0].init.method, "GET");
   assert.equal(calls[0].init.redirect, "manual");
   assert.equal(calls[0].init.credentials, "omit");
   assert.equal(calls[0].init.referrerPolicy, "no-referrer");
+  assert.equal(typeof calls[0].init.dispatcher.dispatch, "function");
   assert.equal(calls[0].init.headers.Cookie, undefined);
 
   const redirect = await fetchStudyPage("https://docs.example.com/guide/start", {
     allowlist,
-    fetchImpl: async () => new Response(null, { status: 302, headers: { location: "https://evil.example" } })
+    dnsLookup: publicDnsLookup,
+    fetchImpl: async () => new Response(null, { status: 302, headers: { location: "https://evil.example/private" } })
   });
   assert.equal(redirect.error, "redirect_blocked");
-  assert.equal(redirect.redirectUrl, "https://evil.example/");
+  assert.equal(redirect.redirectUrl, undefined);
 
-  let sameDomainHops = 0;
+  let redirectCalls = 0;
   const sameDomain = await fetchStudyPage("https://docs.example.com/guide/start", {
-    allowlist: { mode: "open", sources: [] },
-    fetchImpl: async (url) => {
-      sameDomainHops += 1;
-      if (url === "https://docs.example.com/guide/start") {
-        return new Response(null, { status: 301, headers: { location: "https://www.docs.example.com/guide/start/" } });
-      }
-      return htmlResponse(`<html><head><title>คู่มือซ่อมรถ</title></head><body><main><p>เนื้อหาภาษาไทยสำหรับคู่มือตรวจเช็กระบบเบรกและแบตเตอรี่รถจักรยานยนต์ไฟฟ้าอย่างละเอียดครบทุกขั้นตอนตามมาตรฐานศูนย์บริการ</p></main></body></html>`);
+    allowlist,
+    dnsLookup: publicDnsLookup,
+    fetchImpl: async () => {
+      redirectCalls += 1;
+      return new Response(null, { status: 301, headers: { location: "https://www.docs.example.com/guide/start/" } });
     }
   });
-  assert.equal(sameDomain.ok, true);
-  assert.equal(sameDomainHops, 2);
-  assert.equal(sameDomain.url, "https://www.docs.example.com/guide/start/");
-  assert.match(sameDomain.text, /คู่มือตรวจเช็กระบบเบรก/);
+  assert.equal(sameDomain.ok, false);
+  assert.equal(sameDomain.error, "redirect_blocked");
+  assert.equal(redirectCalls, 1);
 
   const pdf = await fetchStudyPage("https://docs.example.com/guide/start", {
     allowlist,
+    dnsLookup: publicDnsLookup,
     fetchImpl: async () => new Response("%PDF", { status: 200, headers: { "content-type": "application/pdf" } })
   });
   assert.equal(pdf.error, "unsupported_content_type");
 
+  let unexpectedFetches = 0;
+  const unlisted = await fetchStudyPage("https://evil.example/guide", {
+    allowlist,
+    fetchImpl: async () => { unexpectedFetches += 1; throw new Error("must not fetch"); }
+  });
+  assert.equal(unlisted.error, "url_not_allowlisted");
+  assert.equal(unexpectedFetches, 0);
+
   const blocked = await fetchStudyPage("http://insecure.example/guide", {
-    allowlist: { mode: "open", sources: [] },
+    allowlist,
     fetchImpl: async () => { throw new Error("must not fetch"); }
   });
   assert.equal(blocked.error, "https_required");
@@ -188,6 +255,7 @@ test("study scheduler skips unchanged pages and stores only compiled knowledge",
   }, {
     store,
     allowlist,
+    dnsLookup: publicDnsLookup,
     fetchImpl: async () => htmlResponse(`<main>${pageText}</main>`)
   });
   assert.equal(unchanged.ok, true);
@@ -199,6 +267,7 @@ test("study scheduler skips unchanged pages and stores only compiled knowledge",
   calls.length = 0;
   const currentHash = (await fetchStudyPage("https://docs.example.com/guide/start", {
     allowlist,
+    dnsLookup: publicDnsLookup,
     fetchImpl: async () => htmlResponse(`<main>${pageText}</main>`)
   })).contentHash;
   const same = await processClaimedSource({
@@ -209,6 +278,7 @@ test("study scheduler skips unchanged pages and stores only compiled knowledge",
   }, {
     store,
     allowlist,
+    dnsLookup: publicDnsLookup,
     fetchImpl: async () => htmlResponse(`<main>${pageText}</main>`)
   });
   assert.equal(same.unchanged, true);

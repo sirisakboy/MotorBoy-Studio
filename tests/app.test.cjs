@@ -2481,6 +2481,41 @@ test("Study Library shows durable server notes when Supabase is configured", asy
   }
 });
 
+test("Study Library denies submission for an empty allowlist even if the status payload says open mode", async () => {
+  let runCalls = 0;
+  const app = harness({
+    study: true,
+    fetch: async (url) => {
+      const target = String(url);
+      if (target.includes("/api/study/status")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            ok: true,
+            mode: "allowlist-only",
+            allowlist: { schemaVersion: 1, mode: "open", sources: [] },
+            store: { durable: false, missing: [] }
+          })
+        };
+      }
+      if (target.includes("/api/study/run")) runCalls += 1;
+      return { ok: true, status: 200, json: async () => ({ ok: true, durable: false }) };
+    }
+  });
+  try {
+    await waitFor(() => app.document.querySelector("#studyStatus").textContent.includes("ALLOWLIST ONLY"), "deny-by-default study status");
+    assert.equal(app.document.querySelector("#studyAllowlistCount").textContent, "00");
+    assert.equal(app.document.querySelector("#studySubmit").disabled, true);
+    assert.match(app.document.querySelector("#studyAllowlist").textContent, /เจ้าของระบบต้องกำหนด HTTPS origin/);
+    setValue(app.window, "#studyUrl", "https://docs.example.com/guide");
+    submit(app.window, "#studyForm");
+    assert.equal(runCalls, 0);
+  } finally {
+    app.close();
+  }
+});
+
 test("Translation & Two-Way Clarity Lab trains bilingual pairs, prevents confusion, and assists RCMB Mascot offline", async () => {
   const app = harness();
   try {
@@ -2543,7 +2578,7 @@ test("Translation & Two-Way Clarity Lab trains bilingual pairs, prevents confusi
   }
 });
 
-test("Study Library normalizes bare URLs and falls back to local run when store returns store_network_error", async () => {
+test("Study Library normalizes bare URLs inside its configured allowlist and falls back to local run when storage fails", async () => {
   let runUrl = "";
   const app = harness({
     study: true,
@@ -2555,8 +2590,15 @@ test("Study Library normalizes bare URLs and falls back to local run when store 
           status: 200,
           json: async () => ({
             ok: true,
-            mode: "open",
-            allowlist: { schemaVersion: 1, mode: "open", webSearch: true, crawling: true, linkFollowing: true, sources: [] },
+            mode: "allowlist-only",
+            allowlist: {
+              schemaVersion: 1,
+              mode: "allowlist-only",
+              webSearch: false,
+              crawling: false,
+              linkFollowing: false,
+              sources: [{ id: "docs", name: "Docs", origins: ["https://docs.example.com"], pathPrefixes: ["/guide"], enabled: true }]
+            },
             store: { durable: true, missing: [] }
           })
         };
@@ -2584,7 +2626,7 @@ test("Study Library normalizes bare URLs and falls back to local run when store 
             ok: true,
             durable: false,
             source: { url: runUrl },
-            knowledge: { ...STUDY_NOTE, url: runUrl, title: "Fallback Open Study" }
+            knowledge: { ...STUDY_NOTE, url: runUrl, title: "Fallback Allowlisted Study" }
           })
         };
       }
@@ -2592,10 +2634,11 @@ test("Study Library normalizes bare URLs and falls back to local run when store 
     }
   });
   try {
-    await waitFor(() => app.document.querySelector("#studyAllowlistCount").textContent === "OPEN", "open study mode");
+    await waitFor(() => app.document.querySelector("#studyAllowlistCount").textContent === "01", "configured study allowlist");
+    assert.match(app.document.querySelector("#studyAllowlist").textContent, /docs.example.com/);
     setValue(app.window, "#studyUrl", "docs.example.com/guide");
     submit(app.window, "#studyForm");
-    await waitFor(() => app.document.querySelector("#studyKnowledge").textContent.includes("Fallback Open Study"), "fallback study note");
+    await waitFor(() => app.document.querySelector("#studyKnowledge").textContent.includes("Fallback Allowlisted Study"), "fallback study note");
     assert.equal(runUrl, "https://docs.example.com/guide");
     assert.equal(app.document.querySelector("#studySubmit").disabled, false);
     assert.match(app.document.querySelector("#studyStatus").textContent, /ศึกษาสำเร็จ/);

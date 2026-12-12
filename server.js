@@ -5,6 +5,7 @@ const express = require("express");
 const cookieParser = require("cookie-parser");
 
 const catalogHandler = require("./api/catalog");
+const integrationApiHandler = require("./api/v1");
 const studyHandler = require("./api/study");
 const mcpHandler = require("./api/mcp");
 const mascotChatHandler = require("./api/mascot/chat");
@@ -67,6 +68,7 @@ app.all("/api/study/knowledge", rewriteRoute("knowledge", studyHandler));
 app.all("/api/study/worker", rewriteRoute("worker", studyHandler));
 
 // Direct serverless handler routes
+app.all(/^\/api\/v1(?:\/.*)?$/, wrapHandler(integrationApiHandler));
 app.all("/api/catalog", wrapHandler(catalogHandler));
 app.all("/api/study", wrapHandler(studyHandler));
 app.all("/api/mcp", wrapHandler(mcpHandler));

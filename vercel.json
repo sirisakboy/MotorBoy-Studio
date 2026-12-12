@@ -53,6 +53,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/v1/:path*",
+      "destination": "/api/v1?path=:path*"
+    },
+    {
       "source": "/api/atlas",
       "destination": "/api/catalog?route=atlas"
     },

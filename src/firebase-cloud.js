@@ -189,6 +189,12 @@ function createCloudController() {
     notify();
   }
 
+  async function getIdToken() {
+    await init();
+    requireSignedIn();
+    return currentUser.getIdToken();
+  }
+
   function requireSignedIn() {
     if (!db || !auth || !currentUser?.uid) {
       throw new Error("กรุณาเข้าสู่ระบบ Google ก่อนซิงก์ข้อมูลขึ้น Firebase Cloud");
@@ -388,6 +394,7 @@ function createCloudController() {
     subscribe,
     signInWithGoogle,
     signOut,
+    getIdToken,
     listCollection,
     removeDoc,
     saveWorkbenchProgress,

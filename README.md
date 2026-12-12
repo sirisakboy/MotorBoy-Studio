@@ -83,6 +83,10 @@
 - API หลัก: `/api/agent/status`, `/api/agent/run`, `/api/agent/jobs`, `/api/agent/worker`
 - รายละเอียดสถาปัตยกรรมและการตั้งค่า: [docs/agent-runtime.md](docs/agent-runtime.md)
 
+## External Integration API v1 และ private file delivery
+
+มี API กลาง `/api/v1` สำหรับ browser และ server-to-server ที่ใช้ bearer token แบบแบ่ง scopes, CORS allowlist แบบระบุ origin, Supabase persistence/audit/rate limits และ signed URL สำหรับไฟล์ private (ไม่มี public write หรือ public bucket) ดู [OpenAPI](docs/api-v1.openapi.json) และ [คู่มือตั้งค่า/ตัวอย่าง client](docs/external-api.md). Honda ROM READ, DTC CLEAR, ECU WRITE/FLASH และ ROM WRITE ยังคงปิด
+
 ## AI Model Lab, MCP และ Plugins
 
 ### Browser-local training
@@ -175,14 +179,14 @@ GET /api/market-data?provider=binance&symbol=BTCUSDT&days=180
 
 ## Study Library: สอนโมเดลจากลิงก์ที่อนุญาต
 
-**Study Library** ให้ผู้ใช้ส่ง URL เพื่อให้ระบบอ่านหน้าเว็บและcompile เป็น study notes ที่โมเดลค้นใช้ภายหลังได้ แต่เป็น **allowlist-only reader** ไม่ใช่ web crawler หรือ search agent:
+**Study Library** ให้ผู้ใช้ส่ง URL เพื่ออ่านหน้าเว็บและ compile เป็น study notes ที่โมเดลค้นใช้ภายหลังได้ แต่ทำงานแบบ **allowlist-only**; ไม่มีโหมดเปิดอ่าน URL ตามใจผู้ใช้:
 
-- เจ้าของ Studio กำหนด `study/allowlist.json` หรือ `MOTORBOY_STUDY_ALLOWLIST_JSON` เป็น origin/path ที่อนุญาต เช่น `https://docs.example.com/guide`
-- ผู้ใช้ส่งได้เฉพาะ URL เต็มที่ตรง allowlist; โมเดลไม่สามารถค้นลิงก์เอง ค้นเว็บเอง เดา URL หรือขอ URL นอก allowlist
-- อ่านด้วย `GET` เพียงหน้าเดียวต่อคำขอ ไม่ตาม `<a>`, sitemap, pagination หรือ redirect; ไม่ส่งฟอร์ม ไม่ใช้ cookie/session ไม่รัน JavaScript และไม่เก็บ HTML ดิบ
+- `study/allowlist.json` เริ่มต้นเป็น allowlist ว่าง จึงปิดการดึงหน้าเว็บไว้ก่อน; เจ้าของต้องกำหนด `mode: "allowlist-only"`, HTTPS origins และ path prefixes ที่เชื่อถือได้ หรือใช้ `MOTORBOY_STUDY_ALLOWLIST_JSON`
+- ผู้ใช้ส่งได้เฉพาะ URL เต็มที่ตรง origin/path แบบ exact allowlist; โมเดลไม่สามารถค้นลิงก์เอง ค้นเว็บเอง เดา URL หรือขอ URL นอก allowlist
+- อ่านด้วย `GET` เพียงหน้าเดียวต่อคำขอ; ทุก redirect ถูกปฏิเสธ, ไม่ตาม `<a>`, sitemap หรือ pagination; ไม่ส่งฟอร์ม ไม่ใช้ cookie/session ไม่รัน JavaScript และไม่เก็บ HTML ดิบ
 - หน้าเว็บเป็น untrusted input — prompt สั่งให้โมเดลไม่ทำตามคำสั่งที่ฝังในหน้าเว็บ และสรุปเฉพาะข้อความที่ดึงได้
-- จำกัด HTTPS, content type เป็น HTML/text, ขนาด 1.5 MB, timeout 15 วินาที, rate limit และบล็อก URL ที่มี credential หรือ query ที่ดูเหมือน token
-- `POST /api/study/run` คืน study notes ได้แม้ไม่มี Supabase แต่จะติดป้าย `durable: false` และไม่ใช่ความจำถาวรของโมเดล; เก็บใน localStorage/Export JSON ได้เท่านั้น
+- จำกัด HTTPS, domain hostname (ไม่รับ IP literal/local hosts), ตรวจ A/AAAA ทุกคำตอบก่อนส่งคำขอและ pin socket ไปยัง IP สาธารณะที่ตรวจแล้ว (รวมถึงปฏิเสธ DNS ที่มีทั้ง public/private IP), content type เป็น HTML/text, ขนาด 1.5 MB, timeout 15 วินาทีรวม DNS/การเชื่อมต่อ/อ่าน body, rate limit และบล็อก URL ที่มี credential หรือ query ที่ดูเหมือน token
+- `POST /api/study/run` ต้องผ่าน allowlist เช่นเดียวกัน; ถ้าไม่มี Supabase จะติดป้าย `durable: false` และไม่ใช่ความจำถาวรของโมเดล; เก็บใน localStorage/Export JSON ได้เท่านั้น
 
 ### ความรู้ถาวรและการรัน 24/7
 
