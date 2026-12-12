@@ -341,3 +341,7 @@ vercel.json             security headers, public API rewrites และ schedule
 - เก็บสำเนาออฟไลน์บน USB/SSD และหมุนเวียน
 - สร้าง `SHA256SUMS` และทดสอบ restore เป็นประจำ
 - อย่าเก็บ token, รหัสผ่าน, private key หรือข้อมูลลูกค้าใน `localStorage` ของหน้าเว็บนี้
+
+## Git Platform Hub Roadmap
+
+The provider-neutral GitHub + GitLab integration plan is maintained in [docs/GIT-PLATFORM-HUB-ROADMAP.md](docs/GIT-PLATFORM-HUB-ROADMAP.md). This is a planning-only addendum: the first implementation milestone is read-only, automatic CI/CD and bot merges remain disabled, and existing Studio capabilities and data ownership must be preserved.
