@@ -1,4 +1,4 @@
--- MotorBoy Study Library: allowlisted, read-only web study and durable knowledge.
+-- MotorBoy Study Library: public-URL, read-only web study and durable knowledge.
 -- Apply after 0002_agent_runtime.sql. The browser never receives the service role.
 
 CREATE TABLE IF NOT EXISTS public.study_sources (
