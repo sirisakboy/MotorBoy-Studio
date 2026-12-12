@@ -12,6 +12,7 @@ const { IDBFactory } = require("fake-indexeddb");
 const ROOT = path.resolve(__dirname, "..");
 const HTML = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 const APP = fs.readFileSync(path.join(ROOT, "assets/app.js"), "utf8");
+const KLINE_CLIENT = fs.readFileSync(path.join(ROOT, "assets/kline-client.js"), "utf8");
 const HARDWARE = fs.readFileSync(path.join(ROOT, "assets/hardware-tools.js"), "utf8");
 const MASCOT_OFFLINE = fs.readFileSync(path.join(ROOT, "assets/mascot-offline.js"), "utf8");
 const MASCOT = fs.readFileSync(path.join(ROOT, "assets/mascot.js"), "utf8");
@@ -808,6 +809,167 @@ test("terminal prints untrusted input as text, not executable HTML", () => {
     assert.equal(app.window.pwned, undefined);
     assert.match(app.document.querySelector("#terminalOutput").textContent, /command not found/);
   } finally {
+    app.close();
+  }
+});
+
+test("K-Line client is fail-closed for unsupported ROM, clear, and write operations and builds truthful ECU profiles", () => {
+  const dom = new JSDOM("", { url: "https://motorboy.test/", runScripts: "outside-only" });
+  try {
+    dom.window.eval(KLINE_CLIENT);
+    const kline = dom.window.MotorBoyKLine;
+    const capabilities = kline.getCapabilities();
+    assert.equal(capabilities.romRead.supported, false);
+    assert.equal(capabilities.romRead.enabled, false);
+    assert.equal(capabilities.dtcClear.enabled, false);
+    assert.equal(capabilities.romWrite.enabled, false);
+    assert.equal(kline.readRom, undefined);
+    assert.equal(kline.clearDtc, undefined);
+    assert.equal(kline.write, undefined);
+    assert.equal(kline.flash, undefined);
+
+    const known = kline.describeDtcThai("7-1");
+    assert.equal(known.meaningTh, "เซนเซอร์อุณหภูมิเครื่องยนต์ — สัญญาณต่ำ");
+    assert.equal(known.translationStatus, "mapped-beta");
+    assert.equal(kline.describeDtcThai("99-9"), null);
+    assert.equal(kline.describeDtcThai("12-2"), null);
+
+    const profile = kline.createDiagnosticProfile({
+      mode: "webserial",
+      identityReadAt: "2026-12-02T10:11:12.123Z",
+      identity: {
+        ecmId: "0104780D01",
+        model: { model: "Lead 125", maker: "keihin", verified: true, partCode: "38770-PRIVATE-PN" }
+      },
+      liveFrame: { at: 1796206272123, fields: { rpm: { status: "ok", value: 3566 } } },
+      dtc: {
+        source: "real-ecu",
+        beta: true,
+        outcome: "faults",
+        readAt: "2026-12-02T10:11:13.000Z",
+        codes: [
+          { label: "7-1", meaning: "engine temperature sensor, signal too low", critical: false },
+          { label: "99-9", meaning: null, critical: false }
+        ]
+      }
+    });
+    assert.equal(profile.metadata.ecuId, "0104780D01");
+    assert.equal(profile.metadata.readAt, "2026-12-02T10:11:12.123Z");
+    assert.equal(profile.metadata.bike.model, "Lead 125");
+    assert.equal(profile.metadata.bike.maker, "keihin");
+    assert.equal(profile.metadata.protocol.baudRate, 10400);
+    assert.equal(profile.metadata.source, "real-ecu-webserial");
+    assert.equal(profile.observations.latestDtc.codes[0].meaningTh, "เซนเซอร์อุณหภูมิเครื่องยนต์ — สัญญาณต่ำ");
+    assert.equal(profile.observations.latestDtc.codes[1].meaningTh, null);
+    assert.equal(profile.rom.readSupported, false);
+    assert.equal(profile.rom.fileSizeBytes, null);
+    assert.equal(profile.rom.checksum, null);
+    assert.equal(profile.rom.offsetMap, null);
+    assert.equal(profile.safety.dtcClearEnabled, false);
+    assert.equal(JSON.stringify(profile).includes("partCode"), false);
+    assert.equal(kline.createDiagnosticProfile({ mode: "bench-self-test", identity: { ecmId: "0104780D01" }, at: "2026-12-02T10:11:12Z" }), null);
+    assert.equal(kline.createDiagnosticProfile({ mode: "webserial", identity: { ecmId: "38770-K03-H01" }, at: "2026-12-02T10:11:12Z" }), null);
+  } finally {
+    dom.window.close();
+  }
+});
+
+test("K-Line dialog disables ROM read, DTC clear, and BIN save; Bench output is marked as simulation", async () => {
+  const app = harness();
+  try {
+    app.window.eval(KLINE_CLIENT);
+    app.click('[data-registry-tool="k-line"]');
+    app.click("#registryRunTool");
+    assert.equal(app.document.querySelector("#toolDialog").hasAttribute("open"), true);
+    assert.equal(app.document.querySelector('[data-kline-action="read-rom"]').disabled, true);
+    assert.equal(app.document.querySelector('[data-kline-action="dtc-clear"]').disabled, true);
+    assert.equal(app.document.querySelector("#klineSaveBinBtn").disabled, true);
+    assert.equal(app.document.querySelector("#klineExportJsonBtn").disabled, true);
+    assert.equal(app.document.querySelector("#klineSaveServerBtn").disabled, true);
+    assert.equal(app.document.querySelector('[data-kline-action="rom-write"]'), null);
+    assert.equal(app.document.querySelector('[data-kline-action="flash"]'), null);
+    assert.match(app.document.querySelector(".kline-safety-panel").textContent, /Bench.*ข้อมูลสังเคราะห์/);
+    app.document.querySelector('[data-kline-action="dtc-clear"]').dispatchEvent(new app.window.MouseEvent("click", { bubbles: true }));
+    assert.match(app.document.querySelector("#klineOutput").value, /"framesSent": 0/);
+    assert.match(app.document.querySelector("#klineStatus").textContent, /DTC CLEAR ปิดไว้/);
+
+    app.click('[data-kline-action="connect-bench"]');
+    await waitFor(() => app.window.MotorBoyKLine.getState().connected, "K-Line Bench connection");
+    assert.equal(app.window.MotorBoyKLine.getState().mode, "bench");
+    assert.match(app.document.querySelector("#klineIdentifyBtn").textContent, /simulation/i);
+    assert.match(app.document.querySelector("#klineDtcBtn").textContent, /simulation/i);
+    app.click("#klineIdentifyBtn");
+    await waitFor(() => app.document.querySelector("#klineOutput").value.includes('"source": "bench-simulation"'), "labelled Bench identity");
+    assert.match(app.document.querySelector("#klineStatus").textContent, /BENCH SIMULATION/);
+    assert.equal(app.document.querySelector("#klineExportJsonBtn").disabled, true);
+    assert.equal(app.document.querySelector("#klineSaveServerBtn").disabled, true);
+
+    app.click("#klineDtcBtn");
+    await waitFor(() => app.document.querySelector("#klineOutput").value.includes('"step": "dtc.read"'), "Bench DTC read");
+    assert.match(app.document.querySelector("#klineOutput").value, /bench-simulation/);
+    assert.match(app.document.querySelector("#klineStatus").textContent, /BENCH SIMULATION/);
+  } finally {
+    await app.window.MotorBoyKLine?.disconnect?.();
+    app.close();
+  }
+});
+
+test("K-Line diagnostic JSON server save uses ECU ID and owner auth only (stubbed WebSerial client)", async () => {
+  const app = harness();
+  try {
+    app.window.eval(KLINE_CLIENT);
+    let mode = "disconnected";
+    let ownerSignedIn = false;
+    let savedRecord = null;
+    const originalClient = app.window.MotorBoyKLine;
+    app.window.MotorBoyKLine = Object.freeze({
+      ...originalClient,
+      getState: () => ({ connected: mode === "webserial", mode, sessionState: mode === "webserial" ? "ready" : "closed", liveRunning: false }),
+      isWebSerialAvailable: () => true,
+      async connectWebSerial() { mode = "webserial"; return { ok: true, mode }; },
+      async identify() {
+        return {
+          ecmId: "0104780D01",
+          source: "id_frame",
+          model: { model: "Unverified Test Name", maker: "keihin", verified: false, partCode: "38770-DO-NOT-USE" }
+        };
+      },
+      async disconnect() { mode = "disconnected"; return { ok: true, mode }; }
+    });
+    app.window.MotorBoyCloud = {
+      getState: () => ({ user: { isOwner: ownerSignedIn } }),
+      async saveShopKnowledgeRecord(record) { savedRecord = record; return { ok: true, id: record.id }; }
+    };
+
+    app.click('[data-registry-tool="k-line"]');
+    app.click("#registryRunTool");
+    assert.equal(app.document.querySelector("#klineSaveServerBtn").disabled, true);
+    app.click('[data-kline-action="connect-webserial"]');
+    await waitFor(() => app.window.MotorBoyKLine.getState().connected && !app.document.querySelector("#klineIdentifyBtn").disabled, "stubbed WebSerial session");
+    app.click("#klineIdentifyBtn");
+    await waitFor(() => app.document.querySelector("#klineOutput").value.includes('"source": "real-ecu"'), "stubbed ECU identity");
+    assert.equal(app.document.querySelector("#klineExportJsonBtn").disabled, false);
+    assert.equal(app.document.querySelector("#klineSaveServerBtn").disabled, true);
+
+    ownerSignedIn = true;
+    app.window.dispatchEvent(new app.window.CustomEvent("motorboy:cloud-state"));
+    assert.equal(app.document.querySelector("#klineSaveServerBtn").disabled, false);
+    app.click("#klineSaveServerBtn");
+    await waitFor(() => savedRecord && app.document.querySelector("#klineOutput").value.includes('"rawBinUploaded": false'), "Firebase profile save stub");
+
+    assert.match(savedRecord.id, /^kline-0104780D01-/);
+    assert.equal(savedRecord.sku, "");
+    const profile = JSON.parse(savedRecord.content);
+    assert.equal(profile.metadata.ecuId, "0104780D01");
+    assert.match(profile.metadata.fileName, /^ECU-0104780D01-.*\.json$/);
+    assert.equal(profile.metadata.bike, null);
+    assert.equal(profile.rom.readSupported, false);
+    assert.equal(profile.rom.checksum, null);
+    assert.equal(savedRecord.content.includes("38770-DO-NOT-USE"), false);
+    assert.match(app.document.querySelector("#klineOutput").value, /ECU-0104780D01-.*\.json/);
+    assert.match(app.document.querySelector("#klineStatus").textContent, /ROM READ \/ DTC CLEAR ปิดไว้/);
+  } finally {
+    await app.window.MotorBoyKLine?.disconnect?.();
     app.close();
   }
 });

@@ -1603,16 +1603,6 @@
     "privacy": "Paths, byte sizes, and public browser storage keys only; no file contents, browser memory contents, environment values, or credentials.",
     "files": [
       {
-        "path": ".aistudio/artifacts/brain/38623626-699d-4f82-8242-ff4a6dd83ddc/implementation_plan.md",
-        "bytes": 37638,
-        "extension": "md"
-      },
-      {
-        "path": ".aistudio/artifacts/brain/38623626-699d-4f82-8242-ff4a6dd83ddc/implementation_plan.md.metadata.json",
-        "bytes": 478,
-        "extension": "json"
-      },
-      {
         "path": ".env.example",
         "bytes": 615,
         "extension": "example"
@@ -1689,7 +1679,7 @@
       },
       {
         "path": "assets/app.js",
-        "bytes": 204632,
+        "bytes": 213375,
         "extension": "js"
       },
       {
@@ -1749,7 +1739,7 @@
       },
       {
         "path": "assets/kline-client.js",
-        "bytes": 53392,
+        "bytes": 57970,
         "extension": "js"
       },
       {
@@ -1829,7 +1819,7 @@
       },
       {
         "path": "assets/styles.css",
-        "bytes": 178717,
+        "bytes": 179201,
         "extension": "css"
       },
       {
@@ -1844,7 +1834,7 @@
       },
       {
         "path": "atlas/project-index.json",
-        "bytes": 72998,
+        "bytes": 72858,
         "extension": "json"
       },
       {
@@ -1953,8 +1943,13 @@
         "extension": "js"
       },
       {
+        "path": "core/kline/capabilities.js",
+        "bytes": 1488,
+        "extension": "js"
+      },
+      {
         "path": "core/kline/routes.js",
-        "bytes": 5481,
+        "bytes": 5764,
         "extension": "js"
       },
       {
@@ -2188,6 +2183,11 @@
         "extension": "sql"
       },
       {
+        "path": "package-lock.json",
+        "bytes": 73314,
+        "extension": "json"
+      },
+      {
         "path": "package.json",
         "bytes": 1232,
         "extension": "json"
@@ -2244,7 +2244,7 @@
       },
       {
         "path": "src/kline-client.js",
-        "bytes": 4696,
+        "bytes": 9282,
         "extension": "js"
       },
       {
@@ -2289,7 +2289,7 @@
       },
       {
         "path": "tests/app.test.cjs",
-        "bytes": 118623,
+        "bytes": 127660,
         "extension": "cjs"
       },
       {
@@ -2339,7 +2339,7 @@
       },
       {
         "path": "tests/phase0-3.test.cjs",
-        "bytes": 19034,
+        "bytes": 20001,
         "extension": "cjs"
       },
       {

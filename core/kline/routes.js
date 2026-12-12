@@ -1,6 +1,7 @@
 "use strict";
 
 const express = require("express");
+const KLINE_CAPABILITIES = require("./capabilities.js");
 
 const ECM_ID_PATTERN = /^[0-9A-Fa-f]{8,16}$/;
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
@@ -62,7 +63,8 @@ function createKLineRouter(options = {}) {
       mode: "read-only",
       transports: ["webserial", "bench-self-test"],
       modelLookupConfigured: apiKeyConfigured,
-      safety: "Never sends write, erase, or ECU flash frames"
+      capabilities: KLINE_CAPABILITIES,
+      safety: "Never sends write, erase, or ECU flash frames; ROM read and DTC clear are unsupported and disabled"
     });
   });
 
@@ -85,7 +87,7 @@ function createKLineRouter(options = {}) {
         configured: false,
         cached: false,
         model: null,
-        message: "ทำงานออฟไลน์ครบทุกฟังก์ชัน (หากต้องการดึงชื่อรุ่นรถจาก ECM-ID ให้ตั้งค่า SMONGROT_API_KEY)"
+        message: "อ่าน ECM-ID, ค่าสด และ DTC ตามขอบเขต read-only ของ SDK ได้โดยไม่ใช้ API key; ROM/calibration read และ DTC clear ยังไม่รองรับ (หากต้องการชื่อรุ่นจาก ECM-ID ให้ตั้งค่า SMONGROT_API_KEY)"
       });
     }
 
