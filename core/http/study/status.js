@@ -1,6 +1,6 @@
 "use strict";
 
-const { DEFAULT_ALLOWLIST, loadAllowlist, normalizeAllowlist } = require("../../study/allowlist");
+const { loadAllowlist } = require("../../study/allowlist");
 const {
   createAgentStore,
   createModelProvider,
