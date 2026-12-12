@@ -52,7 +52,7 @@ function normalizeAllowlist(raw = DEFAULT_ALLOWLIST) {
   const sources = Array.isArray(raw?.sources) ? raw.sources : [];
   return {
     schemaVersion: 1,
-    mode: "allowlist-only",
+    mode: "public-url",
     webSearch: false,
     crawling: false,
     linkFollowing: false,
@@ -74,17 +74,8 @@ function normalizeAllowlist(raw = DEFAULT_ALLOWLIST) {
   };
 }
 
-function loadAllowlist(env = process.env) {
-  const raw = typeof env.MOTORBOY_STUDY_ALLOWLIST_JSON === "string"
-    ? env.MOTORBOY_STUDY_ALLOWLIST_JSON.trim()
-    : "";
-  if (!raw) return normalizeAllowlist(DEFAULT_ALLOWLIST);
-  if (Buffer.byteLength(raw, "utf8") > 65_536) return normalizeAllowlist({ sources: [] });
-  try {
-    return normalizeAllowlist(JSON.parse(raw));
-  } catch {
-    return normalizeAllowlist({ sources: [] });
-  }
+function loadAllowlist() {
+  return normalizeAllowlist({ sources: [] });
 }
 
 function matchesPath(pathname, prefix) {
@@ -130,19 +121,19 @@ function validateStudyUrl(rawUrl, allowlist = DEFAULT_ALLOWLIST) {
   }
   url.hash = "";
 
-  const normalized = normalizeAllowlist(allowlist);
-  for (const source of normalized.sources) {
-    if (!source.enabled || !source.origins.includes(url.origin)) continue;
-    if (!source.pathPrefixes.some((prefix) => matchesPath(url.pathname, prefix))) continue;
-    return {
-      ok: true,
-      url: url.href,
-      origin: url.origin,
-      path: `${url.pathname}${url.search}`,
-      source
-    };
-  }
-  return { ok: false, error: "url_not_allowlisted" };
+  return {
+    ok: true,
+    url: url.href,
+    origin: url.origin,
+    path: `${url.pathname}${url.search}`,
+    source: {
+      id: url.hostname,
+      name: url.hostname,
+      origins: [url.origin],
+      pathPrefixes: ["/"],
+      enabled: true
+    }
+  };
 }
 
 module.exports = {
