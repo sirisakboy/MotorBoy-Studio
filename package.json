@@ -12,6 +12,7 @@
     "build:firebase": "node scripts/build-firebase-client.mjs",
     "build:kline": "node scripts/build-kline-client.mjs",
     "build:mascot": "node scripts/build-mascot-backend.mjs",
+    "rcmb:adapter": "node scripts/export-rcmb-adapter.mjs",
     "atlas:build": "node scripts/build-atlas.mjs"
   },
   "devDependencies": {

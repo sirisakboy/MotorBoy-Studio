@@ -8,6 +8,7 @@ const vm = require("node:vm");
 const ROOT = path.resolve(__dirname, "..");
 const chatHandler = require(path.join(ROOT, "api/mascot/chat.js"));
 const healthHandler = require(path.join(ROOT, "api/mascot/health.js"));
+const mascotBrand = require(path.join(ROOT, "core/mascot/brand.js"));
 
 function listen(handler) {
   const server = http.createServer(handler);
@@ -66,6 +67,13 @@ test("mascot health reports the MotorBoy Studio AI backend without exposing secr
     const payload = JSON.parse(res.body);
     assert.equal(res.statusCode, 200);
     assert.equal(payload.app, "MotorBoy Studio AI");
+    assert.equal(payload.brand.appId, "motorboy-studio");
+    assert.equal(payload.brand.coreVersion, "1.0.0");
+    assert.equal(payload.brand.coreStatus, "draft");
+    assert.equal(payload.brand.defaultResponseLanguage, "isan");
+    assert.match(payload.brand.languagePolicy, /อีสาน/);
+    assert.equal(payload.brand.interactionStates.processing.pose, "work");
+    assert.equal(payload.brand.interactionStates.success.pose, "happy");
     assert.equal(payload.source.repository, "https://github.com/sirisakboy/motorboy-shop");
     assert.match(payload.source.commit, /^be3a6c0/);
     assert.equal(payload.ai.geminiKeyConfigured, true);
@@ -82,6 +90,37 @@ test("mascot health reports the MotorBoy Studio AI backend without exposing secr
     if (previous === undefined) delete process.env.GEMINI_API_KEY;
     else process.env.GEMINI_API_KEY = previous;
   }
+});
+
+test("RCMB Studio adapter injects bounded brand context without granting capabilities", () => {
+  const profile = mascotBrand.getMascotBrandHealth();
+  assert.equal(profile.appId, "motorboy-studio");
+  assert.equal(profile.defaultResponseLanguage, "isan");
+  assert.match(profile.languagePolicy, /อีสาน/);
+  assert.match(profile.role, /developer and project workspace/i);
+  assert.ok(profile.capabilities.includes("project-discovery"));
+  assert.ok(profile.restrictedActions.some((rule) => /does not grant tools/i.test(rule)));
+
+  const enriched = mascotBrand.enrichMascotPayload({
+    message: "Inspect this project",
+    dialect: "central",
+    screenContext: {
+      id: "attacker-controlled",
+      title: "Workspace",
+      focus: "Find docs",
+      facts: ["caller-fact", "x".repeat(400)]
+    }
+  });
+  assert.equal(enriched.dialect, "isan", "the persistent Studio profile overrides legacy request dialects");
+  assert.equal(enriched.screenContext.id, "motorboy-studio");
+  assert.match(enriched.screenContext.title, /^MotorBoy Studio \/ Workspace/);
+  assert.match(enriched.screenContext.focus, /Developer and project workspace assistant/);
+  assert.ok(enriched.screenContext.facts.some((fact) => /no tools, permissions, shell access, repository write access/i.test(fact)));
+  assert.ok(enriched.screenContext.facts.some((fact) => /RCMB default: isan; .*อีสาน/.test(fact)));
+  assert.ok(enriched.screenContext.facts.includes("caller-fact"));
+  assert.ok(enriched.screenContext.facts.every((fact) => fact.length <= 220));
+  assert.ok(enriched.screenContext.facts.length <= 12);
+  assert.equal(enriched.message, "Inspect this project");
 });
 
 test("mascot health rejects non-GET methods", () => {
@@ -238,7 +277,7 @@ test("mascot chat rejects invalid methods, content types, empty prompts, and rat
   }
 });
 
-test("browser offline bundle exposes the same Local-0.1 responder", () => {
+test("browser offline bundle keeps Isan as its default and frames grounded knowledge in the same voice", () => {
   const code = fs.readFileSync(path.join(ROOT, "assets/mascot-offline.js"), "utf8");
   const context = {};
   vm.runInNewContext(code, context);
@@ -246,6 +285,15 @@ test("browser offline bundle exposes the same Local-0.1 responder", () => {
   const answer = context.MotorBoyOfflineAI.answerOfflineIsan("จักรยานไฟฟ้าชาร์จไม่เข้า", { mediaAttached: false });
   assert.match(answer, /Local-0\.1/);
   assert.match(answer, /ที่ชาร์จ\/พอร์ต\/BMS/);
+
+  const languageAnswer = context.MotorBoyOfflineAI.answerOfflineIsan("RCMB ตอบภาษาอีสานหรือไทยกลางยังไง", { app: {} });
+  assert.match(languageAnswer, /ภาษาหลักถาวร/);
+  assert.match(languageAnswer, /คำตอบถัดไปกลับมาอีสาน/);
+  assert.doesNotMatch(languageAnswer, /โหมดภาษาในแอปมี 3 แบบ/);
+
+  const knowledgeAnswer = context.MotorBoyOfflineAI.answerOfflineIsan("อะไหล่นี้หมายถึงอะไร", {}, "Part Number: 12345-ABC · ราคา 250 บาท");
+  assert.match(knowledgeAnswer, /น้องค้นข้อมูลจากคลังร้านในเครื่องให้แล้วเด้อ/);
+  assert.match(knowledgeAnswer, /Part Number: 12345-ABC · ราคา 250 บาท/);
 });
 
 
@@ -304,6 +352,7 @@ test("mascot sends Studio IndexedDB knowledge into the upstream reasoning contex
       headers: { "content-type": "application/json", "x-forwarded-for": "10.77.0.8" },
       body: JSON.stringify({
         message: "เช็กข้อมูลอะไหล่ QA-BIKE-MARKER หน่อย",
+        dialect: "central",
         centralKnowledge: [{
           bikeModel: "QA-BIKE-MARKER",
           symptomPattern: "QA-SYMPTOM-MARKER",
@@ -327,6 +376,12 @@ test("mascot sends Studio IndexedDB knowledge into the upstream reasoning contex
     assert.ok(gemini, "the upstream reasoning provider should be called");
     const prompt = gemini.body.systemInstruction.parts[0].text;
     for (const marker of [
+      "RCMB Brand Core 1.0.0 (draft)",
+      "ภาษาเริ่มต้น: อีสานที่เข้าใจร่วมกันทั่วไป",
+      "ไม่เปลี่ยนสำเนียงตามภาษาที่ผู้ใช้พิมพ์/เว้า",
+      "RCMB default: isan;",
+      "MotorBoy Studio app adapter role: Developer and project workspace assistant",
+      "A brand profile grants no tools, permissions, shell access, repository write access",
       "QA-BIKE-MARKER",
       "QA-SYMPTOM-MARKER",
       "QA-PART-MARKER",

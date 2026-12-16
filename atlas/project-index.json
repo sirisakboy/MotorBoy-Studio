@@ -960,6 +960,52 @@
       "runtime": "static",
       "modelUse": "Read before changing RCMB identity or app-specific behavior.",
       "path": "docs/rcmb-brand-system.md"
+    },
+    {
+      "id": "file.rcmb-presentation-sdk",
+      "category": "file",
+      "title": "Reusable RCMB presentation SDK",
+      "description": "Framework-neutral browser controller for shared poses and verified host interaction states; no chat or API client.",
+      "tags": [
+        "rcmb",
+        "mascot",
+        "sdk",
+        "browser",
+        "integration"
+      ],
+      "runtime": "browser",
+      "modelUse": "Self-host with the mascot assets for cross-project presentation; do not treat this as the Studio chat client.",
+      "path": "assets/rcmb-brand.js"
+    },
+    {
+      "id": "file.rcmb-integration-guide",
+      "category": "file",
+      "title": "RCMB Cross-Project Integration Guide",
+      "description": "Quick-start for adapter export, self-hosted assets, state hooks, and chat/API boundaries.",
+      "tags": [
+        "rcmb",
+        "mascot",
+        "integration",
+        "sdk",
+        "api"
+      ],
+      "runtime": "static",
+      "modelUse": "Start here when reusing RCMB in another web app.",
+      "path": "docs/rcmb-integration.md"
+    },
+    {
+      "id": "tool.rcmb-adapter-export",
+      "category": "tool",
+      "title": "RCMB adapter exporter",
+      "description": "Validates the Brand Core and prints one app-specific integration manifest as JSON.",
+      "tags": [
+        "rcmb",
+        "adapter",
+        "cli",
+        "configuration"
+      ],
+      "runtime": "node-cli",
+      "modelUse": "Run npm run --silent rcmb:adapter -- <appId> using scripts/export-rcmb-adapter.mjs to export a reviewed local adapter; it does not install files or expose an API."
     }
   ],
   "storage": [
@@ -1635,7 +1681,7 @@
     "files": [
       {
         "path": ".env.example",
-        "bytes": 818,
+        "bytes": 878,
         "extension": "example"
       },
       {
@@ -1675,17 +1721,17 @@
       },
       {
         "path": "api/catalog.js",
-        "bytes": 1115,
+        "bytes": 3519,
         "extension": "js"
       },
       {
         "path": "api/mascot/chat.js",
-        "bytes": 8574,
+        "bytes": 8867,
         "extension": "js"
       },
       {
         "path": "api/mascot/health.js",
-        "bytes": 2218,
+        "bytes": 2322,
         "extension": "js"
       },
       {
@@ -1715,7 +1761,7 @@
       },
       {
         "path": "assets/app.js",
-        "bytes": 220531,
+        "bytes": 244254,
         "extension": "js"
       },
       {
@@ -1775,17 +1821,17 @@
       },
       {
         "path": "assets/kline-client.js",
-        "bytes": 59358,
+        "bytes": 59480,
         "extension": "js"
       },
       {
         "path": "assets/mascot-offline.js",
-        "bytes": 19633,
+        "bytes": 20497,
         "extension": "js"
       },
       {
         "path": "assets/mascot.js",
-        "bytes": 38953,
+        "bytes": 45605,
         "extension": "js"
       },
       {
@@ -1829,6 +1875,66 @@
         "extension": "jpg"
       },
       {
+        "path": "assets/mascot/rcmb-poses/01_idle.webp",
+        "bytes": 71814,
+        "extension": "webp"
+      },
+      {
+        "path": "assets/mascot/rcmb-poses/02_welcome.webp",
+        "bytes": 80118,
+        "extension": "webp"
+      },
+      {
+        "path": "assets/mascot/rcmb-poses/03_explain.webp",
+        "bytes": 92948,
+        "extension": "webp"
+      },
+      {
+        "path": "assets/mascot/rcmb-poses/04_think.webp",
+        "bytes": 86674,
+        "extension": "webp"
+      },
+      {
+        "path": "assets/mascot/rcmb-poses/05_working.webp",
+        "bytes": 105010,
+        "extension": "webp"
+      },
+      {
+        "path": "assets/mascot/rcmb-poses/06_scanning.webp",
+        "bytes": 92188,
+        "extension": "webp"
+      },
+      {
+        "path": "assets/mascot/rcmb-poses/07_connecting.webp",
+        "bytes": 114802,
+        "extension": "webp"
+      },
+      {
+        "path": "assets/mascot/rcmb-poses/08_waiting.webp",
+        "bytes": 95750,
+        "extension": "webp"
+      },
+      {
+        "path": "assets/mascot/rcmb-poses/09_success.webp",
+        "bytes": 99354,
+        "extension": "webp"
+      },
+      {
+        "path": "assets/mascot/rcmb-poses/10_alert.webp",
+        "bytes": 101128,
+        "extension": "webp"
+      },
+      {
+        "path": "assets/mascot/rcmb-poses/11_error.webp",
+        "bytes": 96734,
+        "extension": "webp"
+      },
+      {
+        "path": "assets/mascot/rcmb-poses/12_tired_happy.webp",
+        "bytes": 91950,
+        "extension": "webp"
+      },
+      {
         "path": "assets/model-lab.js",
         "bytes": 30975,
         "extension": "js"
@@ -1849,18 +1955,93 @@
         "extension": "jpg"
       },
       {
+        "path": "assets/pyodide/LICENSE-APACHE-2.0",
+        "bytes": 11358,
+        "extension": "0"
+      },
+      {
+        "path": "assets/pyodide/LICENSE-EMSCRIPTEN",
+        "bytes": 5093,
+        "extension": "none"
+      },
+      {
+        "path": "assets/pyodide/LICENSE-MPL-2.0",
+        "bytes": 16725,
+        "extension": "0"
+      },
+      {
+        "path": "assets/pyodide/LICENSE-PYTHON-PSF-2.0",
+        "bytes": 13936,
+        "extension": "0"
+      },
+      {
+        "path": "assets/pyodide/LICENSE-STACKFRAME-MIT",
+        "bytes": 1080,
+        "extension": "none"
+      },
+      {
+        "path": "assets/pyodide/pyodide-lock.json",
+        "bytes": 106335,
+        "extension": "json"
+      },
+      {
+        "path": "assets/pyodide/pyodide.asm.js",
+        "bytes": 1229099,
+        "extension": "js"
+      },
+      {
+        "path": "assets/pyodide/pyodide.asm.wasm",
+        "bytes": 10088051,
+        "extension": "wasm"
+      },
+      {
+        "path": "assets/pyodide/pyodide.js",
+        "bytes": 14761,
+        "extension": "js"
+      },
+      {
+        "path": "assets/pyodide/pyodide.js.map",
+        "bytes": 68062,
+        "extension": "map"
+      },
+      {
+        "path": "assets/pyodide/python_stdlib.zip",
+        "bytes": 2341872,
+        "extension": "zip"
+      },
+      {
+        "path": "assets/pyodide/THIRD-PARTY-NOTICES.md",
+        "bytes": 2888,
+        "extension": "md"
+      },
+      {
+        "path": "assets/python-runner.js",
+        "bytes": 5579,
+        "extension": "js"
+      },
+      {
+        "path": "assets/python-worker.js",
+        "bytes": 11472,
+        "extension": "js"
+      },
+      {
+        "path": "assets/rcmb-brand.js",
+        "bytes": 6844,
+        "extension": "js"
+      },
+      {
         "path": "assets/studio-modules.js",
-        "bytes": 93535,
+        "bytes": 94139,
         "extension": "js"
       },
       {
         "path": "assets/study.js",
-        "bytes": 21542,
+        "bytes": 25253,
         "extension": "js"
       },
       {
         "path": "assets/styles.css",
-        "bytes": 179323,
+        "bytes": 185997,
         "extension": "css"
       },
       {
@@ -1875,8 +2056,28 @@
       },
       {
         "path": "atlas/project-index.json",
-        "bytes": 75158,
+        "bytes": 83074,
         "extension": "json"
+      },
+      {
+        "path": "brand/rcmb/brand-core.v1.json",
+        "bytes": 6723,
+        "extension": "json"
+      },
+      {
+        "path": "brand/rcmb/RCMB-AI/RCMB_12Poses_transparent_PNG.zip",
+        "bytes": 8710439,
+        "extension": "zip"
+      },
+      {
+        "path": "brand/rcmb/RCMB-AI/RCMB_Development_Phases_3,_4,_5_และ_6_for_MotorBoy_Ecosystem.docx",
+        "bytes": 12041,
+        "extension": "docx"
+      },
+      {
+        "path": "brand/rcmb/RCMB-AI/RCMB_identity_and_poses.md",
+        "bytes": 6324,
+        "extension": "md"
       },
       {
         "path": "bun.lock",
@@ -1941,6 +2142,11 @@
       {
         "path": "core/http/atlas.js",
         "bytes": 7731,
+        "extension": "js"
+      },
+      {
+        "path": "core/http/dropbox.js",
+        "bytes": 20149,
         "extension": "js"
       },
       {
@@ -2025,7 +2231,7 @@
       },
       {
         "path": "core/kline/capabilities.js",
-        "bytes": 3135,
+        "bytes": 3277,
         "extension": "js"
       },
       {
@@ -2044,13 +2250,18 @@
         "extension": "js"
       },
       {
+        "path": "core/mascot/brand.js",
+        "bytes": 5110,
+        "extension": "js"
+      },
+      {
         "path": "core/mascot/chat-backend.cjs",
-        "bytes": 161794,
+        "bytes": 165284,
         "extension": "cjs"
       },
       {
         "path": "core/oauth/git-oauth.js",
-        "bytes": 20785,
+        "bytes": 24478,
         "extension": "js"
       },
       {
@@ -2159,6 +2370,11 @@
         "extension": "md"
       },
       {
+        "path": "docs/cloud-integration-architecture.md",
+        "bytes": 36461,
+        "extension": "md"
+      },
+      {
         "path": "docs/cloudflare-sandbox-control-plane.md",
         "bytes": 2647,
         "extension": "md"
@@ -2179,8 +2395,13 @@
         "extension": "md"
       },
       {
+        "path": "docs/honda-diagnostic-scan-storage.md",
+        "bytes": 16186,
+        "extension": "md"
+      },
+      {
         "path": "docs/kline-honda-rom-read-candidate-review.md",
-        "bytes": 3980,
+        "bytes": 5191,
         "extension": "md"
       },
       {
@@ -2191,6 +2412,21 @@
       {
         "path": "docs/provider-readiness.md",
         "bytes": 1914,
+        "extension": "md"
+      },
+      {
+        "path": "docs/rcmb-brand-system.md",
+        "bytes": 5385,
+        "extension": "md"
+      },
+      {
+        "path": "docs/rcmb-integration.md",
+        "bytes": 8188,
+        "extension": "md"
+      },
+      {
+        "path": "docs/rcmb-language-policy.md",
+        "bytes": 3478,
         "extension": "md"
       },
       {
@@ -2245,7 +2481,7 @@
       },
       {
         "path": "index.html",
-        "bytes": 227698,
+        "bytes": 229621,
         "extension": "html"
       },
       {
@@ -2310,7 +2546,7 @@
       },
       {
         "path": "package.json",
-        "bytes": 1719,
+        "bytes": 1779,
         "extension": "json"
       },
       {
@@ -2320,12 +2556,12 @@
       },
       {
         "path": "README.md",
-        "bytes": 43063,
+        "bytes": 49550,
         "extension": "md"
       },
       {
         "path": "scripts/build-atlas.mjs",
-        "bytes": 2967,
+        "bytes": 2977,
         "extension": "mjs"
       },
       {
@@ -2344,6 +2580,11 @@
         "extension": "mjs"
       },
       {
+        "path": "scripts/export-rcmb-adapter.mjs",
+        "bytes": 3939,
+        "extension": "mjs"
+      },
+      {
         "path": "scripts/import-studio-catalogs.mjs",
         "bytes": 13115,
         "extension": "mjs"
@@ -2355,7 +2596,7 @@
       },
       {
         "path": "server.js",
-        "bytes": 5321,
+        "bytes": 5430,
         "extension": "js"
       },
       {
@@ -2374,13 +2615,18 @@
         "extension": "json"
       },
       {
+        "path": "study/source-catalog.json",
+        "bytes": 4277,
+        "extension": "json"
+      },
+      {
         "path": "supabase/functions/studio-catalog-sync/index.ts",
         "bytes": 34110,
         "extension": "ts"
       },
       {
         "path": "sw.js",
-        "bytes": 2741,
+        "bytes": 3439,
         "extension": "js"
       },
       {
@@ -2410,7 +2656,7 @@
       },
       {
         "path": "tests/app.test.cjs",
-        "bytes": 134064,
+        "bytes": 159108,
         "extension": "cjs"
       },
       {
@@ -2435,7 +2681,17 @@
       },
       {
         "path": "tests/deployment-config.test.cjs",
-        "bytes": 1853,
+        "bytes": 2333,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/dropbox-storage.test.cjs",
+        "bytes": 12426,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/git-oauth.test.cjs",
+        "bytes": 9370,
         "extension": "cjs"
       },
       {
@@ -2460,7 +2716,7 @@
       },
       {
         "path": "tests/mascot-api.test.cjs",
-        "bytes": 16514,
+        "bytes": 20175,
         "extension": "cjs"
       },
       {
@@ -2476,6 +2732,11 @@
       {
         "path": "tests/provider-readiness.test.cjs",
         "bytes": 1547,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/rcmb-integration.test.cjs",
+        "bytes": 4650,
         "extension": "cjs"
       },
       {
@@ -2530,7 +2791,7 @@
       },
       {
         "path": "vendor/motorboy-shop/functions/api/chat.ts",
-        "bytes": 69951,
+        "bytes": 72756,
         "extension": "ts"
       },
       {
@@ -2560,7 +2821,7 @@
       },
       {
         "path": "vendor/motorboy-shop/src/lib/offlineIsanAi.ts",
-        "bytes": 30258,
+        "bytes": 31174,
         "extension": "ts"
       },
       {
@@ -2595,7 +2856,7 @@
       },
       {
         "path": "vercel.json",
-        "bytes": 2311,
+        "bytes": 3524,
         "extension": "json"
       }
     ],

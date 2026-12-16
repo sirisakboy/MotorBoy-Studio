@@ -27,7 +27,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
         }
       ]
     },
@@ -67,6 +67,46 @@
     {
       "source": "/api/plugins",
       "destination": "/api/catalog?route=plugins"
+    },
+    {
+      "source": "/api/dropbox",
+      "destination": "/api/catalog?route=dropbox"
+    },
+    {
+      "source": "/api/auth/github/url",
+      "destination": "/api/catalog?route=oauth&path=/api/auth/github/url"
+    },
+    {
+      "source": "/api/auth/gitlab/url",
+      "destination": "/api/catalog?route=oauth&path=/api/auth/gitlab/url"
+    },
+    {
+      "source": "/api/auth/status",
+      "destination": "/api/catalog?route=oauth&path=/api/auth/status"
+    },
+    {
+      "source": "/api/auth/logout",
+      "destination": "/api/catalog?route=oauth&path=/api/auth/logout"
+    },
+    {
+      "source": "/api/git/repos",
+      "destination": "/api/catalog?route=oauth&path=/api/git/repos"
+    },
+    {
+      "source": "/api/git/inspect",
+      "destination": "/api/catalog?route=oauth&path=/api/git/inspect"
+    },
+    {
+      "source": "/api/git/create-issue",
+      "destination": "/api/catalog?route=oauth&path=/api/git/create-issue"
+    },
+    {
+      "source": "/auth/callback",
+      "destination": "/api/catalog?route=oauth&path=/auth/callback"
+    },
+    {
+      "source": "/auth/gitlab/callback",
+      "destination": "/api/catalog?route=oauth&path=/auth/gitlab/callback"
     },
     {
       "source": "/api/mcp/health",

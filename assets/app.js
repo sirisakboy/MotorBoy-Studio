@@ -55,7 +55,7 @@
     catalog: {
       name: "Catalog Health",
       eyebrow: "LOCAL DATA / DIAGNOSTIC",
-      description: "ตรวจสุขภาพข้อมูล repository และสถานะที่จัดเก็บในเบราว์เซอร์"
+      description: "ตรวจสุขภาพ local sample catalog ในเบราว์เซอร์ — ไม่ใช่รายการ GitHub/GitLab และไม่ใช่ live repository"
     }
   };
 
@@ -162,7 +162,7 @@
     "git": { code: "TB-013", name: "Git", category: "version-control", module: "DEVELOPER LAB", runtime: "OAUTH 2.0 + API ADAPTER", execution: "READ-ONLY INSPECT · CONFIRM WRITES", permissions: "User-approved GitHub/GitLab OAuth session; confirm remote writes", provider: "GitHub / GitLab OAuth 2.0 Server Proxy", fallback: "Requires OAuth popup sign-in", description: "ตรวจสอบสาขา คอมมิต และสถานะ repository จริงผ่าน GitHub/GitLab OAuth 2.0 — การเปลี่ยนแปลงฝั่งรีโมตต้องยืนยันทุกครั้ง", input: { provider: { enum: ["github", "gitlab"] }, repo: { type: "string", required: true } }, output: { branches: "string[]", commits: "array", pullRequests: "array" } },
     "gh": { code: "TB-014", name: "GitHub CLI (gh)", category: "version-control", module: "DEVELOPER LAB", runtime: "GITHUB OAUTH 2.0 ADAPTER", execution: "READ-ONLY + CONFIRMED ISSUE", permissions: "GitHub OAuth popup session; HttpOnly cookie; confirm writes", provider: "GitHub REST API via Server OAuth Proxy", fallback: "Requires GITHUB_CLIENT_ID/SECRET", description: "ตรวจรายการ repository, branches, commits และ Pull Requests จากบัญชี GitHub จริงผ่าน OAuth 2.0", input: { repo: { type: "string", required: true } }, output: { repos: "array", pullRequests: "array" } },
     "gitlab": { code: "TB-015", name: "GitLab", category: "version-control", module: "DEVELOPER LAB", runtime: "GITLAB OAUTH 2.0 ADAPTER", execution: "READ-ONLY PROJECT INSPECT", permissions: "GitLab OAuth popup session; HttpOnly cookie", provider: "GitLab REST API v4 via Server OAuth Proxy", fallback: "Requires GITLAB_CLIENT_ID/SECRET", description: "เชื่อมต่อโปรเจกต์ GitLab จริงเพื่อตรวจสาขา คอมมิต และ Merge Requests แบบปลอดภัย", input: { repo: { type: "string", required: true } }, output: { repos: "array", mergeRequests: "array" } },
-    "python": { code: "TB-016", name: "Python", category: "programming", module: "DEVELOPER LAB", runtime: "PYODIDE WASM SANDBOX", execution: "BROWSER WORKER · 15S TIMEOUT", permissions: "Browser WebAssembly isolate only; no host shell or filesystem", provider: "Pyodide WebAssembly (in-browser worker)", fallback: "Requires Web Worker + network for first WASM load", description: "รันโค้ด Python ใน WebAssembly Worker บนเบราว์เซอร์แบบแยกส่วน ไม่มีสิทธิ์เข้าถึงโฮสต์หรือไฟล์ระบบ", input: { source: { type: "string", required: true, maxBytes: 20000 } }, output: { stdout: "string", stderr: "string", result: "string|null" } },
+    "python": { code: "TB-016", name: "Python", category: "programming", module: "DEVELOPER LAB", runtime: "PYODIDE WASM SANDBOX", execution: "SAME-ORIGIN WORKER · 45S LIMIT", permissions: "No host shell, network, or host filesystem; optional user-picked text inputs only", provider: "Pinned Pyodide 0.26.4 · same-origin WebAssembly Worker", fallback: "Requires Web Worker; runtime assets are cached after a successful online load", description: "รัน Python ใน WebAssembly Worker ที่แยกจากโฮสต์และบล็อก network ของโค้ด ผู้ใช้เลือกไฟล์ข้อความเองได้แบบ read-only; ไฟล์ผลลัพธ์ดาวน์โหลดได้เมื่อกดยินยอม ไม่มีการเขียนทับไฟล์เดิม", input: { source: { type: "string", required: true, maxBytes: 20000 }, files: { type: "selected-text-files[]", maxItems: 10, maxBytesEach: 1000000, maxBytesTotal: 2000000 } }, output: { stdout: "bounded string", stderr: "bounded string", result: "string|null", changedFiles: "optional user-approved downloads" } },
     "java": { code: "TB-017", name: "Java", category: "programming", module: "DEVELOPER LAB", runtime: "NOT CONFIGURED", execution: "LOCAL RUNTIME · SANDBOX REQUIRED", permissions: "Workspace file access only; no unrestricted process or network access", provider: "Not configured (Phase 4 Local Shop Bridge JDK)", fallback: "Not configured", description: "Compile and run Java projects in a restricted JDK environment — รอเชื่อมต่อ Phase 4 Local Shop Bridge บนเครื่องคอมที่ร้าน", input: { request: { type: "object", required: true }, scope: { type: "string", description: "Explicit user-approved scope" } }, output: { status: "planned", metadata: "object", executionEnabled: false } },
     "javascript": { code: "TB-018", name: "JavaScript", category: "programming", module: "DEVELOPER LAB", runtime: "QUICKJS WASM ISOLATE", execution: "ALLOWLISTED · 500 MS / 16 MB", permissions: "No host, network, filesystem, timer, or process access", provider: "QuickJS WebAssembly serverless runtime", fallback: "Not configured", description: "รัน JavaScript แบบจำกัดเวลาและหน่วยความจำใน QuickJS isolate ที่แยกจากโฮสต์และเบราว์เซอร์", input: { source: { type: "string", required: true, maxBytes: 20000 } }, output: { result: "JSON value", logs: "string[]", error: "string|null" } },
     "typescript": { code: "TB-019", name: "TypeScript", category: "programming", module: "DEVELOPER LAB", runtime: "SUCRASE + QUICKJS WASM", execution: "TRANSPILE + EXECUTE · NO TYPE CHECK", permissions: "No host, network, filesystem, module resolution, or process access", provider: "Sucrase transpiler + QuickJS WebAssembly", fallback: "Not configured", description: "ตัด type ออกจาก TypeScript แล้วรันใน QuickJS isolate — ไม่ได้ type-check และไม่รองรับ import/module resolution", input: { source: { type: "string", required: true, maxBytes: 20000 } }, output: { result: "JSON value", logs: "string[]", error: "string|null" } },
@@ -207,6 +207,7 @@
   function canRunRegistryTool(id) {
     const hardwareApi = HARDWARE_TOOL_API[id];
     if (hardwareApi) return Boolean(hardwareAvailability()[hardwareApi]);
+    if (id === "python") return Boolean(window.MotorBoyPython?.isAvailable?.());
     if (id === "knowledge") {
       // Until IndexedDB initialization settles, expose the browser capability;
       // the tool still refuses to run until the database actually opened.
@@ -216,7 +217,7 @@
   }
 
   const now = Date.now();
-  const seedRepositories = [
+  const localSampleCatalogEntries = [
     {
       id: "workshop-os",
       name: "motorboy/workshop-os",
@@ -368,7 +369,7 @@
     } catch (error) {
       console.warn("Could not read local catalog", error);
     }
-    return seedRepositories;
+    return localSampleCatalogEntries;
   }
 
   function saveRepositories() {
@@ -398,11 +399,22 @@
   const emptyState = $("#emptyState");
   const repoSearch = $("#repoSearch");
   const repoSort = $("#repoSort");
-  const repoDialog = $("#repoDialog");
   const detailDialog = $("#detailDialog");
   const toolDialog = $("#toolDialog");
   const knowledgeDialog = $("#knowledgeDialog");
   const terminalDrawer = $("#terminalDrawer");
+  const repositoryVault = {
+    provider: "github",
+    gitRepositories: [],
+    gitLoaded: false,
+    gitLogin: null,
+    gitError: "",
+    dropboxConfigured: false,
+    dropboxConnected: false,
+    dropboxReady: false,
+    dropboxEntries: [],
+    dropboxUploadBusy: false
+  };
   const terminalOutput = $("#terminalOutput");
   const terminalInput = $("#terminalInput");
   const mainShell = $("#main-content");
@@ -441,26 +453,13 @@
     });
   }
 
-  function filteredRepositories() {
-    const query = state.query.trim().toLowerCase();
-    const filtered = state.repositories.filter((repo) => {
-      const categoryMatch = state.filter === "all" || repo.category === state.filter || (state.filter === "offline" && repo.offline);
-      const haystack = [repo.name, repo.description, repo.subcategory, repo.language, CATEGORIES[repo.category]?.name].join(" ").toLowerCase();
-      return categoryMatch && (!query || haystack.includes(query));
-    });
-
-    return filtered.sort((a, b) => {
-      if (state.sort === "name") return a.name.localeCompare(b.name);
-      if (state.sort === "category") return a.category.localeCompare(b.category) || a.name.localeCompare(b.name);
-      return Number(b.updatedAt) - Number(a.updatedAt);
-    });
-  }
-
   function renderStats() {
-    $("#statRepos").textContent = String(state.repositories.length).padStart(2, "0");
-    $("#statOffline").textContent = String(state.repositories.filter((repo) => repo.offline).length).padStart(2, "0");
-    $("#navRepoCount").textContent = state.repositories.length;
-    $("#repoHeadingCount").textContent = state.repositories.length;
+    const repositoryCount = repositoryVault.gitLoaded ? repositoryVault.gitRepositories.length : null;
+    const fileCount = repositoryVault.dropboxConnected ? repositoryVault.dropboxEntries.filter((entry) => entry.kind === "file").length : null;
+    $("#statRepos").textContent = repositoryCount === null ? "—" : String(repositoryCount).padStart(2, "0");
+    $("#statOffline").textContent = fileCount === null ? "—" : String(fileCount).padStart(2, "0");
+    $("#navRepoCount").textContent = repositoryCount === null ? "—" : repositoryCount;
+    $("#repoHeadingCount").textContent = repositoryCount === null ? "—" : repositoryCount;
     $("#navToolCount").textContent = String(Object.keys(TOOLS).length).padStart(2, "0");
     $("#toolCount").textContent = String(Object.keys(TOOLS).length).padStart(2, "0");
     $("#systemRuntime").textContent = `${CORE_REGISTRY_TOOLS.size} callable tools`;
@@ -473,38 +472,59 @@
   }
 
   function repositoryCard(repo) {
-    const category = CATEGORIES[repo.category] || CATEGORIES.developer;
-    const name = splitRepoName(repo.name);
+    const provider = repo.provider === "gitlab" ? "GitLab" : "GitHub";
+    const expectedHost = repo.provider === "gitlab" ? "gitlab.com" : "github.com";
+    const fullName = String(repo.fullName || "Repository");
+    const branch = String(repo.defaultBranch || "main");
+    const language = String(repo.language || "—");
+    const timestamp = Date.parse(String(repo.updatedAt || ""));
+    const updated = Number.isFinite(timestamp) ? timeAgo(timestamp) : "—";
+    let link = "";
+    try {
+      const parsed = new URL(String(repo.htmlUrl || ""));
+      if (parsed.protocol === "https:" && parsed.hostname === expectedHost) link = parsed.href;
+    } catch { /* Do not render untrusted provider URLs as links. */ }
+    const names = splitRepoName(fullName);
     return `
-      <article class="repo-card" data-repo-id="${escapeHTML(repo.id)}" tabindex="0" role="button" aria-label="เปิด ${escapeHTML(repo.name)}">
+      <article class="repo-card" data-git-repo="${escapeHTML(fullName)}">
         <div class="repo-card-top">
-          <span class="repo-type-icon ${escapeHTML(repo.category)}">${icon(category.icon)}</span>
-          <span class="repo-title"><span>${escapeHTML(name.owner)}/</span><strong>${escapeHTML(name.name)}</strong></span>
+          <span class="repo-type-icon developer">${icon("repo")}</span>
+          <span class="repo-title"><span>${escapeHTML(names.owner)}/</span><strong>${escapeHTML(names.name)}</strong></span>
           <span class="visibility">${repo.private ? icon("lock") : ""}${repo.private ? "PRIVATE" : "PUBLIC"}</span>
         </div>
-        <p class="repo-description">${escapeHTML(repo.description)}</p>
-        <div class="repo-tags">
-          <span>${escapeHTML(repo.subcategory)}</span>
-          <span>${escapeHTML(repo.language)}</span>
-          ${repo.offline ? `<span class="offline-tag">OFFLINE READY</span>` : ""}
-        </div>
+        <p class="repo-description">Live repository metadata from ${provider}. Git source files remain with the provider; this listing does not imply a Dropbox mirror.</p>
+        <div class="repo-tags"><span>${escapeHTML(provider)}</span><span>${escapeHTML(language)}</span></div>
         <div class="repo-meta">
-          <span>${icon("branch")} ${escapeHTML(repo.branch)}</span>
-          <span>${icon("folder")} ${escapeHTML(repo.size)}</span>
-          <span class="updated">${escapeHTML(timeAgo(repo.updatedAt))}</span>
+          <span>${icon("branch")} ${escapeHTML(branch)}</span>
+          <span class="updated">${escapeHTML(updated)}</span>
+          ${link ? `<a class="vault-repo-link" href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer">Open source ↗</a>` : ""}
         </div>
       </article>`;
   }
 
   function renderRepositories() {
-    const repositories = filteredRepositories();
+    const query = String(repoSearch?.value || "").trim().toLowerCase();
+    const repositories = repositoryVault.gitRepositories.filter((repo) => (
+      !query || `${repo.fullName} ${repo.defaultBranch} ${repo.language}`.toLowerCase().includes(query)
+    )).sort((a, b) => {
+      if (repoSort?.value === "name") return String(a.fullName).localeCompare(String(b.fullName));
+      return Date.parse(String(b.updatedAt || "")) - Date.parse(String(a.updatedAt || ""));
+    });
     repoGrid.innerHTML = repositories.map(repositoryCard).join("");
     repoGrid.hidden = repositories.length === 0;
     emptyState.hidden = repositories.length !== 0;
-
-    $$("[data-filter]").forEach((button) => {
-      button.classList.toggle("active", button.dataset.filter === state.filter);
-    });
+    const title = $("#repoEmptyTitle");
+    const message = $("#repoEmptyMessage");
+    if (query) {
+      if (title) title.textContent = "ไม่พบ repository ที่ตรงกับคำค้น";
+      if (message) message.textContent = "ล้างคำค้นหาหรือโหลดรายการจาก Git provider ใหม่";
+    } else if (!repositoryVault.gitLoaded) {
+      if (title) title.textContent = "ยังไม่มี repository ที่โหลด";
+      if (message) message.textContent = repositoryVault.gitError || "เชื่อม GitHub หรือ GitLab แล้วกด Refresh เพื่ออ่าน metadata จริง";
+    } else {
+      if (title) title.textContent = "ไม่พบ repository ในบัญชีที่เชื่อมต่อ";
+      if (message) message.textContent = "Git provider ตอบกลับเป็นรายการว่าง · ไม่มีการเติม seed/mock repositories";
+    }
     renderStats();
   }
 
@@ -513,9 +533,322 @@
     renderRepositories();
   }
 
-  function setFilter(filter) {
-    state.filter = filter;
+  function setFilter() {
     renderRepositories();
+  }
+
+  function setVaultState(element, label, stateName) {
+    if (!element) return;
+    element.textContent = label;
+    element.dataset.state = stateName || "unknown";
+  }
+
+  function renderDropboxEntries() {
+    const list = $("#dropboxEntryList");
+    if (!list) return;
+    if (!repositoryVault.dropboxEntries.length) {
+      list.innerHTML = '<li class="vault-list-empty">Dropbox Incoming is empty · no archive has been uploaded yet.</li>';
+      return;
+    }
+    list.innerHTML = repositoryVault.dropboxEntries.map((entry) => {
+      const size = entry.kind === "file" ? formatVaultBytes(entry.size) : "Folder";
+      const timestamp = Date.parse(String(entry.modifiedAt || ""));
+      const modified = Number.isFinite(timestamp) ? timeAgo(timestamp) : "";
+      return `<li><strong title="${escapeHTML(entry.name)}">${escapeHTML(entry.name)}</strong><span class="vault-file-kind">${escapeHTML(entry.kind.toUpperCase())}</span><small>${escapeHTML(size)}${modified ? ` · ${escapeHTML(modified)}` : ""}</small></li>`;
+    }).join("");
+  }
+
+  function formatVaultBytes(value) {
+    const bytes = Number(value);
+    if (!Number.isFinite(bytes) || bytes < 0) return "Size unavailable";
+    if (bytes < 1024) return `${bytes} B`;
+    const units = ["KB", "MB", "GB"];
+    let amount = bytes;
+    let unit = -1;
+    do { amount /= 1024; unit += 1; } while (amount >= 1024 && unit < units.length - 1);
+    return `${amount.toFixed(amount >= 10 ? 0 : 1)} ${units[unit]}`;
+  }
+
+  function updateDropboxControls() {
+    const selectedFile = $("#dropboxArchiveInput")?.files?.[0];
+    $("#dropboxRefresh").disabled = !repositoryVault.dropboxConfigured || repositoryVault.dropboxUploadBusy;
+    $("#dropboxListRefresh").disabled = !repositoryVault.dropboxReady || repositoryVault.dropboxUploadBusy;
+    $("#dropboxUploadButton").disabled = !repositoryVault.dropboxReady || !selectedFile || repositoryVault.dropboxUploadBusy;
+    $("#dropboxOwnerSignIn").disabled = repositoryVault.dropboxUploadBusy;
+  }
+
+  function showDropboxState(label, stateName, message) {
+    setVaultState($("#dropboxConnectionState"), label, stateName);
+    if (message) $("#dropboxStatusMessage").textContent = message;
+    updateDropboxControls();
+    renderStats();
+  }
+
+  async function getDropboxOwnerToken({ promptSignIn = false } = {}) {
+    const cloud = window.MotorBoyCloud;
+    if (!cloud) throw new Error("Owner sign-in service is not ready. Reload the page and try again.");
+    await cloud.init?.();
+    let user = cloud.getState?.()?.user || null;
+    if (promptSignIn || !user?.isOwner) user = await cloud.signInWithGoogle();
+    if (!user?.isOwner) throw new Error("กรุณาเลือกบัญชี Google เจ้าของที่ยืนยันอีเมลแล้ว");
+    const token = await cloud.getIdToken();
+    if (!token) throw new Error("ไม่สามารถยืนยันบัญชีเจ้าของได้");
+    return token;
+  }
+
+  async function callDropbox(action, { method = "GET", query = {}, body = null, token = "" } = {}) {
+    const params = new URLSearchParams({ action, ...query });
+    const headers = { Accept: "application/json" };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    if (body !== null) headers["Content-Type"] = "application/json";
+    const response = await window.fetch(`/api/dropbox?${params.toString()}`, {
+      method,
+      headers,
+      cache: "no-store",
+      credentials: "same-origin",
+      ...(body !== null ? { body: JSON.stringify(body) } : {})
+    });
+    let data = {};
+    try { data = await response.json(); } catch { /* Use a generic status below. */ }
+    if (!response.ok || !data.ok) {
+      const error = new Error(String(data.message || data.error || `Dropbox request failed (${response.status})`));
+      error.code = String(data.error || "dropbox_request_failed");
+      error.status = response.status;
+      throw error;
+    }
+    return data;
+  }
+
+  async function refreshDropboxList(token) {
+    const listing = await callDropbox("list", {
+      query: { path: "/Repository Vault/Incoming" },
+      token
+    });
+    repositoryVault.dropboxEntries = Array.isArray(listing.entries) ? listing.entries : [];
+    renderDropboxEntries();
+    renderStats();
+    return listing;
+  }
+
+  async function refreshDropboxVault({ promptSignIn = false } = {}) {
+    if (!repositoryVault.dropboxConfigured) {
+      showDropboxState("NOT CONFIGURED", "error", "Dropbox App Folder credentials are missing from server secrets. No connection or sync is active.");
+      return;
+    }
+    repositoryVault.dropboxUploadBusy = true;
+    updateDropboxControls();
+    showDropboxState("CHECKING", "unknown", "กำลังยืนยันบัญชีเจ้าของและตรวจ Dropbox App Folder…");
+    try {
+      const token = await getDropboxOwnerToken({ promptSignIn });
+      const status = await callDropbox("status", { token });
+      repositoryVault.dropboxConnected = Boolean(status.connected);
+      if (!status.vaultExists) {
+        repositoryVault.dropboxReady = false;
+        repositoryVault.dropboxEntries = [];
+        renderDropboxEntries();
+        showDropboxState("FOLDER MISSING", "error", `เชื่อม Dropbox ได้ แต่ไม่พบ ${status.vaultPath || "/Repository Vault"} ใน App Folder · ไม่มีการสร้างหรือย้ายไฟล์อัตโนมัติ`);
+        return;
+      }
+      await refreshDropboxList(token);
+      repositoryVault.dropboxReady = true;
+      showDropboxState("CONNECTED · APP FOLDER", "connected", `ยืนยัน Dropbox account แล้ว · ${status.account?.displayName || "Dropbox account"} · รายการไฟล์อ่านจาก Dropbox จริง · repository sync ยังไม่ได้ตั้งค่า`);
+    } catch (error) {
+      repositoryVault.dropboxReady = false;
+      const needsSignIn = error.code === "owner_auth_required" || error.status === 401;
+      const stateName = needsSignIn ? "unknown" : "error";
+      const label = needsSignIn ? "OWNER SIGN-IN REQUIRED" : "NOT VERIFIED";
+      const message = needsSignIn
+        ? "Dropbox server credentials exist · sign in with the verified owner Google account to read the vault."
+        : String(error?.message || "ตรวจ Dropbox ไม่สำเร็จ · ยังไม่มีการยืนยัน sync");
+      showDropboxState(label, stateName, message);
+    } finally {
+      repositoryVault.dropboxUploadBusy = false;
+      updateDropboxControls();
+    }
+  }
+
+  async function probeDropboxConfiguration() {
+    try {
+      const response = await window.fetch("/api/dropbox?action=status", {
+        headers: { Accept: "application/json" },
+        cache: "no-store",
+        credentials: "same-origin"
+      });
+      let data = {};
+      try { data = await response.json(); } catch { /* Report the unavailable endpoint. */ }
+      if (response.status === 401 && data.configured) {
+        repositoryVault.dropboxConfigured = true;
+        showDropboxState("OWNER SIGN-IN REQUIRED", "unknown", "Dropbox server integration is configured · owner sign-in is required before listing files.");
+        const cloud = window.MotorBoyCloud;
+        await cloud?.init?.();
+        if (cloud?.getState?.()?.user?.isOwner) await refreshDropboxVault();
+        return;
+      }
+      if (!response.ok || !data.ok) throw new Error(data.message || data.error || `HTTP ${response.status}`);
+      repositoryVault.dropboxConfigured = Boolean(data.configured);
+      if (!data.configured) {
+        repositoryVault.dropboxConnected = false;
+        repositoryVault.dropboxReady = false;
+        showDropboxState("NOT CONFIGURED", "error", "Dropbox connector ที่ Arena ไม่ใช่ app credential · ตั้งค่า Dropbox App Folder server-side ก่อนจึงจะเปิดดู/อัปโหลดไฟล์ได้");
+        return;
+      }
+      await refreshDropboxVault();
+    } catch (error) {
+      showDropboxState("NOT VERIFIED", "error", String(error?.message || "ตรวจ Dropbox status ไม่สำเร็จ"));
+    }
+  }
+
+  async function restoreGitProviderSession() {
+    const provider = $("#repoProviderSelect")?.value === "gitlab" ? "gitlab" : "github";
+    if (typeof window.fetch !== "function") {
+      repositoryVault.gitRepositories = [];
+      repositoryVault.gitLoaded = false;
+      repositoryVault.gitError = `ยังไม่ได้เชื่อมต่อ ${provider === "gitlab" ? "GitLab" : "GitHub"} · เชื่อมต่อ backend ก่อนโหลด repository จริง`;
+      setVaultState($("#gitRepositoryState"), "NOT CONNECTED", "unknown");
+      $("#gitRepositoryStatus").textContent = repositoryVault.gitError;
+      renderRepositories();
+      return;
+    }
+    try {
+      const response = await window.fetch("/api/auth/status", {
+        headers: { Accept: "application/json" },
+        cache: "no-store",
+        credentials: "same-origin"
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.error || `OAuth status failed (${response.status})`);
+      const info = provider === "gitlab" ? data.gitlab : data.github;
+      if (info?.connected) {
+        await loadGitRepositories();
+        return;
+      }
+      repositoryVault.gitRepositories = [];
+      repositoryVault.gitLoaded = false;
+      repositoryVault.gitLogin = null;
+      repositoryVault.gitError = info?.configured
+        ? `ยังไม่ได้เชื่อมต่อ ${provider === "gitlab" ? "GitLab" : "GitHub"} · กด Connect เพื่ออ่าน repository จริง`
+        : `${provider === "gitlab" ? "GitLab" : "GitHub"} OAuth credentials are not configured on the server`;
+      setVaultState($("#gitRepositoryState"), info?.configured ? "NOT CONNECTED" : "OAUTH NOT CONFIGURED", info?.configured ? "unknown" : "error");
+      $("#gitRepositoryStatus").textContent = repositoryVault.gitError;
+      renderRepositories();
+    } catch (error) {
+      repositoryVault.gitRepositories = [];
+      repositoryVault.gitLoaded = false;
+      repositoryVault.gitError = String(error?.message || "ไม่สามารถตรวจสถานะ Git OAuth ได้");
+      setVaultState($("#gitRepositoryState"), "STATUS UNAVAILABLE", "error");
+      $("#gitRepositoryStatus").textContent = repositoryVault.gitError;
+      renderRepositories();
+    }
+  }
+
+  async function loadGitRepositories() {
+    const provider = $("#repoProviderSelect").value === "gitlab" ? "gitlab" : "github";
+    repositoryVault.provider = provider;
+    repositoryVault.gitRepositories = [];
+    repositoryVault.gitLoaded = false;
+    repositoryVault.gitError = `กำลังอ่านรายการจริงจาก ${provider === "gitlab" ? "GitLab" : "GitHub"}…`;
+    setVaultState($("#gitRepositoryState"), "LOADING", "unknown");
+    $("#gitRepositoryStatus").textContent = repositoryVault.gitError;
+    renderRepositories();
+    try {
+      const response = await window.fetch(`/api/git/repos?provider=${encodeURIComponent(provider)}`, {
+        headers: { Accept: "application/json" },
+        cache: "no-store",
+        credentials: "same-origin"
+      });
+      let data = {};
+      try { data = await response.json(); } catch { /* Use HTTP status as the error. */ }
+      if (!response.ok || !data.ok) {
+        if (response.status === 401 || data.error === "not_connected") {
+          repositoryVault.gitError = `ยังไม่ได้เชื่อมต่อ ${provider === "gitlab" ? "GitLab" : "GitHub"} · กด Connect เพื่ออ่าน repository จริง`;
+          setVaultState($("#gitRepositoryState"), "NOT CONNECTED", "unknown");
+        } else {
+          repositoryVault.gitError = String(data.message || data.error || `Git provider request failed (${response.status})`);
+          setVaultState($("#gitRepositoryState"), "REQUEST FAILED", "error");
+        }
+        $("#gitRepositoryStatus").textContent = repositoryVault.gitError;
+        renderRepositories();
+        return;
+      }
+      repositoryVault.gitRepositories = (Array.isArray(data.repos) ? data.repos : []).map((repo) => ({ ...repo, provider }));
+      repositoryVault.gitLoaded = true;
+      repositoryVault.gitLogin = String(data.login || "");
+      repositoryVault.gitError = "";
+      const providerName = provider === "gitlab" ? "GitLab" : "GitHub";
+      setVaultState($("#gitRepositoryState"), `CONNECTED · ${providerName}`, "connected");
+      $("#gitRepositoryStatus").textContent = `LIVE METADATA · ${repositoryVault.gitLogin ? `@${repositoryVault.gitLogin} · ` : ""}${repositoryVault.gitRepositories.length} repositories · source files remain on ${providerName}`;
+      renderRepositories();
+    } catch (error) {
+      repositoryVault.gitError = String(error?.message || "ไม่สามารถเชื่อม Git provider ได้");
+      setVaultState($("#gitRepositoryState"), "REQUEST FAILED", "error");
+      $("#gitRepositoryStatus").textContent = repositoryVault.gitError;
+      renderRepositories();
+    }
+  }
+
+  function encodeVaultChunk(buffer) {
+    const bytes = new Uint8Array(buffer);
+    let binary = "";
+    for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+      binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+    }
+    return window.btoa(binary);
+  }
+
+  async function uploadSelectedDropboxArchive() {
+    const input = $("#dropboxArchiveInput");
+    const file = input?.files?.[0];
+    if (!file || !repositoryVault.dropboxReady || repositoryVault.dropboxUploadBusy) return;
+    const maxBytes = 512 * 1024 * 1024;
+    if (!file.size || file.size > maxBytes) {
+      $("#dropboxUploadStatus").textContent = "Archive must be non-empty and no larger than 512 MiB.";
+      return;
+    }
+    const accepted = window.confirm(`Upload ${file.name} (${formatVaultBytes(file.size)}) to Dropbox App Folder /Repository Vault/Incoming?\\n\\nThis is a one-time archive upload, not automatic Git sync.`);
+    if (!accepted) return;
+
+    repositoryVault.dropboxUploadBusy = true;
+    updateDropboxControls();
+    const status = $("#dropboxUploadStatus");
+    status.textContent = "กำลังเริ่ม Dropbox upload session…";
+    try {
+      const token = await getDropboxOwnerToken();
+      const started = await callDropbox("upload-start", {
+        method: "POST",
+        token,
+        body: { filename: file.name, size: file.size, confirmed: true }
+      });
+      const chunkBytes = Math.min(Number(started.chunkBytes) || 2 * 1024 * 1024, 2 * 1024 * 1024);
+      let offset = 0;
+      while (offset < file.size) {
+        const end = Math.min(offset + chunkBytes, file.size);
+        const data = encodeVaultChunk(await file.slice(offset, end).arrayBuffer());
+        const isFinal = end === file.size;
+        const result = await callDropbox(isFinal ? "upload-finish" : "upload-append", {
+          method: "POST",
+          token,
+          body: {
+            sessionId: started.sessionId,
+            offset,
+            totalSize: file.size,
+            data,
+            ...(isFinal ? { filename: file.name, confirmed: true } : {})
+          }
+        });
+        offset = end;
+        status.textContent = isFinal
+          ? `Upload confirmed by Dropbox · ${result.path || file.name} · ${formatVaultBytes(file.size)} · automatic Git sync is not configured.`
+          : `Uploading archive to Dropbox · ${formatVaultBytes(offset)} / ${formatVaultBytes(file.size)}`;
+      }
+      input.value = "";
+      await refreshDropboxList(token);
+      showToast("Dropbox ยืนยันการอัปโหลด archive แล้ว · ไม่มี automatic sync", false);
+    } catch (error) {
+      status.textContent = `Upload ไม่สำเร็จ · ${String(error?.message || "Dropbox request failed")} · ยังไม่มีการยืนยัน sync`;
+    } finally {
+      repositoryVault.dropboxUploadBusy = false;
+      updateDropboxControls();
+    }
   }
 
   const SECTION_LABELS = {
@@ -639,21 +972,6 @@
     sidebarReturnFocus = null;
   }
 
-  function updateSubcategories() {
-    const category = $("#repoCategory").value;
-    $("#repoSubcategory").innerHTML = CATEGORIES[category].subcategories
-      .map((subcategory) => `<option value="${escapeHTML(subcategory)}">${escapeHTML(subcategory)}</option>`)
-      .join("");
-  }
-
-  function openRepositoryDialog() {
-    closeTerminal();
-    updateSubcategories();
-    if (typeof repoDialog.showModal === "function") repoDialog.showModal();
-    else repoDialog.setAttribute("open", "");
-    setTimeout(() => $("#repoName").focus(), 50);
-  }
-
   function closeDialog(id) {
     const dialog = document.getElementById(id);
     if (!dialog) return;
@@ -685,9 +1003,9 @@
           <div><small>SIZE</small><strong>${escapeHTML(repo.size)}</strong></div>
           <div><small>VISIBILITY</small><strong>${repo.private ? "Private" : "Public"}</strong></div>
           <div><small>UPDATED</small><strong>${escapeHTML(timeAgo(repo.updatedAt))}</strong></div>
-          <div><small>STORAGE</small><strong>Browser catalog</strong></div>
+          <div><small>STORAGE</small><strong>Local sample catalog</strong></div>
         </div>
-        <div class="dialog-note">${icon("shield")}<span>นี่คือ metadata ตัวอย่างใน local catalog ไม่ได้เชื่อม repository, AI index หรือ sandbox จริง</span></div>
+        <div class="dialog-note">${icon("shield")}<span>นี่คือ sample metadata สำหรับเครื่องมือภายใน ไม่ใช่ Git repository จริง ไม่ได้ถูกนับใน Repository Vault และไม่ได้ซิงก์ไป Dropbox</span></div>
         <div class="detail-actions">
           <button class="button button-ghost" data-export-repo="${escapeHTML(repo.id)}">${icon("download")} Export metadata</button>
           <button class="button button-primary" data-sandbox-repo="${escapeHTML(repo.id)}">${icon("terminal")} Open in console</button>
@@ -1336,18 +1654,23 @@
     runButton.dataset.registryRun = runnable ? id : "";
     runButton.textContent = runnable
       ? id === "javascript" || id === "typescript" ? "Execute code"
-        : id === "knowledge" ? "Retrieve knowledge"
-          : hardwareApi ? "Select device / connect" : "เปิดเครื่องมือ"
-      : hardwareApi ? "BROWSER API UNAVAILABLE" : "RUNTIME UNAVAILABLE";
+        : id === "python" ? "Open Python sandbox"
+          : id === "knowledge" ? "Retrieve knowledge"
+            : hardwareApi ? "Select device / connect" : "เปิดเครื่องมือ"
+      : hardwareApi ? "BROWSER API UNAVAILABLE" : id === "python" ? "WEB WORKER UNAVAILABLE" : "RUNTIME UNAVAILABLE";
     $("#registryRunStatus").textContent = runnable
       ? id === "javascript" || id === "typescript"
         ? "Calls the allowlisted serverless isolate; no arbitrary host command is exposed"
-        : hardwareApi
-          ? "Requires a user gesture and explicit device chooser; access is read-only"
-          : "Callable through the verified browser/local runtime"
+        : id === "python"
+          ? "Local Pyodide worker; standard library only, no code network access or host filesystem; downloads require a separate click"
+          : hardwareApi
+            ? "Requires a user gesture and explicit device chooser; access is read-only"
+            : "Callable through the verified browser/local runtime"
       : hardwareApi
         ? `Fail-closed: ${hardwareApi} is not available in this browser or context`
-        : "Fail-closed: this entry remains metadata-only until its runtime is implemented";
+        : id === "python"
+          ? "Fail-closed: Web Worker is unavailable in this browser"
+          : "Fail-closed: this entry remains metadata-only until its runtime is implemented";
   }
 
   function updateRegistry() {
@@ -1366,7 +1689,7 @@
       card.classList.toggle("selected", active);
       card.setAttribute("aria-pressed", String(active));
       const id = card.dataset.registryTool;
-      if (HARDWARE_TOOL_API[id]) {
+      if (HARDWARE_TOOL_API[id] || id === "python") {
         const available = canRunRegistryTool(id);
         const badge = card.querySelector(".registry-status");
         card.classList.toggle("planned", !available);
@@ -1565,16 +1888,19 @@ total;</textarea></label>
         <label class="form-field tool-stack"><span>Orchestration Plan</span><textarea id="geminiDevOutput" readonly rows="10" spellcheck="false"></textarea></label>
         <div class="tool-actions"><button class="button button-small button-ghost" type="button" data-copy-target="geminiDevOutput">${icon("command")} Copy plan</button></div>`,
       python: `
-        <label class="form-field tool-stack"><span>Python source (Pyodide WebAssembly Sandbox)</span><textarea id="pythonSource" rows="9" spellcheck="false">parts = [
+        <label class="form-field tool-stack"><span>Python source (isolated WebAssembly Worker)</span><textarea id="pythonSource" rows="9" spellcheck="false">parts = [
     {"name": "Brake Pad", "cost": 145, "sell": 260},
     {"name": "Drive Belt", "cost": 410, "sell": 680},
 ]
 total_profit = sum(p["sell"] - p["cost"] for p in parts)
 print("Total unit profit (THB):", total_profit)
 total_profit</textarea></label>
-        <div class="tool-actions"><button class="button button-small button-primary" type="button" data-python-run>${icon("code")} Run Python (WASM)</button></div>
-        <p class="tool-status" id="pythonStatus" aria-live="polite">Browser Pyodide WebAssembly Worker · 15s timeout · no host shell</p>
+        <label class="form-field tool-stack"><span>Optional input files · select explicitly (read-only)</span><input id="pythonFiles" type="file" multiple accept=".txt,.csv,.tsv,.json,.md,.py,text/plain,text/csv,application/json"><small>Text only · up to 10 files · 1 MB each / 2 MB total · files are copied into a disposable virtual workspace, never read from host paths.</small></label>
+        <label class="python-download-consent"><input id="pythonAllowDownloads" type="checkbox"><span>Allow changed virtual text files to be returned for manual download. This never writes to the selected originals or the project.</span></label>
+        <div class="tool-actions"><button class="button button-small button-primary" type="button" data-python-run>${icon("code")} Run Python (WASM)</button><button class="button button-small button-ghost" type="button" data-python-download hidden>${icon("download")} Download generated files</button></div>
+        <p class="tool-status" id="pythonStatus" aria-live="polite">Same-origin Pyodide Worker · 45s hard timeout · standard library only · network and host filesystem disabled</p>
         <label class="form-field tool-stack"><span>Python Output</span><textarea id="pythonOutput" readonly rows="8" spellcheck="false"></textarea></label>
+        <p class="tool-status">Runtime files load from this site and are cached after a successful online load. Do not select passwords, tokens, private keys, or customer-identifying files.</p>
         <div class="tool-actions"><button class="button button-small button-ghost" type="button" data-copy-target="pythonOutput">${icon("command")} Copy output</button></div>`,
       git: gitToolTemplate("github", "Git"),
       gh: gitToolTemplate("github", "GitHub CLI (gh)"),
@@ -1599,7 +1925,7 @@ total_profit</textarea></label>
         </div>
         <div class="kline-safety-panel" role="note" aria-label="K-Line capability and safety limits">
           <strong>ขอบเขตความปลอดภัย</strong>
-          <span>อ่าน ECU ID / ค่าสด / DTC แบบ read-only ได้ · ROM READ และ DTC CLEAR ยังปิดไว้: routine ที่พบยังต้องยืนยันกับ ECU จริง และไม่มี exact-match profile ที่ระบุช่วงอ่าน ROM ที่ยืนยันแล้ว</span>
+          <span>อ่าน ECU ID / ค่าสด / DTC แบบ read-only ได้ · ROM READ และ DTC CLEAR/ECU RESET ยังปิดไว้: การลบโค้ดหรือรีเซ็ตไม่ปลดล็อก ROM READ; protocol ยังไม่ยืนยันกับ ECU จริงและไม่มี exact-match profile ที่ระบุช่วงอ่าน ROM ที่ยืนยันแล้ว</span>
           <span>Bench เป็นข้อมูลสังเคราะห์สำหรับทดสอบเท่านั้น ห้ามใช้หรือบันทึกแทนผลจากรถจริง · ไม่มี WRITE / FLASH / ROM WRITE</span>
         </div>
         <div class="kline-safety-panel" role="note" aria-label="Unverified Honda profile candidate index">
@@ -1630,7 +1956,7 @@ total_profit</textarea></label>
         <div class="tool-actions">
           <button class="button button-small button-ghost" type="button" data-copy-target="klineOutput">${icon("command")} Copy JSON</button>
           <button class="button button-small button-ghost" type="button" data-kline-action="export-profile" id="klineExportJsonBtn" disabled>Export Diagnostic JSON (ตั้งชื่อตาม ECU ID)</button>
-          <button class="button button-small button-ghost" type="button" data-kline-action="save-server-profile" id="klineSaveServerBtn" disabled title="ต้องอ่าน ECU ID จากกล่องจริงและเข้าสู่ระบบบัญชีเจ้าของร้าน">Save Diagnostic JSON to Server</button>
+          <button class="button button-small button-ghost" type="button" data-kline-action="save-server-profile" id="klineSaveServerBtn" disabled aria-disabled="true" title="ยังไม่มี private ECU Scan Storage แยก; ห้ามบันทึกลง Shop Knowledge">Cloud ECU Scan Save — ปิดไว้</button>
         </div>`
     };
     const notes = {
@@ -1672,6 +1998,57 @@ total_profit</textarea></label>
     }
     setTimeout(() => $(".tool-wrap input:not([type=file]), .tool-wrap textarea:not([readonly])", toolDialog)?.focus(), 60);
   }
+
+  const SAFE_STUDIO_OPEN_TARGETS = Object.freeze({
+    tools: { section: "tools" },
+    tool_registry: { section: "tool-registry" },
+    developer_lab: { section: "tool-registry" },
+    study_library: { section: "study" },
+    project_atlas: { section: "atlas" },
+    creative_studio: { section: "creative-studio" },
+    dtc: { tool: "dtc" },
+    vin: { tool: "vin" },
+    json: { tool: "json" },
+    base64: { tool: "base64" },
+    hash: { tool: "hash" },
+    catalog: { tool: "catalog" },
+    knowledge: { tool: "knowledge" },
+    javascript: { tool: "javascript" },
+    typescript: { tool: "typescript" },
+    python: { tool: "python" },
+    "ai-code": { tool: "ai-code" },
+    "api-designer": { tool: "api-designer" },
+    "security-audit": { tool: "security-audit" },
+    schema: { tool: "schema" },
+    agent: { tool: "agent" },
+    "k-line": { tool: "k-line" }
+  });
+
+  function normalizedStudioTarget(target) {
+    return typeof target === "string" ? target.trim().toLowerCase() : "";
+  }
+
+  function canOpenStudioTarget(target) {
+    const route = SAFE_STUDIO_OPEN_TARGETS[normalizedStudioTarget(target)];
+    if (!route) return false;
+    if (route.section) return Boolean(document.getElementById(route.section));
+    return Boolean(TOOLS[route.tool] || canRunRegistryTool(route.tool));
+  }
+
+  window.MotorBoyStudioActions = Object.freeze({
+    canOpenTool: canOpenStudioTarget,
+    openApprovedTool(target) {
+      const route = SAFE_STUDIO_OPEN_TARGETS[normalizedStudioTarget(target)];
+      if (!route || !canOpenStudioTarget(target)) return { ok: false, error: "studio_tool_not_allowlisted" };
+      if (route.section) {
+        closeTerminal();
+        scrollToSection(route.section);
+        return { ok: true, kind: "section", target: route.section };
+      }
+      openTool(route.tool);
+      return { ok: true, kind: "tool", target: route.tool };
+    }
+  });
 
   let lastKLineReport = null;
   let klineCandidateIndex = new Map();
@@ -1796,17 +2173,11 @@ total_profit</textarea></label>
       : st.mode === "bench" ? "2. Bench live (simulation)" : "2. อ่านค่าสด (live)";
 
     const profile = kline.createDiagnosticProfile?.(lastKLineReport) || null;
-    const cloud = window.MotorBoyCloud;
-    const ownerSignedIn = cloud?.getState?.()?.user?.isOwner === true
-      && typeof cloud.saveShopKnowledgeRecord === "function";
     if (exportJsonBtn) exportJsonBtn.disabled = !profile;
     if (saveServerBtn) {
-      saveServerBtn.disabled = !profile || !ownerSignedIn;
-      saveServerBtn.title = !profile
-        ? "ต้องอ่าน ECU ID จากกล่องจริงก่อน; Bench ไม่ใช่ข้อมูลรถ"
-        : ownerSignedIn
-          ? "บันทึกรายงาน JSON ไปยัง Firebase Cloud ของบัญชีเจ้าของร้าน"
-          : "ต้องเข้าสู่ระบบบัญชี Google เจ้าของร้านที่ยืนยันแล้วก่อนบันทึกขึ้น Server";
+      saveServerBtn.disabled = true;
+      saveServerBtn.setAttribute("aria-disabled", "true");
+      saveServerBtn.title = "Cloud SAVE ปิดไว้จนกว่าจะมี private ECU Scan Storage แยกพร้อมสิทธิ์เฉพาะและ consent flow";
     }
     [saveBinBtn, romReadBtn, dtcClearBtn].forEach((b) => {
       if (b) {
@@ -1821,8 +2192,6 @@ total_profit</textarea></label>
     }
   }
 
-  window.addEventListener("motorboy:cloud-state", syncKLineDialogState);
-
   async function runKLineAction(action, button) {
     const kline = window.MotorBoyKLine;
     const status = $("#klineStatus", toolDialog);
@@ -1835,14 +2204,14 @@ total_profit</textarea></label>
       return;
     }
 
-    const disabledActions = new Set(["read-rom", "dtc-clear", "save-bin-server", "write", "ecu-write", "flash", "ecu-flash", "rom-write"]);
+    const disabledActions = new Set(["read-rom", "dtc-clear", "save-bin-server", "save-server-profile", "write", "ecu-write", "flash", "ecu-flash", "rom-write"]);
     if (disabledActions.has(action)) {
       const reason = action === "dtc-clear"
-        ? "DTC CLEAR ปิดไว้: ยังไม่มีโปรโตคอลที่ยืนยันได้ และคำสั่งนี้เปลี่ยนสถานะ ECU"
+        ? "DTC CLEAR ปิดไว้: ยังไม่มีโปรโตคอลที่ยืนยันสำหรับ ECU/adapter นี้ และคำสั่งนี้เปลี่ยนสถานะ ECU"
         : action === "read-rom"
-          ? "ROM READ ปิดไว้: source routine ระบุคำสั่งนี้เป็น convention ที่ต้องยืนยันกับ ECU จริง และ candidate index ไม่มี exact-match profile ที่ยืนยัน address/length; ไม่มี frame ถูกส่งและไม่มี .bin ถูกสร้าง"
-          : action === "save-bin-server"
-            ? "Raw .bin upload ปิดไว้: ไม่มี upload endpoint และยังไม่มี ROM capture ที่ผ่านการยืนยัน; บันทึก diagnostic JSON เท่านั้น"
+          ? "ROM READ ปิดไว้: source routine ยังไม่ยืนยันกับ ECU จริง และไม่มี exact-match profile ที่ยืนยัน ID/address/length; ไม่มี frame ถูกส่งและไม่มี .bin ถูกสร้าง"
+          : action === "save-bin-server" || action === "save-server-profile"
+            ? "Cloud SAVE ปิดไว้: ยังไม่มี private ECU Scan Storage แยกพร้อมสิทธิ์เฉพาะและ consent flow; ห้ามบันทึกข้อมูลรถใน Shop Knowledge"
             : "WRITE / FLASH / ROM WRITE ไม่รองรับและไม่มีทางส่งคำสั่งนี้ไปยัง ECU";
       status.textContent = reason;
       out.value = JSON.stringify({ ok: false, action, enabled: false, framesSent: 0, reason }, null, 2);
@@ -1851,58 +2220,18 @@ total_profit</textarea></label>
 
     if (button) button.disabled = true;
     try {
-      if (action === "export-profile" || action === "save-server-profile") {
+      if (action === "export-profile") {
         const profile = kline.createDiagnosticProfile?.(lastKLineReport) || null;
         if (!profile) {
-          throw new Error("ต้องอ่าน ECU ID 10 หลักจากกล่องจริงผ่าน WebSerial ก่อน; Bench/Part Number ใช้สร้างหรือบันทึกโปรไฟล์รถจริงไม่ได้");
+          throw new Error("ต้องอ่าน ECU ID จากกล่องจริงผ่าน WebSerial ก่อน; ห้ามใช้ Part Number หรือ Bench แทน ECU ID");
         }
         const ecuId = profile.metadata.ecuId;
         const compactReadAt = String(profile.metadata.readAt || "").replace(/\D/g, "").slice(0, 17);
         const fileName = `ECU-${ecuId}-${compactReadAt || Date.now()}.json`;
         profile.metadata.fileName = fileName;
-        const serializedProfile = JSON.stringify(profile, null, 2);
-
-        if (action === "export-profile") {
-          downloadJSON(profile, fileName);
-          status.textContent = `Exported ${fileName} · Diagnostic JSON only; no ROM .bin was read or created`;
-          out.value = JSON.stringify({ exported: true, fileName, ecuId, kind: profile.kind, rawBinCreated: false }, null, 2);
-          return;
-        }
-
-        const cloud = window.MotorBoyCloud;
-        if (cloud?.getState?.()?.user?.isOwner !== true || typeof cloud.saveShopKnowledgeRecord !== "function") {
-          throw new Error("บันทึกขึ้น Server ได้เมื่อเข้าสู่ระบบบัญชี Google เจ้าของร้านที่ยืนยันแล้วเท่านั้น");
-        }
-        if (serializedProfile.length > 4800) {
-          throw new Error("โปรไฟล์ JSON ยาวเกินขนาดที่จัดเก็บใน Shop Knowledge ได้; Export ลงเครื่องแทนได้");
-        }
-        const recordId = `kline-${ecuId}-${compactReadAt || Date.now()}`;
-        const record = {
-          id: recordId,
-          title: `K-Line Diagnostic JSON · ECU ${ecuId}`,
-          type: "service",
-          sku: "",
-          price: null,
-          stock: null,
-          tags: ["K-Line", "ECU", "diagnostic-json", "read-only"],
-          content: serializedProfile,
-          source: "@smongrot/sdk v0.1.3 · real ECU via WebSerial",
-          createdAt: Date.now(),
-          updatedAt: Date.now()
-        };
-        await cloud.saveShopKnowledgeRecord(record);
-        if (knowledgeReady) {
-          try {
-            await putKnowledgeRecord(record);
-            state.knowledge = [record, ...state.knowledge.filter((entry) => entry.id !== recordId)];
-            renderKnowledge();
-          } catch {
-            // The server save has succeeded; local search indexing is optional.
-          }
-        }
-        status.textContent = `Saved diagnostic JSON for ECU ${ecuId} to Firebase Cloud · no ROM .bin exists`;
-        out.value = JSON.stringify({ saved: true, storage: "Firebase Cloud shopKnowledge", recordId, ecuId, fileName, rawBinUploaded: false }, null, 2);
-        showToast(`บันทึก Diagnostic JSON ของ ECU ${ecuId} ขึ้น Firebase Cloud แล้ว (ไม่มี .bin)`);
+        downloadJSON(profile, fileName);
+        status.textContent = `Exported ${fileName} · local diagnostic JSON only; no ROM .bin was read or created`;
+        out.value = JSON.stringify({ exported: true, storage: "local-download", fileName, ecuId, kind: profile.kind, rawBinCreated: false }, null, 2);
         return;
       }
 
@@ -2069,82 +2398,99 @@ total_profit</textarea></label>
     }
   }
 
-  let pyodideWorker = null;
-  function runPythonWasmSandbox(button) {
+  let pythonArtifacts = [];
+
+  function pythonOutputText(result) {
+    const parts = [];
+    if (result.stdout) parts.push(`stdout:\n${String(result.stdout).trimEnd()}`);
+    if (result.stderr) parts.push(`stderr:\n${String(result.stderr).trimEnd()}`);
+    if (result.result !== null && result.result !== undefined) parts.push(`result:\n${String(result.result)}`);
+    if (Array.isArray(result.changedFiles) && result.changedFiles.length) {
+      parts.push(`virtual files changed:\n${result.changedFiles.map((file) => `${file.operation}: ${file.name}`).join("\n")}`);
+    }
+    if (result.writeBlocked) parts.push("Files stayed in the disposable browser workspace; no download was approved. Enable the checkbox and rerun to request downloads.");
+    if (result.omittedFiles) parts.push("Some virtual files were omitted by file-count, size, path, or text-only limits.");
+    return parts.join("\n\n").slice(0, 40_000) || "(no output)";
+  }
+
+  async function runPythonWasmSandbox(button) {
     const source = $("#pythonSource", toolDialog)?.value || "";
     const status = $("#pythonStatus", toolDialog);
     const output = $("#pythonOutput", toolDialog);
+    const downloadButton = $("[data-python-download]", toolDialog);
     if (!status || !output) return;
-    if (typeof window.Worker !== "function") {
+    if (!window.MotorBoyPython?.isAvailable?.()) {
       status.textContent = "UNAVAILABLE · Web Worker ไม่รองรับในสภาพแวดล้อมนี้";
-      output.value = "Pyodide WebAssembly Worker requires a browser with Web Worker support.";
+      output.value = "Pyodide requires a same-origin Web Worker. No server or host runtime fallback is used.";
       return;
     }
+    pythonArtifacts = [];
+    if (downloadButton) {
+      downloadButton.hidden = true;
+      downloadButton.disabled = true;
+    }
     button.disabled = true;
-    status.textContent = "LOADING / RUNNING · Pyodide WebAssembly Sandbox…";
+    status.textContent = "LOADING · pinned same-origin Pyodide assets; user code remains offline…";
     output.value = "";
-
-    const workerScript = `
-      let pyodideReady = null;
-      self.onmessage = async (event) => {
-        const { source } = event.data;
-        try {
-          if (!pyodideReady) {
-            importScripts("https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js");
-            pyodideReady = loadPyodide();
-          }
-          const pyodide = await pyodideReady;
-          let stdout = "";
-          let stderr = "";
-          pyodide.setStdout({ batched: (msg) => { stdout += msg + "\\n"; } });
-          pyodide.setStderr({ batched: (msg) => { stderr += msg + "\\n"; } });
-          const res = await pyodide.runPythonAsync(source);
-          self.postMessage({ ok: true, stdout, stderr, result: res === undefined ? null : String(res) });
-        } catch (err) {
-          self.postMessage({ ok: false, error: err && err.message ? err.message : String(err) });
-        }
-      };
-    `;
-
     try {
-      if (!pyodideWorker) {
-        const blobUrl = URL.createObjectURL(new Blob([workerScript], { type: "application/javascript" }));
-        pyodideWorker = new Worker(blobUrl);
-      }
-      const timeout = setTimeout(() => {
-        pyodideWorker?.terminate();
-        pyodideWorker = null;
-        status.textContent = "TIMEOUT · เกินกำหนด 15 วินาที (Worker ถูกหยุดอย่างปลอดภัย)";
-        button.disabled = false;
-      }, 15_000);
-
-      pyodideWorker.onmessage = (event) => {
-        clearTimeout(timeout);
-        const res = event.data || {};
-        if (res.ok) {
-          const parts = [];
-          if (res.stdout) parts.push(`stdout:\n${res.stdout.trimEnd()}`);
-          if (res.stderr) parts.push(`stderr:\n${res.stderr.trimEnd()}`);
-          if (res.result !== null && res.result !== undefined) parts.push(`result:\n${res.result}`);
-          output.value = parts.join("\n\n") || "(no output)";
-          status.textContent = "COMPLETE · Pyodide WebAssembly Sandbox";
-        } else {
-          output.value = res.error || "Python execution error";
-          status.textContent = "ERROR · ตรวจโค้ดหรือการเชื่อมต่อ CDN Pyodide";
+      const files = Array.from($("#pythonFiles", toolDialog)?.files || []);
+      const allowDownloads = $("#pythonAllowDownloads", toolDialog)?.checked === true;
+      const result = await window.MotorBoyPython.run(source, {
+        files,
+        allowDownloads,
+        onProgress: (progress) => {
+          status.textContent = progress.status === "loading"
+            ? "LOADING · pinned same-origin Pyodide assets…"
+            : "RUNNING · Python code has no network or host filesystem access";
         }
-        button.disabled = false;
-      };
-      pyodideWorker.onerror = (err) => {
-        clearTimeout(timeout);
-        output.value = err?.message || "Pyodide Worker failed to load";
-        status.textContent = "UNAVAILABLE · โหลด Pyodide ไม่สำเร็จ (ต้องต่ออินเทอร์เน็ตในครั้งแรก)";
-        button.disabled = false;
-      };
-      pyodideWorker.postMessage({ source });
-    } catch (err) {
-      status.textContent = `UNAVAILABLE · ${err?.message || err}`;
+      });
+      if (!result?.ok) {
+        output.value = [result?.error || "Python execution failed", result?.stderr].filter(Boolean).join("\n\n").slice(0, 24_000);
+        status.textContent = String(result?.error || "").includes("timeout")
+          ? "TIMEOUT · worker terminated; its virtual workspace was discarded"
+          : "FAILED · check the source, selected text files, or same-origin runtime assets";
+        return;
+      }
+      output.value = pythonOutputText(result);
+      pythonArtifacts = Array.isArray(result.changedFiles)
+        ? result.changedFiles.filter((file) => typeof file.content === "string").slice(0, 10)
+        : [];
+      if (downloadButton && pythonArtifacts.length) {
+        downloadButton.hidden = false;
+        downloadButton.disabled = false;
+      }
+      status.textContent = `COMPLETE · ${result.runtime || "Pyodide"} · disposable browser workspace${result.writeBlocked ? " · no file download approval" : ""}`;
+    } catch (error) {
+      output.value = String(error?.message || error).slice(0, 24_000);
+      status.textContent = "UNAVAILABLE · same-origin Pyodide worker failed";
+    } finally {
       button.disabled = false;
     }
+  }
+
+  function downloadPythonArtifacts() {
+    const status = $("#pythonStatus", toolDialog);
+    if (!pythonArtifacts.length) {
+      if (status) status.textContent = "No generated text files are available to download";
+      return;
+    }
+    for (const file of pythonArtifacts) {
+      const safeName = String(file.name || "output.txt")
+        .split("/")
+        .map((part) => part.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 80))
+        .join("_")
+        .replace(/^\.+/, "") || "output.txt";
+      const anchor = document.createElement("a");
+      const url = URL.createObjectURL(new Blob([String(file.content)], { type: "text/plain;charset=utf-8" }));
+      anchor.href = url;
+      anchor.download = `motorboy-output-${safeName}`;
+      anchor.hidden = true;
+      document.body.append(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 0);
+    }
+    if (status) status.textContent = `Download requested for ${pythonArtifacts.length} file(s) · originals and project files were not modified`;
   }
 
   function setToolResult(selector, message, type = "") {
@@ -2749,13 +3095,14 @@ total_profit</textarea></label>
         "  vin <17 หลัก>          ตรวจสอบเลขตัวถัง VIN ออฟไลน์",
         "  ai search <คำค้น>      ค้นความรู้ใน Shop AI Database (IndexedDB)",
         "  ai status | ai add     สถานะ / เพิ่มความรู้ร้าน",
-        "  js <โค้ด>              รัน JavaScript จริงใน QuickJS WASM Sandbox",
+        "  js <โค้ด>              รัน JavaScript จริงใน QuickJS WASM Sandbox (allowlist only)",
+        "  python <โค้ด>          รัน Python ใน Pyodide Worker; ไม่มี shell/ไฟล์โฮสต์",
         "  sync | lock            ซิงก์ข้อมูล PIN 6 หลัก หรือ ล็อกเซสชัน PIN",
         "  backup | export        สำรองข้อมูลสตูดิโอทั้งหมด (JSON) / catalog",
         "  repos | ls | categories | core [antix|tails|shop] | tools | tool <id>",
         "  [ON-DEMAND CLOUD / PUBLIC API]",
         "  ask [--fresh] <คำถาม>  ถาม RCMB (ตรวจแคชในเครื่องก่อน ประหยัดโควต้า AI)",
-        "  study <https://...>    ส่งลิงก์เว็บให้โมเดลศึกษาและสรุป",
+        "  study <https://...>    ศึกษาเฉพาะ HTTPS URL ใน allowlist ที่เจ้าของเปิดไว้ · ไม่ crawl",
         "  crypto                 ดึงราคาตลาดและค่าธรรมเนียม BTC แบบ Read-Only",
         "  news [all|moto|ev|ai]  ดึงหัวข้อข่าว RSS สาธารณะล่าสุด",
         "  neofetch | date | clear"
@@ -2828,22 +3175,48 @@ total_profit</textarea></label>
       if (!source) {
         printTerminal("ใช้: js <โค้ด> เช่น js 145 * 12", "warning");
       } else {
-        printTerminal("Running in QuickJS WASM isolate…", "muted");
+        printTerminal("Running in the allowlisted QuickJS WASM isolate (no host shell)…", "muted");
         window.fetch("/api/tools/execute", {
           method: "POST",
+          credentials: "same-origin",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ tool: "javascript", source })
+          body: JSON.stringify({ tool: "javascript_execute", arguments: { source } })
         })
-          .then((r) => r.json())
-          .then((data) => {
-            if (!data.ok) {
-              printTerminal(`JS Error: ${data.error || "execution failed"}`, "error");
+          .then((response) => response.json())
+          .then((payload) => {
+            const result = payload?.result || payload;
+            if (!payload?.ok || !result?.ok) {
+              printTerminal(`JS Error: ${result?.error || payload?.error || "execution failed"}`, "error");
               return;
             }
-            (data.logs || []).forEach((line) => printTerminal(`  log: ${line}`, "muted"));
-            printTerminal(`=> ${JSON.stringify(data.result)}`, "success");
+            (Array.isArray(result.logs) ? result.logs : []).forEach((line) => printTerminal(`  log: ${line}`, "muted"));
+            printTerminal(`=> ${JSON.stringify(result.result)}`, "success");
           })
           .catch((err) => printTerminal(`QuickJS request failed: ${err?.message || err}`, "error"));
+      }
+    } else if (cmd === "python") {
+      const source = raw.slice(command.length).trim();
+      if (!source) {
+        printTerminal("ใช้: python <โค้ดหนึ่งบรรทัด> · ไฟล์และ host shell ไม่ได้เชื่อมกับ Terminal", "warning");
+      } else if (!window.MotorBoyPython?.isAvailable?.()) {
+        printTerminal("Python unavailable · same-origin Web Worker is not supported in this browser", "error");
+      } else {
+        printTerminal("Running in local Pyodide WebAssembly Worker · no network, host shell, or host files…", "muted");
+        window.MotorBoyPython.run(source)
+          .then((result) => {
+            if (!result?.ok) {
+              printTerminal(`Python Error: ${result?.error || "execution failed"}`, "error");
+              return;
+            }
+            if (result.stdout) String(result.stdout).trimEnd().split("\n").forEach((line) => printTerminal(`  ${line}`));
+            if (result.stderr) String(result.stderr).trimEnd().split("\n").forEach((line) => printTerminal(`  stderr: ${line}`, "warning"));
+            if (result.result !== null && result.result !== undefined) printTerminal(`=> ${String(result.result)}`, "success");
+            if (result.changedFiles?.length) {
+              printTerminal(`  ${result.changedFiles.length} virtual file(s) were discarded; use the Developer Lab download approval for exports`, "muted");
+            }
+            if (!result.stdout && !result.stderr && result.result == null) printTerminal("(no output)", "muted");
+          })
+          .catch((err) => printTerminal(`Python worker failed: ${err?.message || err}`, "error"));
       }
     } else if (cmd === "ask") {
       const fresh = args[0] === "--fresh";
@@ -2890,12 +3263,18 @@ total_profit</textarea></label>
       }
     } else if (cmd === "study") {
       const targetUrl = String(args[0] || "").trim();
+      const study = window.MotorBoyStudy;
       if (!/^https:\/\//i.test(targetUrl)) {
         printTerminal("ใช้: study https://example.com/article", "warning");
+      } else if (!study?.hasEnabledAllowlist?.()) {
+        printTerminal("Study is deny-by-default · the owner must enable an exact HTTPS origin and path in the allowlist first", "warning");
+      } else if (!study?.canStudyUrl?.(targetUrl)) {
+        printTerminal("URL is not inside an enabled Study allowlist scope · no request was sent", "warning");
       } else {
-        printTerminal(`กำลังส่งลิงก์ให้ Study Library อ่านและสรุป: ${targetUrl}`, "muted");
+        printTerminal(`Studying one explicitly allowlisted page only (no search or link following): ${targetUrl}`, "muted");
         window.fetch("/api/study/run", {
           method: "POST",
+          credentials: "same-origin",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ url: targetUrl })
         })
@@ -2971,11 +3350,16 @@ total_profit</textarea></label>
     } else if (cmd === "status" || cmd === "server") {
       printTerminal(`node: MB-NODE-01 | core: ${state.core}`, "success");
       printTerminal(`network: ${navigator.onLine ? "online" : "offline"} | mode: local-first`);
-      printTerminal(`catalog: ${state.repositories.length} repositories | shop-ai: ${state.knowledge.length} records | k-line: @smongrot/sdk ready`);
+      printTerminal(`Git provider: ${repositoryVault.gitLoaded ? `${repositoryVault.gitRepositories.length} live repositories` : "not loaded"} | Dropbox: ${repositoryVault.dropboxConnected ? `${repositoryVault.dropboxEntries.length} real files` : "not verified"}`);
+      printTerminal(`local sample catalog: ${state.repositories.length} metadata entries (not Git repositories) | shop-ai: ${state.knowledge.length} records`);
       printTerminal("web-console: ready | host-shell: not attached", "warning");
     } else if (cmd === "repos" || cmd === "ls") {
-      state.repositories.forEach((repo) => printTerminal(`${repo.offline ? "●" : "○"} ${repo.name.padEnd(38)} ${CATEGORIES[repo.category]?.name || repo.category}`));
-      printTerminal("● = offline ready · ○ = online metadata", "muted");
+      if (!repositoryVault.gitLoaded) {
+        printTerminal("No live Git provider repositories loaded. Connect GitHub/GitLab in 02 / REPOSITORY VAULT and press Refresh.", "warning");
+      } else {
+        repositoryVault.gitRepositories.forEach((repo) => printTerminal(`${repo.private ? "PRIVATE" : "PUBLIC"} ${repo.fullName} · ${repositoryVault.provider}`));
+        printTerminal(`${repositoryVault.gitRepositories.length} live metadata entries · source files remain at Git provider`, "muted");
+      }
     } else if (cmd === "categories") {
       Object.entries(CATEGORIES).forEach(([key, category], index) => {
         const count = state.repositories.filter((repo) => repo.category === key).length;
@@ -3162,7 +3546,6 @@ total_profit</textarea></label>
   // Navigation and filters
   $$("[data-scroll-target]").forEach((button) => button.addEventListener("click", () => scrollToSection(button.dataset.scrollTarget)));
   $$("[data-open-terminal]").forEach((button) => button.addEventListener("click", () => openTerminal()));
-  $$("[data-new-repo]").forEach((button) => button.addEventListener("click", openRepositoryDialog));
   $$("[data-tool]").forEach((button) => button.addEventListener("click", () => openTool(button.dataset.tool)));
   $$("[data-new-knowledge]").forEach((button) => button.addEventListener("click", () => openKnowledgeDialog()));
   $("[data-export-knowledge]").addEventListener("click", exportKnowledge);
@@ -3179,41 +3562,72 @@ total_profit</textarea></label>
     state.knowledgeType = event.target.value;
     renderKnowledge();
   });
-  $$("[data-category-card]").forEach((button) => button.addEventListener("click", () => {
-    setFilter(button.dataset.categoryCard);
-    scrollToSection("repositories");
-  }));
-  $$("[data-category-nav]").forEach((button) => button.addEventListener("click", () => {
-    setFilter(button.dataset.categoryNav);
-    scrollToSection("repositories");
-  }));
-  $$("[data-filter]").forEach((button) => button.addEventListener("click", () => setFilter(button.dataset.filter)));
+  $$("[data-category-card]").forEach((button) => button.addEventListener("click", () => scrollToSection("repositories")));
+  $$("[data-category-nav]").forEach((button) => button.addEventListener("click", () => scrollToSection("repositories")));
 
   $("#resetFilters").addEventListener("click", () => {
-    state.query = "";
-    state.filter = "all";
     repoSearch.value = "";
     renderRepositories();
   });
-  repoSearch.addEventListener("input", () => { state.query = repoSearch.value; renderRepositories(); });
-  repoSort.addEventListener("change", () => { state.sort = repoSort.value; renderRepositories(); });
+  repoSearch.addEventListener("input", renderRepositories);
+  repoSort.addEventListener("change", renderRepositories);
+  $("#repoProviderSelect").addEventListener("change", (event) => {
+    repositoryVault.provider = event.target.value === "gitlab" ? "gitlab" : "github";
+    repositoryVault.gitRepositories = [];
+    repositoryVault.gitLoaded = false;
+    repositoryVault.gitError = "เชื่อมต่อบัญชีและกด Refresh เพื่อดึงรายการ repository จริง";
+    $("#connectGitProvider").textContent = `Connect ${repositoryVault.provider === "gitlab" ? "GitLab" : "GitHub"}`;
+    setVaultState($("#gitRepositoryState"), "NOT CONNECTED", "unknown");
+    $("#gitRepositoryStatus").textContent = repositoryVault.gitError;
+    renderRepositories();
+    void restoreGitProviderSession();
+  });
+  $("#connectGitProvider").addEventListener("click", () => {
+    const provider = $("#repoProviderSelect").value === "gitlab" ? "gitlab" : "github";
+    if (window.MotorBoyGitOAuth?.connect) window.MotorBoyGitOAuth.connect(provider);
+    else showToast("Git OAuth module is not ready", true);
+  });
+  $("#refreshGitRepositories").addEventListener("click", loadGitRepositories);
+
+  $("#dropboxOwnerSignIn").addEventListener("click", async () => {
+    try {
+      await getDropboxOwnerToken({ promptSignIn: true });
+      await refreshDropboxVault();
+    } catch (error) {
+      showDropboxState("OWNER SIGN-IN REQUIRED", "error", String(error?.message || "Owner sign-in did not complete"));
+    }
+  });
+  $("#dropboxRefresh").addEventListener("click", () => refreshDropboxVault());
+  $("#dropboxListRefresh").addEventListener("click", async () => {
+    try {
+      const token = await getDropboxOwnerToken();
+      await refreshDropboxList(token);
+      showDropboxState("CONNECTED · APP FOLDER", "connected", "Files refreshed directly from Dropbox · automatic Git sync is not configured.");
+    } catch (error) {
+      repositoryVault.dropboxReady = false;
+      showDropboxState("NOT VERIFIED", "error", String(error?.message || "Dropbox list request failed"));
+    }
+  });
+  $("#dropboxArchiveInput").addEventListener("change", (event) => {
+    const file = event.target.files?.[0];
+    $("#dropboxUploadStatus").textContent = file
+      ? `Selected only · ${file.name} (${formatVaultBytes(file.size)}) · confirm at upload time`
+      : "ยังไม่มีไฟล์ถูกอัปโหลด · ต้องยืนยันก่อนส่ง archive";
+    updateDropboxControls();
+  });
+  $("#dropboxUploadButton").addEventListener("click", uploadSelectedDropboxArchive);
+  window.addEventListener("message", (event) => {
+    if (event.origin !== window.location.origin) return;
+    if (event.data?.type === "OAUTH_AUTH_SUCCESS" && ["github", "gitlab"].includes(event.data.provider)) {
+      if ($("#repoProviderSelect").value === event.data.provider) loadGitRepositories();
+    }
+  });
 
   function focusSearch() {
     scrollToSection("repositories");
     setTimeout(() => repoSearch.focus(), 350);
   }
   $("#searchTrigger").addEventListener("click", focusSearch);
-
-  // Repository interactions
-  repoGrid.addEventListener("click", (event) => {
-    const card = event.target.closest("[data-repo-id]");
-    if (card) openRepositoryDetail(card.dataset.repoId);
-  });
-  repoGrid.addEventListener("keydown", (event) => {
-    if (event.key !== "Enter" && event.key !== " ") return;
-    const card = event.target.closest("[data-repo-id]");
-    if (card) { event.preventDefault(); openRepositoryDetail(card.dataset.repoId); }
-  });
 
   // Shop AI knowledge interactions
   const knowledgeGrid = $("#knowledgeGrid");
@@ -3246,45 +3660,13 @@ total_profit</textarea></label>
   toolDialog.addEventListener("change", (event) => {
     if (event.target.id === "hashFile") runHashFile(event.target.files?.[0]);
     else if (event.target.id === "klineProfileCandidate") renderKLineCandidateDetails();
-  });
-
-  $("#repoCategory").addEventListener("change", updateSubcategories);
-  $("#repoForm").addEventListener("submit", (event) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const data = new FormData(form);
-    const slug = String(data.get("name") || "").trim();
-    const fullName = `operator/${slug}`;
-    if (state.repositories.some((repo) => repo.name.toLowerCase() === fullName.toLowerCase())) {
-      showToast("มี repository ชื่อนี้อยู่แล้ว", true);
-      return;
+    else if (event.target.id === "pythonAllowDownloads" && !event.target.checked) {
+      pythonArtifacts = [];
+      const download = $("[data-python-download]", toolDialog);
+      if (download) download.hidden = true;
+      const status = $("#pythonStatus", toolDialog);
+      if (status) status.textContent = "Download approval cleared · rerun before exporting virtual files";
     }
-    const category = String(data.get("category"));
-    const language = category === "workshop" ? "TypeScript" : category === "ai" ? "Python" : "JavaScript";
-    state.repositories.unshift({
-      id: `repo-${Date.now().toString(36)}`,
-      name: fullName,
-      description: String(data.get("description") || "").trim() || "Local repository metadata — ยังไม่ได้เชื่อมต่อ Git",
-      category,
-      subcategory: String(data.get("subcategory")),
-      language,
-      branch: String(data.get("branch") || "main"),
-      files: 1,
-      size: "12 KB",
-      updatedAt: Date.now(),
-      offline: data.get("offline") === "on",
-      private: data.get("private") === "on",
-      core: String(data.get("core"))
-    });
-    saveRepositories();
-    state.filter = "all";
-    state.query = "";
-    repoSearch.value = "";
-    render();
-    closeDialog("repoDialog");
-    form.reset();
-    scrollToSection("repositories");
-    showToast(`เพิ่ม ${fullName} ใน local catalog แล้ว`);
   });
 
   document.addEventListener("click", (event) => {
@@ -3307,6 +3689,9 @@ total_profit</textarea></label>
 
     const pythonRun = event.target.closest("[data-python-run]");
     if (pythonRun) runPythonWasmSandbox(pythonRun);
+
+    const pythonDownload = event.target.closest("[data-python-download]");
+    if (pythonDownload) downloadPythonArtifacts();
 
     const klineBtn = event.target.closest("[data-kline-action]");
     if (klineBtn) runKLineAction(klineBtn.dataset.klineAction, klineBtn);
@@ -3388,7 +3773,7 @@ total_profit</textarea></label>
     }
   });
 
-  [repoDialog, detailDialog, toolDialog, knowledgeDialog].forEach((dialog) => dialog.addEventListener("click", (event) => {
+  [detailDialog, toolDialog, knowledgeDialog].forEach((dialog) => dialog.addEventListener("click", (event) => {
     if (event.target === dialog) closeDialog(dialog.id);
   }));
   toolDialog.addEventListener("close", () => stopHardwareSerial(true));
@@ -3467,12 +3852,15 @@ total_profit</textarea></label>
   updateNetwork();
   startLocalClock();
   $("#year").textContent = new Date().getFullYear();
-  updateSubcategories();
   renderProviderAdapter();
   updateRegistry();
   render();
   initWorkbenchTraining();
   initKnowledge();
+  renderDropboxEntries();
+  updateDropboxControls();
+  probeDropboxConfiguration();
+  void restoreGitProviderSession();
 
   if (typeof IntersectionObserver === "function") {
     const sectionIds = [...new Set($$(".nav-item[data-scroll-target]").map((item) => item.dataset.scrollTarget))];

@@ -8,6 +8,12 @@ The reviewed source implementation uses a Honda `0x7E` request whose data is `0x
 
 `core/kline/honda-rom-reader.js` is a narrow research helper for request/framing and range-validation tests. It has no ECU write, erase, recovery, or flash operation. It is deliberately not exported from `MotorBoyKLine`, and `core/kline/capabilities.js` reports `romRead.enabled: false` and `supported: false`.
 
+## Re-review: clearing codes or resetting ECU does not enable ROM backup
+
+DTC CLEAR and ECU reset are state-changing operations, not prerequisites for a read-only ROM capture. Neither action verifies the ROM request/response, ECU identity/profile match, address range, adapter behavior, or calibration checksum. The app has no verified DTC CLEAR or ECU-reset path, so neither command should be issued by this feature; preserve the ECU's current diagnostic state until a technician follows the appropriate vehicle-specific service procedure.
+
+The repository has no Remap Tuner ROM-backup runtime, scan-artifact store, or real `.bin` capture. The `motorboy-ecu-tuner` brand/adapter identifier is not an implemented tuner project. No ECU hardware was connected during this review, no ROM frame was sent, and no real `.bin` was read or generated.
+
 ## Honda candidate inventory
 
 Source: [`sirisakboy/file` profile index](https://github.com/sirisakboy/file/blob/651b64ec71415ffcabf10bb5663a33b2870ab339/MOTORBOY-STUDIO-PROFILE-INDEX.csv) at commit `651b64ec71415ffcabf10bb5663a33b2870ab339` (branch `main` when reviewed).
@@ -27,8 +33,10 @@ All four rows are marked `draft_candidate_unverified`; the source index says no 
 
 - ROM READ, raw `.bin` export, ROM metadata export, and raw `.bin` server upload remain disabled/unavailable.
 - DTC CLEAR remains disabled. ECU WRITE, FLASH, and ROM WRITE remain unsupported and absent.
-- Existing diagnostic JSON export/server-save behavior is unchanged: real WebSerial ECU ID only; server save is owner-only and metadata-only.
+- Local diagnostic JSON export requires a real ECU ID from WebSerial. Cloud SAVE stays disabled until a dedicated private ECU-scan store, separate scopes and customer-consent flow exist; it must never write into Shop Knowledge.
+- The current K-Line browser transport is Web Serial; an OBD2 Bluetooth K-Line transport has not been implemented or verified.
 - Bench data remains simulation-only and cannot be used as a vehicle identity or ROM capture.
+- Product and cloud-storage requirements for future scan/diagnostic work are in [`honda-diagnostic-scan-storage.md`](./honda-diagnostic-scan-storage.md).
 
 ## Evidence required before enabling ROM READ
 

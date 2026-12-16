@@ -11,6 +11,7 @@
     apiAvailable: false,
     durable: false,
     allowlist: { sources: [] },
+    candidates: [],
     sources: [],
     knowledge: []
   };
@@ -105,6 +106,53 @@
     );
   }
 
+  function canStudyUrl(raw) {
+    if (!hasEnabledAllowlist()) return false;
+    let url;
+    try {
+      url = new URL(normalizeStudyInput(raw));
+    } catch {
+      return false;
+    }
+    if (
+      url.protocol !== "https:" || url.username || url.password ||
+      /(?:api[-_]?key|access[-_]?token|auth[-_]?token|credential|password|secret|signature|session|(?:^|[_-])(token|key|auth|sig)(?:$|[_-]))/i.test([...url.searchParams.keys()].join(" ")) ||
+      /[\\\\\u0000-\u001f\u007f]/.test(url.pathname) || /%(?:2f|5c|2e)/i.test(url.pathname)
+    ) return false;
+    let decodedPath;
+    try { decodedPath = decodeURIComponent(url.pathname); } catch { return false; }
+    if (decodedPath.split("/").some((segment) => segment === "." || segment === "..")) return false;
+    return state.allowlist.sources.some((source) => {
+      if (!source || source.enabled === false || !source.origins?.includes(url.origin)) return false;
+      return source.pathPrefixes?.some((prefix) => prefix === "/" || decodedPath === prefix || decodedPath.startsWith(prefix.endsWith("/") ? prefix : `${prefix}/`));
+    });
+  }
+
+  async function loadCandidateCatalog() {
+    try {
+      const response = await fetch("./study/source-catalog.json", {
+        credentials: "same-origin",
+        cache: "no-store"
+      });
+      if (!response.ok) throw new Error("candidate_catalog_unavailable");
+      const payload = await response.json();
+      if (payload?.schemaVersion !== 1 || !Array.isArray(payload.sources)) throw new Error("candidate_catalog_invalid");
+      state.candidates = payload.sources.slice(0, 50).filter((source) =>
+        source && typeof source.id === "string" && typeof source.name === "string" && typeof source.candidateUrl === "string"
+      ).map((source) => ({
+        id: text(source.id, 80),
+        group: text(source.group, 40),
+        name: text(source.name, 180),
+        candidateUrl: text(source.candidateUrl, 2048),
+        status: text(source.status, 80) || "review-required",
+        reason: text(source.reason, 600) || "Access and reuse terms have not been approved.",
+        enabled: false
+      }));
+    } catch {
+      state.candidates = [];
+    }
+  }
+
   function allowlistSetupMessage() {
     return "ยังไม่มีเว็บไซต์ที่เปิดใช้งานใน allowlist — เจ้าของระบบต้องกำหนด HTTPS origin และ path prefix ก่อน";
   }
@@ -191,6 +239,37 @@
     }
     const submit = $("#studySubmit");
     if (submit && !submitting) submit.disabled = !hasEnabledAllowlist();
+  }
+
+  function renderCandidateCatalog() {
+    const list = $("#studyCandidateList");
+    if (!list) return;
+    list.replaceChildren();
+    if (!state.candidates.length) {
+      const empty = document.createElement("p");
+      empty.className = "model-empty";
+      empty.textContent = "Candidate catalog metadata is unavailable; the active Study allowlist remains unchanged.";
+      list.append(empty);
+      return;
+    }
+    for (const candidate of state.candidates) {
+      const item = document.createElement("article");
+      item.className = "study-candidate-item";
+      item.dataset.candidateId = candidate.id;
+      item.dataset.enabled = "false";
+      const head = document.createElement("div");
+      const title = document.createElement("strong");
+      title.textContent = candidate.name;
+      const badge = document.createElement("b");
+      badge.textContent = `DISABLED · ${candidate.status.toUpperCase()}`;
+      head.append(title, badge);
+      const url = document.createElement("code");
+      url.textContent = candidate.candidateUrl;
+      const reason = document.createElement("p");
+      reason.textContent = candidate.reason;
+      item.append(head, url, reason);
+      list.append(item);
+    }
   }
 
   function renderSources() {
@@ -289,6 +368,7 @@
 
   function renderAll() {
     renderAllowlist();
+    renderCandidateCatalog();
     renderSources();
     renderKnowledge();
     const durable = $("#studyDurable");
@@ -296,7 +376,9 @@
   }
 
   async function refresh() {
+    const candidates = loadCandidateCatalog();
     const status = await api("./api/study/status");
+    await candidates;
     if (!status.ok) {
       state.apiAvailable = false;
       try {
@@ -475,7 +557,16 @@
   window.MotorBoyStudy = Object.freeze({
     normalizeKnowledge,
     normalizeStudyInput,
-    constants: Object.freeze({ storageKey: STORAGE_KEY })
+    hasEnabledAllowlist,
+    canStudyUrl,
+    constants: Object.freeze({
+      storageKey: STORAGE_KEY,
+      mode: "allowlist-only",
+      webSearch: false,
+      crawling: false,
+      linkFollowing: false,
+      candidateSourcesEnabled: false
+    })
   });
 
   bind();

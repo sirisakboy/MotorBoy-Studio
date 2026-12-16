@@ -12,9 +12,11 @@ const { IDBFactory } = require("fake-indexeddb");
 const ROOT = path.resolve(__dirname, "..");
 const HTML = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 const APP = fs.readFileSync(path.join(ROOT, "assets/app.js"), "utf8");
+const PYTHON_RUNNER = fs.readFileSync(path.join(ROOT, "assets/python-runner.js"), "utf8");
 const KLINE_CLIENT = fs.readFileSync(path.join(ROOT, "assets/kline-client.js"), "utf8");
 const HARDWARE = fs.readFileSync(path.join(ROOT, "assets/hardware-tools.js"), "utf8");
 const MASCOT_OFFLINE = fs.readFileSync(path.join(ROOT, "assets/mascot-offline.js"), "utf8");
+const RCMB_BRAND = fs.readFileSync(path.join(ROOT, "assets/rcmb-brand.js"), "utf8");
 const MASCOT = fs.readFileSync(path.join(ROOT, "assets/mascot.js"), "utf8");
 const MODEL_LAB = fs.readFileSync(path.join(ROOT, "assets/model-lab.js"), "utf8");
 const FINANCE_LAB = fs.readFileSync(path.join(ROOT, "assets/finance-lab.js"), "utf8");
@@ -37,6 +39,16 @@ function harness(options = {}) {
   window.indexedDB = indexedDB;
   window.TextEncoder = TextEncoder;
   window.TextDecoder = TextDecoder;
+  if (!window.Blob.prototype.arrayBuffer) {
+    window.Blob.prototype.arrayBuffer = function arrayBuffer() {
+      return new Promise((resolve, reject) => {
+        const reader = new window.FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsArrayBuffer(this);
+      });
+    };
+  }
   if (!window.File.prototype.arrayBuffer) {
     window.File.prototype.arrayBuffer = function arrayBuffer() {
       return new Promise((resolve, reject) => {
@@ -47,12 +59,54 @@ function harness(options = {}) {
       });
     };
   }
+  if (!window.File.prototype.text) {
+    window.File.prototype.text = function text() {
+      return new Promise((resolve, reject) => {
+        const reader = new window.FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(reader.error);
+        reader.readAsText(this);
+      });
+    };
+  }
   window.HTMLElement.prototype.scrollIntoView = () => {};
   window.matchMedia = (media) => ({ matches: media.includes("max-width: 960px"), media, addListener() {}, removeListener() {} });
   window.document.execCommand = () => true;
   window.HTMLCanvasElement.prototype.getContext = () => null;
   window.URL.createObjectURL = () => "blob:motorboy-test";
   window.URL.revokeObjectURL = () => {};
+  const pythonWorkers = [];
+  if (options.worker !== false) {
+    window.Worker = class TestPythonWorker {
+      constructor(url) {
+        this.url = String(url);
+        this.terminated = false;
+        this.messages = [];
+        pythonWorkers.push(this);
+      }
+      postMessage(message) {
+        this.messages.push(message);
+        const progress = { id: message.id, type: "progress", status: "loading" };
+        Promise.resolve(options.pythonRun ? options.pythonRun(message) : {
+          id: message.id,
+          type: "result",
+          ok: true,
+          stdout: "python output",
+          stderr: "",
+          result: "42",
+          changedFiles: [],
+          downloadsAllowed: false,
+          writeBlocked: false,
+          runtime: "Pyodide 0.26.4"
+        }).then((result) => {
+          if (this.terminated) return;
+          this.onmessage?.({ data: progress });
+          this.onmessage?.({ data: { ...result, id: message.id, type: "result" } });
+        });
+      }
+      terminate() { this.terminated = true; }
+    };
+  }
   if (options.fetch) window.fetch = options.fetch;
   if (options.browserApis) {
     for (const [name, value] of Object.entries(options.browserApis)) {
@@ -80,6 +134,7 @@ function harness(options = {}) {
   try {
     window.eval(HARDWARE);
     window.eval(MASCOT_OFFLINE);
+    window.eval(PYTHON_RUNNER);
     window.eval(APP);
     window.eval(MODEL_LAB);
     window.eval(FINANCE_LAB);
@@ -88,6 +143,7 @@ function harness(options = {}) {
     window.eval(TRANSLATION_LAB);
     if (options.atlas) window.eval(ATLAS);
     if (options.study) window.eval(STUDY);
+    window.eval(RCMB_BRAND);
     window.eval(MASCOT);
   } catch (error) {
     window.close();
@@ -99,6 +155,7 @@ function harness(options = {}) {
     indexedDB,
     document: window.document,
     clock,
+    pythonWorkers,
     click(selector) { window.document.querySelector(selector).click(); },
     close() { window.close(); }
   };
@@ -691,17 +748,21 @@ test("Neon MotorBoy key art is used in the hero and cached for offline use", () 
   }
 });
 
-test("initial shell renders three workspaces, nine repositories, and six sandbox tools", () => {
+test("initial shell shows no seed repositories in the live Repository Vault", () => {
   const app = harness();
   try {
-    assert.equal(app.document.querySelectorAll(".repo-card").length, 9);
+    assert.equal(app.document.querySelectorAll(".repo-card").length, 0);
     assert.equal(app.document.querySelectorAll(".category-card").length, 3);
     assert.equal(app.document.querySelectorAll("[data-tool]").length, 6);
-    assert.equal(app.document.querySelector("#statRepos").textContent, "09");
-    assert.equal(app.document.querySelector("#statOffline").textContent, "07");
+    assert.equal(app.document.querySelector("#statRepos").textContent, "—");
+    assert.equal(app.document.querySelector("#statOffline").textContent, "—");
     assert.equal(app.document.querySelector("#navToolCount").textContent, "06");
     assert.equal(app.document.querySelector("#activeCore").textContent, "antiX-core");
     assert.match(app.document.querySelector("#systemRuntime").textContent, /19 callable tools/);
+    assert.match(app.document.querySelector("#repositories").textContent, /Repositories จาก Git provider/);
+    assert.match(app.document.querySelector("#repositories").textContent, /Dropbox archive vault/);
+    assert.equal(app.document.querySelector("#repoDialog"), null);
+    assert.equal(app.document.querySelector("[data-new-repo]"), null);
     const scripts = Array.from(app.document.scripts).filter((script) => script.src);
     assert.ok(scripts.every((script) => script.src.startsWith("https://motorboy.test/")));
   } finally {
@@ -709,74 +770,350 @@ test("initial shell renders three workspaces, nine repositories, and six sandbox
   }
 });
 
-test("search, category filters, offline filter, sorting, and reset work together", () => {
-  const app = harness();
-  try {
-    setValue(app.window, "#repoSearch", "ecu");
-    assert.equal(app.document.querySelectorAll(".repo-card").length, 1);
-    assert.equal(app.document.querySelector(".repo-card").dataset.repoId, "ecu-diagnostic-suite");
-
-    app.click("#resetFilters");
-    app.click('[data-filter="ai"]');
-    assert.equal(app.document.querySelectorAll(".repo-card").length, 3);
-    assert.ok(Array.from(app.document.querySelectorAll(".repo-card")).every((card) => card.querySelector(".repo-type-icon.ai")));
-
-    app.click('[data-filter="offline"]');
-    assert.equal(app.document.querySelectorAll(".repo-card").length, 7);
-
-    app.click('[data-filter="all"]');
-    app.document.querySelector("#repoSort").value = "name";
-    app.document.querySelector("#repoSort").dispatchEvent(new app.window.Event("change", { bubbles: true }));
-    const names = Array.from(app.document.querySelectorAll(".repo-title strong"), (node) => node.textContent);
-    assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b)));
-  } finally {
-    app.close();
-  }
-});
-
-test("adding a repository persists metadata and survives a fresh app instance", () => {
-  const app = harness();
-  try {
-    app.click("[data-new-repo]");
-    assert.ok(app.document.querySelector("#repoDialog").hasAttribute("open"));
-    setValue(app.window, "#repoName", "battery-health-ai");
-    setValue(app.window, "#repoDescription", "ตรวจสุขภาพแบตเตอรี่และคาดการณ์อายุการใช้งาน");
-    app.document.querySelector("#repoCategory").value = "ai";
-    app.document.querySelector("#repoCategory").dispatchEvent(new app.window.Event("change", { bubbles: true }));
-    app.document.querySelector("#repoCore").value = "Shop-AI-Core";
-    submit(app.window, "#repoForm");
-    assert.equal(app.document.querySelectorAll(".repo-card").length, 10);
-    assert.equal(app.document.querySelector("#statRepos").textContent, "10");
-    assert.match(app.document.querySelector("#repoGrid").textContent, /battery-health-ai/);
-    const saved = JSON.parse(app.window.localStorage.getItem("motorboy.studio.catalog.v1"));
-    assert.equal(saved.length, 10);
-    assert.equal(saved[0].category, "ai");
-
-    const reloaded = harness({ repositories: saved });
-    try {
-      assert.equal(reloaded.document.querySelectorAll(".repo-card").length, 10);
-      assert.match(reloaded.document.querySelector("#repoGrid").textContent, /battery-health-ai/);
-    } finally {
-      reloaded.close();
+test("Repository Vault lists only live Git provider metadata and filters real results", async () => {
+  const fetch = async (url) => {
+    if (String(url).startsWith("/api/dropbox?action=status")) {
+      return { ok: true, status: 200, json: async () => ({ ok: true, configured: false, connected: false }) };
     }
+    if (String(url).startsWith("/api/git/repos?")) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          ok: true,
+          provider: "github",
+          login: "sirisakboy",
+          repos: [
+            { id: "1", fullName: "sirisakboy/MotorBoy-Studio", private: true, defaultBranch: "main", language: "JavaScript", updatedAt: "2026-12-02T00:00:00Z", htmlUrl: "https://github.com/sirisakboy/MotorBoy-Studio" },
+            { id: "2", fullName: "sirisakboy/test-repo", private: false, defaultBranch: "dev", language: "TypeScript", updatedAt: "2026-12-01T00:00:00Z", htmlUrl: "https://attacker.example/forged" }
+          ]
+        })
+      };
+    }
+    throw new Error(`Unexpected request ${url}`);
+  };
+  const app = harness({ fetch });
+  try {
+    app.click("#refreshGitRepositories");
+    await waitFor(() => app.document.querySelectorAll("#repoGrid .repo-card").length === 2, "live Git repository list");
+    assert.equal(app.document.querySelector("#repoHeadingCount").textContent, "2");
+    assert.equal(app.document.querySelector("#statRepos").textContent, "02");
+    assert.match(app.document.querySelector("#gitRepositoryStatus").textContent, /LIVE METADATA/);
+    assert.equal(app.document.querySelectorAll("#repoGrid a.vault-repo-link").length, 1);
+    assert.equal(app.document.querySelector("#repoGrid a.vault-repo-link").hostname, "github.com");
+    assert.doesNotMatch(app.document.querySelector("#repoGrid").textContent, /workshop-os|ecu-diagnostic-suite/);
 
-    submit(app.window, "#repoForm");
-    setValue(app.window, "#repoName", "battery-health-ai");
-    submit(app.window, "#repoForm");
-    assert.match(app.document.querySelector("#toast").textContent, /มี repository ชื่อนี้อยู่แล้ว/);
+    setValue(app.window, "#repoSearch", "test-repo");
+    assert.equal(app.document.querySelectorAll("#repoGrid .repo-card").length, 1);
+    assert.match(app.document.querySelector("#repoGrid").textContent, /test-repo/);
+    app.click("#resetFilters");
+    assert.equal(app.document.querySelectorAll("#repoGrid .repo-card").length, 2);
   } finally {
     app.close();
   }
 });
 
-test("repository details, core switching, and safe console operations work", () => {
+test("Dropbox Vault requires owner sign-in and displays files returned by its server integration", async () => {
+  const calls = [];
+  const fetch = async (url, options = {}) => {
+    const parsed = new URL(String(url), "https://motorboy.test");
+    const action = parsed.searchParams.get("action");
+    calls.push({ action, url: parsed.href, options });
+    if (action === "status" && !options.headers?.Authorization) {
+      return { ok: false, status: 401, json: async () => ({ ok: false, configured: true, error: "owner_auth_required" }) };
+    }
+    if (action === "status") {
+      return { ok: true, status: 200, json: async () => ({ ok: true, configured: true, connected: true, vaultExists: true, account: { displayName: "Sirisak" }, vaultPath: "/Repository Vault" }) };
+    }
+    if (action === "list") {
+      return { ok: true, status: 200, json: async () => ({ ok: true, path: "/Repository Vault/Incoming", entries: [{ kind: "file", id: "real-file", name: "real-backup.zip", path: "/Repository Vault/Incoming/real-backup.zip", size: 2048, modifiedAt: "2026-12-02T00:00:00Z" }] }) };
+    }
+    throw new Error(`Unexpected Dropbox UI request ${parsed.href}`);
+  };
+  const app = harness({ fetch });
+  let isOwner = false;
+  app.window.MotorBoyCloud = {
+    async init() {},
+    getState: () => ({ user: isOwner ? { isOwner: true } : null }),
+    async signInWithGoogle() { isOwner = true; return { isOwner: true }; },
+    async getIdToken() { return "firebase-owner-id-token"; }
+  };
+  try {
+    await waitFor(() => app.document.querySelector("#dropboxConnectionState").textContent === "OWNER SIGN-IN REQUIRED", "Dropbox owner login state");
+    app.click("#dropboxOwnerSignIn");
+    await waitFor(() => app.document.querySelector("#dropboxConnectionState").textContent === "CONNECTED · APP FOLDER", "Dropbox connected state");
+    assert.match(app.document.querySelector("#dropboxStatusMessage").textContent, /Dropbox account/);
+    assert.match(app.document.querySelector("#dropboxEntryList").textContent, /real-backup\.zip/);
+    assert.equal(app.document.querySelector("#statOffline").textContent, "01");
+    assert.ok(calls.filter((call) => call.options.headers?.Authorization).every((call) => call.options.headers.Authorization === "Bearer firebase-owner-id-token"));
+    assert.equal(app.window.localStorage.getItem("dropbox_access_token"), null);
+    assert.equal(app.window.sessionStorage.getItem("dropbox_refresh_token"), null);
+  } finally {
+    app.close();
+  }
+});
+
+test("Dropbox archive upload requires explicit confirmation and goes only to Incoming", async () => {
+  const calls = [];
+  const fetch = async (url, options = {}) => {
+    const parsed = new URL(String(url), "https://motorboy.test");
+    const action = parsed.searchParams.get("action");
+    const body = options.body ? JSON.parse(options.body) : null;
+    calls.push({ action, options, body, path: parsed.searchParams.get("path") });
+    if (action === "status" && !options.headers?.Authorization) {
+      return { ok: false, status: 401, json: async () => ({ ok: false, configured: true, error: "owner_auth_required" }) };
+    }
+    if (action === "status") {
+      return { ok: true, status: 200, json: async () => ({ ok: true, configured: true, connected: true, vaultExists: true, account: { displayName: "Sirisak" }, vaultPath: "/Repository Vault" }) };
+    }
+    if (action === "list") {
+      return { ok: true, status: 200, json: async () => ({ ok: true, path: "/Repository Vault/Incoming", entries: [{ kind: "file", id: "uploaded", name: "repo.zip", path: "/Repository Vault/Incoming/repo.zip", size: 4, modifiedAt: "2026-12-02T00:00:00Z" }] }) };
+    }
+    if (action === "upload-start") {
+      return { ok: true, status: 200, json: async () => ({ ok: true, sessionId: "session-1", chunkBytes: 2097152, destinationFolder: "/Repository Vault/Incoming" }) };
+    }
+    if (action === "upload-finish") {
+      return { ok: true, status: 200, json: async () => ({ ok: true, path: "/Repository Vault/Incoming/repo.zip", size: 4, storage: "Dropbox", repositorySync: "not-configured" }) };
+    }
+    throw new Error(`Unexpected Dropbox upload request: ${action}`);
+  };
+  const app = harness({ fetch });
+  let isOwner = false;
+  app.window.MotorBoyCloud = {
+    async init() {},
+    getState: () => ({ user: isOwner ? { isOwner: true } : null }),
+    async signInWithGoogle() { isOwner = true; return { isOwner: true }; },
+    async getIdToken() { return "firebase-owner-id-token"; }
+  };
+  try {
+    app.window.confirm = () => true;
+    await waitFor(() => app.document.querySelector("#dropboxConnectionState").textContent === "OWNER SIGN-IN REQUIRED", "Dropbox owner login state");
+    app.click("#dropboxOwnerSignIn");
+    await waitFor(() => app.document.querySelector("#dropboxConnectionState").textContent === "CONNECTED · APP FOLDER", "Dropbox ready state");
+
+    const input = app.document.querySelector("#dropboxArchiveInput");
+    const archive = new app.window.File([Uint8Array.from([1, 2, 3, 4])], "repo.zip", { type: "application/zip" });
+    Object.defineProperty(input, "files", { configurable: true, value: [archive] });
+    input.dispatchEvent(new app.window.Event("change", { bubbles: true }));
+    assert.equal(app.document.querySelector("#dropboxUploadButton").disabled, false);
+    app.click("#dropboxUploadButton");
+    await waitFor(() => calls.some((call) => call.action === "upload-finish"), "Dropbox archive commit");
+    await waitFor(() => app.document.querySelector("#dropboxEntryList").textContent.includes("repo.zip"), "Dropbox Incoming refresh");
+
+    const start = calls.find((call) => call.action === "upload-start");
+    const finish = calls.find((call) => call.action === "upload-finish");
+    assert.equal(start.body.confirmed, true);
+    assert.equal(start.body.filename, "repo.zip");
+    assert.equal(finish.body.filename, "repo.zip");
+    assert.equal(finish.body.confirmed, true);
+    assert.equal(finish.body.data, "AQIDBA==");
+    assert.equal(finish.options.headers.Authorization, "Bearer firebase-owner-id-token");
+    assert.match(app.document.querySelector("#dropboxUploadStatus").textContent, /Dropbox/);
+    assert.equal(app.window.localStorage.getItem("motorboy.studio.dropbox.token"), null);
+  } finally {
+    app.close();
+  }
+});
+
+test("Terminal JavaScript uses the same-origin QuickJS request and response contract", async () => {
+  let request = null;
+  const fetch = async (url, options = {}) => {
+    if (String(url).startsWith("/api/dropbox?action=status")) return { ok: true, status: 200, json: async () => ({ ok: true, configured: false }) };
+    if (url === "/api/tools/execute") {
+      request = { url, options, body: JSON.parse(options.body) };
+      return {
+        ok: true,
+        status: 200,
+        headers: { get: () => "application/json" },
+        async json() { return { ok: true, result: { ok: true, result: 42, logs: [], limits: { timeoutMs: 1000, memoryBytes: 65536 } } }; }
+      };
+    }
+    throw new Error(`Unexpected request ${url}`);
+  };
+  const app = harness({ fetch });
+  try {
+    app.click("[data-open-terminal]");
+    setValue(app.window, "#terminalInput", "js 6 * 7");
+    submit(app.window, "#terminalForm");
+    await waitFor(() => app.document.querySelector("#terminalOutput").textContent.includes("=> 42"), "QuickJS terminal result");
+    assert.equal(request.url, "/api/tools/execute");
+    assert.equal(request.options.method, "POST");
+    assert.equal(request.options.credentials, "same-origin");
+    assert.equal(request.body.tool, "javascript_execute");
+    assert.equal(request.body.arguments.source, "6 * 7");
+    assert.match(app.document.querySelector("#terminalOutput").textContent, /QuickJS WASM isolate/);
+  } finally {
+    app.close();
+  }
+});
+
+test("Developer Lab Python sends only selected text files and keeps download consent separate", async () => {
+  const runs = [];
+  const app = harness({
+    pythonRun: async (message) => {
+      runs.push(message);
+      return {
+        ok: true,
+        stdout: "worker output",
+        stderr: "",
+        result: null,
+        changedFiles: message.allowDownloads ? [{ operation: "write", name: "summary.txt", content: "generated output" }] : [],
+        downloadsAllowed: message.allowDownloads,
+        writeBlocked: !message.allowDownloads,
+        runtime: "Pyodide 0.26.4"
+      };
+    }
+  });
+  try {
+    app.click('[data-registry-tool="python"]');
+    app.click("#registryRunTool");
+    const file = new app.window.File(["selected text only"], "notes.txt", { type: "text/plain" });
+    Object.defineProperty(app.document.querySelector("#pythonFiles"), "files", { configurable: true, value: [file] });
+    app.click("[data-python-run]");
+    await waitFor(() => runs.length === 1 && app.document.querySelector("#pythonStatus").textContent.includes("COMPLETE"), "Python run without download approval");
+    assert.equal(runs[0].source, app.document.querySelector("#pythonSource").value);
+    assert.equal(runs[0].files.length, 1);
+    assert.equal(runs[0].files[0].name, "notes.txt");
+    assert.equal(runs[0].files[0].content, "selected text only");
+    assert.equal(runs[0].allowDownloads, false);
+    assert.equal(app.document.querySelector("[data-python-download]").hidden, true);
+
+    const consent = app.document.querySelector("#pythonAllowDownloads");
+    consent.checked = true;
+    consent.dispatchEvent(new app.window.Event("change", { bubbles: true }));
+    app.click("[data-python-run]");
+    await waitFor(() => runs.length === 2 && !app.document.querySelector("[data-python-download]").hidden, "separately approved Python download");
+    assert.equal(runs[1].allowDownloads, true);
+    assert.equal(app.document.querySelector("[data-python-download]").hidden, false);
+    app.click("[data-python-download]");
+    assert.match(app.document.querySelector("#pythonStatus").textContent, /Download requested/);
+  } finally {
+    app.close();
+  }
+});
+
+test("Terminal Python receives no host files and cannot download without Developer Lab approval", async () => {
+  let runMessage = null;
+  const app = harness({ pythonRun: async (message) => {
+    runMessage = message;
+    return { ok: true, stdout: "terminal python", stderr: "", result: null, changedFiles: [], downloadsAllowed: false, writeBlocked: false, runtime: "Pyodide 0.26.4" };
+  } });
+  try {
+    app.click("[data-open-terminal]");
+    setValue(app.window, "#terminalInput", "python print('safe')");
+    submit(app.window, "#terminalForm");
+    await waitFor(() => app.document.querySelector("#terminalOutput").textContent.includes("terminal python"), "Terminal Python output");
+    assert.equal(runMessage.source, "print('safe')");
+    assert.equal(runMessage.files.length, 0);
+    assert.equal(runMessage.allowDownloads, false);
+    assert.match(app.document.querySelector("#terminalOutput").textContent, /no network, host shell, or host files/);
+  } finally {
+    app.close();
+  }
+});
+
+test("Terminal Study posts only HTTPS URLs accepted by the active allowlist", async () => {
+  const requests = [];
+  const fetch = async (url, options = {}) => {
+    if (String(url).startsWith("/api/dropbox?action=status")) return { ok: true, status: 200, json: async () => ({ ok: true, configured: false }) };
+    if (url === "/api/mascot/health") return { ok: true, status: 200, json: async () => ({ ok: true, ai: {}, source: {} }) };
+    if (url === "/api/study/run") {
+      requests.push({ url, options, body: JSON.parse(options.body) });
+      return { ok: true, status: 200, json: async () => ({ ok: true, knowledge: { title: "Allowlisted note", summary: "Read-only result" } }) };
+    }
+    throw new Error(`Unexpected Study request ${url}`);
+  };
+  const app = harness({ fetch });
+  app.window.MotorBoyStudy = {
+    hasEnabledAllowlist: () => true,
+    canStudyUrl: (url) => url === "https://study.example.test/manual/page"
+  };
+  try {
+    app.click("[data-open-terminal]");
+    setValue(app.window, "#terminalInput", "study http://study.example.test/manual/page");
+    submit(app.window, "#terminalForm");
+    assert.equal(requests.length, 0, "HTTP and non-allowlisted URLs must not be sent");
+
+    setValue(app.window, "#terminalInput", "study https://study.example.test/manual/page");
+    submit(app.window, "#terminalForm");
+    await waitFor(() => requests.length === 1, "allowlisted Study request");
+    await waitFor(() => app.document.querySelector("#terminalOutput").textContent.includes("[STUDY OK] Allowlisted note"), "Study response render");
+    assert.equal(requests[0].options.method, "POST");
+    assert.equal(requests[0].options.credentials, "same-origin");
+    assert.equal(requests[0].body.url, "https://study.example.test/manual/page");
+  } finally {
+    app.close();
+  }
+});
+
+test("mascot open_tool actions require a user click and reject targets outside the Studio allowlist", async () => {
+  const chatActions = [
+    { action: "open_tool", title: "Open JavaScript tool", summary: "Open the approved UI only.", data: { tool: "javascript" } },
+    { action: "open_tool", title: "Open shell", summary: "Unapproved host target.", data: { tool: "shell" } }
+  ];
+  let chatIndex = 0;
+  let toolExecuteCalls = 0;
+  const fetch = async (url) => {
+    if (String(url).startsWith("/api/dropbox?action=status")) return { ok: true, status: 200, json: async () => ({ ok: true, configured: false }) };
+    if (url === "/api/mascot/health") return { ok: true, status: 200, json: async () => ({ ok: true, ai: {}, source: {} }) };
+    if (url === "/api/tools/execute") { toolExecuteCalls += 1; throw new Error("Opening a tool must not execute it"); }
+    if (url === "/api/mascot/chat") {
+      const action = chatActions[chatIndex++];
+      const responseText = ["Suggestion", "", "```garage_action", JSON.stringify(action), "```"].join("\n");
+      const bytes = new TextEncoder().encode(`data: ${JSON.stringify({ response: responseText })}${String.fromCharCode(10, 10)}`);
+      let sent = false;
+      return {
+        ok: true,
+        status: 200,
+        headers: { get: () => "text/event-stream" },
+        body: { getReader: () => ({ async read() { if (sent) return { done: true }; sent = true; return { done: false, value: bytes }; } }) }
+      };
+    }
+    throw new Error(`Unexpected mascot request ${url}`);
+  };
+  const app = harness({ fetch });
+  try {
+    setValue(app.window, "#mascotInput", "Open a tool");
+    submit(app.window, "#mascotForm");
+    await waitFor(() => app.document.querySelectorAll(".mascot-action-card").length === 1, "approved mascot action card");
+    assert.equal(app.document.querySelector("#toolDialog").hasAttribute("open"), false);
+    assert.match(app.document.querySelector(".mascot-action-card").textContent, /ต้องกดปุ่มเอง/);
+    assert.equal(toolExecuteCalls, 0);
+    app.document.querySelector(".mascot-action-card .button-primary").click();
+    assert.equal(app.document.querySelector("#toolDialog").hasAttribute("open"), true);
+    assert.match(app.document.querySelector(".mascot-action-card").textContent, /เปิดแล้ว · LOCAL UI ONLY/);
+    assert.equal(toolExecuteCalls, 0);
+
+    app.document.querySelector("#toolDialog").removeAttribute("open");
+    setValue(app.window, "#mascotInput", "Open a shell");
+    submit(app.window, "#mascotForm");
+    await waitFor(() => app.document.querySelectorAll(".mascot-action-card").length === 2, "rejected mascot action card");
+    const denied = app.document.querySelectorAll(".mascot-action-card")[1];
+    assert.match(denied.textContent, /ไม่อยู่ใน Studio allowlist/);
+    assert.doesNotMatch(denied.querySelector(".mascot-action-buttons").textContent, /เปิดใน MotorBoy Studio/);
+    assert.equal(app.document.querySelector("#toolDialog").hasAttribute("open"), false);
+    assert.equal(toolExecuteCalls, 0);
+  } finally {
+    app.close();
+  }
+});
+
+test("old local sample catalog data is preserved but never rendered or counted as Git repositories", () => {
+  const samples = [{ id: "legacy-sample", name: "operator/legacy-sample", category: "developer", description: "Local-only sample" }];
+  const app = harness({ repositories: samples });
+  try {
+    assert.equal(app.document.querySelectorAll("#repoGrid .repo-card").length, 0);
+    assert.equal(app.document.querySelector("#statRepos").textContent, "—");
+    assert.match(app.document.querySelector("#repoEmptyMessage").textContent, /Connect|เชื่อม/i);
+    assert.deepEqual(JSON.parse(app.window.localStorage.getItem("motorboy.studio.catalog.v1")), samples);
+  } finally {
+    app.close();
+  }
+});
+
+test("core switching and safe console operations keep sample metadata explicitly separate", () => {
   const app = harness();
   try {
-    app.click('[data-repo-id="workshop-os"]');
-    assert.ok(app.document.querySelector("#detailDialog").hasAttribute("open"));
-    assert.match(app.document.querySelector("#detailContent").textContent, /Workshop Operations/);
-    assert.ok(app.document.querySelector("[data-export-repo]"));
-
     app.click("#coreSelector");
     assert.equal(app.document.querySelector("#activeCore").textContent, "TailsOS-core");
     assert.equal(app.window.localStorage.getItem("motorboy.studio.core.v1"), "TailsOS-core");
@@ -788,7 +1125,8 @@ test("repository details, core switching, and safe console operations work", () 
       submit(app.window, "#terminalForm");
     }
     const output = app.document.querySelector("#terminalOutput").textContent;
-    assert.match(output, /catalog: 9 repositories/);
+    assert.match(output, /local sample catalog: 9 metadata entries \(not Git repositories\)/);
+    assert.match(output, /No live Git provider repositories loaded/);
     assert.match(output, /Browser Sandbox Tools/);
     assert.match(output, /No host command was executed/);
 
@@ -822,6 +1160,8 @@ test("K-Line client is fail-closed for unsupported ROM, clear, and write operati
     assert.equal(capabilities.romRead.supported, false);
     assert.equal(capabilities.romRead.enabled, false);
     assert.equal(capabilities.dtcClear.enabled, false);
+    assert.equal(capabilities.diagnosticJsonServerSave.supported, false);
+    assert.equal(capabilities.diagnosticJsonServerSave.enabled, false);
     assert.equal(capabilities.romWrite.enabled, false);
     assert.equal(kline.readRom, undefined);
     assert.equal(kline.clearDtc, undefined);
@@ -917,9 +1257,10 @@ test("K-Line dialog displays only unverified Honda candidates and keeps ROM read
     assert.equal(app.document.querySelector('[data-kline-action="rom-write"]'), null);
     assert.equal(app.document.querySelector('[data-kline-action="flash"]'), null);
     assert.match(app.document.querySelector(".kline-safety-panel").textContent, /Bench.*ข้อมูลสังเคราะห์/);
+    assert.match(app.document.querySelectorAll(".kline-safety-panel")[0].textContent, /การลบโค้ดหรือรีเซ็ตไม่ปลดล็อก ROM READ/);
     app.document.querySelector('[data-kline-action="read-rom"]').dispatchEvent(new app.window.MouseEvent("click", { bubbles: true }));
     assert.match(app.document.querySelector("#klineOutput").value, /"framesSent": 0/);
-    assert.match(app.document.querySelector("#klineOutput").value, /ต้องยืนยันกับ ECU จริง/);
+    assert.match(app.document.querySelector("#klineOutput").value, /ROM READ ปิดไว้/);
     assert.match(app.document.querySelector("#klineOutput").value, /exact-match profile/);
     app.document.querySelector('[data-kline-action="dtc-clear"]').dispatchEvent(new app.window.MouseEvent("click", { bubbles: true }));
     assert.match(app.document.querySelector("#klineOutput").value, /"framesSent": 0/);
@@ -946,13 +1287,12 @@ test("K-Line dialog displays only unverified Honda candidates and keeps ROM read
   }
 });
 
-test("K-Line diagnostic JSON server save uses ECU ID and owner auth only (stubbed WebSerial client)", async () => {
+test("K-Line cloud SAVE stays fail-closed and never stores ECU scans in Shop Knowledge", async () => {
   const app = harness();
   try {
     app.window.eval(KLINE_CLIENT);
     let mode = "disconnected";
-    let ownerSignedIn = false;
-    let savedRecord = null;
+    let shopKnowledgeWrites = 0;
     const originalClient = app.window.MotorBoyKLine;
     app.window.MotorBoyKLine = Object.freeze({
       ...originalClient,
@@ -969,8 +1309,8 @@ test("K-Line diagnostic JSON server save uses ECU ID and owner auth only (stubbe
       async disconnect() { mode = "disconnected"; return { ok: true, mode }; }
     });
     app.window.MotorBoyCloud = {
-      getState: () => ({ user: { isOwner: ownerSignedIn } }),
-      async saveShopKnowledgeRecord(record) { savedRecord = record; return { ok: true, id: record.id }; }
+      getState: () => ({ user: { isOwner: true } }),
+      async saveShopKnowledgeRecord() { shopKnowledgeWrites += 1; throw new Error("K-Line data must never use Shop Knowledge"); }
     };
 
     app.click('[data-registry-tool="k-line"]');
@@ -981,25 +1321,35 @@ test("K-Line diagnostic JSON server save uses ECU ID and owner auth only (stubbe
     app.click("#klineIdentifyBtn");
     await waitFor(() => app.document.querySelector("#klineOutput").value.includes('"source": "real-ecu"'), "stubbed ECU identity");
     assert.equal(app.document.querySelector("#klineExportJsonBtn").disabled, false);
-    assert.equal(app.document.querySelector("#klineSaveServerBtn").disabled, true);
-
-    ownerSignedIn = true;
+    assert.equal(app.document.querySelector("#klineSaveServerBtn").disabled, true, "owner sign-in must not enable the unprovisioned scan store");
     app.window.dispatchEvent(new app.window.CustomEvent("motorboy:cloud-state"));
-    assert.equal(app.document.querySelector("#klineSaveServerBtn").disabled, false);
-    app.click("#klineSaveServerBtn");
-    await waitFor(() => savedRecord && app.document.querySelector("#klineOutput").value.includes('"rawBinUploaded": false'), "Firebase profile save stub");
+    assert.equal(app.document.querySelector("#klineSaveServerBtn").disabled, true, "cloud owner-state updates must not enable ECU scan SAVE");
+    assert.match(app.document.querySelector("#klineSaveServerBtn").title, /private ECU Scan Storage/);
 
-    assert.match(savedRecord.id, /^kline-0104780D01-/);
-    assert.equal(savedRecord.sku, "");
-    const profile = JSON.parse(savedRecord.content);
-    assert.equal(profile.metadata.ecuId, "0104780D01");
-    assert.match(profile.metadata.fileName, /^ECU-0104780D01-.*\.json$/);
-    assert.equal(profile.metadata.bike, null);
-    assert.equal(profile.rom.readSupported, false);
-    assert.equal(profile.rom.checksum, null);
-    assert.equal(savedRecord.content.includes("38770-DO-NOT-USE"), false);
-    assert.match(app.document.querySelector("#klineOutput").value, /ECU-0104780D01-.*\.json/);
-    assert.match(app.document.querySelector("#klineStatus").textContent, /ROM READ \/ DTC CLEAR ปิดไว้/);
+    // Exercise the handler even if a script or stale UI manually enables the button.
+    const cloudSaveButton = app.document.querySelector("#klineSaveServerBtn");
+    cloudSaveButton.disabled = false;
+    app.click("#klineSaveServerBtn");
+    await waitFor(() => app.document.querySelector("#klineOutput").value.includes('"action": "save-server-profile"'), "blocked cloud save action");
+    assert.match(app.document.querySelector("#klineOutput").value, /ห้ามบันทึกข้อมูลรถใน Shop Knowledge/);
+    assert.equal(shopKnowledgeWrites, 0);
+
+    const jsonExportButton = app.document.querySelector("#klineExportJsonBtn");
+    const downloadedFiles = [];
+    const originalAnchorClick = app.window.HTMLAnchorElement.prototype.click;
+    app.window.HTMLAnchorElement.prototype.click = function captureDownload() { downloadedFiles.push(this.download); };
+    try {
+      assert.equal(jsonExportButton.disabled, false);
+      app.click("#klineExportJsonBtn");
+      await waitFor(() => app.document.querySelector("#klineOutput").value.includes('"storage": "local-download"') || app.document.querySelector("#klineStatus").textContent.startsWith("ไม่สำเร็จ"), "local diagnostic JSON export result");
+    } finally {
+      app.window.HTMLAnchorElement.prototype.click = originalAnchorClick;
+    }
+    const exported = JSON.parse(app.document.querySelector("#klineOutput").value);
+    assert.equal(exported.storage, "local-download");
+    assert.match(exported.fileName, /^ECU-0104780D01-.*\.json$/);
+    assert.deepEqual(downloadedFiles, [exported.fileName]);
+    assert.equal(shopKnowledgeWrites, 0);
   } finally {
     await app.window.MotorBoyKLine?.disconnect?.();
     app.close();
@@ -1282,6 +1632,9 @@ test("Vercel config retains CSP and service-worker cache controls", () => {
   assert.equal(headers["X-Frame-Options"], "DENY");
   assert.equal(headers["X-Content-Type-Options"], "nosniff");
   assert.match(headers["Content-Security-Policy"], /default-src 'self'/);
+  assert.match(headers["Content-Security-Policy"], /script-src 'self' 'wasm-unsafe-eval'/);
+  assert.match(headers["Content-Security-Policy"], /worker-src 'self'/);
+  assert.match(headers["Content-Security-Policy"], /connect-src 'self'/);
   assert.match(headers["Content-Security-Policy"], /frame-ancestors 'none'/);
   assert.match(headers["Permissions-Policy"], /usb=\(self\)/);
   assert.match(headers["Permissions-Policy"], /serial=\(self\)/);
@@ -1289,6 +1642,38 @@ test("Vercel config retains CSP and service-worker cache controls", () => {
   assert.doesNotMatch(headers["Permissions-Policy"], /(?:usb|serial|bluetooth)=\(\)/);
   assert.equal(config.headers[1].source, "/sw.js");
   assert.match(config.headers[1].headers[0].value, /no-store/);
+});
+
+test("Pyodide runtime is pinned same-origin, cached on demand, and ships license texts", () => {
+  const worker = fs.readFileSync(path.join(ROOT, "assets/python-worker.js"), "utf8");
+  const adapter = fs.readFileSync(path.join(ROOT, "assets/python-runner.js"), "utf8");
+  const serviceWorker = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
+  const notices = fs.readFileSync(path.join(ROOT, "assets/pyodide/THIRD-PARTY-NOTICES.md"), "utf8");
+  assert.ok(worker.includes('PYODIDE_VERSION = "0.26.4"'));
+  assert.ok(worker.includes('new URL("./pyodide/", self.location.href)'));
+  assert.ok(worker.includes("Python network access is disabled"));
+  assert.ok(adapter.includes("new window.Worker(WORKER_URL.href"));
+  assert.ok(serviceWorker.includes("motorboy-studio-v26"));
+  assert.ok(serviceWorker.includes("./assets/rcmb-brand.js"));
+  assert.ok(serviceWorker.includes("./assets/python-runner.js"));
+  assert.ok(serviceWorker.includes("./assets/python-worker.js"));
+  assert.ok(serviceWorker.includes("caches.open(CACHE_NAME)"));
+  assert.ok(notices.includes("Apache-2.0"));
+  assert.ok(notices.includes("MPL-2.0"));
+  assert.ok(notices.includes("StackFrame"));
+  assert.ok(notices.includes("Emscripten 3.1.58"));
+  assert.ok(notices.includes("CPython 3.12.1"));
+  for (const license of [
+    "LICENSE-APACHE-2.0",
+    "LICENSE-MPL-2.0",
+    "LICENSE-STACKFRAME-MIT",
+    "LICENSE-EMSCRIPTEN",
+    "LICENSE-PYTHON-PSF-2.0"
+  ]) {
+    assert.ok(fs.statSync(path.join(ROOT, "assets/pyodide", license)).size > 1000, `${license} contains the complete text`);
+  }
+  assert.equal(fs.existsSync(path.join(ROOT, "assets/pyodide/README.md")), false);
+  assert.doesNotMatch(worker + adapter, /cdn\\.jsdelivr\\.net|unpkg\\.com|pyodide\\.org/);
 });
 
 test("Provider Adapter Foundation exposes a local mock contract without credentials or network access", async () => {
@@ -1440,7 +1825,7 @@ test("MotorBoy Studio AI exposes the requested mascot information architecture w
       "PARTS & INVENTORY", "Parts Knowledge",
       "MOTORBOY AI", "RCMB Mascot", "AI Workshop Assistant",
       "Knowledge Center", "Technical Library", "MotorBoy Studio",
-      "AI Home", "Analysis", "Tools"
+      "AI Home", "Analysis", "Tools", "ตอบภาษาอีสานเป็นหลัก"
     ]) {
       assert.ok(section.textContent.includes(label), `missing ${label}`);
     }
@@ -1448,12 +1833,65 @@ test("MotorBoy Studio AI exposes the requested mascot information architecture w
     assert.ok(section.querySelector("#mascotForm"));
     assert.ok(section.querySelector("#mascotMessages"));
     assert.match(section.querySelector("#mascotMessages").textContent, /motorboy-shop/);
-    assert.equal(section.querySelector("#mascotPose").getAttribute("src"), "./assets/mascot/rcmb_idle.webp");
+    assert.ok(section.querySelector("#mascotPose").src.endsWith("/assets/mascot/rcmb-poses/01_idle.webp"));
     const scripts = Array.from(app.document.scripts).map((script) => script.getAttribute("src"));
     assert.ok(scripts.includes("./assets/mascot-offline.js"));
+    assert.ok(scripts.includes("./assets/rcmb-brand.js"));
     assert.ok(scripts.includes("./assets/mascot.js"));
+    assert.ok(scripts.indexOf("./assets/rcmb-brand.js") < scripts.indexOf("./assets/mascot.js"));
   } finally {
     app.close();
+  }
+});
+
+test("RCMB Studio Brand Core loads from server health and gates operation-state poses", async () => {
+  const profile = require("../core/mascot/brand").getMascotBrandHealth();
+  const fetch = async (url) => {
+    if (String(url).startsWith("/api/dropbox?action=status")) {
+      return { ok: true, status: 200, json: async () => ({ ok: true, configured: false, connected: false }) };
+    }
+    if (String(url) === "/api/mascot/health") {
+      return { ok: true, status: 200, json: async () => ({ ok: true, brand: profile, ai: {}, source: {} }) };
+    }
+    return { ok: false, status: 404, json: async () => ({ ok: false, error: "not_found" }) };
+  };
+  const app = harness({ fetch });
+  try {
+    await waitFor(() => app.window.MotorBoyMascot.getBrandProfile()?.coreVersion === "1.0.0", "RCMB brand profile");
+    const loaded = app.window.MotorBoyMascot.getBrandProfile();
+    assert.equal(loaded.appId, "motorboy-studio");
+    assert.equal(loaded.coreStatus, "draft");
+    assert.equal(loaded.defaultResponseLanguage, "isan");
+    assert.match(app.document.querySelector("#mascotBackendStatus").textContent, /RCMB Core 1\.0\.0 · DRAFT/);
+
+    const image = app.document.querySelector("#mascotPose");
+    assert.equal(app.window.MotorBoyMascot.setInteractionState("success"), false, "AI output alone is not verified operation success");
+    assert.equal(image.dataset.rcmbState, "idle");
+    assert.equal(app.window.MotorBoyMascot.setInteractionState("processing"), false, "processing needs a live host operation id");
+    assert.equal(app.window.MotorBoyMascot.setInteractionState("processing", { operationId: "test-op-1" }), true);
+    assert.equal(image.dataset.rcmbState, "processing");
+    assert.ok(image.src.endsWith("/assets/mascot/rcmb-poses/05_working.webp"));
+    assert.equal(app.window.MotorBoyMascot.setInteractionState("success", { verified: true }), true);
+    assert.equal(image.dataset.rcmbState, "success");
+    assert.ok(image.src.endsWith("/assets/mascot/rcmb-poses/09_success.webp"));
+  } finally {
+    app.close();
+  }
+});
+
+test("RCMB 12-pose WebP bundle is transparent, compact, and included in offline cache", () => {
+  const serviceWorker = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
+  const names = [
+    "01_idle", "02_welcome", "03_explain", "04_think", "05_working", "06_scanning",
+    "07_connecting", "08_waiting", "09_success", "10_alert", "11_error", "12_tired_happy"
+  ];
+  for (const name of names) {
+    const relative = `assets/mascot/rcmb-poses/${name}.webp`;
+    const image = fs.readFileSync(path.join(ROOT, relative));
+    assert.equal(image.toString("ascii", 0, 4), "RIFF", `${name} is a WebP container`);
+    assert.equal(image.toString("ascii", 8, 12), "WEBP", `${name} is a WebP image`);
+    assert.ok(image.length < 250_000, `${name} remains optimized`);
+    assert.ok(serviceWorker.includes(`./${relative}`), `${name} is cached for offline presentation`);
   }
 });
 
@@ -1582,6 +2020,7 @@ test("mascot sends real Shop AI Database context and renders confirmed action ca
     assert.ok(chatBody.memories.length >= 1);
     assert.ok(chatBody.memories.every((memory) => typeof memory.text === "string" && memory.text.length > 0));
     assert.equal(chatBody.history.length, 0);
+    assert.equal(chatBody.dialect, "isan", "RCMB browser requests use the persistent Isan profile");
     const message = app.document.querySelector("#mascotMessages").lastElementChild;
     assert.equal(message.querySelector(".mascot-action-card").hidden, false);
     assert.match(message.textContent, /เปิดเคสตรวจแบตเตอรี่/);
@@ -2296,7 +2735,13 @@ test("Project Atlas searches curated resources and the complete file path invent
     assert.ok(docs.some((doc) => doc.id === "skill.project-discovery"));
     assert.ok(docs.some((doc) => doc.id === "tool.mcp-api"));
     assert.ok(docs.some((doc) => doc.id === "memory.agent-durable"));
+    assert.ok(docs.some((doc) => doc.id === "file.rcmb-presentation-sdk"));
+    assert.ok(docs.some((doc) => doc.id === "file.rcmb-integration-guide"));
+    assert.ok(docs.some((doc) => doc.id === "tool.rcmb-adapter-export"));
     assert.ok(docs.some((doc) => doc.id === "path:cloudflare/sandbox-lease.js"));
+    assert.ok(ATLAS_MANIFEST.inventory.files.some((file) => file.path === "assets/rcmb-brand.js"));
+    assert.ok(ATLAS_MANIFEST.inventory.files.some((file) => file.path === "docs/rcmb-integration.md"));
+    assert.ok(ATLAS_MANIFEST.inventory.files.some((file) => file.path === "docs/rcmb-language-policy.md"));
     assert.equal(docs.some((doc) => doc.path === "node_modules"), false);
 
     const skills = atlas.searchDocuments(docs, "q-learning", "skill");

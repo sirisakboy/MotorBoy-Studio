@@ -95,7 +95,7 @@
         </button>
         <button class="nav-item" data-scroll-target="study">
           <svg class="icon"><use href="#i-search"></use></svg>
-          <span class="nav-text"><b>Study Library</b><small>ส่งลิงก์เว็บให้ AI ศึกษา</small></span>
+          <span class="nav-text"><b>Study Library</b><small>ศึกษาเฉพาะเว็บที่อนุญาต</small></span>
           <span class="nav-key">LEARN</span>
         </button>
         <button class="nav-item" data-scroll-target="shop-ai">
@@ -117,8 +117,8 @@
         </button>
         <button class="nav-item" data-scroll-target="repositories">
           <svg class="icon"><use href="#i-repo"></use></svg>
-          <span class="nav-text"><b>Repositories</b><small>คลังงานและโปรเจกต์ร้าน</small></span>
-          <span class="nav-count" id="navRepoCount">0</span>
+          <span class="nav-text"><b>Repository Vault</b><small>Git source · Dropbox archives</small></span>
+          <span class="nav-count" id="navRepoCount">—</span>
         </button>
         <button class="nav-item" data-open-terminal>
           <svg class="icon"><use href="#i-terminal"></use></svg>
@@ -308,9 +308,9 @@
         </section>
 
         <section class="stats-grid" aria-label="ภาพรวมระบบ">
-          <article class="stat-card"><span class="stat-icon green"><svg class="icon"><use href="#i-repo"></use></svg></span><span><small>REPOSITORIES</small><strong id="statRepos">0</strong></span><span class="stat-note">LOCAL CATALOG</span></article>
+          <article class="stat-card"><span class="stat-icon green"><svg class="icon"><use href="#i-repo"></use></svg></span><span><small>GIT REPOSITORIES</small><strong id="statRepos">—</strong></span><span class="stat-note">LIVE PROVIDER API</span></article>
           <article class="stat-card"><span class="stat-icon amber"><svg class="icon"><use href="#i-layers"></use></svg></span><span><small>WORKSPACES</small><strong>3</strong></span><span class="stat-note">SEPARATED</span></article>
-          <article class="stat-card"><span class="stat-icon cyan"><svg class="icon"><use href="#i-download"></use></svg></span><span><small>OFFLINE READY</small><strong id="statOffline">0</strong></span><span class="stat-note">AVAILABLE</span></article>
+          <article class="stat-card"><span class="stat-icon cyan"><svg class="icon"><use href="#i-download"></use></svg></span><span><small>DROPBOX FILES</small><strong id="statOffline">—</strong></span><span class="stat-note">LIVE VAULT LISTING</span></article>
           <article class="stat-card"><span class="stat-icon violet"><svg class="icon"><use href="#i-spark"></use></svg></span><span><small>SHOP AI DATABASE</small><strong id="statKnowledge">00</strong></span><span class="stat-note">LOCAL RECORDS</span></article>
         </section>
 
@@ -325,7 +325,7 @@
           <div class="quick-start-grid">
             <button type="button" class="quick-start-card pink" data-scroll-target="studio-ai">
               <span class="quick-start-icon"><svg class="icon"><use href="#i-spark"></use></svg></span>
-              <span class="quick-start-copy"><strong>คุยกับ RCMB AI</strong><small>ถามอาการรถ งานอู่ หรือภาษาอีสาน</small></span>
+              <span class="quick-start-copy"><strong>คุยกับ RCMB AI</strong><small>ค่าเริ่มต้นภาษาอีสาน · คงศัพท์ช่างตามมาตรฐาน</small></span>
               <svg class="icon quick-start-arrow"><use href="#i-arrow-right"></use></svg>
             </button>
             <button type="button" class="quick-start-card cyan" data-scroll-target="study">
@@ -380,7 +380,7 @@
         <section class="section categories-section" id="categories">
           <div class="section-heading">
             <div><p class="section-index">01 / WORKSPACES</p><h2>แยกงานตามภารกิจ</h2></div>
-            <p>สามพื้นที่ทำงานหลัก แต่ละหมวดมีหมวดย่อยและ repository ของตัวเอง</p>
+            <p>สามพื้นที่ทำงานหลัก แยกตามหมวดย่อยและเครื่องมือของแต่ละภารกิจ</p>
           </div>
           <div class="category-grid">
             <button class="category-card workshop" data-category-card="workshop">
@@ -389,7 +389,7 @@
               <span class="category-thai">งานอู่ซ่อมรถ</span>
               <span class="category-description">เปิดงานซ่อม ตรวจวินิจฉัย ECU และจัดการประวัติรถในที่เดียว</span>
               <span class="tag-list"><span>Service Bay</span><span>ECU Lab</span><span>Customer Jobs</span></span>
-              <span class="category-footer"><span><b data-category-count="workshop">0</b> repositories</span><svg class="icon"><use href="#i-arrow-up-right"></use></svg></span>
+              <span class="category-footer"><span><b>LOCAL</b> workspace tools</span><svg class="icon"><use href="#i-arrow-up-right"></use></svg></span>
             </button>
 
             <button class="category-card developer" data-category-card="developer">
@@ -398,7 +398,7 @@
               <span class="category-thai">งานโปรแกรมเมอร์</span>
               <span class="category-description">เว็บแอป API เครื่องมือ และสภาพแวดล้อมสำหรับพัฒนาแบบ local-first</span>
               <span class="tag-list"><span>Web Apps</span><span>APIs</span><span>Dev Tools</span></span>
-              <span class="category-footer"><span><b data-category-count="developer">0</b> repositories</span><svg class="icon"><use href="#i-arrow-up-right"></use></svg></span>
+              <span class="category-footer"><span><b>LOCAL</b> workspace tools</span><svg class="icon"><use href="#i-arrow-up-right"></use></svg></span>
             </button>
 
             <button class="category-card ai" data-category-card="ai">
@@ -407,7 +407,7 @@
               <span class="category-thai">ฐานข้อมูล AI ร้าน</span>
               <span class="category-description">คลังความรู้สินค้า บริการ สต็อก และหน่วยความจำสำหรับผู้ช่วย AI ของร้าน</span>
               <span class="tag-list"><span>Knowledge Base</span><span>Memory</span><span>AI Agents</span></span>
-              <span class="category-footer"><span><b data-category-count="ai">0</b> repositories</span><svg class="icon"><use href="#i-arrow-up-right"></use></svg></span>
+              <span class="category-footer"><span><b>LOCAL</b> workspace tools</span><svg class="icon"><use href="#i-arrow-up-right"></use></svg></span>
             </button>
           </div>
         </section>
@@ -464,7 +464,7 @@
                 <h3>MOTORBOY AI</h3>
                 <button data-studio-context="mascot" data-studio-prompt="true">
                   <span class="studio-tree-icon pink"><svg class="icon"><use href="#i-spark"></use></svg></span>
-                  <span><b>RCMB Mascot</b><small>คุยไทยกลาง / อีสาน</small></span>
+                  <span><b>RCMB Mascot</b><small>ตอบภาษาอีสานเป็นหลัก</small></span>
                   <i>LIVE</i>
                 </button>
                 <button data-studio-context="assistant" data-studio-prompt="true">
@@ -491,7 +491,7 @@
               </section>
 
               <div class="studio-backend-card">
-                <span><small>MASCOT BACKEND</small><strong id="mascotBackendStatus">motorboy-shop</strong></span>
+                <span><small>MASCOT BACKEND · BRAND CORE</small><strong id="mascotBackendStatus">motorboy-shop · RCMB Core 1.0.0 · DRAFT</strong></span>
                 <dl>
                   <div><dt>Source</dt><dd id="mascotSourceCommit">motorboy-shop</dd></div>
                   <div><dt>Transport</dt><dd id="mascotEndpointStatus">/api/mascot/chat</dd></div>
@@ -505,7 +505,7 @@
             <section class="mascot-console" aria-label="RCMB Mascot chat">
               <header class="mascot-console-head">
                 <div class="mascot-portrait">
-                  <img id="mascotPose" src="./assets/mascot/rcmb_idle.webp" alt="RCMB — Racing MotorBoy mascot" width="96" height="96">
+                  <img id="mascotPose" src="./assets/mascot/rcmb-poses/01_idle.webp" alt="RCMB — Racing MotorBoy mascot" width="96" height="96" data-rcmb-state="idle">
                   <span class="mascot-online-dot" aria-hidden="true"></span>
                 </div>
                 <div class="mascot-console-title">
@@ -552,37 +552,73 @@
 
         <section class="section repository-section" id="repositories">
           <div class="section-heading repository-heading">
-            <div><p class="section-index">02 / REPOSITORY VAULT</p><h2>Repositories <span id="repoHeadingCount">0</span></h2></div>
-            <button class="button button-small button-ghost" data-new-repo><svg class="icon"><use href="#i-plus"></use></svg> Add repository</button>
+            <div>
+              <p class="section-index">02 / REPOSITORY VAULT</p>
+              <h2>Repository Vault <span id="repoHeadingCount">0</span></h2>
+              <p class="repository-lead">GitHub / GitLab คือแหล่ง repository จริง · Dropbox เก็บ archive แยกต่างหาก · ไม่มีการอ้างว่า mirror หรือ sync จนกว่าจะอัปโหลดสำเร็จ</p>
+            </div>
           </div>
 
-          <div class="repo-toolbar">
-            <label class="repo-search">
-              <svg class="icon"><use href="#i-search"></use></svg>
-              <input id="repoSearch" type="search" placeholder="ค้นหา repository, หมวดย่อย หรือภาษา..." autocomplete="off">
-              <kbd>/</kbd>
-            </label>
-            <select id="repoSort" aria-label="เรียงลำดับ repository">
-              <option value="updated">ล่าสุดก่อน</option>
-              <option value="name">ชื่อ A–Z</option>
-              <option value="category">ตามหมวดหมู่</option>
-            </select>
-          </div>
+          <div class="repository-vault-grid">
+            <section class="vault-panel git-source-panel" aria-labelledby="gitSourceHeading">
+              <div class="vault-panel-head">
+                <div><p class="section-index">SOURCE CONTROL</p><h3 id="gitSourceHeading">Repositories จาก Git provider</h3></div>
+                <span class="vault-state" id="gitRepositoryState">NOT CONNECTED</span>
+              </div>
+              <div class="vault-control-row">
+                <label class="form-field"><span>Git provider</span>
+                  <select id="repoProviderSelect" aria-label="Git provider">
+                    <option value="github">GitHub</option>
+                    <option value="gitlab">GitLab</option>
+                  </select>
+                </label>
+                <button type="button" class="button button-small button-ghost" id="connectGitProvider">Connect GitHub</button>
+                <button type="button" class="button button-small button-primary" id="refreshGitRepositories">Refresh</button>
+              </div>
+              <label class="repo-search vault-repo-search">
+                <svg class="icon"><use href="#i-search"></use></svg>
+                <input id="repoSearch" type="search" placeholder="ค้นหา repository จาก provider ที่เชื่อมอยู่..." autocomplete="off">
+                <kbd>/</kbd>
+              </label>
+              <select id="repoSort" aria-label="เรียงลำดับ repository" class="vault-sort-select">
+                <option value="updated">Activity ล่าสุด</option>
+                <option value="name">ชื่อ A–Z</option>
+              </select>
+              <p class="vault-status-message" id="gitRepositoryStatus" role="status" aria-live="polite">ยังไม่ได้อ่านรายการจาก Git provider · เชื่อมต่อบัญชีเพื่อดึงข้อมูลจริง</p>
+              <div class="repo-grid" id="repoGrid"></div>
+              <div class="empty-state" id="emptyState">
+                <svg class="icon"><use href="#i-repo"></use></svg>
+                <h3 id="repoEmptyTitle">ยังไม่มี repository ที่โหลด</h3>
+                <p id="repoEmptyMessage">เชื่อม GitHub หรือ GitLab แล้วกด Refresh เพื่ออ่าน metadata จริง</p>
+                <button type="button" class="button button-ghost" id="resetFilters">ล้างคำค้นหา</button>
+              </div>
+              <p class="vault-footnote">ข้อมูลส่วนนี้อ่านจาก GitHub / GitLab เท่านั้น · ไม่ได้คัดลอกไฟล์ source code ไป Dropbox</p>
+            </section>
 
-          <div class="filter-row" id="filterRow">
-            <button class="filter-chip active" data-filter="all">ทั้งหมด</button>
-            <button class="filter-chip" data-filter="workshop">Workshop</button>
-            <button class="filter-chip" data-filter="developer">Developer</button>
-            <button class="filter-chip" data-filter="ai">Shop AI</button>
-            <button class="filter-chip offline-filter" data-filter="offline"><svg class="icon"><use href="#i-download"></use></svg> Offline ready</button>
-          </div>
-
-          <div class="catalog-note"><span class="status-dot"></span><span>LOCAL CATALOG</span><p>ข้อมูลตัวอย่างถูกเก็บในเบราว์เซอร์นี้เท่านั้น · ยังไม่ได้เชื่อม Git หรือ AI database จริง</p></div>
-          <div class="repo-grid" id="repoGrid"></div>
-          <div class="empty-state" id="emptyState" hidden>
-            <svg class="icon"><use href="#i-folder"></use></svg>
-            <h3>ไม่พบ repository</h3><p>ลองเปลี่ยนคำค้นหาหรือตัวกรอง</p>
-            <button class="button button-ghost" id="resetFilters">ล้างตัวกรอง</button>
+            <section class="vault-panel dropbox-storage-panel" aria-labelledby="dropboxVaultHeading">
+              <div class="vault-panel-head">
+                <div><p class="section-index">FILE STORAGE · DROPBOX</p><h3 id="dropboxVaultHeading">Dropbox archive vault</h3></div>
+                <span class="vault-state" id="dropboxConnectionState">UNVERIFIED</span>
+              </div>
+              <p class="vault-status-message" id="dropboxStatusMessage" role="status" aria-live="polite">กำลังตรวจสอบการตั้งค่า Dropbox server-side…</p>
+              <div class="vault-control-row vault-dropbox-actions">
+                <button type="button" class="button button-small button-ghost" id="dropboxOwnerSignIn">Sign in as owner</button>
+                <button type="button" class="button button-small button-primary" id="dropboxRefresh" disabled>Check / refresh</button>
+              </div>
+              <p class="vault-path-note"><span>APP FOLDER</span><code>/Repository Vault/Incoming</code><small>Dropbox App Folder · แยกจาก Git provider และข้อมูลอื่น</small></p>
+              <div class="vault-upload-box">
+                <label class="form-field full" for="dropboxArchiveInput"><span>เลือก repository archive สำหรับ upload</span>
+                  <input id="dropboxArchiveInput" type="file" accept=".zip,.tar,.tar.gz,.tgz,application/zip,application/gzip,application/x-tar">
+                </label>
+                <button type="button" class="button button-small button-primary" id="dropboxUploadButton" disabled>Upload archive to Dropbox Incoming</button>
+                <p id="dropboxUploadStatus" role="status" aria-live="polite">ยังไม่มีไฟล์ถูกอัปโหลด · ต้องยืนยันก่อนส่ง archive</p>
+              </div>
+              <div class="vault-list-heading"><strong>Files currently in Dropbox Incoming</strong><button type="button" class="text-button" id="dropboxListRefresh" disabled>Refresh list</button></div>
+              <ul class="vault-file-list" id="dropboxEntryList" aria-live="polite">
+                <li class="vault-list-empty">ยังไม่ได้ตรวจสอบ Dropbox</li>
+              </ul>
+              <p class="vault-footnote">ไม่ทำ automatic sync · อัปโหลดเฉพาะ archive ที่คุณเลือกและยืนยัน · Vercel ทำหน้าที่ proxy ชั่วคราว ไม่เก็บไฟล์ลง persistent storage</p>
+            </section>
           </div>
         </section>
 
@@ -1614,16 +1650,16 @@
         <section class="section atlas-section" id="study">
           <div class="section-heading">
             <div><p class="section-index">06B / STUDY LIBRARY</p><h2>ส่งลิงก์เว็บไซต์ให้โมเดลศึกษา</h2></div>
-            <p>ผู้ใช้ส่ง URL เว็บไซต์ HTTPS ใดก็ได้ (Open Mode) — อ่านหน้าหลักและลิงก์ย่อยในโดเมนเดียวกันเพื่อสรุปเป็น study notes</p>
+            <p>Study ทำงานแบบ deny-by-default: รับเฉพาะ URL HTTPS ที่ตรงกับ origin และ path prefix ใน allowlist ที่เจ้าของระบบเปิดไว้ · อ่านครั้งละ 1 หน้าเท่านั้น</p>
           </div>
 
           <div class="study-boundary" role="note">
-            <strong>OPEN WEB · READ &amp; STUDY</strong>
-            <span>ดึงหน้าหลักและลิงก์ย่อยในโดเมนเดียวกันแบบอ่านอย่างเดียว · ไม่ใช้คุกกี้ · ไม่ส่งฟอร์ม · ไม่รัน JavaScript ของหน้าเว็บ · บล็อก redirect ข้ามโดเมน</span>
+            <strong>EXACT ALLOWLIST · ONE PAGE</strong>
+            <span>อ่านเฉพาะ HTTPS origin + path prefix ที่เปิดใช้งานใน allowlist · ไม่ค้นเว็บ ไม่ crawl/ตามลิงก์ ไม่ใช้คุกกี้ ไม่ส่งฟอร์ม ไม่รัน JavaScript · บล็อก redirect · allowlist ว่างคือปิดทั้งหมด</span>
           </div>
 
           <form class="study-form" id="studyForm" novalidate>
-            <label class="model-field"><span>URL เว็บไซต์ (HTTPS)</span><input id="studyUrl" type="url" inputmode="url" maxlength="2048" required placeholder="https://docs.example.com/guide" autocomplete="off"></label>
+            <label class="model-field"><span>URL HTTPS ใน allowlist ที่เปิดใช้งาน</span><input id="studyUrl" type="url" inputmode="url" maxlength="2048" required placeholder="https://approved.example.com/allowed-path" autocomplete="off"></label>
             <label class="model-field"><span>ทบทวนเมื่อเนื้อหาถึงกำหนด</span><select id="studyRefresh">
               <option value="1">ทุก 1 ชั่วโมง</option>
               <option value="6">ทุก 6 ชั่วโมง</option>
@@ -1636,15 +1672,20 @@
           <p class="model-status" id="studyStatus" data-state="idle" role="status" aria-live="polite">กำลังตรวจสอบ Study Library…</p>
 
           <div class="atlas-stat-grid">
-            <div><small>STUDY MODE</small><strong id="studyAllowlistCount">00</strong></div>
+            <div><small>ENABLED URL SCOPES</small><strong id="studyAllowlistCount">00</strong></div>
             <div><small>STUDY SOURCES</small><strong id="studySourceCount">00</strong></div>
             <div><small>KNOWLEDGE NOTES</small><strong id="studyKnowledgeCount">00</strong></div>
             <div><small>DURABLE STORE</small><strong id="studyDurable">—</strong></div>
           </div>
 
           <div class="study-allowlist-panel">
-            <div class="atlas-panel-heading"><h3>Study Access Scope</h3><span>OPEN / CONFIGURABLE</span></div>
+            <div class="atlas-panel-heading"><h3>Active Study Allowlist</h3><span>OWNER CONFIGURED · FAIL CLOSED</span></div>
             <div class="study-allowlist-list" id="studyAllowlist"></div>
+          </div>
+
+          <div class="study-candidate-panel" aria-labelledby="studyCandidateTitle">
+            <div class="atlas-panel-heading"><div><h3 id="studyCandidateTitle">Requested Source Candidates</h3><p>Metadata only · not fetched or ingested · terms/access review required · never activates the Study allowlist</p></div><span>ALL DISABLED</span></div>
+            <div class="study-candidate-list" id="studyCandidateList" aria-live="polite"></div>
           </div>
 
           <div class="study-layout">
@@ -1663,7 +1704,7 @@
               <div class="study-knowledge-list" id="studyKnowledge"></div>
             </section>
           </div>
-          <p class="model-panel-note">หน้าเว็บเป็น untrusted input — ระบบไม่ทำตามคำสั่งที่ฝังในหน้าเว็บ และไม่เก็บ HTML ดิบ ใช้เฉพาะข้อความที่สกัดได้เพื่อสร้าง study notes · ซิงก์ข้ามเครื่องผ่าน Firebase Firestore เมื่อผู้ใช้ล็อกอิน Google</p>
+          <p class="model-panel-note">หน้าเว็บเป็น untrusted input — ระบบไม่ทำตามคำสั่งที่ฝังในหน้าเว็บและไม่เก็บ HTML ดิบ · เก็บเฉพาะข้อความที่สกัดได้ · notes อยู่ในเครื่อง/Export เว้นแต่มี Supabase durable store ที่ตั้งค่าไว้ · ไม่มีการซิงก์ Firestore อัตโนมัติ</p>
         </section>
 
         <section class="section" id="creative-studio" aria-labelledby="creativeStudioTitle">
@@ -2295,24 +2336,6 @@
     </form>
   </section>
 
-  <dialog class="dialog" id="repoDialog">
-    <form id="repoForm">
-      <div class="dialog-head"><div><p class="section-index">NEW LOCAL REPOSITORY</p><h2>เพิ่ม repository</h2></div><button class="icon-button" type="button" data-close-dialog="repoDialog" aria-label="ปิด"><svg class="icon"><use href="#i-x"></use></svg></button></div>
-      <div class="form-grid">
-        <label class="form-field full"><span>ชื่อ repository</span><span class="input-prefix"><b>operator/</b><input id="repoName" name="name" required maxlength="48" pattern="[A-Za-z0-9._-]+" placeholder="my-new-repository"></span></label>
-        <label class="form-field full"><span>คำอธิบาย</span><textarea id="repoDescription" name="description" rows="3" maxlength="180" placeholder="repository นี้ใช้ทำอะไร..."></textarea></label>
-        <label class="form-field"><span>หมวดหมู่หลัก</span><select id="repoCategory" name="category"><option value="workshop">Workshop Operations</option><option value="developer">Developer Lab</option><option value="ai">Shop AI Database</option></select></label>
-        <label class="form-field"><span>หมวดย่อย</span><select id="repoSubcategory" name="subcategory"></select></label>
-        <label class="form-field"><span>Core profile</span><select id="repoCore" name="core"><option>antiX-core</option><option>TailsOS-core</option><option>Shop-AI-Core</option></select></label>
-        <label class="form-field"><span>Branch</span><input name="branch" value="main" maxlength="32" pattern="[A-Za-z0-9._/-]+"></label>
-        <label class="check-field"><input type="checkbox" name="offline" checked><span><i></i> พร้อมใช้งานออฟไลน์</span></label>
-        <label class="check-field"><input type="checkbox" name="private" checked><span><i></i> Private repository</span></label>
-      </div>
-      <div class="dialog-note"><svg class="icon"><use href="#i-shield"></use></svg><span>บันทึกเฉพาะ metadata ในเบราว์เซอร์นี้ ไม่ได้สร้าง Git repository หรืออัปโหลดไฟล์จริง</span></div>
-      <div class="dialog-actions"><button class="button button-ghost" type="button" data-close-dialog="repoDialog">ยกเลิก</button><button class="button button-primary" type="submit"><svg class="icon"><use href="#i-plus"></use></svg> สร้างใน catalog</button></div>
-    </form>
-  </dialog>
-
   <dialog class="dialog detail-dialog" id="detailDialog"><div id="detailContent"></div></dialog>
   <dialog class="dialog knowledge-dialog" id="knowledgeDialog">
     <form id="knowledgeForm">
@@ -2347,6 +2370,7 @@
   <script src="./assets/hardware-tools.js"></script>
   <script src="./assets/kline-client.js"></script>
   <script src="./assets/mascot-offline.js"></script>
+  <script src="./assets/python-runner.js"></script>
   <script src="./assets/app.js"></script>
   <script src="./assets/model-lab.js"></script>
   <script src="./assets/finance-lab.js"></script>
@@ -2355,6 +2379,7 @@
   <script src="./assets/translation-lab.js"></script>
   <script src="./assets/atlas.js"></script>
   <script src="./assets/study.js"></script>
+  <script src="./assets/rcmb-brand.js"></script>
   <script src="./assets/mascot.js"></script>
   <script src="./assets/firebase-cloud.js"></script>
   <script src="./assets/studio-modules.js"></script>

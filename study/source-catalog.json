@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "mode": "candidate-only",
+  "note": "Metadata only. These resources are not on the Study allowlist, have not been fetched for ingestion, and are not durable knowledge.",
+  "sources": [
+    {
+      "id": "tunerpro",
+      "group": "tuning",
+      "name": "TunerPro",
+      "requestedUrl": "http://www.tunerpro.net",
+      "candidateUrl": "https://www.tunerpro.net/",
+      "status": "terms-review-required",
+      "enabled": false,
+      "reason": "Automated-access and reuse terms were not established. Review the owner's terms and exact paths before enabling."
+    },
+    {
+      "id": "romraider",
+      "group": "tuning",
+      "name": "RomRaider",
+      "requestedUrl": "http://www.romraider.com",
+      "candidateUrl": "https://www.romraider.com/",
+      "status": "access-review-required",
+      "enabled": false,
+      "reason": "Robots rules disallow many user agents. Keep disabled unless the owner-approved access path and reuse terms are confirmed."
+    },
+    {
+      "id": "evc-ols",
+      "group": "tuning",
+      "name": "EVC OLS Software",
+      "requestedUrl": "https://www.evc.de/en/product/ols/software",
+      "candidateUrl": "https://www.evc.de/en/product/ols/software",
+      "status": "terms-review-required",
+      "enabled": false,
+      "reason": "The checked terms URL returned 404; terms for this product page remain unverified."
+    },
+    {
+      "id": "pgmfi",
+      "group": "general",
+      "name": "PGMFI Forum",
+      "requestedUrl": "http://forum.pgmfi.org/index.php",
+      "candidateUrl": "https://forum.pgmfi.org/index.php",
+      "status": "access-unresolved",
+      "enabled": false,
+      "reason": "robots.txt retrieval failed without a diagnosis. Do not infer availability or bypass controls; use an owner-approved URL or manual import."
+    },
+    {
+      "id": "ecuhacking",
+      "group": "general",
+      "name": "ECUHacking Community",
+      "requestedUrl": "http://ecuhacking.activeboard.com",
+      "candidateUrl": "https://ecuhacking.activeboard.com/",
+      "status": "terms-review-required",
+      "enabled": false,
+      "reason": "No reuse approval is recorded for forum posts. Confirm applicable terms and permitted access before study."
+    },
+    {
+      "id": "motorsport-brix",
+      "group": "general",
+      "name": "Motorsport-Brix",
+      "requestedUrl": "http://www.motorsport-brix.de",
+      "candidateUrl": "https://www.motorsport-brix.de/",
+      "status": "terms-review-required",
+      "enabled": false,
+      "reason": "No owner-approved reuse scope is recorded. Keep disabled pending review of terms and permitted paths."
+    },
+    {
+      "id": "gonzos-ctx-obd",
+      "group": "general",
+      "name": "Gonzos CTX-OBD Project",
+      "requestedUrl": "https://gonzos.net/projects/ctx-obd",
+      "candidateUrl": "https://gonzos.net/projects/ctx-obd",
+      "status": "access-unresolved",
+      "enabled": false,
+      "reason": "robots.txt retrieval failed without a diagnosis. Do not infer availability or bypass controls; use an owner-approved URL or manual import."
+    },
+    {
+      "id": "opengarages-handbook",
+      "group": "general",
+      "name": "OpenGarages Handbook",
+      "requestedUrl": "http://opengarages.org/handbook/ebook",
+      "candidateUrl": "https://opengarages.org/handbook/ebook/",
+      "status": "reuse-terms-conflict",
+      "enabled": false,
+      "reason": "Search results claim a Creative Commons license, but the online edition says all rights reserved and requires prior written permission. Resolve the conflict before ingestion or redistribution."
+    },
+    {
+      "id": "renesas-m16c65",
+      "group": "mcu",
+      "name": "Renesas M16C/65 Group Datasheet R01DS0031EJ0210",
+      "requestedUrl": "https://www.renesas.com/us/en/doc/products/mpumcu/doc/m16c/r01ds0031ej0210_m16c65.pdf",
+      "candidateUrl": "https://www.renesas.com/en/document/dst/m16c65-group-datasheet",
+      "status": "manual-or-html-review-required",
+      "enabled": false,
+      "reason": "The requested document is the M16C/65 Group Datasheet, Rev. 2.10 (2012-07-31). The supplied PDF URL previously returned a different M16C/65C document; Study currently accepts HTML/text, not PDF. Use the canonical landing page or an authorized manual import."
+    }
+  ]
+}

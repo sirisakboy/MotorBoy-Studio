@@ -1,6 +1,6 @@
 # MotorBoy Studio — Shop Server Console
 
-หน้าเว็บ **local-first repository และ shop server command center** สำหรับแยกงาน 3 หมวดหมู่หลัก:
+หน้าเว็บ **local-first workshop และ shop server command center** สำหรับแยกงาน 3 หมวดหมู่หลัก พร้อม Repository Vault ที่แยก Git provider (source of truth) ออกจาก Dropbox archive storage:
 
 1. **Workshop Operations** — งานอู่ซ่อมรถ, เปิดงานซ่อม, ECU diagnostics และประวัติลูกค้า
 2. **Developer Lab** — เว็บแอป, API และเครื่องมือสำหรับนักพัฒนา
@@ -11,8 +11,12 @@
 ## สิ่งที่ใช้งานได้จริงในเวอร์ชันนี้
 
 - หน้า Dashboard และ workspace 3 หมวดหมู่
-- ค้นหา กรอง และเรียง repository
-- เพิ่ม repository metadata ลง `localStorage`
+- Repository Vault อ่าน repository metadata จริงจาก GitHub/GitLab OAuth เมื่อเชื่อมต่อแล้ว; ไม่เติม seed/sample ให้เป็นรายการจริง
+- Dropbox App Folder แยกจาก Git provider สำหรับดูไฟล์และอัปโหลด archive ที่ผู้ใช้เลือกเองไป `Repository Vault/Incoming`
+- ไม่มี automatic Git-to-Dropbox sync หรือการอ้าง mirror; Dropbox integration จะแสดง `NOT CONFIGURED` จนกว่าจะใส่ server-side credentials และยืนยันบัญชีเจ้าของ
+- Vercel ทำหน้าที่ proxy request แบบ chunked ในหน่วยความจำเท่านั้น ไม่เก็บ repository files; ไม่ใช้ Vercel Blob/Filesystem เป็นที่เก็บ archive
+- local sample catalog ที่เหลือใช้เฉพาะเครื่องมือ Catalog Health/Terminal และไม่ถูกนับหรือแสดงเป็น live Git repository
+- GitHub/GitLab OAuth routes และ callbacks วิ่งผ่าน consolidated `/api/catalog` handler บน Vercel; OAuth session เป็น AES-256-GCM encrypted HttpOnly cookie เพื่อไม่พึ่ง in-memory state ข้าม serverless instances
 - Export metadata/catalog เป็น JSON
 - สลับ Core profile: `antiX-core`, `TailsOS-core`, `Shop-AI-Core`
 - Terminal Console แบบ safe command mode
@@ -26,13 +30,22 @@
 - แสดงสถานะ online/offline
 - PWA app shell สำหรับใช้งานออฟไลน์
 - Security headers และ CSP เมื่อ deploy ผ่าน Vercel
-- **MotorBoy Studio AI / RCMB Mascot** จาก `sirisakboy/motorboy-shop` ผ่าน `/api/mascot/chat` พร้อมแผนกคำถาม, SSE streaming, คลังความรู้ร้าน และ Local-0.1 ภาษาอีสาน
+- **MotorBoy Studio AI / RCMB Mascot** จาก `sirisakboy/motorboy-shop` ผ่าน `/api/mascot/chat` พร้อมแผนกคำถาม, SSE streaming, คลังความรู้ร้าน และภาษาอีสานเป็นค่าเริ่มต้นถาวรทั้ง cloud และ Local-0.1; คงศัพท์เทคนิคและตัวเลขตามมาตรฐาน
 - **AI Model Lab** เทรน Naive Bayes intent classifier และ Ridge finance/revenue forecaster จริงในเบราว์เซอร์ พร้อม dataset CRUD, Import/Export, validation, ทดสอบทำนาย, paper backtest และ model history โดยไม่ส่งข้อมูลเทรนออกนอกเครื่อง
 - **Video Teacher** เปิดวิดีโอในเครื่อง เก็บเฟรมตาม label และเทรน visual centroid classifier จาก color/texture features 56 ค่า พร้อม LOOCV และจำแนกเฟรมปัจจุบัน
 - **Grid Runner** ฝึก Q-learning agent ให้เล่นเกมตารางในเบราว์เซอร์ ดู AI เล่น เล่นเองด้วยปุ่มลูกศร และ Export Q-table ได้
 - **Market Data Connectors** แบบ read-only สำหรับ CoinGecko, Binance, Alpha Vantage และ Twelve Data ผ่าน fixed-host server allowlist; ไม่มี order/payment/trading endpoint
 - **MCP Server จริงแบบ read-only** ที่ `/api/mcp` และ health ที่ `/api/mcp/health` พร้อม `initialize`, `ping`, `tools/list`, `tools/call`, `prompts/list`, `prompts/get` และ resources โดยเมนู skill 849 รายการมาจาก Git ผ่าน Supabase
 - **Plugin Inventory** ที่ `/api/plugins` แยก Built-in extension ออกจาก External plugin; ยังไม่มี external plugin runtime และไม่โหลดโค้ดปลั๊กอินภายนอก
+
+## Repository Vault · Git providers และ Dropbox
+
+- กำหนด GitHub OAuth callback เป็น `/auth/callback` และ GitLab callback เป็น `/auth/gitlab/callback` บน origin ที่ใช้งานจริง
+- ตั้ง `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GITLAB_CLIENT_ID`, `GITLAB_CLIENT_SECRET` และ `APP_URL` (origin canonical; สำหรับ Preview ให้กำหนด `APP_URL` ตาม environment หรือปล่อยว่าง)
+- GitHub scope ใช้ `read:user repo` เพื่อให้ provider ส่งรายการ private repositories ได้; UI อ่าน metadata, branches, commits และ PR/MR ส่วนการสร้าง issue มี confirmation gate
+- GitLab ขอ `read_api read_user`; access token ถูกเก็บเฉพาะใน AES-GCM encrypted, HttpOnly, SameSite=Lax cookie ที่มีอายุ 12 ชั่วโมงและถอดรหัสได้ข้าม serverless instances; token ไม่อยู่ใน localStorage หรือ response body
+- Dropbox credentials (`DROPBOX_APP_KEY`, `DROPBOX_APP_SECRET`, `DROPBOX_REFRESH_TOKEN`) อยู่ server-side; ตรวจรายการและ upload ต้องผ่าน Firebase owner token ที่ตรวจด้วย `FIREBASE_ADMIN_PROJECT_ID` และ `MOTORBOY_FIREBASE_OWNER_EMAIL`
+- Vercel rewrite ส่ง `/api/dropbox`, `/api/auth/*`, `/api/git/*` และ OAuth callbacks ไป handler ที่มีอยู่โดยไม่เพิ่มจำนวน Serverless Functions เกิน Hobby limit
 
 ## MotorBoy Studio AI / RCMB Mascot
 
@@ -43,6 +56,10 @@
 - **AI cascade:** Gemini ฝั่งเซิร์ฟเวอร์เมื่อตั้ง `GEMINI_API_KEY` → Public AI เมื่อแผนกและสภาพเครือข่ายอนุญาต → Local-0.1 (`offline-isan`) เสมอ ชั้น Cloudflare Workers AI ของต้นทางไม่ได้ถูกอ้างว่าทำงานบน Vercel
 - **Privacy:** เมื่อหลุดไปยังชั้น Public AI คำถามและบริบทที่จำเป็นอาจถูกส่งออกนอกเครื่อง ดังนั้น UI เตือนไม่ให้ใส่ข้อมูลลับ/ข้อมูลลูกค้าระบุตัวตน ปิดชั้นนี้ได้ด้วย `MOTORBOY_MASCOT_DISABLE_PUBLIC_AI=1` โดยไม่กระทบ Local-0.1
 - **Department router:** แยกงานเงิน/ประเมินราคา, vision, EV, ความรู้ร้าน และช่างคุย โดยใช้กติกาจาก backend ต้นทาง
+- **RCMB Brand Core v1:** ใช้ adapter `motorboy-studio` จาก `brand/rcmb/brand-core.v1.json`; health แสดง profile, server เติมบริบทแบรนด์ให้ chat และ UI ใช้ 12 pose แบบโปร่งใสที่ปรับเป็น WebP สำหรับออฟไลน์ · core ยังระบุสถานะ draft และไม่ใช่ระบบอนุญาตสิทธิ์
+- **Reusable RCMB presentation SDK:** `assets/rcmb-brand.js` แยก state hooks แบบไม่ผูกกับ DOM ของ Studio, chat, storage หรือ network; `npm run --silent rcmb:adapter -- <appId>` ส่งออก adapter JSON สำหรับแต่ละแอป
+- **RCMB language:** Studio uses conversational Isan as its persistent default across cloud and offline replies; see [docs/rcmb-language-policy.md](docs/rcmb-language-policy.md) for the writing rules and source limits
+- **State safety:** pose `processing` ต้องมี operation ID จาก host; pose `success` ต้องมีผลสำเร็จที่ยืนยันแล้ว · คำตอบ AI อย่างเดียวไม่ทำให้แสดงว่างานสำเร็จ
 - **Knowledge grounding:** ส่งเฉพาะบันทึกที่เกี่ยวข้องจาก Shop AI Database (IndexedDB) เป็น `storeContext.centralKnowledge` พร้อมจำนวนสต็อกและรายการสต็อกต่ำ ไม่ส่งฐานข้อมูลทั้งหมด
 - **Offline:** ถ้าเบราว์เซอร์เรียก serverless API ไม่ได้และไม่มี HTTP response จะใช้ Local-0.1 ชุดเดียวกับ upstream ในเครื่อง แต่ HTTP 429/413/5xx จะแสดงข้อผิดพลาดจริง ไม่แปลงเป็นคำตอบ AI
 - **ภาพ:** JPEG/PNG/WebP ไม่เกิน 2 MB และย่อภาพฝั่งเบราว์เซอร์ก่อนส่ง หากชั้น vision ไม่พร้อม backend จะแจ้งว่าไม่ได้วิเคราะห์ภาพ ไม่สร้างผลวิเคราะห์ปลอม
@@ -50,6 +67,8 @@
 - **ข้อจำกัด:** rate limit เป็นราย serverless instance, เสียง/วิดีโอ/Workers AI binding/D1 quota ยังไม่ถูกเปิดบน adapter นี้ และ Local-0.1 ใช้ฐานราคาบิลต้นทาง ไม่ใช่การประเมินราคารถคันจริง
 
 ตั้งค่า optional ผ่าน `.env.example` และอย่าใส่ `GEMINI_API_KEY` หรือ `POLLINATIONS_API_KEY` ในไฟล์ browser
+
+คู่มือ reuse RCMB ในโปรเจกต์อื่น: [docs/rcmb-integration.md](docs/rcmb-integration.md) — แนะนำให้คัดลอก presentation SDK + assets และใช้ adapter ของแต่ละแอป; chat API ยังเป็น same-origin ของ Studio และไม่มี public CDN/CORS contract
 
 ## Deployment Runtime Inventory
 
@@ -86,6 +105,10 @@
 ## External Integration API v1 และ private file delivery
 
 มี API กลาง `/api/v1` สำหรับ browser และ server-to-server ที่ใช้ bearer token แบบแบ่ง scopes, CORS allowlist แบบระบุ origin, Supabase persistence/audit/rate limits และ signed URL สำหรับไฟล์ private (ไม่มี public write หรือ public bucket) ดู [OpenAPI](docs/api-v1.openapi.json) และ [คู่มือตั้งค่า/ตัวอย่าง client](docs/external-api.md). Honda ROM READ, DTC CLEAR, ECU WRITE/FLASH และ ROM WRITE ยังคงปิด
+
+ข้อกำหนดความปลอดภัย/จัดเก็บสำหรับ ECU scan Honda: [Honda diagnostic scan requirements](docs/honda-diagnostic-scan-storage.md) — Web Serial ปัจจุบันยังไม่ใช่ Bluetooth transport; cloud SAVE ต้องใช้ private storage และ scopes แยก พร้อม consent สำหรับข้อมูลรถลูกค้า
+
+แบบออกแบบสำหรับนำ API ไปใช้ร่วมกับเว็บไซต์อื่น เพิ่ม record history, cloud backup/restore และ offline sync: [MotorBoy shared cloud architecture](docs/cloud-integration-architecture.md) — เป็นข้อเสนอเท่านั้น ยังไม่ได้ provision หรือทดสอบบริการ cloud ภายนอก
 
 ## AI Model Lab, MCP และ Plugins
 
@@ -268,7 +291,7 @@ npm ci
 npm test
 ```
 
-ชุดทดสอบใช้ JSDOM และ `fake-indexeddb` จำลองเบราว์เซอร์ ตรวจการค้นหา/กรอง/เรียง repository, เพิ่มข้อมูลลง localStorage, CRUD และ Import ของ Shop AI Database บน IndexedDB, ค้นผ่าน `ai search`, เปิดรายละเอียด, สลับ Core, safe console, PWA และ Browser Sandbox Tools ทั้ง 6 ตัว รวมถึง SHA-256 ที่เทียบกับค่ามาตรฐาน ทดสอบ Tool Registry 9 รายการหลัก, Browser Hardware Tools แบบ feature-detect และ mocked device chooser, QuickJS isolation, timeout, memory limit, TypeScript transpile และ public API boundary รวมถึง Project Atlas search, file/storage inventory, Project Memory บน IndexedDB, context-pack privacy และ MCP/Agent project discovery
+ชุดทดสอบใช้ JSDOM และ `fake-indexeddb` จำลองเบราว์เซอร์ ตรวจรายการ/กรอง/เรียง live Git provider repositories และยืนยันว่า legacy sample metadata ที่เก็บใน localStorage ไม่ถูกแสดงเป็น Git repository จริง, CRUD และ Import ของ Shop AI Database บน IndexedDB, ค้นผ่าน `ai search`, เปิดรายละเอียด, สลับ Core, safe console, PWA และ Browser Sandbox Tools ทั้ง 6 ตัว รวมถึง SHA-256 ที่เทียบกับค่ามาตรฐาน ทดสอบ Tool Registry 9 รายการหลัก, Browser Hardware Tools แบบ feature-detect และ mocked device chooser, QuickJS isolation, timeout, memory limit, TypeScript transpile และ public API boundary รวมถึง Project Atlas search, file/storage inventory, Project Memory บน IndexedDB, context-pack privacy, MCP/Agent project discovery และ RCMB SDK state-safety/adapter-export checks
 
 ## โครงสร้างไฟล์
 
@@ -286,13 +309,18 @@ core/http/atlas.js        read-only project search implementation
 core/http/market-data.js   fixed-host read-only market/revenue connectors
 core/http/plugins.js       built-in/external plugin inventory implementation
 core/http/study/           Study Library endpoint implementations
-api/catalog.js            consolidated /api/atlas, /api/market-data, /api/plugins
+api/catalog.js            consolidated /api/atlas, /api/market-data, /api/plugins, /api/dropbox
+core/http/dropbox.js       owner-authenticated Dropbox App Folder handler
 api/study.js              consolidated /api/study/* dispatcher
 scripts/build-atlas.mjs   deterministic Atlas inventory builder
 assets/hardware-tools.js  WebUSB, Web Serial และ Web Bluetooth adapters
 assets/mascot.js         MotorBoy Studio AI mascot chat และ context bridge
 assets/mascot-offline.js  Local-0.1 จาก upstream สำหรับ offline fallback
-assets/mascot/           RCMB avatar และท่าทางตามชั้น AI
+assets/rcmb-brand.js     portable presentation SDK (state hooks; no chat/API calls)
+assets/mascot/           RCMB avatar, AI-layer art และ 12 optimized brand poses
+brand/rcmb/brand-core.v1.json  machine-readable shared identity, Studio adapter, and states
+scripts/export-rcmb-adapter.mjs  emit one app-specific RCMB integration manifest
+core/mascot/brand.js     validate adapter, enrich chat context, and publish safe health metadata
 api/mascot/             Vercel mascot health/chat endpoints
 api/mcp.js              read-only MCP tools, prompts, resources, and health route
 supabase/functions/studio-catalog-sync/  Git -> Supabase skill/ECU sync

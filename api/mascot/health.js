@@ -1,6 +1,7 @@
 "use strict";
 
 const source = require("../../vendor/motorboy-shop/SOURCE.json");
+const { getMascotBrandHealth } = require("../../core/mascot/brand");
 
 module.exports = function mascotHealth(req, res) {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -24,6 +25,7 @@ module.exports = function mascotHealth(req, res) {
     status: "ok",
     app: "MotorBoy Studio AI",
     runtime: process.env.VERCEL === "1" ? "vercel-node" : "node",
+    brand: getMascotBrandHealth(),
     source: {
       repository: source.repository,
       commit: source.commit,

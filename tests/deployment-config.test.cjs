@@ -29,6 +29,16 @@ test("consolidated public API rewrites resolve to deployed handlers", () => {
     "/api/atlas",
     "/api/market-data",
     "/api/plugins",
+    "/api/dropbox",
+    "/api/auth/github/url",
+    "/api/auth/gitlab/url",
+    "/api/auth/status",
+    "/api/auth/logout",
+    "/api/git/repos",
+    "/api/git/inspect",
+    "/api/git/create-issue",
+    "/auth/callback",
+    "/auth/gitlab/callback",
     "/api/mcp/health",
     "/api/study/status",
     "/api/study/sources",
@@ -41,6 +51,9 @@ test("consolidated public API rewrites resolve to deployed handlers", () => {
     assert.ok(destination, `${endpoint} must have a rewrite`);
     const url = new URL(destination, "http://localhost");
     assert.ok(url.searchParams.get("route"), `${endpoint} must select a consolidated route`);
+    if (endpoint.startsWith("/api/auth/") || endpoint.startsWith("/api/git/") || endpoint.startsWith("/auth/")) {
+      assert.equal(url.searchParams.get("path"), endpoint, `${endpoint} must reach the matching OAuth path`);
+    }
     const handlerPath = path.join(ROOT, `${url.pathname.replace(/^\//, "")}.js`);
     assert.ok(fs.existsSync(handlerPath), `${endpoint} missing ${handlerPath}`);
   }
