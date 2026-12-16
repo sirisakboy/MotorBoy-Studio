@@ -5,26 +5,11 @@ const express = require("express");
 
 const OAUTH_STATE_TTL_MS = 10 * 60 * 1000;
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
-
-const pendingStates = new Map();
-const oauthSessions = new Map();
-
-function pruneExpired() {
-  const now = Date.now();
-  for (const [k, v] of pendingStates.entries()) {
-    if (v.expiresAt <= now) pendingStates.delete(k);
-  }
-  for (const [k, v] of oauthSessions.entries()) {
-    if (v.expiresAt <= now) oauthSessions.delete(k);
-  }
-}
-
-function sha256Hex(value) {
-  return crypto.createHash("sha256").update(String(value)).digest("hex");
-}
+const SESSION_COOKIE_NAMES = Object.freeze({ github: "mb_gh_session", gitlab: "mb_gl_session" });
+const STATE_COOKIE_NAMES = Object.freeze({ github: "mb_gh_oauth_state", gitlab: "mb_gl_oauth_state" });
 
 function timingSafeHexEqual(a, b) {
-  if (!a || !b || a.length !== b.length) return false;
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length || !/^[a-f0-9]+$/i.test(a) || !/^[a-f0-9]+$/i.test(b)) return false;
   try {
     return crypto.timingSafeEqual(Buffer.from(a, "hex"), Buffer.from(b, "hex"));
   } catch {
@@ -32,11 +17,11 @@ function timingSafeHexEqual(a, b) {
   }
 }
 
-function cookieOptions(maxAgeMs) {
+function cookieOptions(maxAgeMs, secure = true) {
   return {
     httpOnly: true,
-    secure: true,
-    sameSite: "none",
+    secure,
+    sameSite: "lax",
     path: "/",
     maxAge: maxAgeMs
   };
@@ -46,14 +31,75 @@ function getAppOrigin(req) {
   const raw = String(process.env.APP_URL || "").trim();
   if (raw && raw !== "MY_APP_URL") {
     try {
-      return new URL(raw).origin;
+      const parsed = new URL(raw);
+      if (["https:", "http:"].includes(parsed.protocol) && parsed.hostname && !parsed.username && !parsed.password) return parsed.origin;
     } catch {
-      // Fall through to request origin
+      // Fall through to the request origin.
     }
   }
-  const proto = String(req.headers["x-forwarded-proto"] || req.protocol || "https").split(",")[0].trim();
+  const proto = String(req.headers["x-forwarded-proto"] || req.protocol || "https").split(",")[0].trim().toLowerCase();
   const host = String(req.headers["x-forwarded-host"] || req.get("host") || "localhost:3000").split(",")[0].trim();
-  return `${proto}://${host}`;
+  if (!["https", "http"].includes(proto) || !host || /[\s/@\\]/.test(host)) return "https://localhost";
+  try {
+    return new URL(`${proto}://${host}`).origin;
+  } catch {
+    return "https://localhost";
+  }
+}
+
+function secureCookies(req) {
+  return getAppOrigin(req).startsWith("https://");
+}
+
+function providerClientSecret(provider) {
+  const key = provider === "gitlab" ? "GITLAB_CLIENT_SECRET" : "GITHUB_CLIENT_SECRET";
+  return String(process.env[key] || "").trim();
+}
+
+function sessionKey(provider) {
+  const secret = providerClientSecret(provider);
+  if (!secret) return null;
+  return crypto.createHash("sha256").update(`MotorBoy-Studio:git-oauth:${provider}:${secret}`).digest();
+}
+
+function sealSession(provider, session) {
+  const key = sessionKey(provider);
+  if (!key) return "";
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
+  cipher.setAAD(Buffer.from(`MotorBoy-Studio:${provider}:session-v1`));
+  const encrypted = Buffer.concat([
+    cipher.update(JSON.stringify({ ...session, provider }), "utf8"),
+    cipher.final()
+  ]);
+  return [iv.toString("base64url"), cipher.getAuthTag().toString("base64url"), encrypted.toString("base64url")].join(".");
+}
+
+function openSession(provider, token) {
+  const key = sessionKey(provider);
+  if (!key || typeof token !== "string" || token.length > 8192) return null;
+  const parts = token.split(".");
+  if (parts.length !== 3 || parts.some((part) => !/^[A-Za-z0-9_-]+$/.test(part))) return null;
+  try {
+    const iv = Buffer.from(parts[0], "base64url");
+    const tag = Buffer.from(parts[1], "base64url");
+    const encrypted = Buffer.from(parts[2], "base64url");
+    if (iv.byteLength !== 12 || tag.byteLength !== 16 || !encrypted.byteLength) return null;
+    const decipher = crypto.createDecipheriv("aes-256-gcm", key, iv);
+    decipher.setAAD(Buffer.from(`MotorBoy-Studio:${provider}:session-v1`));
+    decipher.setAuthTag(tag);
+    const clear = Buffer.concat([decipher.update(encrypted), decipher.final()]).toString("utf8");
+    const session = JSON.parse(clear);
+    if (
+      !session || session.provider !== provider ||
+      typeof session.accessToken !== "string" || !session.accessToken || session.accessToken.length > 4096 ||
+      typeof session.login !== "string" || !session.login || session.login.length > 120 ||
+      !Number.isSafeInteger(session.expiresAt) || session.expiresAt <= Date.now()
+    ) return null;
+    return session;
+  } catch {
+    return null;
+  }
 }
 
 function isAllowedOrigin(req) {
@@ -71,26 +117,26 @@ function isAllowedOrigin(req) {
   }
 }
 
-function renderPopupResult(ok, provider, message) {
+function renderPopupResult(ok, provider, message, targetOrigin) {
   const payload = JSON.stringify({
     type: ok ? "OAUTH_AUTH_SUCCESS" : "OAUTH_AUTH_ERROR",
     provider,
     message: String(message || "")
-  });
+  }).replace(/</g, "\\u003c");
+  const target = JSON.stringify(String(targetOrigin || "https://localhost")).replace(/</g, "\\u003c");
   return `<!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><title>MotorBoy Studio OAuth</title></head>
 <body style="background:#09060d;color:#f5f0ff;font-family:system-ui,sans-serif;padding:24px;text-align:center;">
-  <p>${ok ? "Authentication successful. Returning to MotorBoy Studio…" : "Authentication did not complete. You may close this window."}</p>
+  <p>${ok ? "Authentication completed. Return to MotorBoy Studio." : "Authentication did not complete. You may close this window."}</p>
   <script>
     (function () {
       var data = ${payload};
+      var targetOrigin = ${target};
       if (window.opener && typeof window.opener.postMessage === "function") {
-        window.opener.postMessage(data, "*");
-        window.close();
-      } else {
-        window.location.href = "/";
+        window.opener.postMessage(data, targetOrigin);
       }
+      window.close();
     })();
   </script>
 </body>
@@ -98,26 +144,26 @@ function renderPopupResult(ok, provider, message) {
 }
 
 function getSession(req, provider) {
-  pruneExpired();
-  const cookieName = provider === "gitlab" ? "mb_gl_session" : "mb_gh_session";
-  const token = req.cookies?.[cookieName];
-  if (!token) return null;
-  const session = oauthSessions.get(token);
-  if (!session || session.provider !== provider || session.expiresAt <= Date.now()) {
-    return null;
-  }
-  return session;
+  const cookieName = SESSION_COOKIE_NAMES[provider];
+  const token = cookieName ? req.cookies?.[cookieName] : "";
+  return token ? openSession(provider, token) : null;
 }
 
-function createGitOAuthRouter() {
+function createGitOAuthRouter({ parseBody = true } = {}) {
   const router = express.Router();
-  router.use(express.json({ limit: "64kb" }));
+  if (parseBody) router.use(express.json({ limit: "64kb" }));
+  router.use((_req, res, next) => {
+    res.setHeader("Cache-Control", "no-store, max-age=0");
+    res.setHeader("Pragma", "no-cache");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    next();
+  });
 
   // 1. Auth URL endpoints
   router.get("/api/auth/github/url", (req, res) => {
-    pruneExpired();
     const clientId = String(process.env.GITHUB_CLIENT_ID || "").trim();
-    if (!clientId) {
+    const clientSecret = providerClientSecret("github");
+    if (!clientId || !clientSecret) {
       return res.status(400).json({
         ok: false,
         error: "github_oauth_not_configured",
@@ -125,13 +171,8 @@ function createGitOAuthRouter() {
       });
     }
     const state = crypto.randomBytes(24).toString("hex");
-    const nonce = crypto.randomBytes(24).toString("hex");
-    pendingStates.set(state, {
-      provider: "github",
-      nonceHash: sha256Hex(nonce),
-      expiresAt: Date.now() + OAUTH_STATE_TTL_MS
-    });
-    res.cookie("oauth_state_nonce", nonce, cookieOptions(OAUTH_STATE_TTL_MS));
+    const stateCookie = STATE_COOKIE_NAMES.github;
+    res.cookie(stateCookie, state, cookieOptions(OAUTH_STATE_TTL_MS, secureCookies(req)));
     const redirectUri = `${getAppOrigin(req)}/auth/callback`;
     const params = new URLSearchParams({
       client_id: clientId,
@@ -147,9 +188,9 @@ function createGitOAuthRouter() {
   });
 
   router.get("/api/auth/gitlab/url", (req, res) => {
-    pruneExpired();
     const clientId = String(process.env.GITLAB_CLIENT_ID || "").trim();
-    if (!clientId) {
+    const clientSecret = providerClientSecret("gitlab");
+    if (!clientId || !clientSecret) {
       return res.status(400).json({
         ok: false,
         error: "gitlab_oauth_not_configured",
@@ -157,13 +198,8 @@ function createGitOAuthRouter() {
       });
     }
     const state = crypto.randomBytes(24).toString("hex");
-    const nonce = crypto.randomBytes(24).toString("hex");
-    pendingStates.set(state, {
-      provider: "gitlab",
-      nonceHash: sha256Hex(nonce),
-      expiresAt: Date.now() + OAUTH_STATE_TTL_MS
-    });
-    res.cookie("oauth_state_nonce", nonce, cookieOptions(OAUTH_STATE_TTL_MS));
+    const stateCookie = STATE_COOKIE_NAMES.gitlab;
+    res.cookie(stateCookie, state, cookieOptions(OAUTH_STATE_TTL_MS, secureCookies(req)));
     const redirectUri = `${getAppOrigin(req)}/auth/gitlab/callback`;
     const params = new URLSearchParams({
       client_id: clientId,
@@ -181,22 +217,19 @@ function createGitOAuthRouter() {
 
   // 2. Callback handlers (register with and without trailing slash; never return 502/503/504)
   async function handleGitHubCallback(req, res) {
-    pruneExpired();
+    const callbackOrigin = getAppOrigin(req);
     const code = String(req.query.code || "").trim();
     const state = String(req.query.state || "").trim();
-    const nonce = String(req.cookies?.oauth_state_nonce || "");
-    res.clearCookie("oauth_state_nonce", cookieOptions(0));
-
-    const entry = pendingStates.get(state);
-    pendingStates.delete(state);
-    if (!code || !entry || entry.provider !== "github" || !timingSafeHexEqual(entry.nonceHash, sha256Hex(nonce))) {
-      return res.status(200).type("html").send(renderPopupResult(false, "github", "Invalid or expired OAuth state"));
+    const stateCookie = String(req.cookies?.[STATE_COOKIE_NAMES.github] || "");
+    res.clearCookie(STATE_COOKIE_NAMES.github, cookieOptions(0, secureCookies(req)));
+    if (!code || code.length > 2048 || !timingSafeHexEqual(state, stateCookie)) {
+      return res.status(200).type("html").send(renderPopupResult(false, "github", "Invalid or expired OAuth state", callbackOrigin));
     }
 
     const clientId = String(process.env.GITHUB_CLIENT_ID || "").trim();
-    const clientSecret = String(process.env.GITHUB_CLIENT_SECRET || "").trim();
+    const clientSecret = providerClientSecret("github");
     if (!clientId || !clientSecret) {
-      return res.status(200).type("html").send(renderPopupResult(false, "github", "GitHub OAuth credentials missing"));
+      return res.status(200).type("html").send(renderPopupResult(false, "github", "GitHub OAuth credentials missing", callbackOrigin));
     }
 
     try {
@@ -207,56 +240,63 @@ function createGitOAuthRouter() {
           client_id: clientId,
           client_secret: clientSecret,
           code,
-          redirect_uri: `${getAppOrigin(req)}/auth/callback`
+          redirect_uri: `${callbackOrigin}/auth/callback`
         }),
         signal: AbortSignal.timeout(8000)
       });
-      const tokenData = await tokenResp.json();
-      if (!tokenData?.access_token) {
-        return res.status(200).type("html").send(renderPopupResult(false, "github", tokenData?.error_description || "Token exchange failed"));
+      const tokenData = await tokenResp.json().catch(() => ({}));
+      const accessToken = typeof tokenData?.access_token === "string" && tokenData.access_token.length <= 4096
+        ? tokenData.access_token
+        : "";
+      if (!tokenResp.ok || !accessToken) {
+        return res.status(200).type("html").send(renderPopupResult(false, "github", "Token exchange failed", callbackOrigin));
       }
       const userResp = await fetch("https://api.github.com/user", {
         headers: {
-          Authorization: `Bearer ${tokenData.access_token}`,
+          Authorization: `Bearer ${accessToken}`,
           Accept: "application/vnd.github+json",
           "User-Agent": "MotorBoy-Studio"
         },
         signal: AbortSignal.timeout(8000)
       });
-      const user = userResp.ok ? await userResp.json() : {};
-      const sessionId = crypto.randomBytes(32).toString("hex");
-      oauthSessions.set(sessionId, {
-        provider: "github",
-        accessToken: tokenData.access_token,
-        login: String(user.login || "github-user"),
-        avatarUrl: String(user.avatar_url || ""),
+      if (!userResp.ok) {
+        return res.status(200).type("html").send(renderPopupResult(false, "github", "GitHub account lookup failed", callbackOrigin));
+      }
+      const user = await userResp.json();
+      const login = String(user?.login || "").trim();
+      if (!/^[A-Za-z0-9-]{1,39}$/.test(login)) {
+        return res.status(200).type("html").send(renderPopupResult(false, "github", "GitHub returned an invalid account", callbackOrigin));
+      }
+      const sessionCookie = sealSession("github", {
+        accessToken,
+        login,
         expiresAt: Date.now() + SESSION_TTL_MS
       });
-      res.cookie("mb_gh_session", sessionId, cookieOptions(SESSION_TTL_MS));
-      return res.status(200).type("html").send(renderPopupResult(true, "github", "Connected"));
+      if (!sessionCookie) {
+        return res.status(200).type("html").send(renderPopupResult(false, "github", "Secure session could not be created", callbackOrigin));
+      }
+      res.cookie(SESSION_COOKIE_NAMES.github, sessionCookie, cookieOptions(SESSION_TTL_MS, secureCookies(req)));
+      return res.status(200).type("html").send(renderPopupResult(true, "github", "Connected", callbackOrigin));
     } catch (err) {
       console.error("[oauth/github]", err?.message || err);
-      return res.status(200).type("html").send(renderPopupResult(false, "github", "OAuth exchange error"));
+      return res.status(200).type("html").send(renderPopupResult(false, "github", "OAuth exchange error", callbackOrigin));
     }
   }
 
   async function handleGitLabCallback(req, res) {
-    pruneExpired();
+    const callbackOrigin = getAppOrigin(req);
     const code = String(req.query.code || "").trim();
     const state = String(req.query.state || "").trim();
-    const nonce = String(req.cookies?.oauth_state_nonce || "");
-    res.clearCookie("oauth_state_nonce", cookieOptions(0));
-
-    const entry = pendingStates.get(state);
-    pendingStates.delete(state);
-    if (!code || !entry || entry.provider !== "gitlab" || !timingSafeHexEqual(entry.nonceHash, sha256Hex(nonce))) {
-      return res.status(200).type("html").send(renderPopupResult(false, "gitlab", "Invalid or expired OAuth state"));
+    const stateCookie = String(req.cookies?.[STATE_COOKIE_NAMES.gitlab] || "");
+    res.clearCookie(STATE_COOKIE_NAMES.gitlab, cookieOptions(0, secureCookies(req)));
+    if (!code || code.length > 2048 || !timingSafeHexEqual(state, stateCookie)) {
+      return res.status(200).type("html").send(renderPopupResult(false, "gitlab", "Invalid or expired OAuth state", callbackOrigin));
     }
 
     const clientId = String(process.env.GITLAB_CLIENT_ID || "").trim();
-    const clientSecret = String(process.env.GITLAB_CLIENT_SECRET || "").trim();
+    const clientSecret = providerClientSecret("gitlab");
     if (!clientId || !clientSecret) {
-      return res.status(200).type("html").send(renderPopupResult(false, "gitlab", "GitLab OAuth credentials missing"));
+      return res.status(200).type("html").send(renderPopupResult(false, "gitlab", "GitLab OAuth credentials missing", callbackOrigin));
     }
 
     try {
@@ -265,7 +305,7 @@ function createGitOAuthRouter() {
         client_secret: clientSecret,
         code,
         grant_type: "authorization_code",
-        redirect_uri: `${getAppOrigin(req)}/auth/gitlab/callback`
+        redirect_uri: `${callbackOrigin}/auth/gitlab/callback`
       });
       const tokenResp = await fetch("https://gitlab.com/oauth/token", {
         method: "POST",
@@ -273,28 +313,38 @@ function createGitOAuthRouter() {
         body: body.toString(),
         signal: AbortSignal.timeout(8000)
       });
-      const tokenData = await tokenResp.json();
-      if (!tokenData?.access_token) {
-        return res.status(200).type("html").send(renderPopupResult(false, "gitlab", tokenData?.error_description || "Token exchange failed"));
+      const tokenData = await tokenResp.json().catch(() => ({}));
+      const accessToken = typeof tokenData?.access_token === "string" && tokenData.access_token.length <= 4096
+        ? tokenData.access_token
+        : "";
+      if (!tokenResp.ok || !accessToken) {
+        return res.status(200).type("html").send(renderPopupResult(false, "gitlab", "Token exchange failed", callbackOrigin));
       }
       const userResp = await fetch("https://gitlab.com/api/v4/user", {
-        headers: { Authorization: `Bearer ${tokenData.access_token}` },
+        headers: { Authorization: `Bearer ${accessToken}` },
         signal: AbortSignal.timeout(8000)
       });
-      const user = userResp.ok ? await userResp.json() : {};
-      const sessionId = crypto.randomBytes(32).toString("hex");
-      oauthSessions.set(sessionId, {
-        provider: "gitlab",
-        accessToken: tokenData.access_token,
-        login: String(user.username || "gitlab-user"),
-        avatarUrl: String(user.avatar_url || ""),
+      if (!userResp.ok) {
+        return res.status(200).type("html").send(renderPopupResult(false, "gitlab", "GitLab account lookup failed", callbackOrigin));
+      }
+      const user = await userResp.json();
+      const login = String(user?.username || "").trim();
+      if (!/^[A-Za-z0-9._-]{1,120}$/.test(login)) {
+        return res.status(200).type("html").send(renderPopupResult(false, "gitlab", "GitLab returned an invalid account", callbackOrigin));
+      }
+      const sessionCookie = sealSession("gitlab", {
+        accessToken,
+        login,
         expiresAt: Date.now() + SESSION_TTL_MS
       });
-      res.cookie("mb_gl_session", sessionId, cookieOptions(SESSION_TTL_MS));
-      return res.status(200).type("html").send(renderPopupResult(true, "gitlab", "Connected"));
+      if (!sessionCookie) {
+        return res.status(200).type("html").send(renderPopupResult(false, "gitlab", "Secure session could not be created", callbackOrigin));
+      }
+      res.cookie(SESSION_COOKIE_NAMES.gitlab, sessionCookie, cookieOptions(SESSION_TTL_MS, secureCookies(req)));
+      return res.status(200).type("html").send(renderPopupResult(true, "gitlab", "Connected", callbackOrigin));
     } catch (err) {
       console.error("[oauth/gitlab]", err?.message || err);
-      return res.status(200).type("html").send(renderPopupResult(false, "gitlab", "OAuth exchange error"));
+      return res.status(200).type("html").send(renderPopupResult(false, "gitlab", "OAuth exchange error", callbackOrigin));
     }
   }
 
@@ -325,13 +375,14 @@ function createGitOAuthRouter() {
       return res.status(403).json({ ok: false, error: "invalid_origin" });
     }
     const provider = String(req.body?.provider || "all").toLowerCase();
+    if (!["all", "github", "gitlab"].includes(provider)) {
+      return res.status(400).json({ ok: false, error: "invalid_provider" });
+    }
     if (provider === "all" || provider === "github") {
-      if (req.cookies?.mb_gh_session) oauthSessions.delete(req.cookies.mb_gh_session);
-      res.clearCookie("mb_gh_session", cookieOptions(0));
+      res.clearCookie(SESSION_COOKIE_NAMES.github, cookieOptions(0, secureCookies(req)));
     }
     if (provider === "all" || provider === "gitlab") {
-      if (req.cookies?.mb_gl_session) oauthSessions.delete(req.cookies.mb_gl_session);
-      res.clearCookie("mb_gl_session", cookieOptions(0));
+      res.clearCookie(SESSION_COOKIE_NAMES.gitlab, cookieOptions(0, secureCookies(req)));
     }
     return res.json({ ok: true });
   });

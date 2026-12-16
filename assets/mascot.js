@@ -23,17 +23,36 @@
     offline_isan: "OFFLINE ISAN",
     offline_local: "LOCAL OFFLINE"
   };
-  const POSE_SOURCES = {
-    idle: "./assets/mascot/rcmb_idle.webp",
-    thinking: "./assets/mascot/rcmb_think.webp",
-    happy: "./assets/mascot/ai-poses/pose-gemini.webp",
-    warning: "./assets/mascot/ai-poses/pose-offline.webp",
-    gemini: "./assets/mascot/ai-poses/pose-gemini.webp",
-    workers: "./assets/mascot/ai-poses/pose-workers.webp",
-    public: "./assets/mascot/ai-poses/pose-public.webp",
+  const BRAND_POSE_SOURCES = Object.freeze({
+    idle: "./assets/mascot/rcmb-poses/01_idle.webp",
+    welcome: "./assets/mascot/rcmb-poses/02_welcome.webp",
+    explain: "./assets/mascot/rcmb-poses/03_explain.webp",
+    think: "./assets/mascot/rcmb-poses/04_think.webp",
+    work: "./assets/mascot/rcmb-poses/05_working.webp",
+    scan: "./assets/mascot/rcmb-poses/06_scanning.webp",
+    connect: "./assets/mascot/rcmb-poses/07_connecting.webp",
+    wait: "./assets/mascot/rcmb-poses/08_waiting.webp",
+    happy: "./assets/mascot/rcmb-poses/09_success.webp",
+    alert: "./assets/mascot/rcmb-poses/10_alert.webp",
+    serious: "./assets/mascot/rcmb-poses/11_error.webp",
+    tired_happy: "./assets/mascot/rcmb-poses/12_tired_happy.webp"
+  });
+  const FALLBACK_BRAND_STATES = Object.freeze({
+    idle: { pose: "idle" },
+    thinking: { pose: "think" },
+    explaining: { pose: "explain" },
+    processing: { pose: "work" },
+    waiting: { pose: "wait" },
+    success: { pose: "happy" },
+    warning: { pose: "alert" },
+    error: { pose: "serious" },
+    offline: { pose: "offline" },
+    cancelled: { pose: "idle" }
+  });
+  const LEGACY_POSE_SOURCES = Object.freeze({
     offline: "./assets/mascot/ai-poses/pose-offline.webp",
     offlineMedia: "./assets/mascot/ai-poses/pose-offline-media.webp"
-  };
+  });
   const CONTEXTS = {
     home: {
       title: "AI Home",
@@ -57,7 +76,7 @@
     },
     mascot: {
       title: "RCMB Mascot",
-      focus: "คุยกับน้อง Racing MotorBoy ผู้ช่วยช่างประจำร้าน ตอบไทยกลางหรืออีสานได้",
+      focus: "คุยกับน้อง Racing MotorBoy ผู้ช่วยช่างประจำร้าน ตอบภาษาอีสานเป็นหลักและคงศัพท์ช่างตามมาตรฐาน",
       prompt: "สวัสดีน้องบอย ช่วยแนะนำวิธีใช้งาน MotorBoy Studio AI"
     },
     assistant: {
@@ -83,10 +102,24 @@
     sending: false,
     image: null,
     sessionId: `studio-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
-    records: []
+    records: [],
+    brand: null,
+    interactionState: "idle"
   };
 
   const byId = (id) => document.getElementById(id);
+  let brandController = null;
+  if (typeof window.RCMBBrand?.createController === "function") {
+    try {
+      brandController = window.RCMBBrand.createController({
+        element: byId("mascotPose"),
+        assetBaseUrl: "./assets/mascot/",
+        interactionStates: FALLBACK_BRAND_STATES
+      });
+    } catch (error) {
+      console.warn("[RCMB] presentation SDK unavailable; using the Studio image fallback", error?.message || error);
+    }
+  }
 
   function iconUse(name) {
     return `<svg class="icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
@@ -98,11 +131,83 @@
     target.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  function setPose(mode) {
+  function normalizeBrandProfile(profile) {
+    if (!profile || profile.appId !== "motorboy-studio" || profile.defaultResponseLanguage !== "isan" || !profile.interactionStates || typeof profile.interactionStates !== "object") return null;
+    const interactionStates = {};
+    for (const [name, stateInfo] of Object.entries(profile.interactionStates)) {
+      const pose = typeof stateInfo?.pose === "string" ? stateInfo.pose : "";
+      if (FALLBACK_BRAND_STATES[name] && (BRAND_POSE_SOURCES[pose] || pose === "offline")) {
+        interactionStates[name] = { pose };
+      }
+    }
+    if (!interactionStates.idle || !interactionStates.success || !interactionStates.processing) return null;
+    return {
+      appId: "motorboy-studio",
+      label: String(profile.label || "MotorBoy Studio").slice(0, 80),
+      coreVersion: String(profile.coreVersion || "").slice(0, 32),
+      coreStatus: String(profile.coreStatus || "").slice(0, 24),
+      defaultResponseLanguage: "isan",
+      interactionStates
+    };
+  }
+
+  function setPose(mode, evidence = {}) {
     const image = byId("mascotPose");
-    if (!image) return;
-    const source = POSE_SOURCES[mode] || POSE_SOURCES.idle;
+    if (!image) return false;
+
+    // The media-unavailable illustration is a Studio-specific visual fallback,
+    // not one of the shared interaction states exposed by the portable SDK.
+    if (mode === "offlineMedia") {
+      const source = LEGACY_POSE_SOURCES.offlineMedia;
+      if (!image.src.endsWith(source.replace("./", ""))) image.src = source;
+      image.dataset.rcmbState = mode;
+      return true;
+    }
+
+    if (brandController) {
+      const applied = brandController.setState(mode, evidence);
+      if (applied && Object.hasOwn(FALLBACK_BRAND_STATES, mode)) state.interactionState = mode;
+      else if (!Object.hasOwn(FALLBACK_BRAND_STATES, mode)) state.interactionState = "idle";
+      return applied;
+    }
+
+    if (!Object.hasOwn(FALLBACK_BRAND_STATES, mode)) {
+      console.warn(`[RCMB] unknown interaction state: ${String(mode)}; falling back to idle`);
+      return setPose("idle");
+    }
+    if (mode === "success" && evidence.verified !== true) {
+      console.warn("[RCMB] success pose requires a verified host-operation result");
+      return false;
+    }
+    if (mode === "processing" && (typeof evidence.operationId !== "string" || !evidence.operationId.trim())) {
+      console.warn("[RCMB] processing pose requires an active host-operation id");
+      return false;
+    }
+    const definition = state.brand?.interactionStates?.[mode] || FALLBACK_BRAND_STATES[mode];
+    const pose = definition?.pose || "idle";
+    const source = BRAND_POSE_SOURCES[pose] || (pose === "offline" ? LEGACY_POSE_SOURCES.offline : "") || BRAND_POSE_SOURCES.idle;
     if (!image.src.endsWith(source.replace("./", ""))) image.src = source;
+    image.dataset.rcmbState = mode;
+    state.interactionState = mode;
+    return true;
+  }
+
+  function setInteractionState(name, evidence = {}) {
+    return setPose(name, evidence);
+  }
+
+  function applyBrandProfile(value) {
+    const profile = normalizeBrandProfile(value);
+    if (!profile) return false;
+    if (brandController && !brandController.configure(profile.interactionStates)) return false;
+    state.brand = profile;
+    const detail = byId("mascotBackendStatus");
+    if (detail) {
+      detail.textContent = `motorboy-shop · RCMB Core ${profile.coreVersion || "1.0.0"}${profile.coreStatus === "draft" ? " · DRAFT" : ""}`;
+      detail.dataset.brandCoreVersion = profile.coreVersion || "unknown";
+    }
+    setPose(state.interactionState || "idle");
+    return true;
   }
 
   function setPoseForMeta(meta) {
@@ -111,10 +216,8 @@
       return;
     }
     if (meta.mediaAnalyzed === false) setPose("offlineMedia");
-    else if (meta.source === "gemini") setPose("gemini");
-    else if (meta.source === "workers_ai") setPose("workers");
-    else if (meta.source === "backup_ai") setPose("public");
-    else setPose("offline");
+    else if (meta.source === "offline_isan" || meta.source === "offline_local") setPose("offline");
+    else setPose("explaining");
   }
 
   function setHealth(mode, label) {
@@ -147,6 +250,7 @@
       if (!response.ok) throw new Error(`health_${response.status}`);
       const health = await response.json();
       if (health?.ok !== true) throw new Error("health_not_ok");
+      applyBrandProfile(health.brand);
       const cloud = health.ai?.geminiKeyConfigured ? "GEMINI READY" : "CASCADE READY";
       setHealth("online", `${cloud} · LOCAL-0.1`);
       const source = byId("mascotSourceCommit");
@@ -363,8 +467,9 @@
     const actions = [];
     const text = stripSuggestionDirectives(raw).replace(/```garage_action\s*([\s\S]*?)```/gi, (_match, payload) => {
       try {
+        if (payload.length > 8192 || actions.length >= 4) return "";
         const action = JSON.parse(payload);
-        if (action && ACTION_NAMES.has(action.action)) actions.push(action);
+        if (action && typeof action === "object" && !Array.isArray(action) && ACTION_NAMES.has(action.action)) actions.push(action);
       } catch { /* malformed model output stays non-executable */ }
       return "";
     }).replace(/```garage_action[\s\S]*$/gi, "")
@@ -435,13 +540,21 @@
       head.className = "mascot-action-head";
       const title = document.createElement("strong");
       title.textContent = String(action.title || action.action).slice(0, 160);
+      const target = action.action === "open_tool" && typeof action.data?.tool === "string"
+        ? action.data.tool.trim()
+        : "";
+      const canOpenTool = Boolean(target && window.MotorBoyStudioActions?.canOpenTool?.(target));
       const status = document.createElement("span");
-      status.textContent = "รอยืนยัน";
+      status.textContent = canOpenTool ? "รอผู้ใช้กดเปิด" : action.action === "open_tool" ? "ไม่อยู่ใน Studio allowlist" : "ยังไม่ดำเนินการ";
       head.append(title, status);
       const summary = document.createElement("p");
       summary.textContent = String(action.summary || "AI เสนอ action นี้จากบริบทสนทนา").slice(0, 500);
       const note = document.createElement("small");
-      note.textContent = "ยังไม่รันใน Studio — ยังไม่มี API เขียนงาน/บิล/สต็อก คัดลอก JSON เพื่อยืนยันในระบบงานได้";
+      note.textContent = canOpenTool
+        ? "นี่เป็นการนำทางไปยังเครื่องมือใน Studio ที่ allowlist ไว้เท่านั้น · ต้องกดปุ่มเอง · ไม่เรียกคำสั่งโฮสต์หรือ API เขียนข้อมูล"
+        : action.action === "open_tool"
+          ? "เป้าหมายนี้ไม่มีใน Studio allowlist · ไม่ได้เปิดหรือรัน · ตรวจดู JSON ได้ แต่ไม่มีการเรียก API"
+          : "ยังไม่รันใน Studio — ไม่มี API เขียนงาน/บิล/สต็อก คัดลอก JSON เพื่อตรวจทานด้วยตนเองได้";
       const details = document.createElement("details");
       const summaryLabel = document.createElement("summary");
       summaryLabel.textContent = "ดูข้อมูล action";
@@ -450,6 +563,23 @@
       details.append(summaryLabel, payload);
       const actionsRow = document.createElement("div");
       actionsRow.className = "mascot-action-buttons";
+      if (canOpenTool) {
+        const open = document.createElement("button");
+        open.type = "button";
+        open.className = "button button-small button-primary";
+        open.textContent = "เปิดใน MotorBoy Studio";
+        open.addEventListener("click", () => {
+          const result = window.MotorBoyStudioActions?.openApprovedTool?.(target);
+          if (result?.ok) {
+            status.textContent = "เปิดแล้ว · LOCAL UI ONLY";
+            open.disabled = true;
+          } else {
+            status.textContent = "เปิดไม่ได้ · ตรวจสอบ Tool Registry";
+            open.disabled = true;
+          }
+        });
+        actionsRow.append(open);
+      }
       const copy = document.createElement("button");
       copy.type = "button";
       copy.className = "button button-small button-ghost";
@@ -607,7 +737,7 @@
           message: outgoing,
           images: attachedImage ? [attachedImage] : [],
           history: state.history.slice(-MAX_HISTORY),
-          dialect: "auto",
+          dialect: state.brand?.defaultResponseLanguage || "isan",
           sessionId: state.sessionId,
           knowledgeRecords: context.knowledgeRecords,
           centralKnowledge: context.centralKnowledge,
@@ -661,7 +791,7 @@
         state.history.push({ role: "user", content: outgoing });
         state.history.push({ role: "assistant", content: fallback.slice(0, 4000) });
         state.history = state.history.slice(-MAX_HISTORY);
-        setPose(attachedImage ? "offlineMedia" : "warning");
+        setPose(attachedImage ? "offlineMedia" : "offline");
       } else {
         const messageText = error.status === 429
           ? "ส่งคำถามถี่เกินไป กรุณารอสักครู่แล้วลองใหม่"
@@ -673,7 +803,7 @@
         pending.article.classList.remove("pending", "streaming");
         pending.article.classList.add("error");
         pending.article.setAttribute("aria-busy", "false");
-        setPose("warning");
+        setPose("error");
       }
     } finally {
       setSending(false);
@@ -827,7 +957,7 @@
     });
 
     addMessage("assistant",
-      "สวัสดีครับ ผม RCMB ผู้ช่วยช่างจาก motorboy-shop ถามเรื่องวินิจฉัย อะไหล่ คิวงาน หรือแนบภาพเพื่อประเมินเบื้องต้นได้เลย — action ทุกอย่างต้องให้ช่างยืนยันก่อนเสมอ",
+      "สวัสดีเด้อ! น้อง RCMB ผู้ช่วยช่างจาก motorboy-shop ใน MotorBoy Studio พร้อมช่วยเบิ่งอาการรถ อะไหล่ คิวงาน หรือรูปแนบเบื้องต้นเด้อ — action ทุกอย่างต้องให้ช่างยืนยันก่อนเสมอ",
       { meta: "RCMB MASCOT · MOTORBOY STUDIO AI" }
     );
     setContext("home", { focus: false });
@@ -845,6 +975,8 @@
     responseMetaLabel,
     scoreRecord,
     setContext,
+    setInteractionState,
+    getBrandProfile: () => state.brand ? { ...state.brand, interactionStates: { ...state.brand.interactionStates } } : null,
     buildRequestContext
   });
 })();

@@ -79,6 +79,12 @@ Adapters may not:
 4. RCMB maps the shared state to an available pose/animation.
 5. Host app remains responsible for device access, permissions, confirmations, and operation results.
 
+## MotorBoy Studio response language
+
+The `motorboy-studio` adapter sets `defaultResponseLanguage: "isan"` and a bounded language policy. Its server wrapper overrides request-level dialect fields, while the cloud system instruction and bundled Local-0.1 fallback keep an Isan-first voice across the response cascade. Standard technical identifiers, OEM names, part numbers, codes, units, and source values remain unchanged; explicit translation/formal-language requests apply only to the requested output and do not alter the persistent default. See [RCMB Studio response-language policy](rcmb-language-policy.md) for the writing rules and source limitations.
+
 ## Current implementation boundary
 
-This commit establishes the configuration contract and documentation in Studio. It does **not** yet replace `assets/mascot.js`, migrate the existing Shop implementation, add an interactive profile editor, or connect other repositories. Those are separate integration tasks that should be reviewed against each app's current code before changes are made.
+MotorBoy Studio loads and validates its `motorboy-studio` adapter through `core/mascot/brand.js`. The mascot health endpoint exposes the safe public profile, while the chat server adds the selected Studio role, focus, priorities, language policy, and restrictions to the prompt context. The browser uses the standalone `assets/rcmb-brand.js` presentation SDK to map shared states to the 12 optimized, transparent RCMB WebP poses; `processing` requires a host operation ID and `success` requires a verified host result. The Brand Core remains marked **draft** and does not grant authorization or capabilities.
+
+Other web apps can export one adapter with `npm run --silent rcmb:adapter -- <appId>`, then self-host the presentation SDK and assets. This enables brand/state reuse, but does not migrate the other app's chat backend or expose Studio's same-origin API cross-origin. No public CDN/package, chat widget, profile editor, or automatic repository integration is provided yet. See [RCMB Cross-Project Integration Guide](rcmb-integration.md) for the supported boundary and quick start.

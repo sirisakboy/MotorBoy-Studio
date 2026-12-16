@@ -4,6 +4,7 @@
 // The upstream Cloudflare handler is bundled by `npm run build:mascot`.
 const { onRequestPost } = require("../../core/mascot/chat-backend.cjs");
 const { requestIp } = require("../../core/agent/http");
+const { enrichMascotPayload } = require("../../core/mascot/brand");
 
 const DEFAULT_MAX_BODY_BYTES = 4 * 1024 * 1024;
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
@@ -208,9 +209,15 @@ module.exports = async function mascotChat(req, res) {
     return;
   }
 
+  const brandedText = JSON.stringify(enrichMascotPayload(payload.value));
+  if (Buffer.byteLength(brandedText, "utf8") > maxBodyBytes()) {
+    sendJson(res, 413, { ok: false, error: "request_too_large" });
+    return;
+  }
+
   try {
     const response = await onRequestPost({
-      request: requestBody(req, body.text, ip),
+      request: requestBody(req, brandedText, ip),
       // Cloudflare bindings are intentionally absent. The upstream handler
       // feature-detects AI and catches the optional D1 quota path.
       env: { ...process.env, APP_NAME: "MotorBoy Studio AI", AI: undefined, DB: undefined },

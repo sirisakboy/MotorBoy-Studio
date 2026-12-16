@@ -4,6 +4,7 @@
   const COMMERCE_KEY = "motorboy.studio.commerce.v1";
   const CREATIVE_KEY = "motorboy.studio.creative.v1";
   const AGENT_EVALS_KEY = "motorboy.studio.agentEvals.v1";
+  let activeOAuthPopup = null;
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
@@ -1888,19 +1889,28 @@
   }
 
   async function startOAuthPopup(provider) {
+    const selectedProvider = provider === "gitlab" ? "gitlab" : "github";
+    const popup = window.open("about:blank", `motorboy_oauth_${selectedProvider}`, "width=620,height=720");
+    if (!popup) {
+      activeOAuthPopup = null;
+      toast("เบราว์เซอร์บล็อก popup — กรุณาอนุญาต popup แล้วลองใหม่", true);
+      return;
+    }
+    activeOAuthPopup = popup;
     try {
-      const endpoint = provider === "gitlab" ? "/api/auth/gitlab/url" : "/api/auth/github/url";
+      const endpoint = selectedProvider === "gitlab" ? "/api/auth/gitlab/url" : "/api/auth/github/url";
       const resp = await fetch(endpoint, { headers: { Accept: "application/json" }, cache: "no-store" });
       const data = await resp.json();
       if (!resp.ok || !data.ok || !data.url) {
-        toast(data.message || `ยังไม่ได้ตั้งค่า OAuth สำหรับ ${provider}`, true);
+        popup.close();
+        activeOAuthPopup = null;
+        toast(data.message || `ยังไม่ได้ตั้งค่า OAuth สำหรับ ${selectedProvider}`, true);
         return;
       }
-      const popup = window.open(data.url, `motorboy_oauth_${provider}`, "width=620,height=720");
-      if (!popup) {
-        toast("เบราว์เซอร์บล็อก popup — กรุณาอนุญาต popup แล้วลองใหม่", true);
-      }
+      popup.location.replace(data.url);
     } catch (err) {
+      popup.close();
+      activeOAuthPopup = null;
       toast(`เริ่ม OAuth ไม่สำเร็จ: ${err?.message || err}`, true);
     }
   }
@@ -1987,10 +1997,14 @@
     $("#gitLabDisconnectBtn")?.addEventListener("click", () => disconnectProvider("gitlab"));
 
     window.addEventListener("message", (event) => {
+      if (event.origin !== window.location.origin || !activeOAuthPopup || event.source !== activeOAuthPopup) return;
+      if (!["github", "gitlab"].includes(event.data?.provider)) return;
       if (event.data?.type === "OAUTH_AUTH_SUCCESS") {
+        activeOAuthPopup = null;
         toast(`เชื่อมต่อ ${event.data.provider} สำเร็จ!`);
         refreshGitOAuthStatus();
       } else if (event.data?.type === "OAUTH_AUTH_ERROR") {
+        activeOAuthPopup = null;
         toast(`เชื่อมต่อ ${event.data.provider} ไม่สำเร็จ: ${event.data.message || ""}`, true);
       }
     });

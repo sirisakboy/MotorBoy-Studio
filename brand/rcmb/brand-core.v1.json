@@ -173,7 +173,9 @@
         "clear tool availability",
         "approval before writes"
       ],
-      "vocabulary": "technical Thai with concise English identifiers",
+      "vocabulary": "conversational Isan by default; standard technical identifiers",
+      "defaultResponseLanguage": "isan",
+      "languagePolicy": "ตอบอีสานที่เข้าใจร่วมกันอย่างสุภาพ สะกดสม่ำเสมอ ผสมไทย/อังกฤษได้; คงชื่อ OEM รุ่นรถ Part Number รหัส หน่วยและตัวเลขตามต้นฉบับ; ใช้คำสุภาพกับลูกค้า ไม่ใช้ กู/มึง; แปลภาษาอื่นเฉพาะที่ขอ แล้วกลับมาอีสาน",
       "capabilities": [
         "project-discovery",
         "tool-guidance",

@@ -20,6 +20,7 @@ const SKIP_DIRECTORIES = new Set([
   ".vercel",
   ".arena",
   ".cache",
+  ".tmp",
   ".local",
   ".mypy_cache",
   ".pytest_cache",

@@ -39,7 +39,11 @@ module.exports = deepFreeze({
   rawBinUpload: { supported: false, enabled: false, reason: "No raw ROM upload endpoint; raw .bin must remain local to the user." },
   romMetadataJsonExport: { supported: false, enabled: false, requires: "verified real-ECU ROM read and exact-profile bounds" },
   diagnosticJsonExport: { supported: true, requires: "real WebSerial ECU ID" },
-  diagnosticJsonServerSave: { supported: true, requires: "real WebSerial ECU ID and verified owner sign-in; diagnostic metadata only, never raw .bin" },
+  diagnosticJsonServerSave: {
+    supported: false,
+    enabled: false,
+    reason: "Cloud save remains disabled until dedicated private ECU-scan storage, separate access scopes, and explicit customer-consent gates are implemented; diagnostic data must never be written to Shop Knowledge."
+  },
   profileCatalog: {
     sourceRepo: "https://github.com/sirisakboy/file",
     sourceIndex: "MOTORBOY-STUDIO-PROFILE-INDEX.csv",
