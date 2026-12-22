@@ -10,6 +10,7 @@
   <link rel="preload" href="./assets/fonts/barlow-condensed-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./assets/styles.css">
+  <link rel="stylesheet" href="./assets/workspace-shell.css">
   <title>MotorBoy Studio AI — Neon Garage</title>
 </head>
 <body>
@@ -130,6 +131,11 @@
           <svg class="icon"><use href="#i-spark"></use></svg>
           <span class="nav-text"><b>Creative Studio</b><small>ออกแบบโปสเตอร์ + แคปชัน AI</small></span>
           <span class="nav-key">NEW</span>
+        </button>
+        <button class="nav-item" data-scroll-target="media-studio">
+          <svg class="icon"><use href="#i-layers"></use></svg>
+          <span class="nav-text"><b>RCMB Media Studio</b><small>ภาพ วิดีโอ เพลง โฆษณา PR</small></span>
+          <span class="nav-key">AI</span>
         </button>
         <button class="nav-item" data-scroll-target="commerce-deals">
           <svg class="icon"><use href="#i-box"></use></svg>
@@ -258,8 +264,23 @@
         </div>
         <div class="topbar-actions">
           <span class="network-pill" id="networkPill"><i></i><span id="networkLabel">LOCAL-FIRST / READY</span></span>
-          <button class="search-trigger" id="searchTrigger">
-            <svg class="icon"><use href="#i-search"></use></svg><span>Search vault</span><kbd>⌘ K</kbd>
+          <div class="workspace-controls" aria-label="Workspace appearance and role">
+            <label class="workspace-control"><span>Role</span><select id="workspaceRole" aria-label="สลับบทบาท Workspace">
+              <option value="all">All tools</option>
+              <option value="owner">เจ้าของร้าน</option>
+              <option value="technician">ช่างเทคนิค</option>
+              <option value="developer">นักพัฒนา</option>
+              <option value="ai">AI Operator</option>
+            </select></label>
+            <label class="workspace-control"><span>Theme</span><select id="workspaceTheme" aria-label="สลับธีม Workspace">
+              <option value="neon">Neon Garage</option>
+              <option value="daylight">Daylight</option>
+              <option value="pro">Pro Operations</option>
+              <option value="contrast">High Contrast</option>
+            </select></label>
+          </div>
+          <button class="search-trigger" id="searchTrigger" aria-haspopup="dialog" aria-controls="commandPalette">
+            <svg class="icon"><use href="#i-search"></use></svg><span>Search / commands</span><kbd>⌘ K</kbd>
           </button>
         </div>
       </header>
@@ -356,7 +377,7 @@
           </div>
         </section>
 
-        <section class="neon-showcase" aria-labelledby="showcaseTitle">
+        <section class="neon-showcase" id="showcase" aria-labelledby="showcaseTitle">
           <figure class="showcase-poster">
             <img src="./assets/motorboy-neon-city.jpg" alt="MotorBoy neon city artwork" width="1200" height="1200" loading="lazy" decoding="async">
             <figcaption>
@@ -818,7 +839,7 @@
                     <ol>
                       <li>เริ่มจากข้อมูลสังเคราะห์ หรือวาง CSV/JSON วันที่และค่าที่เรียงตามเวลาอย่างน้อย 40 จุด</li>
                       <li>ตรวจสอบช่วงวันที่ จำนวนจุด และหน่วยให้ถูกต้องก่อนกด <strong>เทรน + Backtest</strong></li>
-                      <li>ระบบใช้ 75% แรกเทรนและ 25% หลังทดสอบ อ่าน MAE, RMSE และ Naive Baseline MAE เทียบกัน</li>
+                      <li>ระบบใช้ expanding-window walk-forward และ refit บนข้อมูลล่าสุดหลังประเมิน อ่าน MAE, RMSE และ Naive Baseline MAE เทียบกัน</li>
                       <li>ปรับ fee + slippage แล้วดูผล paper return, buy &amp; hold และ max drawdown ก่อน Export</li>
                     </ol>
                   </div>
@@ -1112,8 +1133,13 @@
             </ul>
           </div>
 
+          <div class="model-toolbar model-lab-privacy" aria-label="ความเป็นส่วนตัวและข้อมูลในเบราว์เซอร์">
+            <p id="modelLabPrivacyNote">Dataset และโมเดลเก็บใน localStorage ของเบราว์เซอร์นี้แบบไม่เข้ารหัส — ไม่ควรใช้บนเครื่องร่วมกันและควร Export สำรองก่อนลบ</p>
+            <button class="button button-small button-ghost danger-button" type="button" id="modelLabClearAll">ลบข้อมูล Model Lab ทั้งหมด</button>
+          </div>
+
           <div class="model-lab-grid">
-            <section class="model-panel model-training-panel" aria-labelledby="modelTrainingTitle">
+            <section class="model-panel model-training-panel" data-workspace-roles="owner developer ai" aria-labelledby="modelTrainingTitle">
               <div class="model-panel-heading">
                 <div><span class="panel-eyebrow">DATASET + TRAINER</span><h3 id="modelTrainingTitle">Shop Intent Trainer</h3></div>
                 <span class="model-runtime-badge">LOCAL JS</span>
@@ -1149,7 +1175,7 @@
               </div>
             </section>
 
-            <section class="model-panel model-artifact-panel" aria-labelledby="modelArtifactTitle">
+            <section class="model-panel model-artifact-panel" data-workspace-roles="owner developer ai" aria-labelledby="modelArtifactTitle">
               <div class="model-panel-heading">
                 <div><span class="panel-eyebrow">MODEL ARTIFACT</span><h3 id="modelArtifactTitle">ทดสอบและส่งออก</h3></div>
                 <span class="model-artifact-status" id="modelArtifactStatus" data-state="idle">NO MODEL</span>
@@ -1183,12 +1209,12 @@
             </section>
           </div>
 
-          <div class="finance-section-heading" id="finance-lab">
+          <div class="finance-section-heading" id="finance-lab" data-workspace-roles="owner ai">
             <div><p class="section-index">05B / FINANCE + REVENUE MODEL</p><h3>Finance & Revenue Forecaster</h3></div>
             <p>เทรน Ridge Regression จากอนุกรมเวลา เพื่อประมาณการยอดขาย รายรับ หรือราคาตลาด พร้อม walk-forward test และ paper backtest — ไม่มีการส่งคำสั่งซื้อขายจริง</p>
           </div>
 
-          <div class="model-lab-grid finance-lab-grid">
+          <div class="model-lab-grid finance-lab-grid" data-workspace-roles="owner ai">
             <section class="model-panel" aria-labelledby="financeDataTitle">
               <div class="model-panel-heading">
                 <div><span class="panel-eyebrow">TIME-SERIES DATASET + TRAINER</span><h3 id="financeDataTitle">ข้อมูลการเงินและยอดขาย</h3></div>
@@ -1239,7 +1265,7 @@
 
               <div class="model-train-row">
                 <button class="button button-primary" type="button" id="financeTrain"><svg class="icon"><use href="#i-spark"></use></svg> เทรน + Backtest</button>
-                <span class="model-status" id="financeTrainStatus" data-state="idle" role="status" aria-live="polite">ต้องมีอย่างน้อย 40 จุด · ใช้ 75% แรกเทรน และ 25% หลังทดสอบ</span>
+                <span class="model-status" id="financeTrainStatus" data-state="idle" role="status" aria-live="polite">ต้องมีอย่างน้อย 40 จุด · expanding-window walk-forward แล้ว refit บนข้อมูลทั้งหมด</span>
               </div>
             </section>
 
@@ -1292,18 +1318,18 @@
             </section>
           </div>
 
-          <div class="learning-section-heading">
+          <div class="learning-section-heading" data-workspace-roles="ai">
             <div><p class="section-index">05C / VIDEO + GAME LEARNING</p><h3>สอนจากวิดีโอและฝึกเล่นเกม</h3></div>
             <p>สอนโมเดลจากเฟรมที่เลือก และฝึก Q-learning agent ให้เล่นเกมตารางในเครื่อง — เป็นการเรียนรู้แบบเล็กที่ตรวจสอบได้ ไม่ใช่ deep video understanding หรือการควบคุมเกมภายนอก</p>
           </div>
 
           <div class="model-lab-grid learning-lab-grid">
-            <section class="model-panel" id="vision-lab" aria-labelledby="visionTitle">
+            <section class="model-panel" id="vision-lab" data-workspace-roles="ai" aria-labelledby="visionTitle">
               <div class="model-panel-heading">
                 <div><span class="panel-eyebrow">VIDEO FRAME TEACHING</span><h3 id="visionTitle">Video Teacher</h3></div>
                 <span class="model-artifact-status" id="visionModelStatus" data-state="idle">NO MODEL</span>
               </div>
-              <p class="model-panel-description">เปิดวิดีโอ เก็บเฟรมพร้อม label แล้วเทรน visual classifier จากสีและพื้นผิว · วิดีโอไม่ถูกอัปโหลด และไม่มีการประมวลผลเสียง</p>
+              <p class="model-panel-description">เปิดวิดีโอ เก็บเฟรมพร้อม label แล้วเทรน visual classifier จากสีเฉลี่ยและเฉดสี · วิดีโอไม่ถูกอัปโหลด และไม่มีการประมวลผลเสียง</p>
 
               <video id="visionVideo" class="vision-video" controls muted playsinline preload="metadata"></video>
               <canvas id="visionCanvas" width="64" height="64" hidden></canvas>
@@ -1350,17 +1376,48 @@
               <div class="vision-frame-list" id="visionFrameList"></div>
             </section>
 
-            <section class="model-panel" id="game-lab" aria-labelledby="gameTitle">
+            <section class="model-panel" id="game-lab" data-workspace-roles="ai" aria-labelledby="gameTitle">
               <div class="model-panel-heading">
                 <div><span class="panel-eyebrow">REINFORCEMENT LEARNING · BROWSER-LOCAL</span><h3 id="gameTitle">Grid Runner · Q-learning Lab</h3></div>
                 <span class="model-runtime-badge" id="gameStageBadge">STAGE 1 / 5</span>
               </div>
-              <p class="model-panel-description">ฝึก tabular Q-learning จาก reward เพื่อหาทางไปเป้าหมายในเกมตารางนี้เท่านั้น — ไม่ได้ฝึก LLM หรือสอนให้เข้าใจภาษา เมื่อผ่านด่านจะเปิดกระดาน preset ถัดไปที่กำหนดไว้ล่วงหน้า ขนาด 6×6 ถึง 15×15</p>
+              <p class="model-panel-description">ฝึก tabular Q-learning จาก reward พร้อม Server Auto Curriculum ที่ทำงานเบื้องหลังแม้ปิดเบราว์เซอร์ 30 นาทีต่อรอบ ทุก 12 ชม. เมื่อผ่านด่านจะปิดด่านเดิมและสร้างด่านใหม่ที่ไม่ซ้ำ ห้ามสร้างเกมเดิมที่ผ่านแล้ว หากไม่ผ่านจะคง Q-table และด่านเดิมไว้ต่อในรอบถัดไป · เปิด LLM Coach ให้ Gemini ช่วยวิเคราะห์สถานะและเลือก action ได้</p>
+
+              <div class="game-auto-panel" aria-label="Auto Curriculum">
+                <div class="game-auto-head"><strong>SELF-PLAY CURRICULUM</strong><span id="gameAutoState">AUTO OFF</span></div>
+                <div class="game-auto-grid">
+                  <div><small>ROUND</small><b id="gameAutoRound">ยังไม่เริ่มรอบ</b></div>
+                  <div><small>NEXT 12H CYCLE</small><b id="gameAutoNext">—</b></div>
+                  <div><small>RETIRED LEVELS</small><b id="gameAutoPassed">00</b></div>
+                  <div><small>ACTIVE LEVEL</small><b id="gameAutoLevel">PRESET · —</b></div>
+                </div>
+                <progress id="gameAutoProgress" max="100" value="0" aria-label="ความคืบหน้ารอบ 30 นาที"></progress>
+                <div class="game-auto-actions">
+                  <button class="button button-primary" type="button" id="gameAutoToggle">เริ่ม Auto Curriculum</button>
+                  <span>ผ่านแล้ว = ปิดด่านทันที · ไม่ผ่าน = ทดลองต่อในอีก 12 ชม. · ทำงานเมื่อหน้าเว็บเปิด</span>
+                </div>
+              </div>
+
+              <div class="game-auto-panel game-server-panel" aria-label="Server Auto Curriculum">
+                <div class="game-auto-head"><strong>PERSISTENT SERVER CURRICULUM</strong><span id="gameServerState">SERVER OFFLINE</span></div>
+                <div class="game-auto-grid">
+                  <div><small>SERVER ROUND</small><b id="gameServerRound">กำลังเชื่อมต่อ…</b></div>
+                  <div><small>STORAGE</small><b id="gameServerStorage">—</b></div>
+                  <div><small>RETIRED LEVELS</small><b id="gameServerPassed">00</b></div>
+                  <div><small>SERVER MODEL</small><b id="gameServerModel">—</b></div>
+                </div>
+                <div class="game-auto-actions">
+                  <button class="button button-primary" type="button" id="gameServerAutoToggle">เปิด Server Auto</button>
+                  <button class="button button-ghost" type="button" id="gameServerSync">ซิงค์สถานะ</button>
+                  <button class="button button-ghost" type="button" id="gameCoachToggle" aria-pressed="false">เปิด LLM Coach</button>
+                </div>
+                <p class="model-status" id="gameServerStatus" data-state="idle" role="status" aria-live="polite">กำลังตรวจสอบเซิร์ฟเวอร์…</p>
+              </div>
 
               <div class="game-canvas-wrap">
-                <canvas id="gameCanvas" width="360" height="360" tabindex="0" role="img" aria-label="เกมตารางสำหรับฝึก Q-learning"></canvas>
+                <canvas id="gameCanvas" width="360" height="360" tabindex="0" role="group" aria-roledescription="เกมตารางแบบโต้ตอบ" aria-label="เกมตารางสำหรับฝึก Q-learning" aria-describedby="gameInstructions">ใช้ปุ่มลูกศรหรือปุ่มด้านล่างเพื่อเลื่อนเอเจนต์</canvas>
               </div>
-              <div class="game-play-row"><span id="gamePlayState">STAGE 1 · STEP 0 · REWARD 0.0</span><span>โฟกัสที่กระดานเพื่อใช้ปุ่มลูกศร</span></div>
+              <div class="game-play-row"><span id="gamePlayState">STAGE 1 · STEP 0 · REWARD 0.0</span><span id="gameInstructions">โฟกัสที่กระดานเพื่อใช้ปุ่มลูกศร</span></div>
 
               <div class="model-stat-grid game-stat-grid">
                 <div><small>STAGE</small><strong id="gameStageNum">STG 1 / 5</strong></div>
@@ -1397,12 +1454,12 @@
             </section>
           </div>
 
-          <div class="learning-section-heading" id="translation-lab">
+          <div class="learning-section-heading" id="translation-lab" data-workspace-roles="owner ai">
             <div><p class="section-index">05D / TRANSLATION + CLEAR TWO-WAY RESPONSE</p><h3>Bilingual &amp; Two-Way Clarity Trainer</h3></div>
             <p>ฝึกแปลภาษาไทย ↔ อังกฤษ ↔ ภาษาช่าง/อีสาน พร้อมรูปแบบคำตอบแบบตรงประเด็น ไม่งง เข้าใจง่ายทั้งฝั่งลูกค้าและฝั่งช่าง โดยมีย่านกันสับสนกำกับทุกคำ</p>
           </div>
 
-          <div class="model-lab-grid translation-lab-grid">
+          <div class="model-lab-grid translation-lab-grid" data-workspace-roles="owner ai">
             <section class="model-panel" aria-labelledby="transTrainTitle">
               <div class="model-panel-heading">
                 <div><span class="panel-eyebrow">BILINGUAL + CLARITY DATASET</span><h3 id="transTrainTitle">Translation Pair Trainer</h3></div>
@@ -1533,7 +1590,7 @@
             </section>
           </div>
 
-          <div class="model-lab-grid model-connectivity-grid">
+          <div class="model-lab-grid model-connectivity-grid" data-workspace-roles="developer ai">
             <section class="model-panel" aria-labelledby="mcpTitle">
               <div class="model-panel-heading">
                 <div><span class="panel-eyebrow">MODEL CONTEXT PROTOCOL</span><h3 id="mcpTitle">MCP Server Check</h3></div>
@@ -1762,6 +1819,83 @@
           </div>
         </section>
 
+        <section class="section" id="media-studio" aria-labelledby="mediaStudioTitle">
+          <div class="section-heading">
+            <div><p class="section-index">06C2 / RCMB MEDIA STUDIO</p><h2 id="mediaStudioTitle">สร้างภาพ วิดีโอ เพลง และสื่อโฆษณาฯ ด้วย AI</h2></div>
+            <p>เรียกผู้ให้บริการ Generative AI ผ่าน Server Proxy ที่ควบคุมสิทธิ์และ quota พร้อมเก็บไฟล์สื่อบน Local Storage หรือ Firebase Cloud Storage ตามการตั้งค่า</p>
+          </div>
+          <div class="media-status-bar" role="status" aria-live="polite">
+            <span class="registry-status" id="mediaHealthBadge">CHECKING</span>
+            <span id="mediaHealthText">กำลังตรวจสอบ Media Provider และ Storage…</span>
+          </div>
+          <div class="studio-module-grid">
+            <article class="studio-card media-card">
+              <div class="studio-card-head"><div><span class="panel-eyebrow">TEXT → IMAGE</span><h3>สร้างภาพด้วย Gemini / Imagen</h3></div><span class="registry-status">IMAGE</span></div>
+              <form id="mediaImageForm" class="studio-form-grid">
+                <label class="model-field full"><span>คำอธิบายภาพ</span><textarea id="mediaImagePrompt" rows="4" maxlength="4000" required placeholder="เช่น มินิแมพ Neon Garage สื่อโฆษณาโปรเช็กระยะมอเตอร์ไซค์ แสงนีออน สีชมพูและฟ้า มีพื้นที่ว่างสำหรับข้อความ"></textarea></label>
+                <label class="model-field"><span>สัดส่วนภาพ</span><select id="mediaImageRatio"><option value="1:1">1:1 · Square</option><option value="4:5">4:5 · Portrait Feed</option><option value="16:9">16:9 · Banner</option><option value="9:16">9:16 · Story / Reel</option><option value="4:3">4:3 · Landscape</option><option value="3:4">3:4 · Portrait</option></select></label>
+                <label class="model-field"><span>สไตล์</span><input id="mediaImageStyle" maxlength="240" placeholder="Neon Garage, cinematic, high detail"></label>
+                <label class="model-field full"><span>สิ่งที่ไม่ต้องการในภาพ (ไม่บังคับ)</span><input id="mediaImageNegative" maxlength="800" placeholder="blurry, distorted text, watermark"></label>
+                <div class="full media-actions"><button class="button button-primary" type="submit">สร้างภาพ</button><a class="button button-small button-ghost" id="mediaImageDownload" hidden download>ดาวน์โหลดภาพ</a></div>
+              </form>
+              <p class="model-panel-note" id="mediaImageStatus" role="status" aria-live="polite">พร้อมสร้างภาพ</p>
+              <div class="media-preview media-image-preview" hidden><img id="mediaImageOutput" alt="ภาพที่สร้างด้วย RCMB Media Studio"></div>
+            </article>
+
+            <article class="studio-card media-card">
+              <div class="studio-card-head"><div><span class="panel-eyebrow">TEXT → VIDEO</span><h3>สร้างวิดีโอสั้น</h3></div><span class="registry-status">VIDEO</span></div>
+              <form id="mediaVideoForm" class="studio-form-grid">
+                <label class="model-field full"><span>คำอธิบายวิดีโอ</span><textarea id="mediaVideoPrompt" rows="4" maxlength="4000" required placeholder="เช่น กล้องเลื่อนช้ารอบ Wave 125i ในอู่ Neon Garage แสงนีออน ดูพรีเมียม ไม่มีคนปรากฏ"></textarea></label>
+                <label class="model-field"><span>สัดส่วน</span><select id="mediaVideoRatio"><option value="16:9">16:9 · Landscape</option><option value="9:16">9:16 · Vertical</option></select></label>
+                <label class="model-field"><span>ความยาว (วินาที)</span><select id="mediaVideoDuration"><option value="4">4</option><option value="6" selected>6</option><option value="8">8</option></select></label>
+                <label class="model-field"><span>ความละเอียด</span><select id="mediaVideoResolution"><option value="720p">720p</option><option value="1080p">1080p</option></select></label>
+                <div class="full media-actions"><button class="button button-primary" type="submit">เริ่มสร้างวิดีโอ</button><a class="button button-small button-ghost" id="mediaVideoDownload" hidden download>ดาวน์โหลดวิดีโอ</a></div>
+              </form>
+              <p class="model-panel-note" id="mediaVideoStatus" role="status" aria-live="polite">วิดีโอใช้ระบบ job และ polling เพราะผู้ให้บริการใช้เวลาสร้างนาน</p>
+              <div class="media-preview media-video-preview" hidden><video id="mediaVideoOutput" controls playsinline></video></div>
+            </article>
+
+            <article class="studio-card media-card">
+              <div class="studio-card-head"><div><span class="panel-eyebrow">TEXT → MUSIC</span><h3>สร้างเพลงประกอบ / Jingle</h3></div><span class="registry-status">MUSIC</span></div>
+              <form id="mediaMusicForm" class="studio-form-grid">
+                <label class="model-field full"><span>สไตล์เพลงหรืออารมณ์</span><textarea id="mediaMusicPrompt" rows="4" maxlength="2000" required placeholder="เช่น เพลงร็อก霓ออน energetic สำหรับโปสเตอร์โปรโมชันอู่ มี guitar และ drums ไม่มีเสียงร้อง"></textarea></label>
+                <label class="model-field"><span>ความยาว (วินาที)</span><select id="mediaMusicDuration"><option value="10">10</option><option value="15" selected>15</option><option value="20">20</option><option value="30">30</option></select></label>
+                <label class="model-field"><span>BPM</span><input id="mediaMusicBpm" type="number" min="60" max="200" value="110"></label>
+                <div class="full media-actions"><button class="button button-primary" type="submit">สร้างเพลง</button><a class="button button-small button-ghost" id="mediaMusicDownload" hidden download>ดาวน์โหลด WAV</a></div>
+              </form>
+              <p class="model-panel-note" id="mediaMusicStatus" role="status" aria-live="polite">ระบบจะรวมเสียง PCM จาก Lyria Realtime เป็นไฟล์ WAV บนเซิร์ฟเวอร์</p>
+              <div class="media-preview media-audio-preview" hidden><audio id="mediaMusicOutput" controls></audio></div>
+            </article>
+
+            <article class="studio-card media-card">
+              <div class="studio-card-head"><div><span class="panel-eyebrow">CAMPAIGN STUDIO</span><h3>แผนสื่อโฆษณาและแคปชัน</h3></div><span class="registry-status">ADS</span></div>
+              <form id="mediaCampaignForm" class="studio-form-grid">
+                <label class="model-field full"><span>สินค้า / บริการ</span><textarea id="mediaCampaignProduct" rows="3" maxlength="1000" required placeholder="โปรเช็กระยะ Wave 125i เปลี่ยนถ่ายน้ำมันเครื่อง ตรวจระบบไฟ ลด 15%"></textarea></label>
+                <label class="model-field"><span>เป้าหมาย</span><input id="mediaCampaignObjective" maxlength="1000" required placeholder="เพิ่มคิวประจำสัปดาห์"></label>
+                <label class="model-field"><span>กลุ่มเป้าหมาย</span><input id="mediaCampaignAudience" maxlength="600" required placeholder="เจ้าของ Wave 125i ในเขตชานเมือง"></label>
+                <label class="model-field"><span>ช่องทาง</span><input id="mediaCampaignChannels" maxlength="600" value="Facebook, TikTok, LINE"></label>
+                <label class="model-field"><span>โทน</span><select id="mediaCampaignTone"><option value="friendly">เป็นกันเอง</option><option value="energetic">เต็มพลังงาน</option><option value="professional">มืออาชีพ</option><option value="premium">พรีเมียม</option><option value="formal">เป็นทางการ</option></select></label>
+                <div class="full media-actions"><button class="button button-primary" type="submit">สร้างแผนแคมเปญ</button><button class="button button-small button-ghost" type="button" id="mediaCampaignExport" hidden>Export JSON</button></div>
+              </form>
+              <p class="model-panel-note" id="mediaCampaignStatus" role="status" aria-live="polite">พร้อมสร้าง campaign concept และ channel plan</p>
+              <pre class="media-text-output" id="mediaCampaignOutput" hidden></pre>
+            </article>
+
+            <article class="studio-card media-card">
+              <div class="studio-card-head"><div><span class="panel-eyebrow">PUBLIC RELATIONS</span><h3>ร่างข่าวประชาสัมพันธ์</h3></div><span class="registry-status">PR</span></div>
+              <form id="mediaPressForm" class="studio-form-grid">
+                <label class="model-field full"><span>หัวข้อข่าว</span><textarea id="mediaPressTopic" rows="3" maxlength="1200" required placeholder="MotorBoy Studio เปิดบริการตรวจเช็กระยะด้วยระบบใหม่"></textarea></label>
+                <label class="model-field full"><span>ข้อความหลัก / ข้อเท็จจริงที่อนุญาต</span><textarea id="mediaPressMessage" rows="4" maxlength="2000" required placeholder="ระบุวันที่ สถานที่ บริการ และข้อเท็จจริงที่ใช้ในข่าวเท่านั้น"></textarea></label>
+                <label class="model-field"><span>ผู้รับข่าว</span><input id="mediaPressAudience" maxlength="600" value="สื่อท้องถิ่นและลูกค้าในชุมชน"></label>
+                <label class="model-field"><span>โทน</span><select id="mediaPressTone"><option value="professional">มืออาชีพ</option><option value="formal">เป็นทางการ</option><option value="friendly">เป็นกันเอง</option><option value="energetic">เต็มพลังงาน</option><option value="premium">พรีเมียม</option></select></label>
+                <div class="full media-actions"><button class="button button-primary" type="submit">ร่างข่าว PR</button><button class="button button-small button-ghost" type="button" id="mediaPressExport" hidden>Export TEXT</button></div>
+              </form>
+              <p class="model-panel-note" id="mediaPressStatus" role="status" aria-live="polite">พร้อมร่าง headline, body, key messages และ boilerplate</p>
+              <pre class="media-text-output" id="mediaPressOutput" hidden></pre>
+            </article>
+          </div>
+        </section>
+
         <section class="section" id="commerce-deals" aria-labelledby="commerceDealsTitle">
           <div class="section-heading">
             <div><p class="section-index">06D / COMMERCE &amp; DEALS</p><h2 id="commerceDealsTitle">เทียบราคาอะไหล่ ซัพพลายเออร์ และคำนวณกำไร</h2></div>
@@ -1829,7 +1963,7 @@
               </div>
               <div class="crypto-metrics-grid">
                 <div class="crypto-metric-box"><small>BTC BLOCK HEIGHT</small><strong id="cryptoBlockHeight">—</strong></div>
-                <div class="crypto-metric-box" style="grid-column: span 2;"><small>MEMPOOL FEES (SAT/VB)</small><strong id="cryptoFees">—</strong></div>
+                <div class="crypto-metric-box crypto-metric-wide"><small>MEMPOOL FEES (SAT/VB)</small><strong id="cryptoFees">—</strong></div>
               </div>
               <p class="model-panel-note" id="cryptoStatus" role="status" aria-live="polite">กดปุ่ม “ดึงข้อมูลล่าสุด” เพื่อเรียกข้อมูลสาธารณะแบบ Read-only</p>
             </article>
@@ -1907,7 +2041,7 @@
                     <option value="Fenrir">Fenrir (ทุ้มหนักแน่น)</option>
                   </select>
                 </label>
-                <label class="live-consent-row" style="align-items:center;">
+                <label class="live-consent-row live-consent-inline">
                   <input type="checkbox" id="liveEnableTts" checked>
                   <span>เปิดเสียงตอบกลับอัตโนมัติ (WAV)</span>
                 </label>
@@ -1931,7 +2065,7 @@
                 </div>
               </div>
               <form id="liveTextForm" class="live-controls-row">
-                <input id="liveTextInput" type="text" maxlength="1000" placeholder="พิมพ์คำถามเพื่อทดสอบ RCMB + เสียง WAV..." style="flex:1 1 220px;">
+                <input id="liveTextInput" class="live-text-input" type="text" maxlength="1000" placeholder="พิมพ์คำถามเพื่อทดสอบ RCMB + เสียง WAV...">
                 <button type="submit" class="button button-primary">ส่งและฟังเสียง</button>
               </form>
             </article>
@@ -2336,6 +2470,20 @@
     </form>
   </section>
 
+  <dialog class="command-palette" id="commandPalette" aria-labelledby="commandPaletteTitle">
+    <div class="command-palette-shell">
+      <h2 class="sr-only" id="commandPaletteTitle">Command Palette</h2>
+      <div class="command-palette-search">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+        <input id="commandPaletteInput" type="search" placeholder="ค้นหาส่วนงาน เครื่องมือ หรือคำสั่ง…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="commandPaletteList" aria-autocomplete="list" aria-label="ค้นหา Command Palette">
+        <kbd>ESC</kbd>
+      </div>
+      <div class="command-palette-meta"><span id="commandPaletteContext">All tools</span><span id="commandPaletteCount" role="status" aria-live="polite">0 คำสั่ง</span></div>
+      <div class="command-palette-list" id="commandPaletteList" role="listbox" aria-label="คำสั่งที่พบ"></div>
+      <div class="command-palette-footer"><span><kbd>↑</kbd><kbd>↓</kbd> เลื่อน</span><span><kbd>Enter</kbd> เปิด</span><span><kbd>Esc</kbd> ปิด</span></div>
+    </div>
+  </dialog>
+
   <dialog class="dialog detail-dialog" id="detailDialog"><div id="detailContent"></div></dialog>
   <dialog class="dialog knowledge-dialog" id="knowledgeDialog">
     <form id="knowledgeForm">
@@ -2375,6 +2523,7 @@
   <script src="./assets/model-lab.js"></script>
   <script src="./assets/finance-lab.js"></script>
   <script src="./assets/vision-lab.js"></script>
+  <script src="./assets/game-engine.js"></script>
   <script src="./assets/game-lab.js"></script>
   <script src="./assets/translation-lab.js"></script>
   <script src="./assets/atlas.js"></script>
@@ -2383,5 +2532,8 @@
   <script src="./assets/mascot.js"></script>
   <script src="./assets/firebase-cloud.js"></script>
   <script src="./assets/studio-modules.js"></script>
+  <script src="./assets/media-studio.js"></script>
+  <script src="./assets/workspace-shell.js"></script>
+  <script src="./assets/command-palette.js"></script>
 </body>
 </html>

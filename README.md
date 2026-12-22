@@ -8,9 +8,15 @@
 
 หน้าตาเป็น static web app/PWA สไตล์ neon open-world garage พร้อมภาพ MotorBoy ไม่มี framework หรือ build step ฝั่งเบราว์เซอร์ เปิดผ่าน LAN ได้โดยไม่ต้องต่ออินเทอร์เน็ต ส่วน Serverless API ใช้ dependency ที่ประกาศใน `package.json`
 
+## Runtime requirement
+
+ใช้ **Node.js 24.12.0 หรือใหม่กว่า** ทั้ง development, CI และ deployment ตาม `engines` ใน `package.json` และ `.nvmrc`
+
 ## สิ่งที่ใช้งานได้จริงในเวอร์ชันนี้
 
 - หน้า Dashboard และ workspace 3 หมวดหมู่
+- **Role-based workspace shell:** สลับ All / Owner / Technician / Developer / AI Operator เพื่อกรองเมนูและส่วนงาน พร้อม Theme packs Neon / Daylight / Pro / High Contrast และจดจำค่าที่เลือกในเบราว์เซอร์
+- **Production Command Palette:** เปิดด้วย `⌘K` / `Ctrl+K` หรือ `/` ค้นหา sections, Registry tools, Terminal, Repository search, ความรู้ร้าน และคำสั่งสลับ Role/Theme พร้อม recent commands และการใช้งานด้วย keyboard
 - Repository Vault อ่าน repository metadata จริงจาก GitHub/GitLab OAuth เมื่อเชื่อมต่อแล้ว; ไม่เติม seed/sample ให้เป็นรายการจริง
 - Dropbox App Folder แยกจาก Git provider สำหรับดูไฟล์และอัปโหลด archive ที่ผู้ใช้เลือกเองไป `Repository Vault/Incoming`
 - ไม่มี automatic Git-to-Dropbox sync หรือการอ้าง mirror; Dropbox integration จะแสดง `NOT CONFIGURED` จนกว่าจะใส่ server-side credentials และยืนยันบัญชีเจ้าของ
@@ -30,10 +36,14 @@
 - แสดงสถานะ online/offline
 - PWA app shell สำหรับใช้งานออฟไลน์
 - Security headers และ CSP เมื่อ deploy ผ่าน Vercel
+- **AI endpoint authentication:** Gemini endpoints ที่ incur quota ต้องใช้ owner PIN session หรือ `MOTORBOY_AGENT_API_TOKEN`; health endpoint ยัง public และไม่เปิดเผย secrets
+- **Consolidated supplemental routes:** Owner PIN sync, K-Line, Gemini, Media, Crypto และ News routes ถูก forward ผ่าน `/api/catalog` บน Vercel โดยไม่เพิ่มจำนวน serverless functions
+- **Honest Owner Sync status:** บน Vercel API รายงาน persistence เป็น `ephemeral-serverless-file` และ `durable: false`; ยังต้องย้ายไป durable database ก่อนพึ่ง cross-session sync
 - **MotorBoy Studio AI / RCMB Mascot** จาก `sirisakboy/motorboy-shop` ผ่าน `/api/mascot/chat` พร้อมแผนกคำถาม, SSE streaming, คลังความรู้ร้าน และภาษาอีสานเป็นค่าเริ่มต้นถาวรทั้ง cloud และ Local-0.1; คงศัพท์เทคนิคและตัวเลขตามมาตรฐาน
 - **AI Model Lab** เทรน Naive Bayes intent classifier และ Ridge finance/revenue forecaster จริงในเบราว์เซอร์ พร้อม dataset CRUD, Import/Export, validation, ทดสอบทำนาย, paper backtest และ model history โดยไม่ส่งข้อมูลเทรนออกนอกเครื่อง
+- **RCMB Media Studio** สร้างภาพ วิดีโอ เพลงประกอบ แผนสื่อโฆษณา และร่างข่าวประชาสัมพันธ์ผ่าน Gemini server proxy พร้อม local/Cloud Storage และ signed delivery; ดู [docs/rcmb-media-studio.md](docs/rcmb-media-studio.md)
 - **Video Teacher** เปิดวิดีโอในเครื่อง เก็บเฟรมตาม label และเทรน visual centroid classifier จาก color/texture features 56 ค่า พร้อม LOOCV และจำแนกเฟรมปัจจุบัน
-- **Grid Runner** ฝึก Q-learning agent ให้เล่นเกมตารางในเบราว์เซอร์ ดู AI เล่น เล่นเองด้วยปุ่มลูกศร และ Export Q-table ได้
+- **Grid Runner** ฝึก Q-learning agent พร้อม Server Auto Curriculum 30 นาที/รอบ ทุก 12 ชม. สร้างด่านใหม่ที่ไม่ซ้ำเมื่อผ่าน และใช้ LLM Game Coach ช่วยเลือก action จากสถานะตาราง
 - **Market Data Connectors** แบบ read-only สำหรับ CoinGecko, Binance, Alpha Vantage และ Twelve Data ผ่าน fixed-host server allowlist; ไม่มี order/payment/trading endpoint
 - **MCP Server จริงแบบ read-only** ที่ `/api/mcp` และ health ที่ `/api/mcp/health` พร้อม `initialize`, `ping`, `tools/list`, `tools/call`, `prompts/list`, `prompts/get` และ resources โดยเมนู skill 849 รายการมาจาก Git ผ่าน Supabase
 - **Plugin Inventory** ที่ `/api/plugins` แยก Built-in extension ออกจาก External plugin; ยังไม่มี external plugin runtime และไม่โหลดโค้ดปลั๊กอินภายนอก
@@ -153,12 +163,17 @@ GET /api/market-data?provider=binance&symbol=BTCUSDT&days=180
 - ประเมิน Leave-one-out และแสดง relative visual similarity ไม่ใช่ semantic confidence; ไม่ได้อ้างว่ารู้จักวัตถุ เข้าใจเนื้อเรื่อง หรือวิเคราะห์ภาพถ่ายเพื่อระบุตัวบุคคล
 - ใช้สอนหมวดภาพง่าย ๆ เช่น engine/brake/normal ได้ แต่ไม่ควรใช้เป็นระบบความปลอดภัยหรือการตัดสินใจอัตโนมัติ
 
-**Grid Runner** เป็น tabular Q-learning demo ที่รันในเบราว์เซอร์ มีบอร์ด preset 5 ด่าน (6×6 ถึง 15×15):
+**Grid Runner** เป็น tabular Q-learning demo ที่รันในเบราว์เซอร์ เริ่มจากบอร์ด preset 5 ด่าน (6×6 ถึง 15×15) แล้วสร้างด่าน procedural ต่อเมื่อผ่าน:
 
 - Agent เรียนรู้ตาราง Q จาก state ตำแหน่ง, 4 actions และ reward ของ goal/step/สิ่งกีดขวาง; ไม่มีการฝังเส้นทางเฉลยล่วงหน้า
 - ฝึกครั้งละ 100–2,000 episodes, ดูนโยบาย greedy เล่นจริง, เล่นเองด้วยปุ่มลูกศร/คีย์บอร์ด และ Export Q-table JSON
 - แสดง average reward 100 episodes ล่าสุดและ episode success rate; Q-table กับสถิติอยู่ใน `localStorage`
-- นี่ไม่ใช่การฝึกหรือ fine-tune LLM และไม่ได้สอนให้เข้าใจภาษา/เนื้อหาทั่วไป; ไม่เชื่อมต่อหรือควบคุมเกมภายนอก เกมออนไลน์ API แข่งขัน หรือระบบเดิมพัน
+- **Server Auto Curriculum** ฝึก self-play เบื้องหลัง 30 นาทีต่อรอบ ทุก 12 ชม. ผ่านแล้วจะถอดด่านออกจากวงเลือก บันทึก hash และสร้างด่านใหม่ที่ solvable และไม่ซ้ำ; ห้ามสร้างเกมเดิมที่ผ่านแล้ว
+- หากครบ 30 นาทียังไม่ผ่าน ระบบจะคง Q-table และด่านเดิมไว้เพื่อทดลองต่อในรอบ 12 ชม. ถัดไป
+- รันได้ด้วย Node worker บน persistent disk หรือ cron + Supabase บน serverless จึงทำงานได้แม้ปิดเบราว์เซอร์
+- **LLM Game Coach** ใช้ Gemini วิเคราะห์สถานะตารางและเลือก action ที่ valid ได้ พร้อม fallback ไป Q-learning; ไม่ได้อ้างว่าเข้าใจเกมภายนอกหรือกติการซ่อนไว้
+- Q-table ไม่ใช่ LLM และไม่ได้ fine-tune โมเดลภาษา; LLM Coach ใช้ Gemini แยกสำหรับวิเคราะห์สถานะตารางเท่านั้น ไม่เชื่อมต่อหรือควบคุมเกมภายนอก เกมออนไลน์ API แข่งขัน หรือระบบเดิมพัน
+- ดูรายละเอียดstate และข้อจำกัดได้ที่ [docs/game-auto-curriculum.md](docs/game-auto-curriculum.md)
 
 ### MCP Server
 
@@ -302,7 +317,9 @@ assets/app.js            catalog, filters, localStorage และ safe console
 assets/model-lab.js       browser-local intent trainer, MCP check และ plugin inventory
 assets/finance-lab.js      ridge time-series model, forecast, paper backtest และ market-data UI
 assets/vision-lab.js       local video-frame feature extraction และ visual centroid trainer
-assets/game-lab.js         browser-local Q-learning game, manual play และ policy export
+assets/game-engine.js       shared deterministic grid engine, Q-learning และ level generator
+assets/game-lab.js          browser Game Lab, Browser Auto fallback และ LLM Coach UI
+core/game/*                persistent server curriculum, storage, worker และ Gemini coach
 assets/atlas.js           Project Atlas, Project Memory และ context-pack export
 atlas/project-index.json  curated resource map + generated file/storage inventory
 core/http/atlas.js        read-only project search implementation
@@ -369,3 +386,10 @@ vercel.json             security headers, public API rewrites และ schedule
 - เก็บสำเนาออฟไลน์บน USB/SSD และหมุนเวียน
 - สร้าง `SHA256SUMS` และทดสอบ restore เป็นประจำ
 - อย่าเก็บ token, รหัสผ่าน, private key หรือข้อมูลลูกค้าใน `localStorage` ของหน้าเว็บนี้
+## การ Hugging Face
+
+```bash
+pip install huggingface_hub
+huggingface-cli login
+python scripts/push-brain-to-hub.py --folder ./exports/brain --repo-id sirisakboy/motorboy-studio-character
+```

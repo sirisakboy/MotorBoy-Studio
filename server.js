@@ -18,6 +18,11 @@ const agentRunHandler = require("./api/agent/run");
 const agentStatusHandler = require("./api/agent/status");
 const agentWorkerHandler = require("./api/agent/worker");
 const { createGeminiRouter } = require("./core/gemini/routes");
+const { createMediaRouter } = require("./core/media/routes");
+const { createGameRouter } = require("./core/game/routes");
+const { createGameStore } = require("./core/game/store");
+const { createGameCoachProvider } = require("./core/game/provider");
+const { startGameWorker } = require("./core/game/worker");
 const { createPublicFeedsRouter } = require("./core/http/public-feeds");
 const { createGitOAuthRouter } = require("./core/oauth/git-oauth");
 const { createOwnerPinSyncRouter } = require("./core/auth/owner-pin-sync");
@@ -87,6 +92,8 @@ app.all("/api/agent/worker", wrapHandler(agentWorkerHandler));
 app.use("/api/owner-sync", createOwnerPinSyncRouter());
 app.use("/api/kline", createKLineRouter());
 app.use("/api/gemini", createGeminiRouter());
+app.use("/api/media", createMediaRouter());
+app.use("/api/game", createGameRouter());
 app.use("/api", createPublicFeedsRouter());
 app.use(createGitOAuthRouter());
 
@@ -108,6 +115,7 @@ app.get("/sw.js", (_req, res) => {
 });
 app.get("/atlas/project-index.json", (_req, res) => res.sendFile(path.join(ROOT, "atlas", "project-index.json")));
 app.get("/study/allowlist.json", (_req, res) => res.sendFile(path.join(ROOT, "study", "allowlist.json")));
+app.get("/study/source-catalog.json", (_req, res) => res.sendFile(path.join(ROOT, "study", "source-catalog.json")));
 app.use("/assets", express.static(path.join(ROOT, "assets")));
 app.use("/icons", express.static(path.join(ROOT, "icons")));
 
@@ -120,6 +128,11 @@ app.use((err, _req, res, _next) => {
 if (require.main === module) {
   app.listen(PORT, HOST, () => {
     console.log(`MotorBoy Studio server listening on http://${HOST}:${PORT}`);
+    startGameWorker({
+      store: createGameStore(),
+      provider: createGameCoachProvider(),
+      env: process.env
+    });
   });
 }
 

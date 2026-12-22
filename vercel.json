@@ -19,7 +19,7 @@
         },
         {
           "key": "Permissions-Policy",
-          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(self), serial=(self), bluetooth=(self)"
+          "value": "camera=(self), microphone=(self), geolocation=(), payment=(), usb=(self), serial=(self), bluetooth=(self)"
         },
         {
           "key": "Cross-Origin-Opener-Policy",
@@ -27,7 +27,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob: https://www.google.com; font-src 'self'; connect-src 'self' https://firestore.googleapis.com https://firebase.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
         }
       ]
     },
@@ -49,6 +49,10 @@
     {
       "path": "/api/study/worker",
       "schedule": "15 0 * * *"
+    },
+    {
+      "path": "/api/game/worker",
+      "schedule": "*/5 * * * *"
     }
   ],
   "rewrites": [
@@ -107,6 +111,34 @@
     {
       "source": "/auth/gitlab/callback",
       "destination": "/api/catalog?route=oauth&path=/auth/gitlab/callback"
+    },
+    {
+      "source": "/api/owner-sync/:path*",
+      "destination": "/api/catalog?route=supplemental&path=/api/owner-sync/:path*"
+    },
+    {
+      "source": "/api/kline/:path*",
+      "destination": "/api/catalog?route=supplemental&path=/api/kline/:path*"
+    },
+    {
+      "source": "/api/gemini/:path*",
+      "destination": "/api/catalog?route=supplemental&path=/api/gemini/:path*"
+    },
+    {
+      "source": "/api/media/:path*",
+      "destination": "/api/catalog?route=supplemental&path=/api/media/:path*"
+    },
+    {
+      "source": "/api/game/:path*",
+      "destination": "/api/catalog?route=supplemental&path=/api/game/:path*"
+    },
+    {
+      "source": "/api/crypto/:path*",
+      "destination": "/api/catalog?route=supplemental&path=/api/crypto/:path*"
+    },
+    {
+      "source": "/api/news/:path*",
+      "destination": "/api/catalog?route=supplemental&path=/api/news/:path*"
     },
     {
       "source": "/api/mcp/health",
