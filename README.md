@@ -36,14 +36,16 @@
 - แสดงสถานะ online/offline
 - PWA app shell สำหรับใช้งานออฟไลน์
 - Security headers และ CSP เมื่อ deploy ผ่าน Vercel
-- **AI endpoint authentication:** Gemini endpoints ที่ incur quota ต้องใช้ owner PIN session หรือ `MOTORBOY_AGENT_API_TOKEN`; health endpoint ยัง public และไม่เปิดเผย secrets
-- **Consolidated supplemental routes:** Owner PIN sync, K-Line, Gemini, Media, Crypto และ News routes ถูก forward ผ่าน `/api/catalog` บน Vercel โดยไม่เพิ่มจำนวน serverless functions
+- **AI endpoint authentication (fail-open local mode):** เมื่อตั้ง `MOTORBOY_AGENT_API_TOKEN` (>=32 อักขระ) Gemini quota endpoints (`/api/gemini/creative`, `/dev-tool`, `/eval`, `/news-digest`, `/voice-turn`) และ `/api/mascot/chat` ต้องแนบ `Authorization: Bearer <token>`; หากไม่ตั้งค่าระบบจะทำงานแบบ local-open ควบคุมด้วย IP rate limit เท่านั้น; `/api/gemini/health` และ `/api/mascot/health` ยัง public และไม่เปิดเผย secrets
+- **Consolidated supplemental routes:** Owner PIN sync, K-Line, Gemini, Crypto และ News routes ถูก forward ผ่าน `/api/catalog` บน Vercel โดยไม่เพิ่มจำนวน serverless functions
 - **Honest Owner Sync status:** บน Vercel API รายงาน persistence เป็น `ephemeral-serverless-file` และ `durable: false`; ยังต้องย้ายไป durable database ก่อนพึ่ง cross-session sync
 - **MotorBoy Studio AI / RCMB Mascot** จาก `sirisakboy/motorboy-shop` ผ่าน `/api/mascot/chat` พร้อมแผนกคำถาม, SSE streaming, คลังความรู้ร้าน และภาษาอีสานเป็นค่าเริ่มต้นถาวรทั้ง cloud และ Local-0.1; คงศัพท์เทคนิคและตัวเลขตามมาตรฐาน
+- **RCMB Isan TTS (offline, `/api/tts/*`):** วิเคราะห์คำสั่งอีสานแบบ ultrathink ในเครื่อง ใช้ SpeechSynthesis ไม่ใช้ token โมเดล; เก็บคู่ข้อความ–แผนเสียงแบบ metadata-only ต้องยินยอมก่อน บันทึกไม่มีไฟล์เสียง (ดู `docs/isan-tts-feature.md`)
+- **T2T Bot Offline (`/api/t2t/*`) เป็นเส้นทางหลัก:** ตีความข้อความสั่น/ไม่เป็นทางการด้วย local rule engine ระดับ `fast` / `standard` / `ultrathink` พร้อม slot, คำถามกลับ และคำตอบระมัดระวัง; โหมด Clarify-Then-Compare (`/api/clarify/*`) เป็นทางสำรองสำหรับเทียบ cheap-local กับ expensive adapter เมื่อมี key (ดู `docs/t2t-offline-bot.md`, `docs/clarify-compare-mode.md`)
 - **AI Model Lab** เทรน Naive Bayes intent classifier และ Ridge finance/revenue forecaster จริงในเบราว์เซอร์ พร้อม dataset CRUD, Import/Export, validation, ทดสอบทำนาย, paper backtest และ model history โดยไม่ส่งข้อมูลเทรนออกนอกเครื่อง
-- **RCMB Media Studio** สร้างภาพ วิดีโอ เพลงประกอบ แผนสื่อโฆษณา และร่างข่าวประชาสัมพันธ์ผ่าน Gemini server proxy พร้อม local/Cloud Storage และ signed delivery; ดู [docs/rcmb-media-studio.md](docs/rcmb-media-studio.md)
+- **RCMB Media Studio — ปิดใช้งานในชุด build ปัจจุบัน:** ส่วน interface ถูกซ่อนด้วย attribute `hidden` เพราะ logic module ยังไม่ถูกส่งมอบใน repo นี้ จะคืนกลับเมื่อนำ source + tests มาครบ
 - **Video Teacher** เปิดวิดีโอในเครื่อง เก็บเฟรมตาม label และเทรน visual centroid classifier จาก color/texture features 56 ค่า พร้อม LOOCV และจำแนกเฟรมปัจจุบัน
-- **Grid Runner** ฝึก Q-learning agent พร้อม Server Auto Curriculum 30 นาที/รอบ ทุก 12 ชม. สร้างด่านใหม่ที่ไม่ซ้ำเมื่อผ่าน และใช้ LLM Game Coach ช่วยเลือก action จากสถานะตาราง
+- **Grid Runner (browser Q-learning)** ฝึก agent ด้วย tabular Q-learning ในเบราว์เซอร์ (episodes, greedy play, Export Q-table); ส่วน Server Auto Curriculum worker และ LLM Game Coach panel ยังปิดไว้จนกว่า source module จะถูกส่งมอบครบ
 - **Market Data Connectors** แบบ read-only สำหรับ CoinGecko, Binance, Alpha Vantage และ Twelve Data ผ่าน fixed-host server allowlist; ไม่มี order/payment/trading endpoint
 - **MCP Server จริงแบบ read-only** ที่ `/api/mcp` และ health ที่ `/api/mcp/health` พร้อม `initialize`, `ping`, `tools/list`, `tools/call`, `prompts/list`, `prompts/get` และ resources โดยเมนู skill 849 รายการมาจาก Git ผ่าน Supabase
 - **Plugin Inventory** ที่ `/api/plugins` แยก Built-in extension ออกจาก External plugin; ยังไม่มี external plugin runtime และไม่โหลดโค้ดปลั๊กอินภายนอก
@@ -173,7 +175,7 @@ GET /api/market-data?provider=binance&symbol=BTCUSDT&days=180
 - รันได้ด้วย Node worker บน persistent disk หรือ cron + Supabase บน serverless จึงทำงานได้แม้ปิดเบราว์เซอร์
 - **LLM Game Coach** ใช้ Gemini วิเคราะห์สถานะตารางและเลือก action ที่ valid ได้ พร้อม fallback ไป Q-learning; ไม่ได้อ้างว่าเข้าใจเกมภายนอกหรือกติการซ่อนไว้
 - Q-table ไม่ใช่ LLM และไม่ได้ fine-tune โมเดลภาษา; LLM Coach ใช้ Gemini แยกสำหรับวิเคราะห์สถานะตารางเท่านั้น ไม่เชื่อมต่อหรือควบคุมเกมภายนอก เกมออนไลน์ API แข่งขัน หรือระบบเดิมพัน
-- ดูรายละเอียดstate และข้อจำกัดได้ที่ [docs/game-auto-curriculum.md](docs/game-auto-curriculum.md)
+- **Server Auto Curriculum (backend) — ยังไม่เปิดในชุดนี้:** ฝั่งเบราว์เซอร์ของ Grid Runner (Q-learning, episodes, Export Q-table) ใช้งานได้; ส่วน persistent server worker/LLM Coach panel ถูกซ่อนไว้รอ source module ที่ครบถ้วน
 
 ### MCP Server
 

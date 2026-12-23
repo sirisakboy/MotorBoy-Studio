@@ -5,6 +5,19 @@
 const { onRequestPost } = require("../../core/mascot/chat-backend.cjs");
 const { requestIp } = require("../../core/agent/http");
 const { enrichMascotPayload } = require("../../core/mascot/brand");
+const { configuredToken, bearerToken } = require("../../core/integrations/quota-gate");
+const crypto = require("node:crypto");
+
+function quotaAuthorized(req) {
+  const secret = configuredToken(process.env);
+  if (!secret) return true; // fail-open local mode; IP rate limit still applies
+  const presented = bearerToken(req);
+  if (!presented) return false;
+  return crypto.timingSafeEqual(
+    crypto.createHash("sha256").update(Buffer.from(presented, "utf8")).digest(),
+    crypto.createHash("sha256").update(Buffer.from(secret, "utf8")).digest()
+  );
+}
 
 const DEFAULT_MAX_BODY_BYTES = 4 * 1024 * 1024;
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
@@ -176,6 +189,15 @@ module.exports = async function mascotChat(req, res) {
     return;
   }
 
+  if (!quotaAuthorized(req)) {
+    sendJson(res, 401, {
+      ok: false,
+      error: "quota_credential_required",
+      message: "Endpoint นี้ต้องแนบ MOTORBOY_AGENT_API_TOKEN ผ่าน Authorization: Bearer"
+    });
+    return;
+  }
+
   const contentType = String(req.headers?.["content-type"] || "");
   if (!/^application\/json\b/i.test(contentType)) {
     sendJson(res, 415, { ok: false, error: "json_content_type_required" });
@@ -241,6 +263,7 @@ module.exports = async function mascotChat(req, res) {
 };
 
 module.exports.consumeRateLimit = consumeRateLimit;
+module.exports.quotaAuthorized = quotaAuthorized;
 module.exports.maxBodyBytes = maxBodyBytes;
 module.exports.validatePayload = validatePayload;
 module.exports.MAX_IMAGE_BYTES = MAX_IMAGE_BYTES;

@@ -15,6 +15,22 @@ jobs:
       - name: Install test dependencies
         run: npm ci
 
+      - name: Run syntax lint gate
+        run: npm run lint
+
+      - name: Check migration sequence and SQL files
+        run: npm run check:migrations
+
+      - name: Build generated client and Atlas inventory
+        run: npm run build
+
+      - name: ESLint recommended baseline (errors block; warnings tracked)
+        run: npm run lint:eslint
+
+      - name: Production dependency audit (informational; mirror registries may skip)
+        run: npm audit --omit=dev --audit-level=high
+        continue-on-error: true
+
       - name: Run functional browser tests
         run: npm test
 

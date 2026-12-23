@@ -5,6 +5,13 @@
 const express = require("express");
 const cookieParser = require("cookie-parser");
 const { createGitOAuthRouter } = require("../core/oauth/git-oauth");
+const { createOwnerPinSyncRouter } = require("../core/auth/owner-pin-sync");
+const { createKLineRouter } = require("../core/kline/routes");
+const { createGeminiRouter } = require("../core/gemini/routes");
+const { createPublicFeedsRouter } = require("../core/http/public-feeds");
+const { createIsanTtsRouter } = require("../core/tts/routes");
+const { createClarifyRouter } = require("../core/clarify/routes");
+const { createT2TOfflineRouter } = require("../core/t2t-bot/routes");
 const atlasHandler = require("../core/http/atlas");
 const marketDataHandler = require("../core/http/market-data");
 const pluginHandler = require("../core/http/plugins");
@@ -52,6 +59,30 @@ const OAUTH_ROUTE_PATHS = new Set([
   "/auth/gitlab/callback/"
 ]);
 
+// Supplemental routers forwarded through the consolidated catalog function.
+// Keeping them inside this one function avoids additional Vercel Hobby functions.
+const supplementalApp = express();
+supplementalApp.disable("x-powered-by");
+supplementalApp.set("trust proxy", true);
+supplementalApp.use(cookieParser());
+supplementalApp.use("/api/owner-sync", createOwnerPinSyncRouter());
+supplementalApp.use("/api/kline", createKLineRouter());
+supplementalApp.use("/api/gemini", createGeminiRouter());
+supplementalApp.use("/api/tts", createIsanTtsRouter());
+supplementalApp.use("/api/clarify", createClarifyRouter());
+supplementalApp.use("/api/t2t", createT2TOfflineRouter());
+supplementalApp.use("/api", createPublicFeedsRouter());
+
+const SUPPLEMENTAL_PREFIXES = ["/api/owner-sync", "/api/kline", "/api/gemini", "/api/crypto", "/api/news", "/api/tts", "/api/clarify", "/api/t2t"];
+
+function sendCatalogNotFound(res) {
+  res.statusCode = 404;
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store, max-age=0");
+  res.end(JSON.stringify({ ok: false, error: "not_found" }));
+}
+
+
 module.exports = function catalogHandler(req, res) {
   let url;
   try {
@@ -79,10 +110,20 @@ module.exports = function catalogHandler(req, res) {
   if (route === "market-data") return marketDataHandler(req, res);
   if (route === "plugins") return pluginHandler(req, res);
   if (route === "dropbox") return dropboxHandler(req, res);
-  res.statusCode = 404;
-  res.setHeader("Content-Type", "application/json; charset=utf-8");
-  res.setHeader("Cache-Control", "no-store, max-age=0");
-  res.end(JSON.stringify({ error: "not_found" }));
+  if (route === "supplemental") {
+    const targetPath = url.searchParams.get("path") || "";
+    const allowed = SUPPLEMENTAL_PREFIXES.some((prefix) => targetPath === prefix || targetPath.startsWith(`${prefix}/`));
+    if (!allowed) {
+      sendCatalogNotFound(res);
+      return undefined;
+    }
+    const query = new URLSearchParams(url.searchParams);
+    query.delete("route");
+    query.delete("path");
+    req.url = `${targetPath}${query.size ? `?${query.toString()}` : ""}`;
+    return supplementalApp(req, res);
+  }
+  sendCatalogNotFound(res);
   return undefined;
 };
 
@@ -91,3 +132,4 @@ module.exports.marketDataHandler = marketDataHandler;
 module.exports.pluginHandler = pluginHandler;
 module.exports.dropboxHandler = dropboxHandler;
 module.exports.oauthApp = oauthApp;
+module.exports.supplementalApp = supplementalApp;

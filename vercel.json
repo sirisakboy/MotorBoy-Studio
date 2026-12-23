@@ -49,10 +49,6 @@
     {
       "path": "/api/study/worker",
       "schedule": "15 0 * * *"
-    },
-    {
-      "path": "/api/game/worker",
-      "schedule": "*/5 * * * *"
     }
   ],
   "rewrites": [
@@ -125,20 +121,24 @@
       "destination": "/api/catalog?route=supplemental&path=/api/gemini/:path*"
     },
     {
-      "source": "/api/media/:path*",
-      "destination": "/api/catalog?route=supplemental&path=/api/media/:path*"
-    },
-    {
-      "source": "/api/game/:path*",
-      "destination": "/api/catalog?route=supplemental&path=/api/game/:path*"
-    },
-    {
       "source": "/api/crypto/:path*",
       "destination": "/api/catalog?route=supplemental&path=/api/crypto/:path*"
     },
     {
       "source": "/api/news/:path*",
       "destination": "/api/catalog?route=supplemental&path=/api/news/:path*"
+    },
+    {
+      "source": "/api/tts/:path*",
+      "destination": "/api/catalog?route=supplemental&path=/api/tts/:path*"
+    },
+    {
+      "source": "/api/clarify/:path*",
+      "destination": "/api/catalog?route=supplemental&path=/api/clarify/:path*"
+    },
+    {
+      "source": "/api/t2t/:path*",
+      "destination": "/api/catalog?route=supplemental&path=/api/t2t/:path*"
     },
     {
       "source": "/api/mcp/health",

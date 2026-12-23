@@ -10,7 +10,6 @@
   <link rel="preload" href="./assets/fonts/barlow-condensed-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./assets/styles.css">
-  <link rel="stylesheet" href="./assets/workspace-shell.css">
   <title>MotorBoy Studio AI — Neon Garage</title>
 </head>
 <body>
@@ -132,7 +131,8 @@
           <span class="nav-text"><b>Creative Studio</b><small>ออกแบบโปสเตอร์ + แคปชัน AI</small></span>
           <span class="nav-key">NEW</span>
         </button>
-        <button class="nav-item" data-scroll-target="media-studio">
+        <!-- Disabled in current build: RCMB Media Studio logic module is not shipped; restore with its source and tests. -->
+        <button class="nav-item" data-scroll-target="media-studio" hidden>
           <svg class="icon"><use href="#i-layers"></use></svg>
           <span class="nav-text"><b>RCMB Media Studio</b><small>ภาพ วิดีโอ เพลง โฆษณา PR</small></span>
           <span class="nav-key">AI</span>
@@ -264,7 +264,8 @@
         </div>
         <div class="topbar-actions">
           <span class="network-pill" id="networkPill"><i></i><span id="networkLabel">LOCAL-FIRST / READY</span></span>
-          <div class="workspace-controls" aria-label="Workspace appearance and role">
+          <!-- Disabled in current build: role/theme switcher and command palette have no shipped logic module. -->
+          <div class="workspace-controls" aria-label="Workspace appearance and role" hidden>
             <label class="workspace-control"><span>Role</span><select id="workspaceRole" aria-label="สลับบทบาท Workspace">
               <option value="all">All tools</option>
               <option value="owner">เจ้าของร้าน</option>
@@ -279,7 +280,7 @@
               <option value="contrast">High Contrast</option>
             </select></label>
           </div>
-          <button class="search-trigger" id="searchTrigger" aria-haspopup="dialog" aria-controls="commandPalette">
+          <button class="search-trigger" id="searchTrigger" aria-haspopup="dialog" aria-controls="commandPalette" hidden>
             <svg class="icon"><use href="#i-search"></use></svg><span>Search / commands</span><kbd>⌘ K</kbd>
           </button>
         </div>
@@ -1398,7 +1399,8 @@
                 </div>
               </div>
 
-              <div class="game-auto-panel game-server-panel" aria-label="Server Auto Curriculum">
+              <!-- Disabled in current build: server curriculum module (core/game/*) is not shipped; browser Q-learning panel stays active. -->
+              <div class="game-auto-panel game-server-panel" aria-label="Server Auto Curriculum" hidden>
                 <div class="game-auto-head"><strong>PERSISTENT SERVER CURRICULUM</strong><span id="gameServerState">SERVER OFFLINE</span></div>
                 <div class="game-auto-grid">
                   <div><small>SERVER ROUND</small><b id="gameServerRound">กำลังเชื่อมต่อ…</b></div>
@@ -1588,6 +1590,70 @@
                 <ol id="transHistoryList"></ol>
               </div>
             </section>
+
+            <section class="model-panel" aria-labelledby="rcmbTtsTitle">
+              <div class="model-panel-heading">
+                <div><span class="panel-eyebrow">RCMB · ISAN TTS · OFFLINE</span><h3 id="rcmbTtsTitle">RCMB อ่านสำเนียงอีสาน (Ultrathink)</h3></div>
+                <span class="model-runtime-badge">LOCAL · NO TOKEN</span>
+              </div>
+              <p class="model-panel-description">วิเคราะห์ข้อความแบบ ultrathink 4 ผ่านแล้วสั่งเสียงเครื่อง (SpeechSynthesis) โดยไม่ใช้ token โมเดลภายนอก · รองรับเฉพาะภาษาอีสาน · คู่ข้อความ→แผนเสียงช่วยต่อยอดการแปลภาษาท้องถิ่น</p>
+
+              <form class="model-test-form" id="rcmbTtsForm">
+                <div class="trans-form-row">
+                  <label class="model-field"><span>ระดับการวิเคราะห์</span>
+                    <select id="rcmbTtsLevel">
+                      <option value="fast">fast (เร็ว)</option>
+                      <option value="standard">standard</option>
+                      <option value="ultrathink" selected>ultrathink (ลึก 4 ผ่าน)</option>
+                    </select>
+                  </label>
+                  <label class="model-field"><span>ขอบเขตภาษา</span><input value="Thai-Isan only (th-TH base + iso prosody)" disabled></label>
+                </div>
+                <label class="model-field"><span>ข้อความภาษาอีสาน / คำช่าง</span>
+                  <textarea id="rcmbTtsText" maxlength="2000" rows="3" required placeholder="เช่น บ่เป็นไรเจ้า ผ้าเบรกเบิ่ด ออกตัวช้า เท่าไรบ่"></textarea>
+                </label>
+                <div class="model-toolbar">
+                  <button class="button button-primary" type="submit"><svg class="icon"><use href="#i-spark"></use></svg> วิเคราะห์แผนเสียง (ultrathink)</button>
+                  <button class="button button-small button-ghost" type="button" id="rcmbTtsSpeak" disabled>อ่านออกเสียง</button>
+                  <button class="button button-small button-ghost" type="button" id="rcmbTtsStop" disabled>หยุด</button>
+                </div>
+              </form>
+
+              <dl class="model-artifact-meta compact">
+                <div><dt>Lexicon coverage</dt><dd id="rcmbTtsCoverage">—</dd></div>
+                <div><dt>Utterances</dt><dd id="rcmbTtsUtterances">—</dd></div>
+                <div><dt>Voice</dt><dd id="rcmbTtsVoice">—</dd></div>
+                <div><dt>Tokens</dt><dd id="rcmbTtsTokens">—</dd></div>
+              </dl>
+              <ul class="mcp-tool-list" id="rcmbTtsPasses" aria-label="ultrathink analysis passes"></ul>
+              <p class="model-panel-note" id="rcmbTtsWarnings" role="status" aria-live="polite">ยังไม่วิเคราะห์</p>
+
+              <div class="trans-guard-box">
+                <small>คลังข้อมูลต่อยอดการแปลภาษาท้องถิ่น</small>
+                <p>เก็บเฉพาะคู่ข้อความ–แผนเสียงและคะแนนความชัด · ไม่บันทึกไฟล์เสียง · ข้อความเก็บแบบ SHA-256 hash เว้นแต่เลือกเก็บต้นฉบับ</p>
+              </div>
+
+              <form class="model-test-form" id="rcmbTtsSampleForm">
+                <div class="trans-form-row">
+                  <label class="model-field"><span>ความชัดของสำเนียง</span>
+                    <select id="rcmbTtsRating">
+                      <option value="">ไม่ให้คะแนน</option>
+                      <option value="5">5 · ชัดเจนมาก</option>
+                      <option value="4">4 · ดี</option>
+                      <option value="3">3 · พอใช้</option>
+                      <option value="2">2 · เพี้ยนหลายจุด</option>
+                      <option value="1">1 · ไม่เข้าสำเนียง</option>
+                    </select>
+                  </label>
+                  <label class="model-field"><span>หมายเหตุ (เช่น คำที่อ่านเพี้ยน)</span>
+                    <input id="rcmbTtsFeedback" maxlength="500" placeholder="เช่น คำว่า สิ ควรเน้นเบาและสั้นลง">
+                  </label>
+                </div>
+                <label class="model-field"><span><input type="checkbox" id="rcmbTtsConsent"> ยินยอมบันทึกตัวอย่างนี้เข้าคลังอีสาน (metadata ไม่มีไฟล์เสียง)</span></label>
+                <label class="model-field"><span><input type="checkbox" id="rcmbTtsKeepText"> เก็บข้อความต้นฉบับด้วย (นอกเหนือจาก hash)</span></label>
+                <button class="button button-small button-ghost" type="submit" id="rcmbTtsSendSample" disabled>ส่งตัวอย่างเพื่อพัฒนาภาษาท้องถิ่น</button>
+              </form>
+            </section>
           </div>
 
           <div class="model-lab-grid model-connectivity-grid" data-workspace-roles="developer ai">
@@ -1615,6 +1681,126 @@
               <button class="button button-primary" type="button" id="pluginCheck"><svg class="icon"><use href="#i-search"></use></svg> ตรวจปลั๊กอิน</button>
               <p class="model-panel-note" id="pluginRuntime" role="status" aria-live="polite">ยังไม่ได้ตรวจสอบ · แสดง manifest และ permission เท่านั้น</p>
               <div class="plugin-list" id="pluginList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="section" id="t2t-offline" data-workspace-roles="owner ai">
+          <div class="section-heading">
+            <div><p class="section-index">05F / T2T BOT OFFLINE · PRIMARY</p><h2>บอทตีความข้อความออฟไลน์ (คิดระดับสูงสุด)</h2></div>
+            <p>ทำงานหลักแบบ local ไม่ใช้ token และไม่ต่อเน็ต: จัดระเบียบ พิจารณาช่องที่ขาด ตอบแบบระมัดระวัง พร้อมส่ง prompt สะอาดต่อได้ทุกโมเดล · โหมดออนไลน์ด้านล่างเป็นทางสำรองสำหรับเทียบคำตอบโมเดลใหญ่</p>
+          </div>
+
+          <div class="model-lab-grid" data-workspace-roles="owner ai">
+            <section class="model-panel" aria-labelledby="t2tInputTitle">
+              <div class="model-panel-heading">
+                <div><span class="panel-eyebrow">OFFLINE RULE ENGINE · ULTRATHINK</span><h3 id="t2tInputTitle">ตีความข้อความก่อนส่งต่อ</h3></div>
+                <span class="model-artifact-status" id="t2tStatus" data-state="idle">READY · NO TOKEN</span>
+              </div>
+              <form class="model-test-form" id="t2tForm">
+                <div class="trans-form-row">
+                  <label class="model-field"><span>ระดับการคิด</span>
+                    <select id="t2tLevel">
+                      <option value="fast">fast</option>
+                      <option value="standard">standard</option>
+                      <option value="ultrathink" selected>ultrathink (สูงสุด local trace)</option>
+                    </select>
+                  </label>
+                  <label class="model-field"><span>ความพร้อมตอบ</span><input id="t2tReadiness" value="รอข้อความ" disabled></label>
+                </div>
+                <label class="model-field"><span>ข้อความดิบ (พิมพ์สั้น/สั่น/อีสาน/คำช่างได้)</span>
+                  <textarea id="t2tInput" maxlength="2000" rows="4" required placeholder="เช่น Wave 110i ผ้าเบรกหลังดังตอนเบรกแรง ๆ ด่วน วันนี้มีไหม"></textarea>
+                </label>
+                <div class="model-toolbar">
+                  <button class="button button-primary" type="submit"><svg class="icon"><use href="#i-spark"></use></svg> ตีความแบบ ultrathink ออฟไลน์</button>
+                  <button class="button button-small button-ghost" type="button" id="t2tFallbackBtn" disabled>ส่งต่อออนไลน์สำรอง (เทียบโมเดล)</button>
+                </div>
+              </form>
+              <dl class="model-artifact-meta compact">
+                <div><dt>เจตนา</dt><dd id="t2tIntent">—</dd></div>
+                <div><dt>ความเชื่อมั่น</dt><dd id="t2tConfidence">—</dd></div>
+                <div><dt>ช่องขาด</dt><dd id="t2tMissing">—</dd></div>
+              </dl>
+              <div class="trans-guard-box">
+                <small>ขั้นการคิด ultrathink</small>
+                <ol class="mcp-tool-list" id="t2tTrace"></ol>
+              </div>
+            </section>
+
+            <section class="model-panel" aria-labelledby="t2tOutputTitle">
+              <div class="model-panel-heading">
+                <div><span class="panel-eyebrow">INTERPRETATION + SAFE LOCAL REPLY</span><h3 id="t2tOutputTitle">ผลตีความและคำตอบระมัดระวัง</h3></div>
+                <span class="model-runtime-badge">LOCAL ONLY</span>
+              </div>
+              <dl class="model-artifact-meta compact" id="t2tSlots"></dl>
+              <label class="model-field"><span>คำถามที่ควรถามกลับก่อนตอบแน่นอน</span>
+                <ol class="mcp-tool-list" id="t2tQuestions"></ol>
+              </label>
+              <label class="model-field"><span>คำตอบ local (ไม่วินิจฉัยแทนช่าง)</span>
+                <pre id="t2tLocalReply" style="white-space:pre-wrap">—</pre>
+              </label>
+              <label class="model-field"><span>Prompt สะอาดสำหรับโมเดลปลายทาง</span>
+                <pre id="t2tPrompt" style="white-space:pre-wrap">—</pre>
+              </label>
+              <div class="trans-guard-box">
+                <small>ข้อจำกัดความปลอดภัย</small>
+                <ul class="mcp-tool-list" id="t2tSafety"></ul>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="section" id="clarify-compare" data-workspace-roles="owner ai">
+          <div class="section-heading">
+            <div><p class="section-index">05E / CLARIFY THEN COMPARE</p><h2>พิมพ์สั่นได้ แล้วเทียบคำตอบ cheap-local กับ expensive</h2></div>
+            <p>ปรับข้อความสั่น/พิมพ์เล่น ๆ เป็นคำสั่งที่โมเดลตัวเล็กทำตามได้ตรง แล้วเปรียบเทียบรูปแบบคำตอบกับโมเดลใหญ่เมื่อตั้ง key ไว้ · เมตริกวัดการเก็บข้อเท็จจริงและน้ำเสียง ไม่ใช่ชี้ขาดว่าโมเดลไหนถูกกว่าทางเทคนิค</p>
+          </div>
+
+          <div class="model-lab-grid" data-workspace-roles="owner ai">
+            <section class="model-panel" aria-labelledby="clarifyInputTitle">
+              <div class="model-panel-heading">
+                <div><span class="panel-eyebrow">TEXT → CLEAN PROMPT</span><h3 id="clarifyInputTitle">ปรับคำสั่งก่อนป้อนโมเดล</h3></div>
+                <span class="model-runtime-badge">LOCAL ANALYSIS</span>
+              </div>
+              <form class="model-test-form" id="clarifyForm">
+                <label class="model-field"><span>ข้อความดิบ (พิมพ์สั้น สั่น ใช้คำไม่เป็นทางการได้)</span>
+                  <textarea id="clarifyInput" maxlength="2000" rows="4" required placeholder="เช่น เอ่อออ เบรกมันก็กิ้ดๆ ตอนเข้าโค้ง Wave 110i เสียไหม ราคาเท่าไร"></textarea>
+                </label>
+                <button class="button button-primary" type="submit"><svg class="icon"><use href="#i-spark"></use></svg> วิเคราะห์และปรับเป็น prompt ชัด</button>
+              </form>
+              <dl class="model-artifact-meta compact">
+                <div><dt>เจตนา</dt><dd id="clarifyIntent">—</dd></div>
+                <div><dt>คำ/รหัสที่เก็บ</dt><dd id="clarifyEntities">—</dd></div>
+                <div><dt>ประเด็นค้าง</dt><dd id="clarifyGapCount">—</dd></div>
+              </dl>
+              <ul class="mcp-tool-list" id="clarifyGaps"></ul>
+              <label class="model-field"><span>Prompt สะอาดสำหรับโมเดลทำตามตรงตัว</span>
+                <pre id="clarifyPrompt" class="trans-output-card" style="white-space:pre-wrap">—</pre>
+              </label>
+            </section>
+
+            <section class="model-panel" aria-labelledby="clarifyCompareTitle">
+              <div class="model-panel-heading">
+                <div><span class="panel-eyebrow">CHEAP-LOCAL vs EXPENSIVE</span><h3 id="clarifyCompareTitle">เทียบคำตอบสองฝั่ง</h3></div>
+                <span class="model-artifact-status" id="clarifyStatus" data-state="idle">READY</span>
+              </div>
+              <div class="model-toolbar">
+                <button class="button button-primary" type="button" id="clarifyRunCompare" disabled>รันเทียบทั้งสองฝั่ง</button>
+              </div>
+              <article class="trans-output-card" id="clarifyCheapCard" hidden aria-live="polite">
+                <header class="trans-output-head"><span class="model-runtime-badge">CHEAP-LOCAL · LITERAL</span><strong id="clarifyCheapModel">local-literal-v1</strong></header>
+                <pre id="clarifyCheapOut" style="white-space:pre-wrap"></pre>
+              </article>
+              <article class="trans-output-card" id="clarifyExpensiveCard" hidden aria-live="polite">
+                <header class="trans-output-head"><span class="model-runtime-badge">EXPENSIVE · KEY DEPENDENT</span><strong id="clarifyExpensiveModel">—</strong></header>
+                <p id="clarifyExpensiveReason" class="model-panel-note"></p>
+                <pre id="clarifyExpensiveOut" style="white-space:pre-wrap"></pre>
+              </article>
+              <dl class="model-artifact-meta compact" id="clarifyMetrics"></dl>
+              <div class="trans-guard-box">
+                <small>ข้อสังเกตจากเมตริก (เปรียบเทียบรูปแบบ ไม่ใช่ความจริงเชิงเทคนิค)</small>
+                <ul class="mcp-tool-list" id="clarifyObservations"></ul>
+              </div>
             </section>
           </div>
         </section>
@@ -1819,7 +2005,8 @@
           </div>
         </section>
 
-        <section class="section" id="media-studio" aria-labelledby="mediaStudioTitle">
+        <!-- Disabled in current build: RCMB Media Studio logic module is not shipped; restore with its source and tests. -->
+        <section class="section" id="media-studio" aria-labelledby="mediaStudioTitle" hidden>
           <div class="section-heading">
             <div><p class="section-index">06C2 / RCMB MEDIA STUDIO</p><h2 id="mediaStudioTitle">สร้างภาพ วิดีโอ เพลง และสื่อโฆษณาฯ ด้วย AI</h2></div>
             <p>เรียกผู้ให้บริการ Generative AI ผ่าน Server Proxy ที่ควบคุมสิทธิ์และ quota พร้อมเก็บไฟล์สื่อบน Local Storage หรือ Firebase Cloud Storage ตามการตั้งค่า</p>
@@ -2470,7 +2657,8 @@
     </form>
   </section>
 
-  <dialog class="command-palette" id="commandPalette" aria-labelledby="commandPaletteTitle">
+  <!-- Disabled in current build: command-palette logic module is not shipped. -->
+  <dialog class="command-palette" id="commandPalette" aria-labelledby="commandPaletteTitle" hidden>
     <div class="command-palette-shell">
       <h2 class="sr-only" id="commandPaletteTitle">Command Palette</h2>
       <div class="command-palette-search">
@@ -2523,17 +2711,16 @@
   <script src="./assets/model-lab.js"></script>
   <script src="./assets/finance-lab.js"></script>
   <script src="./assets/vision-lab.js"></script>
-  <script src="./assets/game-engine.js"></script>
   <script src="./assets/game-lab.js"></script>
   <script src="./assets/translation-lab.js"></script>
+  <script src="./assets/rcmb-tts.js"></script>
+  <script src="./assets/clarify-compare.js"></script>
+  <script src="./assets/t2t-offline.js"></script>
   <script src="./assets/atlas.js"></script>
   <script src="./assets/study.js"></script>
   <script src="./assets/rcmb-brand.js"></script>
   <script src="./assets/mascot.js"></script>
   <script src="./assets/firebase-cloud.js"></script>
   <script src="./assets/studio-modules.js"></script>
-  <script src="./assets/media-studio.js"></script>
-  <script src="./assets/workspace-shell.js"></script>
-  <script src="./assets/command-palette.js"></script>
 </body>
 </html>

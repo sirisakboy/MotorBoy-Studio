@@ -3,6 +3,7 @@
 const express = require("express");
 const { MODELS, getApiKey, getGeminiClient, getTtsGeminiClient, loadGenAI } = require("./client");
 const { consumeRateLimit, requestIp } = require("../agent/http");
+const { quotaGate } = require("../integrations/quota-gate");
 
 const DEV_TOOL_PROMPTS = Object.freeze({
   "ai-code": {
@@ -58,7 +59,7 @@ function createGeminiRouter() {
     });
   });
 
-  router.post("/dev-tool", async (req, res) => {
+  router.post("/dev-tool", quotaGate(), async (req, res) => {
     if (!checkRate(req, res, "dev-tool", 24)) return;
     const tool = String(req.body?.tool || "").trim();
     const prompt = String(req.body?.prompt || "").trim().slice(0, 12_000);
@@ -108,7 +109,7 @@ function createGeminiRouter() {
     }
   });
 
-  router.post("/news-digest", async (req, res) => {
+  router.post("/news-digest", quotaGate(), async (req, res) => {
     if (!checkRate(req, res, "news-digest", 15)) return;
     const rawItems = Array.isArray(req.body?.items) ? req.body.items.slice(0, 10) : [];
     if (!rawItems.length) {
@@ -142,7 +143,7 @@ function createGeminiRouter() {
     }
   });
 
-  router.post("/creative", async (req, res) => {
+  router.post("/creative", quotaGate(), async (req, res) => {
     if (!checkRate(req, res, "creative", 18)) return;
     const prompt = String(req.body?.prompt || "").trim().slice(0, 1200);
     const aspectRatio = ["1:1", "4:5", "16:9"].includes(req.body?.aspectRatio) ? req.body.aspectRatio : "1:1";
@@ -206,7 +207,7 @@ function createGeminiRouter() {
     }
   });
 
-  router.post("/voice-turn", async (req, res) => {
+  router.post("/voice-turn", quotaGate(), async (req, res) => {
     if (!checkRate(req, res, "voice", 18)) return;
     const rawText = String(req.body?.text || "").trim().slice(0, 2000);
     const audioBase64 = typeof req.body?.audioBase64 === "string" ? req.body.audioBase64.trim() : "";
@@ -303,7 +304,7 @@ function createGeminiRouter() {
     }
   });
 
-  router.post("/eval", async (req, res) => {
+  router.post("/eval", quotaGate(), async (req, res) => {
     if (!checkRate(req, res, "eval", 20)) return;
     const skillName = String(req.body?.skillName || "").trim().slice(0, 100);
     const promptSample = String(req.body?.promptSample || "").trim().slice(0, 1000);

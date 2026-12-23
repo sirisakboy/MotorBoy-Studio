@@ -212,7 +212,7 @@ function createModelProvider({ env = process.env, fetchImpl = globalThis.fetch, 
         redirect: "manual",
         signal: controller.signal
       });
-    } catch (error) {
+    } catch {
       return {
         ok: false,
         reason: controller.signal.aborted ? "provider_request_aborted" : "provider_network_error",

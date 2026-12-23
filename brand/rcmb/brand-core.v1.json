@@ -180,7 +180,9 @@
         "project-discovery",
         "tool-guidance",
         "skill-guidance",
-        "workflow-coordination"
+        "workflow-coordination",
+        "isan-tts-ultrathink",
+        "dialect-corpus-study"
       ],
       "restrictedActions": [
         "Brand Core does not grant tools, permissions, shell access, or repository write access."

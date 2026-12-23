@@ -62,15 +62,33 @@ function authorizeWorkerRequest(req, env = process.env) {
   if (secrets.some((secret) => secret.length < 32)) {
     return { ok: false, status: 503, reason: "worker_auth_token_too_short" };
   }
+  // Primary path: bearer shared secret for local and authenticated schedulers.
   const match = /^Bearer ([^\s]+)$/i.exec(header(req, "authorization"));
-  if (!match) return { ok: false, status: 401, reason: "worker_auth_required" };
-  const candidateHash = sha256(Buffer.from(match[1], "utf8"));
-  const valid = secrets.some((secret) => crypto.timingSafeEqual(
-    candidateHash,
-    sha256(Buffer.from(secret, "utf8"))
-  ));
-  if (!valid) return { ok: false, status: 401, reason: "worker_auth_invalid" };
-  return { ok: true, actor: "agent-worker" };
+  if (match) {
+    const candidateHash = sha256(Buffer.from(match[1], "utf8"));
+    const valid = secrets.some((secret) => crypto.timingSafeEqual(
+      candidateHash,
+      sha256(Buffer.from(secret, "utf8"))
+    ));
+    if (valid) return { ok: true, actor: "agent-worker" };
+    return { ok: false, status: 401, reason: "worker_auth_invalid" };
+  }
+  // Platform cron path: Vercel Cron sends `x-vercel-cron`, but that public
+  // header alone is not a secret. Accept the trigger only when the caller also
+  // proves CRON_SECRET through a dedicated header; configure that header in the
+  // Vercel dashboard cron settings or an external authenticated scheduler.
+  const cronFlag = header(req, "x-vercel-cron").trim().toLowerCase();
+  if (["1", "true", "on"].includes(cronFlag)) {
+    const cronSecret = typeof env.CRON_SECRET === "string" ? env.CRON_SECRET.trim() : "";
+    const presented = header(req, "x-cron-shared-secret").trim();
+    if (cronSecret && presented && crypto.timingSafeEqual(
+      sha256(Buffer.from(cronSecret, "utf8")),
+      sha256(Buffer.from(presented, "utf8"))
+    )) {
+      return { ok: true, actor: "platform-cron" };
+    }
+  }
+  return { ok: false, status: 401, reason: "worker_auth_required" };
 }
 
 function consumeRateLimit(key, now = Date.now(), limit = RATE_LIMIT, windowMs = RATE_WINDOW_MS) {

@@ -58,3 +58,45 @@ test("consolidated public API rewrites resolve to deployed handlers", () => {
     assert.ok(fs.existsSync(handlerPath), `${endpoint} missing ${handlerPath}`);
   }
 });
+
+test("supplemental rewrites map to existing router modules", () => {
+  const vercel = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8"));
+  const supplemental = (vercel.rewrites || []).filter((rule) => String(rule.destination || "").includes("route=supplemental"));
+  assert.ok(supplemental.length >= 8, "expected supplemental rewrites for owner-sync, kline, gemini, crypto, news, tts, clarify and t2t");
+  const routers = {
+    "/api/owner-sync": "core/auth/owner-pin-sync.js",
+    "/api/kline": "core/kline/routes.js",
+    "/api/gemini": "core/gemini/routes.js",
+    "/api/crypto": "core/http/public-feeds.js",
+    "/api/news": "core/http/public-feeds.js",
+    "/api/tts": "core/tts/routes.js",
+    "/api/clarify": "core/clarify/routes.js",
+    "/api/t2t": "core/t2t-bot/routes.js"
+  };
+  for (const rule of supplemental) {
+    const prefix = Object.keys(routers).find((candidate) => rule.source.startsWith(candidate));
+    assert.ok(prefix, `supplemental source ${rule.source} has no registered router`);
+    assert.ok(fs.existsSync(path.join(ROOT, routers[prefix])), `${rule.source} missing router ${routers[prefix]}`);
+  }
+});
+
+test("every cron target resolves to a deployed handler file or rewrite destination", () => {
+  const vercel = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8"));
+  const rewrites = vercel.rewrites || [];
+  for (const cron of vercel.crons || []) {
+    const candidatePaths = [
+      `${cron.path}.js`,
+      path.join(cron.path, "index.js"),
+      cron.path
+    ].map((candidate) => path.join(ROOT, candidate.replace(/^\//, "")));
+    let resolves = candidatePaths.some((candidate) => fs.existsSync(candidate));
+    if (!resolves) {
+      const rule = rewrites.find((entry) => entry.source === cron.path);
+      if (rule) {
+        const destinationFile = `${rule.destination.split("?")[0].replace(/^\//, "")}.js`;
+        resolves = fs.existsSync(path.join(ROOT, destinationFile));
+      }
+    }
+    assert.ok(resolves, `cron ${cron.path} points to a handler that does not exist`);
+  }
+});

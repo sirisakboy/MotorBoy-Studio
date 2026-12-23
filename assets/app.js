@@ -372,14 +372,6 @@
     return localSampleCatalogEntries;
   }
 
-  function saveRepositories() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.repositories));
-    } catch (error) {
-      showToast("เบราว์เซอร์ไม่อนุญาตให้บันทึกข้อมูล", true);
-    }
-  }
-
   const savedCore = (() => {
     try { return localStorage.getItem(CORE_KEY); } catch { return null; }
   })();
@@ -530,10 +522,6 @@
 
   function render() {
     renderStats();
-    renderRepositories();
-  }
-
-  function setFilter() {
     renderRepositories();
   }
 

@@ -33,7 +33,6 @@
 
   function getRows() { return activeConfig.rows; }
   function getCols() { return activeConfig.cols; }
-  function getStart() { return 0; }
   function getGoal() { return getRows() * getCols() - 1; }
   function getObstacles() { return activeConfig.obstacles; }
 
@@ -172,7 +171,6 @@
   function chooseAction(model, state, epsilon = model.epsilon, random = Math.random) {
     if (random() < epsilon) {
       if (random() < 0.4) return Math.floor(random() * ACTIONS.length);
-      const rows = getRows();
       const cols = getCols();
       const goal = getGoal();
       const row = Math.floor(state / cols);

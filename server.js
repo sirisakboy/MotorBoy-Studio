@@ -18,15 +18,13 @@ const agentRunHandler = require("./api/agent/run");
 const agentStatusHandler = require("./api/agent/status");
 const agentWorkerHandler = require("./api/agent/worker");
 const { createGeminiRouter } = require("./core/gemini/routes");
-const { createMediaRouter } = require("./core/media/routes");
-const { createGameRouter } = require("./core/game/routes");
-const { createGameStore } = require("./core/game/store");
-const { createGameCoachProvider } = require("./core/game/provider");
-const { startGameWorker } = require("./core/game/worker");
 const { createPublicFeedsRouter } = require("./core/http/public-feeds");
 const { createGitOAuthRouter } = require("./core/oauth/git-oauth");
 const { createOwnerPinSyncRouter } = require("./core/auth/owner-pin-sync");
 const { createKLineRouter } = require("./core/kline/routes");
+const { createIsanTtsRouter } = require("./core/tts/routes");
+const { createClarifyRouter } = require("./core/clarify/routes");
+const { createT2TOfflineRouter } = require("./core/t2t-bot/routes");
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT) || 3000;
@@ -92,8 +90,9 @@ app.all("/api/agent/worker", wrapHandler(agentWorkerHandler));
 app.use("/api/owner-sync", createOwnerPinSyncRouter());
 app.use("/api/kline", createKLineRouter());
 app.use("/api/gemini", createGeminiRouter());
-app.use("/api/media", createMediaRouter());
-app.use("/api/game", createGameRouter());
+app.use("/api/tts", createIsanTtsRouter());
+app.use("/api/clarify", createClarifyRouter());
+app.use("/api/t2t", createT2TOfflineRouter());
 app.use("/api", createPublicFeedsRouter());
 app.use(createGitOAuthRouter());
 
@@ -128,11 +127,6 @@ app.use((err, _req, res, _next) => {
 if (require.main === module) {
   app.listen(PORT, HOST, () => {
     console.log(`MotorBoy Studio server listening on http://${HOST}:${PORT}`);
-    startGameWorker({
-      store: createGameStore(),
-      provider: createGameCoachProvider(),
-      env: process.env
-    });
   });
 }
 

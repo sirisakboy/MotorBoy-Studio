@@ -34,7 +34,7 @@ const SKIP_DIRECTORIES = new Set([
   "out",
   "target"
 ]);
-const SKIP_FILES = new Set([".env", ".env.local", ".env.production", ".env.development"]);
+const SKIP_FILES = new Set([".env", ".env.local", ".env.production", ".env.development", ".git"]);
 
 function shouldSkipFile(name) {
   return SKIP_FILES.has(name) || (/^\.env\..+/.test(name) && name !== ".env.example");

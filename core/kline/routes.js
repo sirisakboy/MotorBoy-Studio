@@ -14,6 +14,14 @@ const ECM_ID_PATTERN = /^[0-9A-Fa-f]{8,16}$/;
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const MAX_CACHE_ENTRIES = 200;
 
+// Keep the advertised SDK version in sync with package.json instead of hardcoding.
+let sdkVersion = "0.1.3";
+try {
+  sdkVersion = require("@smongrot/sdk/package.json").version || sdkVersion;
+} catch {
+  // dependency missing in a stripped checkout: keep the documented fallback
+}
+
 // Bench live frame from @smongrot/sdk official README (Honda K-Line 10400 8N1 read-only trace)
 const BENCH_LIVE_REPLIES = Object.freeze({
   "72 07 72 17 00 0F EF": "02 15 72 17 00 0D EE 67 45 F8 0A FF FF FF FF 7D 0C 0D A8 55 28"
@@ -66,7 +74,7 @@ function createKLineRouter(options = {}) {
     return res.json({
       ok: true,
       sdk: "@smongrot/sdk",
-      version: "0.1.3",
+      version: sdkVersion,
       mode: "read-only",
       transports: ["webserial", "bench-self-test"],
       modelLookupConfigured: apiKeyConfigured,

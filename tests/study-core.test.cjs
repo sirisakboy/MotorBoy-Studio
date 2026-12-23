@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const { validateStudyUrl, loadAllowlist } = require("../core/study/allowlist");
 const { extractReadable } = require("../core/study/extract");
 const { fetchStudyPage } = require("../core/study/fetch-page");
-const { compileKnowledge, localSummary, searchKnowledge } = require("../core/study/summarize");
+const { compileKnowledge, searchKnowledge } = require("../core/study/summarize");
 const { processClaimedSource } = require("../core/study/scheduler");
 const { createPinnedLookup, isPublicAddress, resolvePublicAddresses } = require("../core/study/network");
 

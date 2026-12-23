@@ -1,4 +1,6 @@
 /* Self-hosted Barlow Condensed — SIL Open Font License (assets/fonts/OFL.txt) */
+/* Hidden feature flags: components whose CSS sets display must still respect the hidden attribute. */
+[hidden] { display: none !important; }
 @font-face {
   font-family: "Barlow Condensed";
   font-style: normal;

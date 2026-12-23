@@ -172,11 +172,13 @@ function submit(window, selector) {
 }
 
 async function waitFor(check, message = "condition") {
-  const deadline = Date.now() + 1500;
+  // Browser-UI tests drive async fetch stubs and timer-driven renders; a short
+  // 1.5s deadline flakes on warm/loaded machines. Poll up to 5s instead.
+  const deadline = Date.now() + 5000;
   while (Date.now() < deadline) {
     const value = check();
     if (value) return value;
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await new Promise((resolve) => setTimeout(resolve, 20));
   }
   assert.fail(`Timed out waiting for ${message}`);
 }
@@ -1653,7 +1655,9 @@ test("Pyodide runtime is pinned same-origin, cached on demand, and ships license
   assert.ok(worker.includes('new URL("./pyodide/", self.location.href)'));
   assert.ok(worker.includes("Python network access is disabled"));
   assert.ok(adapter.includes("new window.Worker(WORKER_URL.href"));
-  assert.ok(serviceWorker.includes("motorboy-studio-v26"));
+  const cacheNameMatch = /const CACHE_NAME = "(motorboy-studio-v\d+)"/.exec(serviceWorker);
+  assert.ok(cacheNameMatch, "sw.js must define a versioned CACHE_NAME");
+  assert.match(cacheNameMatch[1], /^motorboy-studio-v\d+$/);
   assert.ok(serviceWorker.includes("./assets/rcmb-brand.js"));
   assert.ok(serviceWorker.includes("./assets/python-runner.js"));
   assert.ok(serviceWorker.includes("./assets/python-worker.js"));

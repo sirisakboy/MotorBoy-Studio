@@ -1681,12 +1681,12 @@
     "files": [
       {
         "path": ".env.example",
-        "bytes": 878,
+        "bytes": 1485,
         "extension": "example"
       },
       {
         "path": ".github/workflows/ci.yml",
-        "bytes": 2650,
+        "bytes": 3170,
         "extension": "yml"
       },
       {
@@ -1696,7 +1696,12 @@
       },
       {
         "path": ".gitignore",
-        "bytes": 101,
+        "bytes": 107,
+        "extension": "none"
+      },
+      {
+        "path": ".nvmrc",
+        "bytes": 8,
         "extension": "none"
       },
       {
@@ -1721,12 +1726,12 @@
       },
       {
         "path": "api/catalog.js",
-        "bytes": 3519,
+        "bytes": 5528,
         "extension": "js"
       },
       {
         "path": "api/mascot/chat.js",
-        "bytes": 8867,
+        "bytes": 9730,
         "extension": "js"
       },
       {
@@ -1751,7 +1756,7 @@
       },
       {
         "path": "api/tools/execute.js",
-        "bytes": 1972,
+        "bytes": 2860,
         "extension": "js"
       },
       {
@@ -1761,12 +1766,17 @@
       },
       {
         "path": "assets/app.js",
-        "bytes": 244254,
+        "bytes": 243914,
         "extension": "js"
       },
       {
         "path": "assets/atlas.js",
         "bytes": 29027,
+        "extension": "js"
+      },
+      {
+        "path": "assets/clarify-compare.js",
+        "bytes": 5707,
         "extension": "js"
       },
       {
@@ -1811,7 +1821,7 @@
       },
       {
         "path": "assets/game-lab.js",
-        "bytes": 21561,
+        "bytes": 21495,
         "extension": "js"
       },
       {
@@ -1961,7 +1971,7 @@
       },
       {
         "path": "assets/pyodide/LICENSE-EMSCRIPTEN",
-        "bytes": 5093,
+        "bytes": 5091,
         "extension": "none"
       },
       {
@@ -2030,6 +2040,11 @@
         "extension": "js"
       },
       {
+        "path": "assets/rcmb-tts.js",
+        "bytes": 10084,
+        "extension": "js"
+      },
+      {
         "path": "assets/studio-modules.js",
         "bytes": 94139,
         "extension": "js"
@@ -2041,8 +2056,13 @@
       },
       {
         "path": "assets/styles.css",
-        "bytes": 185997,
+        "bytes": 186139,
         "extension": "css"
+      },
+      {
+        "path": "assets/t2t-offline.js",
+        "bytes": 4844,
+        "extension": "js"
       },
       {
         "path": "assets/translation-lab.js",
@@ -2056,12 +2076,12 @@
       },
       {
         "path": "atlas/project-index.json",
-        "bytes": 83074,
+        "bytes": 87134,
         "extension": "json"
       },
       {
         "path": "brand/rcmb/brand-core.v1.json",
-        "bytes": 6723,
+        "bytes": 6786,
         "extension": "json"
       },
       {
@@ -2091,12 +2111,12 @@
       },
       {
         "path": "core/agent/http.js",
-        "bytes": 5936,
+        "bytes": 6844,
         "extension": "js"
       },
       {
         "path": "core/agent/provider.js",
-        "bytes": 10573,
+        "bytes": 10565,
         "extension": "js"
       },
       {
@@ -2130,13 +2150,28 @@
         "extension": "js"
       },
       {
+        "path": "core/clarify/adapters.js",
+        "bytes": 6999,
+        "extension": "js"
+      },
+      {
+        "path": "core/clarify/normalizer.js",
+        "bytes": 9189,
+        "extension": "js"
+      },
+      {
+        "path": "core/clarify/routes.js",
+        "bytes": 2648,
+        "extension": "js"
+      },
+      {
         "path": "core/gemini/client.js",
         "bytes": 1043,
         "extension": "js"
       },
       {
         "path": "core/gemini/routes.js",
-        "bytes": 17879,
+        "bytes": 18005,
         "extension": "js"
       },
       {
@@ -2181,7 +2216,7 @@
       },
       {
         "path": "core/http/study/status.js",
-        "bytes": 2509,
+        "bytes": 2470,
         "extension": "js"
       },
       {
@@ -2215,8 +2250,13 @@
         "extension": "js"
       },
       {
+        "path": "core/integrations/quota-gate.js",
+        "bytes": 1979,
+        "extension": "js"
+      },
+      {
         "path": "core/integrations/rate-limit.js",
-        "bytes": 1738,
+        "bytes": 2273,
         "extension": "js"
       },
       {
@@ -2246,7 +2286,7 @@
       },
       {
         "path": "core/kline/routes.js",
-        "bytes": 6704,
+        "bytes": 6989,
         "extension": "js"
       },
       {
@@ -2355,6 +2395,36 @@
         "extension": "js"
       },
       {
+        "path": "core/t2t-bot/interpreter.js",
+        "bytes": 11517,
+        "extension": "js"
+      },
+      {
+        "path": "core/t2t-bot/routes.js",
+        "bytes": 1933,
+        "extension": "js"
+      },
+      {
+        "path": "core/tts/corpus-store.js",
+        "bytes": 3074,
+        "extension": "js"
+      },
+      {
+        "path": "core/tts/isan-lexicon.js",
+        "bytes": 9436,
+        "extension": "js"
+      },
+      {
+        "path": "core/tts/pipeline.js",
+        "bytes": 9002,
+        "extension": "js"
+      },
+      {
+        "path": "core/tts/routes.js",
+        "bytes": 2758,
+        "extension": "js"
+      },
+      {
         "path": "docs/agent-runtime.md",
         "bytes": 9705,
         "extension": "md"
@@ -2370,6 +2440,11 @@
         "extension": "md"
       },
       {
+        "path": "docs/clarify-compare-mode.md",
+        "bytes": 3271,
+        "extension": "md"
+      },
+      {
         "path": "docs/cloud-integration-architecture.md",
         "bytes": 36461,
         "extension": "md"
@@ -2380,13 +2455,33 @@
         "extension": "md"
       },
       {
+        "path": "docs/dependency-audit.md",
+        "bytes": 2207,
+        "extension": "md"
+      },
+      {
+        "path": "docs/dependency-cadence.md",
+        "bytes": 1733,
+        "extension": "md"
+      },
+      {
         "path": "docs/dual-sandbox-architecture.md",
         "bytes": 5960,
         "extension": "md"
       },
       {
+        "path": "docs/durable-rate-limit-and-jobs.md",
+        "bytes": 4343,
+        "extension": "md"
+      },
+      {
         "path": "docs/external-api.md",
         "bytes": 11853,
+        "extension": "md"
+      },
+      {
+        "path": "docs/frontend-modularization-plan.md",
+        "bytes": 2489,
         "extension": "md"
       },
       {
@@ -2400,8 +2495,18 @@
         "extension": "md"
       },
       {
+        "path": "docs/isan-tts-feature.md",
+        "bytes": 2955,
+        "extension": "md"
+      },
+      {
         "path": "docs/kline-honda-rom-read-candidate-review.md",
         "bytes": 5191,
+        "extension": "md"
+      },
+      {
+        "path": "docs/perf-pwa-budget.md",
+        "bytes": 2251,
         "extension": "md"
       },
       {
@@ -2421,12 +2526,17 @@
       },
       {
         "path": "docs/rcmb-integration.md",
-        "bytes": 8188,
+        "bytes": 8190,
         "extension": "md"
       },
       {
         "path": "docs/rcmb-language-policy.md",
-        "bytes": 3478,
+        "bytes": 3480,
+        "extension": "md"
+      },
+      {
+        "path": "docs/release-pr-checklist.md",
+        "bytes": 4443,
         "extension": "md"
       },
       {
@@ -2435,13 +2545,28 @@
         "extension": "md"
       },
       {
+        "path": "docs/sandbox-runtime-status.md",
+        "bytes": 3832,
+        "extension": "md"
+      },
+      {
         "path": "docs/storage-cors.example.json",
         "bytes": 271,
         "extension": "json"
       },
       {
+        "path": "docs/supabase-deploy-runbook.md",
+        "bytes": 2444,
+        "extension": "md"
+      },
+      {
+        "path": "docs/t2t-offline-bot.md",
+        "bytes": 3600,
+        "extension": "md"
+      },
+      {
         "path": "eslint.config.mjs",
-        "bytes": 294,
+        "bytes": 2120,
         "extension": "mjs"
       },
       {
@@ -2456,7 +2581,7 @@
       },
       {
         "path": "firestore.rules",
-        "bytes": 12780,
+        "bytes": 13301,
         "extension": "rules"
       },
       {
@@ -2481,7 +2606,7 @@
       },
       {
         "path": "index.html",
-        "bytes": 229621,
+        "bytes": 265120,
         "extension": "html"
       },
       {
@@ -2540,13 +2665,18 @@
         "extension": "sql"
       },
       {
+        "path": "MotorBoy-Studio-deep-review-summary-th.md",
+        "bytes": 3589,
+        "extension": "md"
+      },
+      {
         "path": "package-lock.json",
-        "bytes": 222177,
+        "bytes": 224428,
         "extension": "json"
       },
       {
         "path": "package.json",
-        "bytes": 1779,
+        "bytes": 1543,
         "extension": "json"
       },
       {
@@ -2556,12 +2686,12 @@
       },
       {
         "path": "README.md",
-        "bytes": 49550,
+        "bytes": 55128,
         "extension": "md"
       },
       {
         "path": "scripts/build-atlas.mjs",
-        "bytes": 2977,
+        "bytes": 2985,
         "extension": "mjs"
       },
       {
@@ -2580,6 +2710,11 @@
         "extension": "mjs"
       },
       {
+        "path": "scripts/check-migrations.cjs",
+        "bytes": 1461,
+        "extension": "cjs"
+      },
+      {
         "path": "scripts/export-rcmb-adapter.mjs",
         "bytes": 3939,
         "extension": "mjs"
@@ -2590,13 +2725,18 @@
         "extension": "mjs"
       },
       {
+        "path": "scripts/syntax-check.cjs",
+        "bytes": 2124,
+        "extension": "cjs"
+      },
+      {
         "path": "security_spec.md",
         "bytes": 2642,
         "extension": "md"
       },
       {
         "path": "server.js",
-        "bytes": 5430,
+        "bytes": 5883,
         "extension": "js"
       },
       {
@@ -2626,7 +2766,7 @@
       },
       {
         "path": "sw.js",
-        "bytes": 3439,
+        "bytes": 3716,
         "extension": "js"
       },
       {
@@ -2655,8 +2795,13 @@
         "extension": "cjs"
       },
       {
+        "path": "tests/agent-worker-auth.test.cjs",
+        "bytes": 2144,
+        "extension": "cjs"
+      },
+      {
         "path": "tests/app.test.cjs",
-        "bytes": 159108,
+        "bytes": 159428,
         "extension": "cjs"
       },
       {
@@ -2667,6 +2812,11 @@
       {
         "path": "tests/catalog-sync-parser.test.cjs",
         "bytes": 6174,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/clarify-compare.test.cjs",
+        "bytes": 4771,
         "extension": "cjs"
       },
       {
@@ -2681,7 +2831,7 @@
       },
       {
         "path": "tests/deployment-config.test.cjs",
-        "bytes": 2333,
+        "bytes": 4391,
         "extension": "cjs"
       },
       {
@@ -2710,6 +2860,16 @@
         "extension": "cjs"
       },
       {
+        "path": "tests/integration-rate-limit.test.cjs",
+        "bytes": 1219,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/isan-tts.test.cjs",
+        "bytes": 5458,
+        "extension": "cjs"
+      },
+      {
         "path": "tests/market-data-api.test.cjs",
         "bytes": 9059,
         "extension": "cjs"
@@ -2717,6 +2877,11 @@
       {
         "path": "tests/mascot-api.test.cjs",
         "bytes": 20175,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/mascot-chat-gate.test.cjs",
+        "bytes": 1231,
         "extension": "cjs"
       },
       {
@@ -2732,6 +2897,11 @@
       {
         "path": "tests/provider-readiness.test.cjs",
         "bytes": 1547,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/quota-gate.test.cjs",
+        "bytes": 2248,
         "extension": "cjs"
       },
       {
@@ -2760,13 +2930,23 @@
         "extension": "cjs"
       },
       {
+        "path": "tests/server-boot.test.cjs",
+        "bytes": 678,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/static-ui-flags.test.cjs",
+        "bytes": 4113,
+        "extension": "cjs"
+      },
+      {
         "path": "tests/study-api.test.cjs",
         "bytes": 12211,
         "extension": "cjs"
       },
       {
         "path": "tests/study-core.test.cjs",
-        "bytes": 13429,
+        "bytes": 13415,
         "extension": "cjs"
       },
       {
@@ -2775,8 +2955,18 @@
         "extension": "cjs"
       },
       {
+        "path": "tests/t2t-offline.test.cjs",
+        "bytes": 3586,
+        "extension": "cjs"
+      },
+      {
         "path": "tests/tool-execution-api.test.cjs",
         "bytes": 2867,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/tools-execute-gate.test.cjs",
+        "bytes": 1732,
         "extension": "cjs"
       },
       {
@@ -2856,7 +3046,7 @@
       },
       {
         "path": "vercel.json",
-        "bytes": 3524,
+        "bytes": 4762,
         "extension": "json"
       }
     ],

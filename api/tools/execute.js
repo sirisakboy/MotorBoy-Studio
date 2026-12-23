@@ -2,6 +2,7 @@
 
 const crypto = require("node:crypto");
 const { executeTool } = require("../../core/agent/tools");
+const { configuredToken, bearerToken } = require("../../core/integrations/quota-gate");
 const {
   consumeRateLimit,
   readJsonBody,
@@ -11,10 +12,32 @@ const {
 
 const PUBLIC_TOOLS = new Set(["javascript_execute", "typescript_execute"]);
 
+function sha256(value) {
+  return crypto.createHash("sha256").update(value).digest();
+}
+
+function executionCredentialAuthorized(req) {
+  const secret = configuredToken(process.env);
+  if (!secret) return true; // local fail-open; IP rate limiting remains active
+  const presented = bearerToken(req);
+  if (!presented) return false;
+  return crypto.timingSafeEqual(sha256(Buffer.from(presented, "utf8")), sha256(Buffer.from(secret, "utf8")));
+}
+
 module.exports = async function toolsExecute(req, res) {
   const requestId = crypto.randomUUID();
   if (req.method !== "POST") {
     sendJson(res, 405, { ok: false, error: "method_not_allowed", requestId }, { Allow: "POST" });
+    return;
+  }
+
+  if (!executionCredentialAuthorized(req)) {
+    sendJson(res, 401, {
+      ok: false,
+      error: "quota_credential_required",
+      message: "Public code execution ต้องแนบ MOTORBOY_AGENT_API_TOKEN ผ่าน Authorization: Bearer เมื่อเปิดใช้งานใน production",
+      requestId
+    });
     return;
   }
 
