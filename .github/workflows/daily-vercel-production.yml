@@ -1,0 +1,84 @@
+name: Daily Vercel Production Deploy
+
+on:
+  schedule:
+    # 03:00 Asia/Bangkok (UTC+7)
+    - cron: "0 20 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: motorboy-studio-daily-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy main only when production is behind
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_PROJECT_NAME: motorboy-studio-console
+      VERCEL_TEAM_SLUG: sirisakkhacha-1220s-projects
+    steps:
+      - name: Checkout latest main
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Validate required secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$VERCEL_TOKEN"
+          test -n "$VERCEL_ORG_ID"
+          test -n "$VERCEL_PROJECT_ID"
+
+      - name: Compare main with latest production deployment
+        id: compare
+        shell: bash
+        run: |
+          set -euo pipefail
+          MAIN_SHA="$(git rev-parse HEAD)"
+          RESPONSE="$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer $VERCEL_TOKEN" \
+            "https://api.vercel.com/v6/deployments?projectId=$VERCEL_PROJECT_ID&target=production&limit=1&teamId=$VERCEL_ORG_ID")"
+          PROD_SHA="$(printf '%s' "$RESPONSE" | node -e '
+            let input = "";
+            process.stdin.setEncoding("utf8");
+            process.stdin.on("data", chunk => input += chunk);
+            process.stdin.on("end", () => {
+              try {
+                const data = JSON.parse(input);
+                process.stdout.write(data.deployments?.[0]?.meta?.githubCommitSha || "");
+              } catch {
+                process.exit(2);
+              }
+            });
+          ')"
+          echo "main_sha=$MAIN_SHA" >> "$GITHUB_OUTPUT"
+          echo "production_sha=$PROD_SHA" >> "$GITHUB_OUTPUT"
+          if [ "$MAIN_SHA" = "$PROD_SHA" ]; then
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "Production already contains main ($MAIN_SHA); skipping."
+          else
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            echo "Production is behind main; deployment is required."
+          fi
+
+      - name: Install pinned Vercel CLI
+        if: steps.compare.outputs.deploy == 'true'
+        run: npm install --global vercel@68.9.0
+
+      - name: Link Vercel project
+        if: steps.compare.outputs.deploy == 'true'
+        run: vercel link --yes --project "$VERCEL_PROJECT_NAME" --scope "$VERCEL_TEAM_SLUG"
+
+      - name: Deploy latest main to production
+        if: steps.compare.outputs.deploy == 'true'
+        run: vercel deploy --prod --yes
