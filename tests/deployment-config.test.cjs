@@ -127,6 +127,5 @@ test("Android APK tags publish a version-matched GitHub Release and README downl
   assert.match(workflow, /sha256sum release\/motorboy-studio-webview-debug\.apk/);
   assert.match(readme, /releases\/latest\/download\/motorboy-studio-webview-debug\.apk/);
   assert.match(readme, /actions\/workflows\/build-android-webview-apk\.yml/);
-  assert.match(readme, /ยังไม่มี release tag/);
   assert.match(readme, /debug-signed/);
 });

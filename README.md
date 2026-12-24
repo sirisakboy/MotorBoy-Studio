@@ -388,8 +388,8 @@ vercel.json             security headers, public API rewrites และ schedule
 
 - **ดาวน์โหลด APK จาก tagged release ล่าสุด:** [MotorBoy Studio WebView debug APK](https://github.com/sirisakboy/MotorBoy-Studio/releases/latest/download/motorboy-studio-webview-debug.apk)
 - **ดู release และ tag ทั้งหมด:** [GitHub Releases](https://github.com/sirisakboy/MotorBoy-Studio/releases)
-- แต่ละ release จะมี APK และไฟล์ตรวจ SHA-256 (`motorboy-studio-webview-debug.apk.sha256`); ตอนนี้ยังไม่มี release tag จึงใช้ลิงก์ direct download ได้หลัง publish release แรกเท่านั้น ระหว่างนี้เปิด [Android APK workflow runs](https://github.com/sirisakboy/MotorBoy-Studio/actions/workflows/build-android-webview-apk.yml) แล้วดาวน์โหลด artifact จาก run ล่าสุด
-- วิธีปล่อย release: อัปเดต `versionCode`/`versionName` ใน `android/app/build.gradle` แล้ว push tag ที่ตรงกับ `versionName` เช่น `v1.0.0`; workflow ตรวจ tag และแนบ APK กับ checksum ให้อัตโนมัติ
+- แต่ละ release จะมี APK และไฟล์ตรวจ SHA-256 (`motorboy-studio-webview-debug.apk.sha256`); สำหรับ APK จาก branch/PR ที่ยังไม่ติด tag ให้เปิด [Android APK workflow runs](https://github.com/sirisakboy/MotorBoy-Studio/actions/workflows/build-android-webview-apk.yml) แล้วดาวน์โหลด artifact จาก run ที่ต้องการ (เก็บ 30 วัน)
+- วิธีปล่อย release ถัดไป: อัปเดต `versionCode`/`versionName` ใน `android/app/build.gradle` แล้ว push tag ที่ตรงกับ `versionName` เช่น `v1.0.1`; workflow ตรวจ tag และแนบ APK กับ checksum ให้อัตโนมัติ
 - Build จาก branch, Pull Request หรือ `workflow_dispatch` ยังดาวน์โหลดเป็น Actions artifact (`motorboy-studio-webview-debug-apk`) และเก็บ 30 วัน
 
 - Workflow ไม่ ping/ตรวจ URL หลัง deploy; เว็บที่เปลี่ยนบน production จะแสดงใน APK ครั้งถัดไปที่เปิดแอปโดยไม่ต้อง rebuild
