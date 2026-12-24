@@ -111,3 +111,22 @@ test("OAuth popup remains usable under the deployed CSP and opener policy", () =
   assert.doesNotMatch(csp, /script-src[^;]*'unsafe-inline'/);
   assert.ok(fs.existsSync(path.join(ROOT, "assets/oauth-popup.js")));
 });
+
+test("Android APK tags publish a version-matched GitHub Release and README download", () => {
+  const workflow = fs.readFileSync(path.join(ROOT, ".github/workflows/build-android-webview-apk.yml"), "utf8");
+  const readme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
+  assert.match(workflow, /tags:\s*\n\s+-\s+"v\*"/);
+  assert.match(workflow, /Verify release tag matches Android version/);
+  assert.match(workflow, /RELEASE_TAG"\s*!=\s*"v\$VERSION_NAME"/);
+  assert.match(workflow, /uses: gradle\/actions\/setup-gradle@v5/);
+  assert.match(workflow, /uses: actions\/upload-artifact@v7/);
+  assert.match(workflow, /uses: actions\/download-artifact@v8/);
+  assert.match(workflow, /publish-release:[\s\S]*?permissions:\s*\n\s+contents: write/);
+  assert.match(workflow, /gh release create[\s\S]*?--verify-tag/);
+  assert.match(workflow, /gh release upload[\s\S]*?--clobber/);
+  assert.match(workflow, /sha256sum release\/motorboy-studio-webview-debug\.apk/);
+  assert.match(readme, /releases\/latest\/download\/motorboy-studio-webview-debug\.apk/);
+  assert.match(readme, /actions\/workflows\/build-android-webview-apk\.yml/);
+  assert.match(readme, /ยังไม่มี release tag/);
+  assert.match(readme, /debug-signed/);
+});

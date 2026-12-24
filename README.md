@@ -383,9 +383,17 @@ vercel.json             security headers, public API rewrites และ schedule
 ### Android WebView APK
 
 - โปรเจกต์ Android แบบ WebView อยู่ใน `android/` และเปิด `https://motorboy-studio-console.vercel.app/` โดยตรง ไม่ bundle สำเนาเว็บไซต์
-- GitHub Actions workflow `Build Android WebView APK` สร้าง APK เมื่อ push ไป `main`/`arena/**`, เปิด Pull Request เข้า `main` หรือสั่ง `workflow_dispatch`; ดาวน์โหลดจาก Actions run → Artifacts (`motorboy-studio-webview-debug-apk`)
-- Workflow build อย่างเดียว ไม่ ping/ตรวจ URL หลัง deploy; เว็บที่เปลี่ยนบน production จะแสดงใน APK ครั้งถัดไปที่เปิดแอปโดยไม่ต้อง rebuild
-- APK เป็น debug-signed สำหรับติดตั้งทดสอบ ไม่ใช่ release สำหรับ Play Store; release ต้องตั้ง signing key ใน GitHub Secrets ห้าม commit keystore
+
+#### Download ⬇️
+
+- **ดาวน์โหลด APK จาก tagged release ล่าสุด:** [MotorBoy Studio WebView debug APK](https://github.com/sirisakboy/MotorBoy-Studio/releases/latest/download/motorboy-studio-webview-debug.apk)
+- **ดู release และ tag ทั้งหมด:** [GitHub Releases](https://github.com/sirisakboy/MotorBoy-Studio/releases)
+- แต่ละ release จะมี APK และไฟล์ตรวจ SHA-256 (`motorboy-studio-webview-debug.apk.sha256`); ตอนนี้ยังไม่มี release tag จึงใช้ลิงก์ direct download ได้หลัง publish release แรกเท่านั้น ระหว่างนี้เปิด [Android APK workflow runs](https://github.com/sirisakboy/MotorBoy-Studio/actions/workflows/build-android-webview-apk.yml) แล้วดาวน์โหลด artifact จาก run ล่าสุด
+- วิธีปล่อย release: อัปเดต `versionCode`/`versionName` ใน `android/app/build.gradle` แล้ว push tag ที่ตรงกับ `versionName` เช่น `v1.0.0`; workflow ตรวจ tag และแนบ APK กับ checksum ให้อัตโนมัติ
+- Build จาก branch, Pull Request หรือ `workflow_dispatch` ยังดาวน์โหลดเป็น Actions artifact (`motorboy-studio-webview-debug-apk`) และเก็บ 30 วัน
+
+- Workflow ไม่ ping/ตรวจ URL หลัง deploy; เว็บที่เปลี่ยนบน production จะแสดงใน APK ครั้งถัดไปที่เปิดแอปโดยไม่ต้อง rebuild
+- APK ที่ workflow สร้างและแนบ release เป็น **debug-signed สำหรับติดตั้งทดสอบ** ไม่ใช่ Play Store release; การเผยแพร่ Play Store ต้องตั้ง release signing key ใน GitHub Secrets และห้าม commit keystore
 - URL เปลี่ยนได้ที่ `WEB_APP_URL` ใน `android/app/build.gradle`; โฟลเดอร์ Android ถูกกันออกจาก Vercel deployment ด้วย `.vercelignore`
 - Android WebView มี popup สำหรับ OAuth และ file picker พื้นฐาน; GitHub/GitLab/Google อาจจำกัดการล็อกอินใน embedded WebView และยังไม่ได้ยืนยันด้วยบัญชีจริง ใช้เว็บไซต์ใน Chrome หาก OAuth ใช้งานไม่ได้
 
