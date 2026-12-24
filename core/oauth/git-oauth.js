@@ -5,6 +5,10 @@ const express = require("express");
 
 const OAUTH_STATE_TTL_MS = 10 * 60 * 1000;
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
+const TOKEN_REFRESH_SKEW_MS = 60 * 1000;
+const MAX_SESSION_COOKIE_LENGTH = 3800;
+const MAX_OAUTH_TOKEN_LENGTH = 4096;
+const MAX_OAUTH_TOKEN_TTL_SECONDS = 365 * 24 * 60 * 60;
 const SESSION_COOKIE_NAMES = Object.freeze({ github: "mb_gh_session", gitlab: "mb_gl_session" });
 const STATE_COOKIE_NAMES = Object.freeze({ github: "mb_gh_oauth_state", gitlab: "mb_gl_oauth_state" });
 
@@ -72,12 +76,13 @@ function sealSession(provider, session) {
     cipher.update(JSON.stringify({ ...session, provider }), "utf8"),
     cipher.final()
   ]);
-  return [iv.toString("base64url"), cipher.getAuthTag().toString("base64url"), encrypted.toString("base64url")].join(".");
+  const token = [iv.toString("base64url"), cipher.getAuthTag().toString("base64url"), encrypted.toString("base64url")].join(".");
+  return token.length <= MAX_SESSION_COOKIE_LENGTH ? token : "";
 }
 
 function openSession(provider, token) {
   const key = sessionKey(provider);
-  if (!key || typeof token !== "string" || token.length > 8192) return null;
+  if (!key || typeof token !== "string" || token.length > MAX_SESSION_COOKIE_LENGTH) return null;
   const parts = token.split(".");
   if (parts.length !== 3 || parts.some((part) => !/^[A-Za-z0-9_-]+$/.test(part))) return null;
   try {
@@ -92,9 +97,13 @@ function openSession(provider, token) {
     const session = JSON.parse(clear);
     if (
       !session || session.provider !== provider ||
-      typeof session.accessToken !== "string" || !session.accessToken || session.accessToken.length > 4096 ||
+      typeof session.accessToken !== "string" || !session.accessToken || session.accessToken.length > MAX_OAUTH_TOKEN_LENGTH ||
       typeof session.login !== "string" || !session.login || session.login.length > 120 ||
-      !Number.isSafeInteger(session.expiresAt) || session.expiresAt <= Date.now()
+      !Number.isSafeInteger(session.expiresAt) || session.expiresAt <= Date.now() ||
+      (provider === "gitlab" && (
+        typeof session.refreshToken !== "string" || !session.refreshToken || session.refreshToken.length > MAX_OAUTH_TOKEN_LENGTH ||
+        !Number.isSafeInteger(session.accessTokenExpiresAt)
+      ))
     ) return null;
     return session;
   } catch {
@@ -117,28 +126,29 @@ function isAllowedOrigin(req) {
   }
 }
 
+function escapeHtmlAttribute(value) {
+  return String(value).replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    "\"": "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
 function renderPopupResult(ok, provider, message, targetOrigin) {
-  const payload = JSON.stringify({
-    type: ok ? "OAUTH_AUTH_SUCCESS" : "OAUTH_AUTH_ERROR",
-    provider,
-    message: String(message || "")
-  }).replace(/</g, "\\u003c");
-  const target = JSON.stringify(String(targetOrigin || "https://localhost")).replace(/</g, "\\u003c");
+  const safeProvider = provider === "gitlab" ? "gitlab" : "github";
+  const safeMessage = String(message || "").slice(0, 240);
+  const safeTarget = String(targetOrigin || "https://localhost");
+  const statusText = ok
+    ? "Authentication completed. Return to MotorBoy Studio."
+    : "Authentication did not complete. You may close this window.";
   return `<!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><title>MotorBoy Studio OAuth</title></head>
-<body style="background:#09060d;color:#f5f0ff;font-family:system-ui,sans-serif;padding:24px;text-align:center;">
-  <p>${ok ? "Authentication completed. Return to MotorBoy Studio." : "Authentication did not complete. You may close this window."}</p>
-  <script>
-    (function () {
-      var data = ${payload};
-      var targetOrigin = ${target};
-      if (window.opener && typeof window.opener.postMessage === "function") {
-        window.opener.postMessage(data, targetOrigin);
-      }
-      window.close();
-    })();
-  </script>
+<head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>MotorBoy Studio OAuth</title></head>
+<body>
+  <main id="oauth-popup-result" data-ok="${ok ? "true" : "false"}" data-provider="${safeProvider}" data-message="${escapeHtmlAttribute(safeMessage)}" data-target-origin="${escapeHtmlAttribute(safeTarget)}">${statusText}</main>
+  <script src="/assets/oauth-popup.js" defer></script>
 </body>
 </html>`;
 }
@@ -147,6 +157,115 @@ function getSession(req, provider) {
   const cookieName = SESSION_COOKIE_NAMES[provider];
   const token = cookieName ? req.cookies?.[cookieName] : "";
   return token ? openSession(provider, token) : null;
+}
+
+function resolveProvider(value) {
+  if (value === undefined || value === null || value === "") return "github";
+  if (typeof value !== "string") return null;
+  const provider = value.trim().toLowerCase();
+  return provider === "github" || provider === "gitlab" ? provider : null;
+}
+
+function isValidGitHubRepository(repo) {
+  if (typeof repo !== "string" || repo.length > 150) return false;
+  const parts = repo.split("/");
+  return parts.length === 2 &&
+    /^[A-Za-z0-9-]{1,39}$/.test(parts[0]) &&
+    /^[A-Za-z0-9._-]{1,100}$/.test(parts[1]) &&
+    parts.every((part) => part !== "." && part !== "..");
+}
+
+function isValidGitLabRepository(repo) {
+  if (typeof repo !== "string" || repo.length > 255) return false;
+  const parts = repo.split("/");
+  return parts.length >= 2 && parts.length <= 20 &&
+    parts.every((part) => /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/.test(part) && part !== "." && part !== "..");
+}
+
+function isValidRepository(repo, provider) {
+  return provider === "github"
+    ? isValidGitHubRepository(repo)
+    : provider === "gitlab" && isValidGitLabRepository(repo);
+}
+
+function mapProviderStatus(status) {
+  return [401, 403, 404].includes(status) ? status : 502;
+}
+
+function clearSessionCookie(req, res, provider) {
+  const cookieName = SESSION_COOKIE_NAMES[provider];
+  if (cookieName) res.clearCookie(cookieName, cookieOptions(0, secureCookies(req)));
+}
+
+async function getProviderSession(req, res, provider) {
+  const session = getSession(req, provider);
+  if (!session) return { ok: false, status: 401, error: "not_connected" };
+  if (provider !== "gitlab" || session.accessTokenExpiresAt > Date.now() + TOKEN_REFRESH_SKEW_MS) {
+    return { ok: true, session };
+  }
+
+  const clientId = String(process.env.GITLAB_CLIENT_ID || "").trim();
+  const clientSecret = providerClientSecret("gitlab");
+  if (!clientId || !clientSecret) {
+    return { ok: false, status: 503, error: "gitlab_oauth_not_configured" };
+  }
+
+  try {
+    const body = new URLSearchParams({
+      client_id: clientId,
+      client_secret: clientSecret,
+      grant_type: "refresh_token",
+      refresh_token: session.refreshToken
+    });
+    const response = await fetch("https://gitlab.com/oauth/token", {
+      method: "POST",
+      headers: { Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded" },
+      body: body.toString(),
+      signal: AbortSignal.timeout(8000)
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      if (response.status === 400 || response.status === 401) {
+        clearSessionCookie(req, res, "gitlab");
+        return { ok: false, status: 401, error: "session_expired" };
+      }
+      return { ok: false, status: 502, error: "gitlab_token_refresh_failed" };
+    }
+
+    const accessToken = typeof data?.access_token === "string" && data.access_token.length > 0 && data.access_token.length <= MAX_OAUTH_TOKEN_LENGTH
+      ? data.access_token
+      : "";
+    const refreshToken = typeof data?.refresh_token === "string" && data.refresh_token.length > 0 && data.refresh_token.length <= MAX_OAUTH_TOKEN_LENGTH
+      ? data.refresh_token
+      : "";
+    const expiresIn = Number(data?.expires_in);
+    if (!accessToken || !refreshToken || !Number.isSafeInteger(expiresIn) || expiresIn <= 0 || expiresIn > MAX_OAUTH_TOKEN_TTL_SECONDS) {
+      // GitLab rotates refresh tokens, so the old token may already be invalid even when the
+      // successful response is malformed or incomplete. Require a fresh login rather than
+      // retaining a session that is likely impossible to refresh again.
+      clearSessionCookie(req, res, "gitlab");
+      return { ok: false, status: 401, error: "session_expired" };
+    }
+
+    const now = Date.now();
+    const updatedSession = {
+      ...session,
+      accessToken,
+      refreshToken,
+      accessTokenExpiresAt: now + expiresIn * 1000
+    };
+    const encryptedSession = sealSession("gitlab", updatedSession);
+    const remainingSessionMs = Math.min(SESSION_TTL_MS, session.expiresAt - now);
+    if (!encryptedSession || remainingSessionMs <= 0) {
+      clearSessionCookie(req, res, "gitlab");
+      return { ok: false, status: 401, error: "session_expired" };
+    }
+    res.cookie(SESSION_COOKIE_NAMES.gitlab, encryptedSession, cookieOptions(remainingSessionMs, secureCookies(req)));
+    return { ok: true, session: updatedSession };
+  } catch (err) {
+    console.error("[oauth/gitlab-refresh]", err?.message || err);
+    return { ok: false, status: 502, error: "gitlab_token_refresh_failed" };
+  }
 }
 
 function createGitOAuthRouter({ parseBody = true } = {}) {
@@ -314,10 +433,17 @@ function createGitOAuthRouter({ parseBody = true } = {}) {
         signal: AbortSignal.timeout(8000)
       });
       const tokenData = await tokenResp.json().catch(() => ({}));
-      const accessToken = typeof tokenData?.access_token === "string" && tokenData.access_token.length <= 4096
+      const accessToken = typeof tokenData?.access_token === "string" && tokenData.access_token.length > 0 && tokenData.access_token.length <= MAX_OAUTH_TOKEN_LENGTH
         ? tokenData.access_token
         : "";
-      if (!tokenResp.ok || !accessToken) {
+      const refreshToken = typeof tokenData?.refresh_token === "string" && tokenData.refresh_token.length > 0 && tokenData.refresh_token.length <= MAX_OAUTH_TOKEN_LENGTH
+        ? tokenData.refresh_token
+        : "";
+      const expiresIn = Number(tokenData?.expires_in);
+      if (
+        !tokenResp.ok || !accessToken || !refreshToken ||
+        !Number.isSafeInteger(expiresIn) || expiresIn <= 0 || expiresIn > MAX_OAUTH_TOKEN_TTL_SECONDS
+      ) {
         return res.status(200).type("html").send(renderPopupResult(false, "gitlab", "Token exchange failed", callbackOrigin));
       }
       const userResp = await fetch("https://gitlab.com/api/v4/user", {
@@ -332,10 +458,13 @@ function createGitOAuthRouter({ parseBody = true } = {}) {
       if (!/^[A-Za-z0-9._-]{1,120}$/.test(login)) {
         return res.status(200).type("html").send(renderPopupResult(false, "gitlab", "GitLab returned an invalid account", callbackOrigin));
       }
+      const now = Date.now();
       const sessionCookie = sealSession("gitlab", {
         accessToken,
+        refreshToken,
+        accessTokenExpiresAt: now + expiresIn * 1000,
         login,
-        expiresAt: Date.now() + SESSION_TTL_MS
+        expiresAt: now + SESSION_TTL_MS
       });
       if (!sessionCookie) {
         return res.status(200).type("html").send(renderPopupResult(false, "gitlab", "Secure session could not be created", callbackOrigin));
@@ -389,11 +518,13 @@ function createGitOAuthRouter({ parseBody = true } = {}) {
 
   // 4. Scoped Read-Only Git / GitHub / GitLab API proxies
   router.get("/api/git/repos", async (req, res) => {
-    const provider = String(req.query.provider || "github").toLowerCase() === "gitlab" ? "gitlab" : "github";
-    const session = getSession(req, provider);
-    if (!session) {
-      return res.status(401).json({ ok: false, error: "not_connected", provider });
+    const provider = resolveProvider(req.query.provider);
+    if (!provider) return res.status(400).json({ ok: false, error: "invalid_provider" });
+    const auth = await getProviderSession(req, res, provider);
+    if (!auth.ok) {
+      return res.status(auth.status).json({ ok: false, error: auth.error, provider });
     }
+    const { session } = auth;
     try {
       if (provider === "github") {
         const resp = await fetch("https://api.github.com/user/repos?sort=updated&per_page=15", {
@@ -404,7 +535,10 @@ function createGitOAuthRouter({ parseBody = true } = {}) {
           },
           signal: AbortSignal.timeout(8000)
         });
-        if (!resp.ok) return res.status(resp.status).json({ ok: false, error: "github_api_error" });
+        if (!resp.ok) {
+          if (resp.status === 401) clearSessionCookie(req, res, "github");
+          return res.status(resp.status).json({ ok: false, error: "github_api_error" });
+        }
         const list = await resp.json();
         return res.json({
           ok: true,
@@ -426,7 +560,10 @@ function createGitOAuthRouter({ parseBody = true } = {}) {
         headers: { Authorization: `Bearer ${session.accessToken}` },
         signal: AbortSignal.timeout(8000)
       });
-      if (!resp.ok) return res.status(resp.status).json({ ok: false, error: "gitlab_api_error" });
+      if (!resp.ok) {
+        if (resp.status === 401) clearSessionCookie(req, res, "gitlab");
+        return res.status(resp.status).json({ ok: false, error: "gitlab_api_error" });
+      }
       const list = await resp.json();
       return res.json({
         ok: true,
@@ -449,15 +586,17 @@ function createGitOAuthRouter({ parseBody = true } = {}) {
   });
 
   router.get("/api/git/inspect", async (req, res) => {
-    const provider = String(req.query.provider || "github").toLowerCase() === "gitlab" ? "gitlab" : "github";
+    const provider = resolveProvider(req.query.provider);
+    if (!provider) return res.status(400).json({ ok: false, error: "invalid_provider" });
     const repo = String(req.query.repo || "").trim();
-    if (!repo || !/^[A-Za-z0-9._-]+\/[A-Za-z0-9._/-]+$/.test(repo)) {
+    if (!isValidRepository(repo, provider)) {
       return res.status(400).json({ ok: false, error: "invalid_repo_name" });
     }
-    const session = getSession(req, provider);
-    if (!session) {
-      return res.status(401).json({ ok: false, error: "not_connected", provider });
+    const auth = await getProviderSession(req, res, provider);
+    if (!auth.ok) {
+      return res.status(auth.status).json({ ok: false, error: auth.error, provider });
     }
+    const { session } = auth;
     try {
       if (provider === "github") {
         const headers = {
@@ -470,9 +609,14 @@ function createGitOAuthRouter({ parseBody = true } = {}) {
           fetch(`https://api.github.com/repos/${repo}/commits?per_page=8`, { headers, signal: AbortSignal.timeout(8000) }),
           fetch(`https://api.github.com/repos/${repo}/pulls?state=open&per_page=8`, { headers, signal: AbortSignal.timeout(8000) })
         ]);
-        const branches = branchesR.ok ? await branchesR.json() : [];
-        const commits = commitsR.ok ? await commitsR.json() : [];
-        const pulls = pullsR.ok ? await pullsR.json() : [];
+        const failedResponse = [branchesR, commitsR, pullsR].find((response) => !response.ok);
+        if (failedResponse) {
+          if (failedResponse.status === 401) clearSessionCookie(req, res, provider);
+          return res.status(mapProviderStatus(failedResponse.status)).json({ ok: false, error: "github_api_error", provider });
+        }
+        const branches = await branchesR.json();
+        const commits = await commitsR.json();
+        const pulls = await pullsR.json();
         return res.json({
           ok: true,
           provider: "github",
@@ -500,9 +644,14 @@ function createGitOAuthRouter({ parseBody = true } = {}) {
         fetch(`https://gitlab.com/api/v4/projects/${encoded}/repository/commits?per_page=8`, { headers, signal: AbortSignal.timeout(8000) }),
         fetch(`https://gitlab.com/api/v4/projects/${encoded}/merge_requests?state=opened&per_page=8`, { headers, signal: AbortSignal.timeout(8000) })
       ]);
-      const branches = branchesR.ok ? await branchesR.json() : [];
-      const commits = commitsR.ok ? await commitsR.json() : [];
-      const mrs = mrsR.ok ? await mrsR.json() : [];
+      const failedResponse = [branchesR, commitsR, mrsR].find((response) => !response.ok);
+      if (failedResponse) {
+        if (failedResponse.status === 401) clearSessionCookie(req, res, provider);
+        return res.status(mapProviderStatus(failedResponse.status)).json({ ok: false, error: "gitlab_api_error", provider });
+      }
+      const branches = await branchesR.json();
+      const commits = await commitsR.json();
+      const mrs = await mrsR.json();
       return res.json({
         ok: true,
         provider: "gitlab",
@@ -538,7 +687,7 @@ function createGitOAuthRouter({ parseBody = true } = {}) {
     const repo = String(req.body?.repo || "").trim();
     const title = String(req.body?.title || "").trim().slice(0, 160);
     const body = String(req.body?.body || "").trim().slice(0, 4000);
-    if (!repo || !/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(repo) || !title) {
+    if (!isValidGitHubRepository(repo) || !title) {
       return res.status(400).json({ ok: false, error: "invalid_issue_payload" });
     }
     const session = getSession(req, "github");
@@ -557,8 +706,9 @@ function createGitOAuthRouter({ parseBody = true } = {}) {
         body: JSON.stringify({ title, body }),
         signal: AbortSignal.timeout(8000)
       });
-      const data = await resp.json();
+      const data = await resp.json().catch(() => ({}));
       if (!resp.ok) {
+        if (resp.status === 401) clearSessionCookie(req, res, "github");
         return res.status(resp.status).json({ ok: false, error: "github_issue_failed", message: data?.message || "Failed" });
       }
       return res.json({ ok: true, number: data.number, url: data.html_url, title: data.title });

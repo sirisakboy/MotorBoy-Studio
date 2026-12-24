@@ -1690,6 +1690,11 @@
         "extension": "yml"
       },
       {
+        "path": ".github/workflows/daily-vercel-production.yml",
+        "bytes": 2883,
+        "extension": "yml"
+      },
+      {
         "path": ".github/workflows/sync-studio-catalogs.yml",
         "bytes": 3581,
         "extension": "yml"
@@ -1965,6 +1970,11 @@
         "extension": "jpg"
       },
       {
+        "path": "assets/oauth-popup.js",
+        "bytes": 855,
+        "extension": "js"
+      },
+      {
         "path": "assets/pyodide/LICENSE-APACHE-2.0",
         "bytes": 11358,
         "extension": "0"
@@ -2046,7 +2056,7 @@
       },
       {
         "path": "assets/studio-modules.js",
-        "bytes": 94139,
+        "bytes": 94673,
         "extension": "js"
       },
       {
@@ -2076,7 +2086,7 @@
       },
       {
         "path": "atlas/project-index.json",
-        "bytes": 87134,
+        "bytes": 87358,
         "extension": "json"
       },
       {
@@ -2301,7 +2311,7 @@
       },
       {
         "path": "core/oauth/git-oauth.js",
-        "bytes": 24478,
+        "bytes": 31159,
         "extension": "js"
       },
       {
@@ -2671,7 +2681,7 @@
       },
       {
         "path": "package-lock.json",
-        "bytes": 224428,
+        "bytes": 227214,
         "extension": "json"
       },
       {
@@ -2686,7 +2696,7 @@
       },
       {
         "path": "README.md",
-        "bytes": 55128,
+        "bytes": 55703,
         "extension": "md"
       },
       {
@@ -2831,7 +2841,7 @@
       },
       {
         "path": "tests/deployment-config.test.cjs",
-        "bytes": 4391,
+        "bytes": 5085,
         "extension": "cjs"
       },
       {
@@ -2841,7 +2851,7 @@
       },
       {
         "path": "tests/git-oauth.test.cjs",
-        "bytes": 9370,
+        "bytes": 18320,
         "extension": "cjs"
       },
       {
@@ -2891,7 +2901,7 @@
       },
       {
         "path": "tests/phase0-3.test.cjs",
-        "bytes": 21937,
+        "bytes": 22141,
         "extension": "cjs"
       },
       {
@@ -3046,7 +3056,7 @@
       },
       {
         "path": "vercel.json",
-        "bytes": 4762,
+        "bytes": 4775,
         "extension": "json"
       }
     ],
