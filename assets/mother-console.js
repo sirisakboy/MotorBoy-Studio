@@ -22,6 +22,7 @@
   const ROUTE_TITLES = Object.freeze({
     overview: "ภาพรวม",
     apps: "แอพในแบรนด์",
+    projects: "โปรเจกต์",
     "mother-tools": "เครื่องมือ",
     menu: "เมนูทั้งหมด",
     categories: "พื้นที่ทำงาน",
@@ -639,8 +640,8 @@
       ["Dropbox Archive", "ไม่มี automatic Git sync", "repositories", "folder", "dropbox-archive"],
       ["Agent Runtime", "ไม่ probe endpoint ที่ต้อง bearer authorization", "agent-evolution", "branch", "agent-runtime"]
     ]],
-    ["โครงการภายนอก", [
-      ["Arena VPN · 2027-1", "GitHub source เท่านั้น · Bash CLI, WireGuard/OpenVPN และ portal · ไม่มี runtime status ในตัวแม่", "", "shield", "arena-vpn", "", "https://github.com/sirisakboy/2027-1"]
+    ["โครงการและ Runtime", [
+      ["Projects · Arena VPN", "รายละเอียด source จริง + ขอบเขต MotorBoy Sandbox · read-only · ยังไม่มี VM target", "projects", "repo", ""]
     ]]
   ].forEach(([group, entries]) => entries.forEach(([name, description, route, icon, appId, action, href]) => {
     addMenuItem(group, { name, description, route, icon, appId, action: action || "", href: href || "" });

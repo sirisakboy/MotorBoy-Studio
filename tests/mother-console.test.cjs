@@ -43,7 +43,7 @@ test("Mother Console routes every shipped destination as a single visible page",
   try {
     const api = window.MotorBoyMotherConsole;
     const routes = [
-      "overview", "apps", "mother-tools", "menu", "categories", "studio-ai", "repositories",
+      "overview", "apps", "projects", "mother-tools", "menu", "categories", "studio-ai", "repositories",
       "shop-ai", "workbench", "model-lab", "finance-lab", "vision-lab", "game-lab",
       "translation-lab", "rcmb-tts", "t2t-offline", "clarify-compare", "study", "atlas",
       "creative-studio", "commerce-deals", "crypto-lab", "news-intelligence", "live-conversation",
@@ -64,32 +64,38 @@ test("Mother Console routes every shipped destination as a single visible page",
       assert.ok(window.document.getElementById(route), `${app.appId} target ${app.openAddress} must exist`);
     }
     for (const card of window.document.querySelectorAll(".mother-menu-item")) {
-      if (card.hasAttribute("data-mother-external-project")) {
-        assert.equal(card.tagName, "A");
-        assert.equal(card.href, "https://github.com/sirisakboy/2027-1");
-        assert.equal(card.target, "_blank");
-        assert.match(card.rel, /noopener/);
-      } else {
-        assert.ok(window.document.getElementById(card.dataset.motherRoute), `${card.textContent} should target a real element`);
-      }
+      assert.equal(card.tagName, "BUTTON");
+      assert.ok(window.document.getElementById(card.dataset.motherRoute), `${card.textContent} should target a real element`);
     }
-    api.navigate("apps", { push: false });
-    const project = window.document.querySelector('#motherExternalProjects [data-project-id="arena-vpn"]');
-    assert.equal(project.dataset.projectStatus, "source-only");
-    assert.equal(project.querySelector(".mother-status-chip"), null, "an external source link must not imply live readiness");
-    const projectLink = project.querySelector("a[href]");
-    assert.equal(projectLink.href, "https://github.com/sirisakboy/2027-1");
-    assert.equal(projectLink.target, "_blank");
-    assert.match(projectLink.rel, /noopener/);
-    assert.match(project.textContent, /ยังไม่ได้ติดตั้ง เชื่อม runtime หรือเฝ้าสถานะ/);
+    assert.ok(window.document.querySelector('.nav-item[data-scroll-target="projects"]'), "Projects should be in primary navigation");
+
+    api.navigate("projects", { push: false });
+    const projectsPage = window.document.querySelector("#projects");
+    const arenaProject = projectsPage.querySelector('[data-project-id="arena-vpn"]');
+    const motorboySandbox = projectsPage.querySelector('[data-project-id="motorboy-sandbox"]');
+    assert.equal(arenaProject.dataset.projectStatus, "source-reviewed");
+    assert.equal(motorboySandbox.dataset.projectStatus, "no-linux-target");
+    assert.match(projectsPage.textContent, /ไม่ใช่การตรวจสุขภาพ VM แบบสด/);
+    assert.match(projectsPage.textContent, /browser-local/);
+    assert.match(projectsPage.textContent, /Vercel Sandbox, Cloudflare Containers และ GitHub Codespaces ถูกปิดไว้/);
+    assert.match(projectsPage.textContent, /ไม่มี Linux VM executor\/target ที่ลงทะเบียน/);
+    assert.match(projectsPage.textContent, /api\/tools\/execute รับเฉพาะ JS\/TS ที่จำกัดด้วย QuickJS/);
+    assert.match(projectsPage.textContent, /ไม่สร้าง VM, ไม่เก็บ SSH credential, ไม่ติดตั้ง/);
+    const projectLinks = [...projectsPage.querySelectorAll("a[href]")];
+    assert.equal(projectLinks.length, 1, "Projects exposes only the source link; it does not invent a VM portal URL");
+    assert.equal(projectLinks[0].href, "https://github.com/sirisakboy/2027-1");
+    assert.equal(projectLinks[0].target, "_blank");
+    assert.match(projectLinks[0].rel, /noopener/);
+    assert.equal(projectsPage.querySelectorAll("button, form, input, [data-execute], [data-project-action]").length, 0,
+      "read-only project details must not expose a command or configuration action");
+
     api.navigate("menu", { push: false });
-    const menuProject = window.document.querySelector('[data-mother-external-project="arena-vpn"]');
+    const menuProject = window.document.querySelector('.mother-menu-item[data-mother-route="projects"]');
     assert.ok(menuProject);
-    assert.equal(menuProject.href, projectLink.href);
     const search = window.document.querySelector("#motherMenuSearch");
     search.value = "Arena VPN";
     search.dispatchEvent(new window.Event("input", { bubbles: true }));
-    assert.deepEqual([...window.document.querySelectorAll(".mother-menu-item")].map((card) => card.dataset.motherExternalProject || card.dataset.motherRoute), ["arena-vpn"]);
+    assert.deepEqual([...window.document.querySelectorAll(".mother-menu-item")].map((card) => card.dataset.motherRoute), ["projects"]);
     assert.equal(window.document.querySelectorAll("#mobileTabbar .mobile-tab").length, 5);
     assert.equal(window.document.querySelector("#media-studio").hidden, true);
     assert.equal(window.document.querySelector("#commandPalette").hidden, true);

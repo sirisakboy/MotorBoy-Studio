@@ -3942,6 +3942,8 @@ body[data-navigation-mode="single-view"] .mother-overview::after { content: none
 .mother-workspace-row > b { color: #ffb4d6; font-size: 14px; }
 
 /* Mother Console route headers and app registry */
+.nav-item[data-scroll-target="projects"] .nav-text b,
+.nav-item[data-scroll-target="projects"] .nav-text small { font-size: 14px; }
 .mother-page-back { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px; color: #ffe1f0; border-color: rgba(255,126,192,.28); background: rgba(255,79,163,.08); }
 .mother-page-back .icon { width: 20px; height: 20px; }
 #topbarRouteTitle { color: #fff5fc; font-size: 15px; letter-spacing: .02em; }
@@ -3969,16 +3971,34 @@ body[data-navigation-mode="single-view"] .mother-overview::after { content: none
 .mother-open-button { min-width: 120px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 12px; border: 1px solid rgba(255,126,192,.26); border-radius: 12px; color: #ffe2f1; background: rgba(255,79,163,.1); font-size: 14px; font-weight: 750; }
 .mother-open-button:hover { border-color: rgba(255,126,192,.6); background: rgba(255,79,163,.18); }
 .mother-open-button .icon { width: 16px; height: 16px; }
-.mother-external-projects { margin-top: 28px; }
-.mother-external-project-card { min-width: 0; display: grid; grid-template-columns: 42px minmax(0,1fr) auto auto; align-items: center; gap: 12px; padding: 15px; border: 1px solid rgba(255,255,255,.1); border-radius: 16px; background: linear-gradient(145deg, rgba(22,14,27,.72), rgba(12,10,17,.84)); }
-.mother-external-project-icon { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid rgba(182,156,255,.28); border-radius: 13px; color: #cbb4ff; background: rgba(144,102,255,.1); }
-.mother-external-project-icon .icon { width: 21px; height: 21px; }
-.mother-external-project-copy { min-width: 0; }
-.mother-external-project-copy strong { display: block; color: #fff7fc; font-size: 17px; line-height: 1.3; }
-.mother-external-project-copy small { display: block; margin-top: 4px; color: #d2c4d7; font-size: 14px; line-height: 1.4; }
-.mother-external-project-copy p { margin: 7px 0 0; color: #bdaec4; font-size: 14px; line-height: 1.45; }
-.mother-external-project-state { padding: 7px 9px; border: 1px solid rgba(182,156,255,.25); border-radius: 999px; color: #ddceff; background: rgba(144,102,255,.08); font: 700 12px/1.2 var(--mono); white-space: nowrap; }
-.mother-external-project-link { white-space: nowrap; text-decoration: none; }
+.mother-projects-page .section-heading > p { max-width: 560px; color: #d1c2d7; font-size: 14px; line-height: 1.55; }
+.mother-projects-page .section-index { font-size: 14px; letter-spacing: .08em; }
+.mother-projects-notice { min-width: 0; display: grid; grid-template-columns: 44px minmax(0,1fr) auto; align-items: center; gap: 12px; margin: 0 0 16px; padding: 14px; border: 1px solid rgba(255,195,106,.28); border-radius: 16px; background: linear-gradient(120deg, rgba(79,54,24,.26), rgba(20,14,24,.92)); }
+.mother-projects-notice-icon, .mother-project-icon { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid rgba(255,195,106,.28); border-radius: 13px; color: #ffd18a; background: rgba(255,195,106,.08); }
+.mother-projects-notice-icon .icon, .mother-project-icon .icon { width: 21px; height: 21px; }
+.mother-projects-notice-copy { min-width: 0; }
+.mother-projects-notice-copy strong { display: block; color: #fff5e5; font-size: 16px; line-height: 1.4; }
+.mother-projects-notice-copy p { margin: 4px 0 0; color: #dccdb9; font-size: 14px; line-height: 1.5; }
+.mother-projects-state { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; padding: 7px 10px; border: 1px solid rgba(255,195,106,.33); border-radius: 999px; color: #ffe0a8; background: rgba(255,195,106,.09); font: 700 14px/1.2 var(--mono); text-align: center; white-space: nowrap; }
+.mother-projects-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: stretch; gap: 14px; }
+.mother-project-card { min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 17px; border: 1px solid rgba(255,255,255,.11); border-radius: 17px; background: linear-gradient(145deg, rgba(22,14,27,.88), rgba(12,10,17,.96)); }
+.mother-project-runtime-card { border-color: rgba(255,195,106,.24); }
+.mother-project-card-heading { min-width: 0; display: grid; grid-template-columns: 44px minmax(0,1fr) auto; align-items: center; gap: 10px; }
+.mother-project-icon { border-color: rgba(182,156,255,.28); color: #cbb4ff; background: rgba(144,102,255,.1); }
+.mother-project-kicker { margin: 0 0 3px; color: #cdbce0; font-size: 14px; font-weight: 700; line-height: 1.35; letter-spacing: .035em; }
+.mother-project-card-heading h3 { margin: 0; color: #fff7fc; font-size: 20px; line-height: 1.25; }
+.mother-project-summary { margin: 0; color: #e0d3e3; font-size: 14px; line-height: 1.55; }
+.mother-project-facts { display: grid; gap: 0; margin: 0; border-top: 1px solid rgba(255,255,255,.09); }
+.mother-project-facts > div { display: grid; grid-template-columns: minmax(125px,.7fr) minmax(0,1.3fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.075); }
+.mother-project-facts dt { color: #cab8d0; font-size: 14px; font-weight: 700; line-height: 1.45; }
+.mother-project-facts dd { min-width: 0; margin: 0; color: #f0e7f1; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.mother-project-facts code { color: #f0d6ff; font: 14px/1.5 var(--mono); overflow-wrap: anywhere; }
+.mother-project-source-link { align-self: flex-start; margin-top: auto; text-decoration: none; }
+.mother-project-boundary { margin-top: 16px; padding: 17px; border: 1px solid rgba(255,255,255,.1); border-radius: 16px; background: rgba(16,11,20,.72); }
+.mother-project-boundary-heading { display: flex; align-items: center; gap: 9px; }
+.mother-project-boundary-heading .icon { width: 20px; height: 20px; color: #ffd18a; }
+.mother-project-boundary-heading h3 { margin: 0; color: #fff1df; font-size: 18px; }
+.mother-project-boundary ul { display: grid; gap: 8px; margin: 12px 0 0; padding-left: 22px; color: #dfd2e1; font-size: 14px; line-height: 1.55; }
 .mother-menu-item { text-decoration: none; }
 .mother-module-context { display: block; margin: 20px 0 0; padding: 14px 16px; border: 1px solid rgba(255,255,255,.12); border-radius: 15px; background: linear-gradient(110deg, rgba(25,14,27,.9), rgba(12,10,16,.95)); }
 .mother-module-context-label { color: #d9c3dc; font-size: 14px; font-weight: 750; }
@@ -4095,9 +4115,16 @@ body[data-navigation-mode="single-view"] .icon-button { min-width: 48px; min-hei
   .mother-app-icon { width: 38px; height: 38px; grid-row: span 2; }
   .mother-app-card-footer { align-items: flex-start; flex-direction: column; }
   .mother-open-button { width: 100%; }
-  .mother-external-project-card { grid-template-columns: 42px minmax(0,1fr); align-items: start; gap: 10px; }
-  .mother-external-project-state { grid-column: 2; justify-self: start; }
-  .mother-external-project-link { grid-column: 1 / -1; }
+  .mother-projects-notice { grid-template-columns: 40px minmax(0,1fr); align-items: start; gap: 9px; padding: 12px; }
+  .mother-projects-notice-icon, .mother-project-icon { width: 40px; height: 40px; }
+  .mother-projects-notice-copy { align-self: center; }
+  .mother-projects-notice > .mother-projects-state { grid-column: 2; justify-self: start; }
+  .mother-projects-grid { grid-template-columns: minmax(0,1fr); }
+  .mother-project-card { padding: 14px; }
+  .mother-project-card-heading { grid-template-columns: 40px minmax(0,1fr); }
+  .mother-project-card-heading .mother-projects-state { grid-column: 2; justify-self: start; }
+  .mother-project-facts > div { grid-template-columns: minmax(0,1fr); gap: 3px; padding: 9px 0; }
+  .mother-project-source-link { width: 100%; }
   .mother-attention-row, .mother-health-row { grid-template-columns: 24px minmax(0,1fr); gap: 8px; }
   .mother-attention-row .mother-status-chip, .mother-health-row .mother-status-chip { grid-column: 2; justify-self: start; }
   .mother-attention-row > .icon:last-child, .mother-health-row > .icon:last-child { display: none; }

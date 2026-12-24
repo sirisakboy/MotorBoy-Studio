@@ -70,6 +70,7 @@
         <p class="nav-label">MOTHER CONSOLE</p>
         <button class="nav-item active" data-scroll-target="overview" aria-current="location"><svg class="icon"><use href="#i-grid"></use></svg><span class="nav-text"><b>ภาพรวม</b><small>สถานะและงานที่ต้องทำก่อน</small></span></button>
         <button class="nav-item" data-scroll-target="apps"><svg class="icon"><use href="#i-box"></use></svg><span class="nav-text"><b>แอพในแบรนด์</b><small>ทะเบียนจากโมดูลจริง</small></span></button>
+        <button class="nav-item" data-scroll-target="projects"><svg class="icon"><use href="#i-repo"></use></svg><span class="nav-text"><b>โปรเจกต์</b><small>Arena VPN · Read-only</small></span></button>
         <button class="nav-item" data-scroll-target="studio-ai"><svg class="icon"><use href="#i-spark"></use></svg><span class="nav-text"><b>RCMB AI</b><small>ผู้ช่วยอู่และแชต</small></span></button>
         <button class="nav-item" data-scroll-target="mother-tools"><svg class="icon"><use href="#i-wrench"></use></svg><span class="nav-text"><b>เครื่องมือ</b><small>งานช่างและหน้าร้าน</small></span></button>
         <button class="nav-item" data-scroll-target="menu"><svg class="icon"><use href="#i-menu"></use></svg><span class="nav-text"><b>เมนูทั้งหมด</b><small>แผนที่โมดูลและค้นหา</small></span></button>
@@ -275,15 +276,63 @@
           <div class="section-heading"><div><p class="section-index">MOTHER REGISTRY</p><h2 id="motherAppsTitle">แอพในแบรนด์</h2></div><p>ทะเบียนจากโมดูลและ health source ที่มีจริง สถานะที่ยังไม่ตรวจจะแสดงตรงตามนั้น</p></div>
           <div class="mother-registry-summary"><span><svg class="icon"><use href="#i-shield"></use></svg> สถานะไม่อนุมานจากการมีลิงก์</span><span id="motherRegistryCount">กำลังอ่านทะเบียน…</span></div>
           <div id="motherAppGroups" class="mother-app-groups" aria-live="polite"></div>
-          <section class="mother-external-projects" id="motherExternalProjects" aria-labelledby="motherExternalProjectsTitle">
-            <div class="mother-registry-group-heading"><div><p class="section-index">EXTERNAL PROJECT SOURCE</p><h3 id="motherExternalProjectsTitle">โปรเจกต์จาก GitHub</h3></div><span>ลิงก์ต้นทาง · ไม่มีสถานะ runtime ในตัวแม่</span></div>
-            <article class="mother-external-project-card" data-project-id="arena-vpn" data-project-status="source-only">
-              <span class="mother-external-project-icon"><svg class="icon"><use href="#i-shield"></use></svg></span>
-              <div class="mother-external-project-copy"><strong>Arena VPN · 2027-1</strong><small>WireGuard / OpenVPN · Bash CLI · Web Portal · Android Proxy project</small><p>เพิ่มเข้าศูนย์กลางเป็นแหล่งอ้างอิง GitHub เท่านั้น — ยังไม่ได้ติดตั้ง เชื่อม runtime หรือเฝ้าสถานะจาก MotorBoy Studio</p></div>
-              <span class="mother-external-project-state">SOURCE ONLY</span>
-              <a class="mother-open-button mother-external-project-link" href="https://github.com/sirisakboy/2027-1" target="_blank" rel="noopener noreferrer" aria-label="เปิด repository ของ Arena VPN บน GitHub ในแท็บใหม่">เปิด GitHub Repository<svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
+        </section>
+
+        <section class="section mother-page mother-projects-page" id="projects" aria-labelledby="motherProjectsTitle">
+          <div class="section-heading">
+            <div><p class="section-index">PROJECTS · READ-ONLY</p><h2 id="motherProjectsTitle">โปรเจกต์</h2></div>
+            <p>ข้อมูลจาก source code ที่ตรวจแล้วเท่านั้น · ไม่มีคำสั่งติดตั้ง, remote execution หรือ health probe ไปยัง VM</p>
+          </div>
+
+          <div class="mother-projects-notice" role="note" aria-label="ขอบเขตสถานะการเชื่อมต่อ">
+            <span class="mother-projects-notice-icon"><svg class="icon"><use href="#i-shield"></use></svg></span>
+            <div class="mother-projects-notice-copy">
+              <strong>ยังไม่มี Linux VM target ที่ลงทะเบียนใน MotorBoy</strong>
+              <p>สถานะด้านล่างอ้างอิง policy และ runtime wiring ใน repository นี้ ไม่ใช่การตรวจสุขภาพ VM แบบสด</p>
+            </div>
+            <span class="mother-projects-state">NOT CONNECTED</span>
+          </div>
+
+          <div class="mother-projects-grid">
+            <article class="mother-project-card" data-project-id="arena-vpn" data-project-status="source-reviewed">
+              <header class="mother-project-card-heading">
+                <span class="mother-project-icon"><svg class="icon"><use href="#i-shield"></use></svg></span>
+                <div><p class="mother-project-kicker">EXTERNAL SOURCE · 2027-1</p><h3>Arena VPN</h3></div>
+                <span class="mother-projects-state">READ ONLY</span>
+              </header>
+              <p class="mother-project-summary">โปรเจกต์ VPN แบบ Bash สำหรับจัดการ WireGuard / OpenVPN, SSH remote control และ Web Portal บน Linux VM — MotorBoy ยังไม่ได้เชื่อมต่อหรือเรียกใช้คำสั่งของโปรเจกต์นี้</p>
+              <dl class="mother-project-facts">
+                <div><dt>Remote path ใน source</dt><dd>SSH ไปยัง host ที่มีอยู่แล้ว; คำสั่ง bootstrap ตรวจ Debian/Ubuntu และ sudo แบบไม่ถามรหัส</dd></div>
+                <div><dt>ขอบเขตหน้านี้</dt><dd>อ่านข้อเท็จจริงและเปิด repository เท่านั้น · ไม่มี terminal, install, status polling หรือ VPN control</dd></div>
+                <div><dt>แหล่งอ้างอิง</dt><dd><code>2027-1/lib/remote.sh</code> · <code>arena-vpn</code> · <code>portal/bin/api.sh</code></dd></div>
+              </dl>
+              <a class="mother-open-button mother-project-source-link" href="https://github.com/sirisakboy/2027-1" target="_blank" rel="noopener noreferrer" aria-label="อ่าน source ของ Arena VPN บน GitHub ในแท็บใหม่">อ่าน GitHub source<svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
             </article>
-          </section>
+
+            <article class="mother-project-card mother-project-runtime-card" data-project-id="motorboy-sandbox" data-project-status="no-linux-target">
+              <header class="mother-project-card-heading">
+                <span class="mother-project-icon"><svg class="icon"><use href="#i-hard-drive"></use></svg></span>
+                <div><p class="mother-project-kicker">MOTORBOY RUNTIME · REPOSITORY POLICY</p><h3>MotorBoy Sandbox</h3></div>
+                <span class="mother-projects-state">NO VM TARGET</span>
+              </header>
+              <p class="mother-project-summary">Runtime ที่เปิดใช้อยู่ใน code path ปัจจุบันเป็น browser-local QuickJS ไม่ใช่ persistent Linux VM และไม่มีปลายทาง Arena VPN ให้เชื่อมต่อ</p>
+              <dl class="mother-project-facts">
+                <div><dt>Active execution provider</dt><dd><code>browser-local</code> · แยกจาก host, filesystem และ network</dd></div>
+                <div><dt>Linux providers ใน policy</dt><dd>Vercel Sandbox, Cloudflare Containers และ GitHub Codespaces ถูกปิดไว้</dd></div>
+                <div><dt>Production integration</dt><dd>ไม่มี Linux VM executor/target ที่ลงทะเบียนกับ API; /api/tools/execute รับเฉพาะ JS/TS ที่จำกัดด้วย QuickJS</dd></div>
+                <div><dt>หลักฐานใน repo</dt><dd><code>core/sandbox/policy.json</code> · <code>core/sandbox/code-runtime.js</code> · <code>docs/sandbox-runtime-status.md</code></dd></div>
+              </dl>
+            </article>
+          </div>
+
+          <aside class="mother-project-boundary" aria-labelledby="motherProjectBoundaryTitle">
+            <div class="mother-project-boundary-heading"><svg class="icon"><use href="#i-lock"></use></svg><h3 id="motherProjectBoundaryTitle">ขอบเขตการเชื่อมต่อ</h3></div>
+            <ul>
+              <li>Browser QuickJS ไม่มี shell, network หรือ filesystem bridge จึงใช้ SSH และรัน Arena VPN CLI จาก runtime นี้ไม่ได้</li>
+              <li>Linux sandbox adapters ที่มีใน source ยัง disabled และไม่ถูกต่อเข้ากับ production endpoint; ไม่ใช่ VM ถาวรที่มี target ให้เลือก</li>
+              <li>หน้านี้ไม่สร้าง VM, ไม่เก็บ SSH credential, ไม่ติดตั้ง และไม่ส่งคำสั่งไปยังเครื่องใด</li>
+            </ul>
+          </aside>
         </section>
 
         <section class="section mother-page mother-tools-page" id="mother-tools" aria-labelledby="motherToolsTitle">
