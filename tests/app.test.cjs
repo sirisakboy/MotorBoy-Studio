@@ -12,6 +12,7 @@ const { IDBFactory } = require("fake-indexeddb");
 const ROOT = path.resolve(__dirname, "..");
 const HTML = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 const APP = fs.readFileSync(path.join(ROOT, "assets/app.js"), "utf8");
+const MOTHER_CONSOLE = fs.readFileSync(path.join(ROOT, "assets/mother-console.js"), "utf8");
 const PYTHON_RUNNER = fs.readFileSync(path.join(ROOT, "assets/python-runner.js"), "utf8");
 const KLINE_CLIENT = fs.readFileSync(path.join(ROOT, "assets/kline-client.js"), "utf8");
 const HARDWARE = fs.readFileSync(path.join(ROOT, "assets/hardware-tools.js"), "utf8");
@@ -702,17 +703,16 @@ test("JavaScript and TypeScript registry tools call the isolated execution endpo
   }
 });
 
-test("Neon MotorBoy key art is used in the hero and cached for offline use", () => {
+test("Mother Console replaces the oversized hero and keeps static PWA assets cache-ready", () => {
   const app = harness();
   try {
-    const hero = app.document.querySelector(".hero-art img");
-    const poster = app.document.querySelector(".showcase-poster img");
-    assert.equal(hero.getAttribute("src"), "./assets/motorboy-neon-rider.jpg");
-    assert.equal(poster.getAttribute("src"), "./assets/motorboy-neon-city.jpg");
-    assert.equal(poster.getAttribute("alt"), "MotorBoy neon city artwork");
-    assert.equal(poster.getAttribute("loading"), "lazy");
-    assert.match(app.document.querySelector(".hero h1").textContent, /RIDE HARD/);
-    assert.match(app.document.querySelector(".hero h1").textContent, /BUILD LOUD/);
+    const overview = app.document.querySelector("#overview");
+    assert.ok(overview);
+    assert.match(overview.querySelector("h1").textContent, /ภาพรวม/);
+    assert.match(overview.querySelector("h1").textContent, /ตัวแม่/);
+    assert.equal(overview.querySelector(".hero-art"), null);
+    assert.equal(app.document.querySelector("#showcase").hidden, true);
+    assert.equal(app.document.querySelectorAll("#quick-start .quick-start-card").length, 6);
     assert.ok(CSS.includes("--sunset: linear-gradient"));
     assert.ok(CSS.includes("NEON OPEN-WORLD OVERHAUL"));
     assert.ok(app.document.querySelector(".content > .neon-showcase"));
@@ -720,6 +720,7 @@ test("Neon MotorBoy key art is used in the hero and cached for offline use", () 
     assert.equal(app.document.querySelectorAll(".category-card").length, 3);
     const worker = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
     assert.match(worker, /motorboy-studio-v\d+/);
+    assert.match(worker, /\.\/assets\/mother-console\.js/);
     assert.match(worker, /\.\/assets\/model-lab\.js/);
     assert.match(worker, /\.\/assets\/finance-lab\.js/);
     assert.match(worker, /\.\/assets\/vision-lab\.js/);
@@ -3149,38 +3150,56 @@ test("Study Library normalizes bare URLs inside its configured allowlist and fal
   }
 });
 
-test("Mobile-first Quick Start dock, thumb-zone tab bar, and grouped sidebar navigation work together", () => {
+test("Mother Console Quick Start, five primary tabs, and sidebar navigation work together", () => {
   const app = harness();
   try {
+    app.window.eval(MOTHER_CONSOLE);
     const quickCards = [...app.document.querySelectorAll("#quick-start .quick-start-card")];
     assert.equal(quickCards.length, 6);
     const tabs = [...app.document.querySelectorAll("#mobileTabbar .mobile-tab")];
-    assert.equal(tabs.length, 5);
+    assert.deepEqual(tabs.map((tab) => tab.dataset.mobileTab), ["overview", "apps", "rcmb", "tools", "menu"]);
     assert.ok(app.document.querySelector('.navigation .nav-item[data-scroll-target="translation-lab"]'));
-    assert.equal(app.document.querySelector("#topbarSectionTitle").textContent, "หน้าแรก");
+    assert.equal(app.document.querySelector("#topbarSectionTitle").textContent, "ภาพรวม");
 
     app.click('#quick-start .quick-start-card[data-scroll-target="translation-lab"]');
-    assert.equal(app.document.querySelector("#topbarSectionTitle").textContent, "แปลภาษา 2 ฝ่าย");
-    assert.equal(app.document.querySelector('.mobile-tab[data-mobile-tab="train"]').getAttribute("aria-current"), "location");
+    assert.equal(app.window.MotorBoyMotherConsole.getCurrentRoute(), "translation-lab");
+    assert.equal(app.document.querySelector("#topbarSectionTitle").textContent, "Translation Lab");
 
-    app.click('.mobile-tab[data-mobile-tab="study"]');
-    assert.equal(app.document.querySelector("#topbarSectionTitle").textContent, "ส่งลิงก์ศึกษา");
-    assert.equal(app.document.querySelector('.mobile-tab[data-mobile-tab="study"]').getAttribute("aria-current"), "location");
+    app.click('#quick-start .quick-start-card[data-scroll-target="studio-ai"]');
+    assert.equal(app.window.MotorBoyMotherConsole.getCurrentRoute(), "studio-ai");
+    assert.equal(app.document.querySelector("#topbarSectionTitle").textContent, "RCMB AI");
+    assert.equal(app.document.querySelector('.mobile-tab[data-mobile-tab="rcmb"]').getAttribute("aria-current"), "page");
 
-    const tabMenu = app.document.querySelector("#mobileTabMenu");
-    tabMenu.click();
-    assert.equal(tabMenu.getAttribute("aria-expanded"), "true");
+    app.click('.mobile-tab[data-mobile-tab="tools"]');
+    assert.equal(app.window.MotorBoyMotherConsole.getCurrentRoute(), "mother-tools");
+    assert.equal(app.document.querySelector("#topbarSectionTitle").textContent, "เครื่องมือ");
+    assert.equal(app.document.querySelector('.mobile-tab[data-mobile-tab="tools"]').getAttribute("aria-current"), "page");
+    app.click('.mother-tool-card[data-mother-tool="dtc"]');
+    assert.equal(app.document.querySelector("#toolDialog").hasAttribute("open"), true);
+    assert.ok(app.document.querySelector("#dtcForm"));
+    app.click('[data-close-dialog="toolDialog"]');
+
+    app.click('.mobile-tab[data-mobile-tab="menu"]');
+    assert.equal(app.window.MotorBoyMotherConsole.getCurrentRoute(), "menu");
+    assert.equal(app.document.querySelector("#topbarSectionTitle").textContent, "เมนูทั้งหมด");
+    assert.equal(app.document.querySelector('.mobile-tab[data-mobile-tab="menu"]').getAttribute("aria-current"), "page");
+
+    const mobileMenu = app.document.querySelector("#mobileMenu");
+    mobileMenu.click();
+    assert.equal(mobileMenu.getAttribute("aria-expanded"), "true");
     assert.equal(app.document.querySelector("#sidebar").classList.contains("open"), true);
     assert.equal(app.document.activeElement.id, "sidebarClose");
 
     app.document.dispatchEvent(new app.window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-    assert.equal(tabMenu.getAttribute("aria-expanded"), "false");
+    assert.equal(mobileMenu.getAttribute("aria-expanded"), "false");
     assert.equal(app.document.querySelector("#sidebar").classList.contains("open"), false);
-    assert.equal(app.document.activeElement.id, "mobileTabMenu");
+    assert.equal(app.document.activeElement.id, "mobileMenu");
 
     assert.ok(CSS.includes("MOBILE-FIRST EASY UX OVERLAY"));
     assert.ok(CSS.includes("min-height: 44px;"));
     assert.ok(CSS.includes("font-size: 16px !important;"));
+    assert.ok(CSS.includes("font-size: max(14px, 1em);"));
+    assert.ok(CSS.includes(".content :where(a[href],button,.button,[role=\"button\"],summary) { min-height: 48px; }"));
   } finally {
     app.close();
   }

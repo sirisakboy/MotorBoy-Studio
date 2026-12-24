@@ -887,6 +887,14 @@
     const sidebar = $("#sidebar");
     const sidebarWasOpen = sidebar.classList.contains("open");
     const mobileNavigation = sidebarWasOpen && window.matchMedia("(max-width: 960px)").matches;
+    if (window.MotorBoyMotherConsole?.navigate) {
+      window.MotorBoyMotherConsole.navigate(id);
+      closeSidebar();
+      if (mobileNavigation && mainShell) {
+        try { mainShell.focus({ preventScroll: true }); } catch { mainShell.focus(); }
+      }
+      return;
+    }
     setActiveNavigation(id);
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
     closeSidebar();
@@ -3020,7 +3028,7 @@ total_profit</textarea></label>
     if (!terminalDrawer.classList.contains("open")) {
       terminalReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       if (terminalReturnFocus?.closest("#sidebar")) terminalReturnFocus = $("#mobileMenu");
-      terminalReturnNavigation = activeNavigation;
+      terminalReturnNavigation = window.MotorBoyMotherConsole?.getCurrentRoute?.() || activeNavigation;
     }
     closeSidebar();
     setActiveNavigation("console");
@@ -3050,6 +3058,7 @@ total_profit</textarea></label>
     document.body.classList.remove("terminal-open");
     syncMainInert();
     setActiveNavigation(terminalReturnNavigation);
+    window.MotorBoyMotherConsole?.syncNavigation?.();
     const returnFocus = terminalReturnFocus;
     terminalReturnFocus = null;
     if (returnFocus?.isConnected && typeof returnFocus.focus === "function") {
@@ -3850,7 +3859,7 @@ total_profit</textarea></label>
   probeDropboxConfiguration();
   void restoreGitProviderSession();
 
-  if (typeof IntersectionObserver === "function") {
+  if (typeof IntersectionObserver === "function" && document.body.dataset.navigationMode !== "single-view") {
     const sectionIds = [...new Set($$(".nav-item[data-scroll-target]").map((item) => item.dataset.scrollTarget))];
     const sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
     if (sections.length) {
@@ -3866,6 +3875,10 @@ total_profit</textarea></label>
 
   window.MotorBoyStudioHooks = {
     scrollToSection,
+    closeSidebar: () => closeSidebar(true),
+    rememberNavigation: (id) => {
+      if (id && id !== "console") activeNavigation = id;
+    },
     showToast,
     openTool,
     getKnowledge: () => state.knowledge.slice(),

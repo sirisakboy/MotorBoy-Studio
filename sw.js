@@ -1,4 +1,4 @@
-const CACHE_NAME = "motorboy-studio-v37";
+const CACHE_NAME = "motorboy-studio-v38";
 const APP_SHELL = [
   "./",
   "./assets/styles.css",
@@ -45,6 +45,7 @@ const APP_SHELL = [
   "./assets/pyodide/python_stdlib.zip",
   "./assets/pyodide/pyodide-lock.json",
   "./assets/app.js",
+  "./assets/mother-console.js",
   "./assets/model-lab.js",
   "./assets/finance-lab.js",
   "./assets/vision-lab.js",

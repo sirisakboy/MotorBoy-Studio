@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="./assets/styles.css">
   <title>MotorBoy Studio AI — Neon Garage</title>
 </head>
-<body>
+<body data-navigation-mode="single-view">
   <a class="skip-link" href="#main-content">ข้ามไปยังเนื้อหา</a>
 
   <svg class="svg-sprite" aria-hidden="true" focusable="false">
@@ -27,6 +27,7 @@
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5m6 6-6-6 6-6"/></symbol>
     <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
     <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="19" r="2"/><path d="M6 7v10M8 9h5a5 5 0 0 0 5-5"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
@@ -66,127 +67,45 @@
       </div>
 
       <nav class="navigation" aria-label="เมนูหลัก">
-        <p class="nav-label">START · เริ่มใช้งาน</p>
-        <button class="nav-item active" data-scroll-target="overview">
-          <svg class="icon"><use href="#i-grid"></use></svg>
-          <span class="nav-text"><b>Overview</b><small>หน้าแรกและทางลัด</small></span>
-        </button>
-        <button class="nav-item" data-scroll-target="studio-ai">
-          <svg class="icon"><use href="#i-spark"></use></svg>
-          <span class="nav-text"><b>MotorBoy Studio AI</b><small>คุยกับ RCMB ถามงานอู่</small></span>
-          <span class="nav-key">RCMB</span>
-        </button>
-        <button class="nav-item" data-scroll-target="workbench">
-          <svg class="icon"><use href="#i-spark"></use></svg>
-          <span class="nav-text"><b>AI Workbench</b><small>ภารกิจฝึกจริง 6 โมดูล</small></span>
-          <span class="nav-count">12</span>
-        </button>
+        <p class="nav-label">MOTHER CONSOLE</p>
+        <button class="nav-item active" data-scroll-target="overview" aria-current="location"><svg class="icon"><use href="#i-grid"></use></svg><span class="nav-text"><b>ภาพรวม</b><small>สถานะและงานที่ต้องทำก่อน</small></span></button>
+        <button class="nav-item" data-scroll-target="apps"><svg class="icon"><use href="#i-box"></use></svg><span class="nav-text"><b>แอพในแบรนด์</b><small>ทะเบียนจากโมดูลจริง</small></span></button>
+        <button class="nav-item" data-scroll-target="studio-ai"><svg class="icon"><use href="#i-spark"></use></svg><span class="nav-text"><b>RCMB AI</b><small>ผู้ช่วยอู่และแชต</small></span></button>
+        <button class="nav-item" data-scroll-target="mother-tools"><svg class="icon"><use href="#i-wrench"></use></svg><span class="nav-text"><b>เครื่องมือ</b><small>งานช่างและหน้าร้าน</small></span></button>
+        <button class="nav-item" data-scroll-target="menu"><svg class="icon"><use href="#i-menu"></use></svg><span class="nav-text"><b>เมนูทั้งหมด</b><small>แผนที่โมดูลและค้นหา</small></span></button>
 
-        <p class="nav-label">AI &amp; LEARNING · ฝึกและคลังความรู้</p>
-        <button class="nav-item" data-scroll-target="model-lab">
-          <svg class="icon"><use href="#i-spark"></use></svg>
-          <span class="nav-text"><b>AI Model Lab</b><small>ฝึกโมเดลข้อความ/ภาพ/เกม</small></span>
-          <span class="nav-key">TRAIN</span>
-        </button>
-        <button class="nav-item" data-scroll-target="translation-lab">
-          <svg class="icon"><use href="#i-spark"></use></svg>
-          <span class="nav-text"><b>Translation Lab</b><small>แปลไทย–อังกฤษ–อีสาน 2 ฝ่าย</small></span>
-          <span class="nav-key">2-WAY</span>
-        </button>
-        <button class="nav-item" data-scroll-target="study">
-          <svg class="icon"><use href="#i-search"></use></svg>
-          <span class="nav-text"><b>Study Library</b><small>ศึกษาเฉพาะเว็บที่อนุญาต</small></span>
-          <span class="nav-key">LEARN</span>
-        </button>
-        <button class="nav-item" data-scroll-target="shop-ai">
-          <span class="collection-icon violet"><svg class="icon"><use href="#i-database"></use></svg></span>
-          <span class="nav-text"><b>Shop AI Database</b><small>สินค้า บริการ นโยบายร้าน</small></span>
-          <span class="nav-count" id="navKnowledgeCount">0</span>
-        </button>
+        <p class="nav-label">WORKSPACES</p>
+        <button class="nav-item" data-scroll-target="categories"><svg class="icon"><use href="#i-layers"></use></svg><span class="nav-text"><b>พื้นที่ทำงาน</b><small>Workshop · Developer · Shop AI</small></span></button>
+        <button class="nav-item" data-scroll-target="repositories"><svg class="icon"><use href="#i-repo"></use></svg><span class="nav-text"><b>Repository Vault</b><small>Git provider และ Dropbox</small></span><span class="nav-count" id="navRepoCount">—</span></button>
+        <button class="nav-item" data-scroll-target="shop-ai"><svg class="icon"><use href="#i-database"></use></svg><span class="nav-text"><b>Shop AI Database</b><small>IndexedDB ในเบราว์เซอร์นี้</small></span><span class="nav-count" id="navKnowledgeCount">—</span></button>
 
-        <p class="nav-label">WORKSHOP &amp; TOOLS · งานอู่และเครื่องมือ</p>
-        <button class="nav-item" data-scroll-target="tools">
-          <svg class="icon"><use href="#i-command"></use></svg>
-          <span class="nav-text"><b>Sandbox Tools</b><small>DTC, VIN, JSON, Hash</small></span>
-          <span class="nav-count" id="navToolCount">06</span>
-        </button>
-        <button class="nav-item" data-scroll-target="tool-registry">
-          <svg class="icon"><use href="#i-command"></use></svg>
-          <span class="nav-text"><b>Tool Registry</b><small>แค็ตตาล็อกเครื่องมือทั้งหมด</small></span>
-          <span class="nav-key">CATALOG</span>
-        </button>
-        <button class="nav-item" data-scroll-target="repositories">
-          <svg class="icon"><use href="#i-repo"></use></svg>
-          <span class="nav-text"><b>Repository Vault</b><small>Git source · Dropbox archives</small></span>
-          <span class="nav-count" id="navRepoCount">—</span>
-        </button>
-        <button class="nav-item" data-open-terminal>
-          <svg class="icon"><use href="#i-terminal"></use></svg>
-          <span class="nav-text"><b>Shop Console</b><small>หน้าต่างคำสั่งปลอดภัย</small></span>
-          <span class="nav-key">TTY1</span>
-        </button>
+        <p class="nav-label">WORKSHOP &amp; BUSINESS</p>
+        <button class="nav-item" data-scroll-target="tools"><svg class="icon"><use href="#i-wrench"></use></svg><span class="nav-text"><b>Sandbox Tools</b><small>DTC · VIN · JSON · SHA-256</small></span><span class="nav-count" id="navToolCount">06</span></button>
+        <button class="nav-item" data-scroll-target="tool-registry"><svg class="icon"><use href="#i-command"></use></svg><span class="nav-text"><b>Tool Registry</b><small>รายการและ runtime จริง</small></span></button>
+        <button class="nav-item" data-scroll-target="commerce-deals"><svg class="icon"><use href="#i-box"></use></svg><span class="nav-text"><b>Commerce &amp; Deals</b><small>อะไหล่และมาร์จิน</small></span></button>
+        <button class="nav-item" data-scroll-target="creative-studio"><svg class="icon"><use href="#i-spark"></use></svg><span class="nav-text"><b>Creative Studio</b><small>โปสเตอร์และแคปชัน</small></span></button>
+        <button class="nav-item" data-scroll-target="news-intelligence"><svg class="icon"><use href="#i-search"></use></svg><span class="nav-text"><b>News Intelligence</b><small>ฟีดข่าวสาธารณะ</small></span></button>
+        <button class="nav-item" data-scroll-target="crypto-lab"><svg class="icon"><use href="#i-hard-drive"></use></svg><span class="nav-text"><b>Crypto Lab</b><small>อ่านอย่างเดียว / จำลอง</small></span></button>
 
-        <button class="nav-item" data-scroll-target="creative-studio">
-          <svg class="icon"><use href="#i-spark"></use></svg>
-          <span class="nav-text"><b>Creative Studio</b><small>ออกแบบโปสเตอร์ + แคปชัน AI</small></span>
-          <span class="nav-key">NEW</span>
-        </button>
-        <!-- Disabled in current build: RCMB Media Studio logic module is not shipped; restore with its source and tests. -->
-        <button class="nav-item" data-scroll-target="media-studio" hidden>
-          <svg class="icon"><use href="#i-layers"></use></svg>
-          <span class="nav-text"><b>RCMB Media Studio</b><small>ภาพ วิดีโอ เพลง โฆษณา PR</small></span>
-          <span class="nav-key">AI</span>
-        </button>
-        <button class="nav-item" data-scroll-target="commerce-deals">
-          <svg class="icon"><use href="#i-box"></use></svg>
-          <span class="nav-text"><b>Commerce &amp; Deals</b><small>เทียบราคาอะไหล่ + กำไร</small></span>
-          <span class="nav-key">SHOP</span>
-        </button>
-        <button class="nav-item" data-scroll-target="crypto-lab">
-          <svg class="icon"><use href="#i-hard-drive"></use></svg>
-          <span class="nav-text"><b>Crypto Lab</b><small>ราคาตลาด + ค่าไฟจำลอง</small></span>
-          <span class="nav-key">READ</span>
-        </button>
-        <button class="nav-item" data-scroll-target="news-intelligence">
-          <svg class="icon"><use href="#i-search"></use></svg>
-          <span class="nav-text"><b>News Intelligence</b><small>ข่าวรถ/EV/AI + สรุป Gemini</small></span>
-          <span class="nav-key">FEED</span>
-        </button>
-        <button class="nav-item" data-scroll-target="live-conversation">
-          <svg class="icon"><use href="#i-command"></use></svg>
-          <span class="nav-text"><b>Live Conversation</b><small>คุยเสียงสด RCMB + TTS</small></span>
-          <span class="nav-key">VOICE</span>
-        </button>
-        <button class="nav-item" data-scroll-target="agent-evolution">
-          <svg class="icon"><use href="#i-branch"></use></svg>
-          <span class="nav-text"><b>Agent Evolution</b><small>ประเมินทักษะ + Git OAuth</small></span>
-          <span class="nav-key">EVAL</span>
-        </button>
+        <p class="nav-label">AI &amp; DATA</p>
+        <button class="nav-item" data-scroll-target="workbench"><svg class="icon"><use href="#i-layers"></use></svg><span class="nav-text"><b>AI Workbench</b><small>ภารกิจฝึกและ progress</small></span></button>
+        <button class="nav-item" data-scroll-target="model-lab"><svg class="icon"><use href="#i-spark"></use></svg><span class="nav-text"><b>Model Lab</b><small>intent · โมเดล · integrations</small></span></button>
+        <button class="nav-item" data-scroll-target="finance-lab"><svg class="icon"><use href="#i-spark"></use></svg><span class="nav-text"><b>Finance Lab</b><small>ข้อมูลและ backtest</small></span></button>
+        <button class="nav-item" data-scroll-target="vision-lab"><svg class="icon"><use href="#i-spark"></use></svg><span class="nav-text"><b>Video Teacher</b><small>เรียนจากเฟรมวิดีโอ</small></span></button>
+        <button class="nav-item" data-scroll-target="game-lab"><svg class="icon"><use href="#i-spark"></use></svg><span class="nav-text"><b>Grid Runner</b><small>Q-learning ในเบราว์เซอร์</small></span></button>
+        <button class="nav-item" data-scroll-target="translation-lab"><svg class="icon"><use href="#i-spark"></use></svg><span class="nav-text"><b>Translation Lab</b><small>ไทย · อังกฤษ · ภาษาช่าง</small></span></button>
+        <button class="nav-item" data-scroll-target="t2t-offline"><svg class="icon"><use href="#i-search"></use></svg><span class="nav-text"><b>T2T Offline</b><small>ตีความข้อความในเครื่อง</small></span></button>
+        <button class="nav-item" data-scroll-target="clarify-compare"><svg class="icon"><use href="#i-search"></use></svg><span class="nav-text"><b>Clarify &amp; Compare</b><small>เปรียบเทียบตามที่ผู้ใช้สั่ง</small></span></button>
+        <button class="nav-item" data-scroll-target="study"><svg class="icon"><use href="#i-search"></use></svg><span class="nav-text"><b>Study Library</b><small>Allowlist-only</small></span></button>
+        <button class="nav-item" data-scroll-target="atlas"><svg class="icon"><use href="#i-grid"></use></svg><span class="nav-text"><b>Project Atlas</b><small>ดัชนีและ project memory</small></span></button>
+        <button class="nav-item" data-scroll-target="module-detail"><svg class="icon"><use href="#i-layers"></use></svg><span class="nav-text"><b>Module Detail</b><small>รายละเอียดโมดูลที่ส่งมอบ</small></span></button>
 
-        <p class="nav-label">COLLECTIONS &amp; SYSTEM · โครงสร้าง</p>
-        <button class="nav-item" data-scroll-target="categories">
-          <svg class="icon"><use href="#i-layers"></use></svg>
-          <span class="nav-text"><b>Workspaces</b><small>3 พื้นที่ทำงานหลัก</small></span>
-          <span class="nav-count">3</span>
-        </button>
-        <button class="nav-item" data-category-nav="workshop">
-          <span class="collection-icon amber"><svg class="icon"><use href="#i-wrench"></use></svg></span>
-          <span class="nav-text"><b>Workshop Ops</b><small>งานอู่และวินิจฉัย ECU</small></span>
-        </button>
-        <button class="nav-item" data-category-nav="developer">
-          <span class="collection-icon cyan"><svg class="icon"><use href="#i-code"></use></svg></span>
-          <span class="nav-text"><b>Developer Lab</b><small>งานเว็บ API และสคริปต์</small></span>
-        </button>
-        <button class="nav-item" data-scroll-target="atlas">
-          <svg class="icon"><use href="#i-grid"></use></svg>
-          <span class="nav-text"><b>Project Atlas</b><small>แผนที่ไฟล์และหน่วยความจำ</small></span>
-          <span class="nav-key">INDEX</span>
-        </button>
-        <button class="nav-item" data-scroll-target="module-detail">
-          <svg class="icon"><use href="#i-layers"></use></svg>
-          <span class="nav-text"><b>Module Detail</b><small>ตัวตรวจโครงสร้างทั้ง 12 โมดูล</small></span>
-          <span class="nav-key">INSPECT</span>
-        </button>
+        <p class="nav-label">SYSTEM &amp; CONNECTIVITY</p>
+        <button class="nav-item" data-scroll-target="live-conversation"><svg class="icon"><use href="#i-command"></use></svg><span class="nav-text"><b>Live Conversation</b><small>เสียงและไมโครโฟน</small></span></button>
+        <button class="nav-item" data-scroll-target="agent-evolution"><svg class="icon"><use href="#i-branch"></use></svg><span class="nav-text"><b>Agent Evolution</b><small>ประเมินและอนุมัติ</small></span></button>
+        <button class="nav-item" data-scroll-target="mcp"><svg class="icon"><use href="#i-command"></use></svg><span class="nav-text"><b>MCP Server</b><small>health และ tools/list</small></span></button>
+        <button class="nav-item" data-scroll-target="plugin-inventory"><svg class="icon"><use href="#i-layers"></use></svg><span class="nav-text"><b>Plugin Inventory</b><small>manifest และ permission</small></span></button>
+        <button class="nav-item" data-open-terminal><svg class="icon"><use href="#i-terminal"></use></svg><span class="nav-text"><b>Shop Console</b><small>คำสั่งที่อนุญาต</small></span></button>
       </nav>
 
       <div class="sidebar-bottom">
@@ -260,7 +179,10 @@
           <button class="icon-button mobile-menu" id="mobileMenu" aria-label="เปิดเมนู" aria-controls="sidebar" aria-expanded="false">
             <svg class="icon"><use href="#i-menu"></use></svg>
           </button>
-          <div class="breadcrumb"><span>MOTORBOY STUDIO</span><i>/</i><strong>NEON GARAGE 01</strong><span class="topbar-mobile-title" id="topbarSectionTitle">หน้าแรก</span></div>
+          <button class="icon-button mother-page-back" id="motherPageBack" type="button" aria-label="ย้อนกลับ" title="ย้อนกลับ" hidden>
+            <svg class="icon"><use href="#i-arrow-left"></use></svg>
+          </button>
+          <div class="breadcrumb"><span>MOTORBOY STUDIO</span><i>/</i><strong id="topbarRouteTitle">ภาพรวม</strong><span class="topbar-mobile-title" id="topbarSectionTitle">ภาพรวม</span></div>
         </div>
         <div class="topbar-actions">
           <span class="network-pill" id="networkPill"><i></i><span id="networkLabel">LOCAL-FIRST / READY</span></span>
@@ -287,150 +209,112 @@
       </header>
 
       <div class="content">
-        <section class="hero" id="overview">
-          <div class="hero-art" aria-hidden="true">
-            <img src="./assets/motorboy-neon-rider.jpg" alt="" width="1200" height="1200" fetchpriority="high" decoding="async">
-          </div>
-          <div class="hero-copy">
-            <div class="eyebrow"><span></span> MOTORBOY STUDIO · NEON DIVISION</div>
-            <h1>RIDE HARD.<br><em>BUILD LOUD.</em></h1>
-            <p>อู่มอเตอร์บอยในเมืองนีออน — รวมงานซ่อม โค้ด และหน่วยความจำ AI ของร้านไว้ในที่เดียว ข้อมูลยังเป็นของคุณ เริ่มจาก local/LAN และออนไลน์เมื่อพร้อม</p>
-            <div class="hero-disciplines">
-              <span>WORKSHOP</span><i></i><span>CODE</span><i></i><span>SHOP AI</span>
-            </div>
-            <div class="hero-actions">
-              <a class="button button-primary" href="#categories">
-                <svg class="icon"><use href="#i-arrow-right"></use></svg> Enter the garage
-              </a>
-              <button class="button button-ghost" data-open-terminal>
-                <svg class="icon"><use href="#i-terminal"></use></svg> Open shop console <span>↗</span>
-              </button>
-            </div>
-            <div class="hero-notes">
-              <span><svg class="icon"><use href="#i-check"></use></svg> LOCAL-FIRST / NO CLOUD REQUIRED</span>
-              <span><svg class="icon"><use href="#i-check"></use></svg> OFFLINE APP SHELL</span>
+        <section class="hero mother-overview" id="overview" aria-labelledby="motherOverviewTitle">
+          <div class="mother-overview-heading">
+            <p class="eyebrow"><span></span> MOTORBOY STUDIO · V3 MOTHER CONSOLE</p>
+            <h1 id="motherOverviewTitle">ภาพรวม <em>ตัวแม่</em></h1>
+            <p>เห็นสิ่งที่ต้องจัดการก่อน แล้วไปยังแอพหรืองานประจำได้โดยตรง</p>
+            <div class="mother-live-strip" aria-label="สถานะระบบจากแหล่งข้อมูลปัจจุบัน">
+              <span class="mother-live-chip" id="motherNetworkState" data-state="checking"><i aria-hidden="true"></i><b>กำลังตรวจเครือข่าย</b></span>
+              <span class="mother-live-chip"><svg class="icon"><use href="#i-box"></use></svg><span>Core <b id="systemCore">antiX-core</b></span></span>
+              <span class="mother-live-chip"><svg class="icon"><use href="#i-command"></use></svg><span><b id="motherCallableTools">—</b> เรียกใช้ได้</span></span>
+              <span class="mother-live-chip"><svg class="icon"><use href="#i-shield"></use></svg><span>Role <b>ไม่ได้เปิดใน UI build นี้</b></span></span>
             </div>
           </div>
-
-          <article class="system-card">
-            <div class="system-head"><span>MB // PLAYER 01</span><span class="operational"><i></i> LOCAL LEGEND</span></div>
-            <div class="core-visual">
-              <span class="orbit orbit-one"></span><span class="orbit orbit-two"></span>
-              <span class="core-center"><svg class="icon"><use href="#i-terminal"></use></svg></span>
-              <span class="core-coordinate coord-a">13.75°N</span><span class="core-coordinate coord-b">BKK / 01</span>
-            </div>
-            <div class="system-core-name"><span><small>ACTIVE CORE</small><strong id="systemCore">antiX-core</strong></span><span class="version-tag">NEON 01</span></div>
+          <article class="system-card mother-system-card" aria-label="runtime และเวลาในเครื่อง">
+            <div class="system-head"><span>MB // MOTHER CONSOLE</span><span class="operational"><i></i><span id="motherOnlineLabel">LOCAL</span></span></div>
+            <div class="system-core-name"><span><small>ACTIVE CORE</small><strong data-mother-core-copy>antiX-core</strong></span><span class="version-tag">LOCAL-FIRST</span></div>
             <dl class="system-metrics">
-              <div><dt>Runtime</dt><dd id="systemRuntime">Sandbox tools</dd></div>
-              <div><dt>Network</dt><dd id="systemNetwork">Local / LAN</dd></div>
-              <div><dt>District</dt><dd>Bangkok / Local</dd></div>
+              <div><dt>Network</dt><dd id="systemNetwork">กำลังตรวจสถานะ</dd></div>
+              <div><dt>Callable runtime</dt><dd id="systemRuntime">กำลังอ่าน Tool Registry</dd></div>
               <div><dt>Local time</dt><dd id="localTime">--:--:--</dd></div>
+              <div><dt>Role / Theme</dt><dd>ตัวควบคุมยังซ่อนตาม build</dd></div>
             </dl>
           </article>
-        </section>
 
-        <section class="stats-grid" aria-label="ภาพรวมระบบ">
-          <article class="stat-card"><span class="stat-icon green"><svg class="icon"><use href="#i-repo"></use></svg></span><span><small>GIT REPOSITORIES</small><strong id="statRepos">—</strong></span><span class="stat-note">LIVE PROVIDER API</span></article>
-          <article class="stat-card"><span class="stat-icon amber"><svg class="icon"><use href="#i-layers"></use></svg></span><span><small>WORKSPACES</small><strong>3</strong></span><span class="stat-note">SEPARATED</span></article>
-          <article class="stat-card"><span class="stat-icon cyan"><svg class="icon"><use href="#i-download"></use></svg></span><span><small>DROPBOX FILES</small><strong id="statOffline">—</strong></span><span class="stat-note">LIVE VAULT LISTING</span></article>
-          <article class="stat-card"><span class="stat-icon violet"><svg class="icon"><use href="#i-spark"></use></svg></span><span><small>SHOP AI DATABASE</small><strong id="statKnowledge">00</strong></span><span class="stat-note">LOCAL RECORDS</span></article>
-        </section>
+          <section class="mother-overview-block mother-attention" aria-labelledby="motherAttentionTitle">
+            <div class="mother-block-heading"><div><p class="section-index">PRIORITY</p><h2 id="motherAttentionTitle">ต้องจัดการก่อน</h2></div><span>อิงสถานะจากโมดูล</span></div>
+            <div class="mother-attention-list" id="motherAttentionList" aria-live="polite"></div>
+          </section>
 
-        <section class="quick-start-dock" id="quick-start" aria-label="เริ่มใช้งานเร็วใน 1 แตะ">
-          <div class="quick-start-head">
-            <div>
-              <span class="quick-start-kicker">QUICK ACTIONS · เริ่มงานเร็ว</span>
-              <h2>เลือกงานที่ต้องการใน 1 แตะ</h2>
+          <section class="stats-grid mother-stats-grid" aria-label="ตัวเลขจากข้อมูลปัจจุบัน">
+            <article class="stat-card"><span class="stat-icon green"><svg class="icon"><use href="#i-repo"></use></svg></span><span><small>GIT REPOSITORIES</small><strong id="statRepos">—</strong></span><span class="stat-note">จำนวนจาก provider เมื่อเชื่อมต่อ</span></article>
+            <article class="stat-card"><span class="stat-icon amber"><svg class="icon"><use href="#i-layers"></use></svg></span><span><small>WORKSPACES</small><strong>3</strong></span><span class="stat-note">พื้นที่ทำงานในตัวแม่</span></article>
+            <article class="stat-card"><span class="stat-icon cyan"><svg class="icon"><use href="#i-download"></use></svg></span><span><small>DROPBOX FILES</small><strong id="statOffline">—</strong></span><span class="stat-note">จำนวนเมื่ออ่าน Dropbox สำเร็จ</span></article>
+            <article class="stat-card"><span class="stat-icon violet"><svg class="icon"><use href="#i-database"></use></svg></span><span><small>SHOP AI DATABASE</small><strong id="statKnowledge">00</strong></span><span class="stat-note">IndexedDB ของเบราว์เซอร์นี้</span></article>
+          </section>
+
+          <section class="quick-start-dock mother-quick-start" id="quick-start" aria-label="ทางลัดงานประจำวัน">
+            <div class="quick-start-head"><div><span class="quick-start-kicker">TODAY · ทางลัด</span><h2>เริ่มงานที่ใช้บ่อย</h2></div><p>เปิดโมดูลจริงโดยตรง</p></div>
+            <div class="quick-start-grid">
+              <button type="button" class="quick-start-card pink" data-scroll-target="studio-ai"><span class="quick-start-icon"><svg class="icon"><use href="#i-spark"></use></svg></span><span class="quick-start-copy"><strong>คุยกับ RCMB</strong><small>เปิดผู้ช่วยอู่</small></span><svg class="icon quick-start-arrow"><use href="#i-arrow-right"></use></svg></button>
+              <button type="button" class="quick-start-card cyan" data-scroll-target="mother-tools"><span class="quick-start-icon"><svg class="icon"><use href="#i-wrench"></use></svg></span><span class="quick-start-copy"><strong>DTC / VIN</strong><small>เลือกเครื่องมือช่างจริง</small></span><svg class="icon quick-start-arrow"><use href="#i-arrow-right"></use></svg></button>
+              <button type="button" class="quick-start-card violet" data-scroll-target="shop-ai"><span class="quick-start-icon"><svg class="icon"><use href="#i-database"></use></svg></span><span class="quick-start-copy"><strong>คลังความรู้ร้าน</strong><small>ค้นหรือเพิ่มข้อมูลในเครื่อง</small></span><svg class="icon quick-start-arrow"><use href="#i-arrow-right"></use></svg></button>
+              <button type="button" class="quick-start-card amber" data-scroll-target="commerce-deals"><span class="quick-start-icon"><svg class="icon"><use href="#i-box"></use></svg></span><span class="quick-start-copy"><strong>เทียบราคาอะไหล่</strong><small>ดูข้อมูลและมาร์จินปัจจุบัน</small></span><svg class="icon quick-start-arrow"><use href="#i-arrow-right"></use></svg></button>
+              <button type="button" class="quick-start-card mint" data-scroll-target="translation-lab"><span class="quick-start-icon"><svg class="icon"><use href="#i-spark"></use></svg></span><span class="quick-start-copy"><strong>แปลสองฝ่าย</strong><small>เปิด Translation Lab</small></span><svg class="icon quick-start-arrow"><use href="#i-arrow-right"></use></svg></button>
+              <button type="button" class="quick-start-card pink" data-mother-action="backup-export"><span class="quick-start-icon"><svg class="icon"><use href="#i-download"></use></svg></span><span class="quick-start-copy"><strong>สำรอง JSON</strong><small>ใช้ตัวส่งออกสำรองเดิม</small></span><svg class="icon quick-start-arrow"><use href="#i-arrow-right"></use></svg></button>
             </div>
-            <p>แตะเพื่อข้ามไปยังเครื่องมือหลักได้ทันทีโดยไม่ต้องเลื่อนหา</p>
-          </div>
-          <div class="quick-start-grid">
-            <button type="button" class="quick-start-card pink" data-scroll-target="studio-ai">
-              <span class="quick-start-icon"><svg class="icon"><use href="#i-spark"></use></svg></span>
-              <span class="quick-start-copy"><strong>คุยกับ RCMB AI</strong><small>ค่าเริ่มต้นภาษาอีสาน · คงศัพท์ช่างตามมาตรฐาน</small></span>
-              <svg class="icon quick-start-arrow"><use href="#i-arrow-right"></use></svg>
-            </button>
-            <button type="button" class="quick-start-card cyan" data-scroll-target="study">
-              <span class="quick-start-icon"><svg class="icon"><use href="#i-search"></use></svg></span>
-              <span class="quick-start-copy"><strong>ส่งลิงก์ให้ AI ศึกษา</strong><small>วาง URL เว็บเพื่อสรุปเก็บเข้าคลัง</small></span>
-              <svg class="icon quick-start-arrow"><use href="#i-arrow-right"></use></svg>
-            </button>
-            <button type="button" class="quick-start-card mint" data-scroll-target="translation-lab">
-              <span class="quick-start-icon"><svg class="icon"><use href="#i-spark"></use></svg></span>
-              <span class="quick-start-copy"><strong>ฝึกแปล 2 ฝ่าย</strong><small>แปลไทย–อังกฤษ–อีสาน ไม่งงทั้งสองฝั่ง</small></span>
-              <svg class="icon quick-start-arrow"><use href="#i-arrow-right"></use></svg>
-            </button>
-            <button type="button" class="quick-start-card amber" data-scroll-target="workbench">
-              <span class="quick-start-icon"><svg class="icon"><use href="#i-layers"></use></svg></span>
-              <span class="quick-start-copy"><strong>AI Workbench</strong><small>ภารกิจฝึกจริง 6 ขั้นและเช็กลิสต์</small></span>
-              <svg class="icon quick-start-arrow"><use href="#i-arrow-right"></use></svg>
-            </button>
-            <button type="button" class="quick-start-card violet" data-scroll-target="shop-ai">
-              <span class="quick-start-icon"><svg class="icon"><use href="#i-database"></use></svg></span>
-              <span class="quick-start-copy"><strong>คลังความรู้ร้าน</strong><small>สต็อกสินค้า บริการ และนโยบาย</small></span>
-              <svg class="icon quick-start-arrow"><use href="#i-arrow-right"></use></svg>
-            </button>
-            <button type="button" class="quick-start-card cyan" data-scroll-target="tools">
-              <span class="quick-start-icon"><svg class="icon"><use href="#i-wrench"></use></svg></span>
-              <span class="quick-start-copy"><strong>เครื่องมือช่าง</strong><small>DTC, VIN, JSON และ SHA-256</small></span>
-              <svg class="icon quick-start-arrow"><use href="#i-arrow-right"></use></svg>
-            </button>
-          </div>
-        </section>
+          </section>
 
-        <section class="neon-showcase" id="showcase" aria-labelledby="showcaseTitle">
-          <figure class="showcase-poster">
-            <img src="./assets/motorboy-neon-city.jpg" alt="MotorBoy neon city artwork" width="1200" height="1200" loading="lazy" decoding="async">
-            <figcaption>
-              <span>MOTORBOY ORIGINAL / 02</span>
-              <strong>NEON CITY<br>MOTOR CLUB</strong>
-              <small>WORKSHOP × CODE × AI</small>
-            </figcaption>
-          </figure>
-          <div class="showcase-copy">
-            <p class="section-index">00 / THE CITY IS YOURS</p>
-            <h2 id="showcaseTitle">Built in the garage.<br><em>Made for the street.</em></h2>
-            <p>ภาพลักษณ์ใหม่สไตล์ neon open-world แต่ยังคงความเป็น MotorBoy — งานอู่ เทคโนโลยี และ AI ที่เจ้าของร้านควบคุมได้จริง</p>
-            <div class="showcase-meta">
-              <span><b>03</b><small>WORKSPACES</small></span>
-              <span><b>24/7</b><small>LOCAL ACCESS</small></span>
-              <span><b>01</b><small>YOUR DATA</small></span>
+          <section class="mother-overview-block mother-health" aria-labelledby="motherHealthTitle">
+            <div class="mother-block-heading"><div><p class="section-index">BRAND HEALTH</p><h2 id="motherHealthTitle">สุขภาพแอพในแบรนด์</h2></div><button type="button" class="text-button" data-scroll-target="apps">ดูทะเบียนแอพ</button></div>
+            <div class="mother-health-list" id="motherHealthList" aria-live="polite"></div>
+          </section>
+
+          <section class="mother-overview-block mother-workspace-shortcuts" aria-labelledby="motherWorkspaceTitle">
+            <div class="mother-block-heading"><div><p class="section-index">WORKSPACES</p><h2 id="motherWorkspaceTitle">3 พื้นที่ทำงาน</h2></div><button type="button" class="text-button" data-scroll-target="categories">ดูทั้งหมด</button></div>
+            <div class="mother-workspace-list">
+              <button type="button" class="mother-workspace-row" data-scroll-target="mother-tools"><svg class="icon"><use href="#i-wrench"></use></svg><span><strong>Workshop Operations</strong><small>DTC · VIN · เครื่องมือช่าง</small></span><svg class="icon"><use href="#i-arrow-right"></use></svg></button>
+              <button type="button" class="mother-workspace-row" data-scroll-target="tool-registry"><svg class="icon"><use href="#i-code"></use></svg><span><strong>Developer Lab</strong><small>ทะเบียนเครื่องมือและ runtime</small></span><svg class="icon"><use href="#i-arrow-right"></use></svg></button>
+              <button type="button" class="mother-workspace-row" data-scroll-target="shop-ai"><svg class="icon"><use href="#i-database"></use></svg><span><strong>Shop AI Database</strong><small>IndexedDB ในเบราว์เซอร์นี้</small></span><svg class="icon"><use href="#i-arrow-right"></use></svg></button>
             </div>
-          </div>
+          </section>
         </section>
 
-        <section class="section categories-section" id="categories">
-          <div class="section-heading">
-            <div><p class="section-index">01 / WORKSPACES</p><h2>แยกงานตามภารกิจ</h2></div>
-            <p>สามพื้นที่ทำงานหลัก แยกตามหมวดย่อยและเครื่องมือของแต่ละภารกิจ</p>
-          </div>
-          <div class="category-grid">
-            <button class="category-card workshop" data-category-card="workshop">
-              <span class="category-top"><span class="category-icon"><svg class="icon"><use href="#i-wrench"></use></svg></span><span class="category-number">01</span></span>
-              <span class="category-name">Workshop Operations</span>
-              <span class="category-thai">งานอู่ซ่อมรถ</span>
-              <span class="category-description">เปิดงานซ่อม ตรวจวินิจฉัย ECU และจัดการประวัติรถในที่เดียว</span>
-              <span class="tag-list"><span>Service Bay</span><span>ECU Lab</span><span>Customer Jobs</span></span>
-              <span class="category-footer"><span><b>LOCAL</b> workspace tools</span><svg class="icon"><use href="#i-arrow-up-right"></use></svg></span>
-            </button>
+        <section class="section mother-page mother-apps-page" id="apps" aria-labelledby="motherAppsTitle">
+          <div class="section-heading"><div><p class="section-index">MOTHER REGISTRY</p><h2 id="motherAppsTitle">แอพในแบรนด์</h2></div><p>ทะเบียนจากโมดูลและ health source ที่มีจริง สถานะที่ยังไม่ตรวจจะแสดงตรงตามนั้น</p></div>
+          <div class="mother-registry-summary"><span><svg class="icon"><use href="#i-shield"></use></svg> สถานะไม่อนุมานจากการมีลิงก์</span><span id="motherRegistryCount">กำลังอ่านทะเบียน…</span></div>
+          <div id="motherAppGroups" class="mother-app-groups" aria-live="polite"></div>
+        </section>
 
-            <button class="category-card developer" data-category-card="developer">
-              <span class="category-top"><span class="category-icon"><svg class="icon"><use href="#i-code"></use></svg></span><span class="category-number">02</span></span>
-              <span class="category-name">Developer Lab</span>
-              <span class="category-thai">งานโปรแกรมเมอร์</span>
-              <span class="category-description">เว็บแอป API เครื่องมือ และสภาพแวดล้อมสำหรับพัฒนาแบบ local-first</span>
-              <span class="tag-list"><span>Web Apps</span><span>APIs</span><span>Dev Tools</span></span>
-              <span class="category-footer"><span><b>LOCAL</b> workspace tools</span><svg class="icon"><use href="#i-arrow-up-right"></use></svg></span>
-            </button>
+        <section class="section mother-page mother-tools-page" id="mother-tools" aria-labelledby="motherToolsTitle">
+          <div class="section-heading"><div><p class="section-index">DAILY TOOLS</p><h2 id="motherToolsTitle">เครื่องมือและงานหน้าร้าน</h2></div><p>เปิดเฉพาะเครื่องมือที่มี handler จริงใน build นี้</p></div>
+          <div class="mother-tools-group"><p class="section-index">SANDBOX TOOLS · BROWSER LOCAL</p><div class="mother-tools-grid">
+            <button type="button" class="mother-tool-card" data-mother-tool="dtc"><svg class="icon"><use href="#i-wrench"></use></svg><strong>DTC Lookup</strong><span>ค้นรหัสขัดข้องจาก local dictionary</span><b>เปิดเครื่องมือ</b></button>
+            <button type="button" class="mother-tool-card" data-mother-tool="vin"><svg class="icon"><use href="#i-search"></use></svg><strong>VIN Inspector</strong><span>ตรวจรูปแบบ VIN ในเบราว์เซอร์</span><b>เปิดเครื่องมือ</b></button>
+            <button type="button" class="mother-tool-card" data-mother-tool="json"><svg class="icon"><use href="#i-code"></use></svg><strong>JSON Workbench</strong><span>ตรวจและจัดรูปแบบ JSON ในเครื่อง</span><b>เปิดเครื่องมือ</b></button>
+            <button type="button" class="mother-tool-card" data-mother-tool="base64"><svg class="icon"><use href="#i-command"></use></svg><strong>Text Encoder</strong><span>แปลงข้อความ UTF-8 / Base64</span><b>เปิดเครื่องมือ</b></button>
+            <button type="button" class="mother-tool-card" data-mother-tool="hash"><svg class="icon"><use href="#i-shield"></use></svg><strong>SHA-256 Checksum</strong><span>ตรวจ checksum ของข้อความหรือไฟล์</span><b>เปิดเครื่องมือ</b></button>
+            <button type="button" class="mother-tool-card" data-mother-tool="catalog"><svg class="icon"><use href="#i-database"></use></svg><strong>Catalog Health</strong><span>ตรวจแค็ตตาล็อกข้อมูลในเครื่อง</span><b>เปิดเครื่องมือ</b></button>
+          </div></div>
+          <div class="mother-tools-group"><p class="section-index">WORKSHOP &amp; BUSINESS</p><div class="mother-tools-grid">
+            <button type="button" class="mother-tool-card" data-scroll-target="tool-registry"><svg class="icon"><use href="#i-hard-drive"></use></svg><strong>Hardware Tools</strong><span>ดูความพร้อม USB / Serial / Bluetooth ตาม browser API</span><b>ดูสถานะจริง</b></button>
+            <button type="button" class="mother-tool-card" data-scroll-target="commerce-deals"><svg class="icon"><use href="#i-box"></use></svg><strong>Commerce &amp; Deals</strong><span>ค้นหาอะไหล่และเทียบต้นทุน / ราคาขาย</span><b>เปิด Commerce</b></button>
+            <button type="button" class="mother-tool-card" data-scroll-target="creative-studio"><svg class="icon"><use href="#i-spark"></use></svg><strong>Creative Studio</strong><span>สร้างโปสเตอร์และแคปชันผ่านฟอร์มเดิม</span><b>เปิด Creative</b></button>
+            <button type="button" class="mother-tool-card" data-scroll-target="repositories"><svg class="icon"><use href="#i-repo"></use></svg><strong>Repository Vault</strong><span>แยกสถานะ Git provider กับ Dropbox</span><b>ดูการเชื่อมต่อ</b></button>
+            <button type="button" class="mother-tool-card" data-scroll-target="tool-registry"><svg class="icon"><use href="#i-command"></use></svg><strong>Tool Registry</strong><span><b id="motherToolRegistryCount">กำลังอ่านจำนวนเครื่องมือ…</b></span><b>เปิดทะเบียน</b></button>
+            <button type="button" class="mother-tool-card" data-open-terminal><svg class="icon"><use href="#i-terminal"></use></svg><strong>Shop Console</strong><span>เปิดหน้าต่างคำสั่งที่มีอยู่</span><b>เปิด Console</b></button>
+          </div></div>
+        </section>
 
-            <button class="category-card ai" data-category-card="ai">
-              <span class="category-top"><span class="category-icon"><svg class="icon"><use href="#i-database"></use></svg></span><span class="category-number">03</span><span class="new-label">NEW</span></span>
-              <span class="category-name">Shop AI Database</span>
-              <span class="category-thai">ฐานข้อมูล AI ร้าน</span>
-              <span class="category-description">คลังความรู้สินค้า บริการ สต็อก และหน่วยความจำสำหรับผู้ช่วย AI ของร้าน</span>
-              <span class="tag-list"><span>Knowledge Base</span><span>Memory</span><span>AI Agents</span></span>
-              <span class="category-footer"><span><b>LOCAL</b> workspace tools</span><svg class="icon"><use href="#i-arrow-up-right"></use></svg></span>
-            </button>
+        <section class="section mother-page mother-menu-page" id="menu" aria-labelledby="motherMenuTitle">
+          <div class="section-heading"><div><p class="section-index">MOTHER MAP</p><h2 id="motherMenuTitle">เมนูทั้งหมด</h2></div><p>ค้นหาโมดูลที่มีปลายทางจริง ของที่ซ่อนหรือปิดจะไม่แสดงเป็นเมนูใช้งาน</p></div>
+          <label class="mother-menu-search"><svg class="icon"><use href="#i-search"></use></svg><span class="sr-only">ค้นหาโมดูล</span><input id="motherMenuSearch" type="search" placeholder="ค้นหาแอพ เครื่องมือ หรือข้อมูล…" autocomplete="off"><kbd>/</kbd></label>
+          <div id="motherMenuGroups" class="mother-menu-groups" aria-live="polite"></div>
+        </section>
+
+        <section class="mother-module-context" id="motherModuleContext" aria-live="polite" hidden>
+          <div><span class="mother-module-context-label">สถานะและแหล่งข้อมูล</span><div class="mother-module-context-row"><span id="motherModuleStatus" class="mother-status-chip status-unknown">ยังไม่ตรวจ</span><span id="motherModuleSource">—</span><span id="motherModuleChecked">—</span></div><p id="motherModuleReason"></p></div>
+        </section>
+
+        <section class="neon-showcase" id="showcase" hidden aria-hidden="true"></section>
+
+        <section class="section categories-section mother-workspaces-page" id="categories" aria-labelledby="motherWorkspacesTitle">
+          <div class="section-heading"><div><p class="section-index">WORKSPACES</p><h2 id="motherWorkspacesTitle">3 พื้นที่ทำงานหลัก</h2></div><p>จัดกลุ่มงานของตัวแม่ ไม่สร้างแอพหรือปลายทางที่ไม่มีอยู่จริง</p></div>
+          <div class="category-grid mother-workspaces-grid">
+            <button type="button" class="category-card mother-workspace-row" data-scroll-target="mother-tools"><svg class="icon"><use href="#i-wrench"></use></svg><span><strong>Workshop Operations</strong><small>DTC · VIN · read-only workshop tools</small></span><b>เปิดเครื่องมือ</b><svg class="icon"><use href="#i-arrow-right"></use></svg></button>
+            <button type="button" class="category-card mother-workspace-row" data-scroll-target="tool-registry"><svg class="icon"><use href="#i-code"></use></svg><span><strong>Developer Lab</strong><small>browser runtimes และทะเบียน tool</small></span><b>ดูทะเบียน</b><svg class="icon"><use href="#i-arrow-right"></use></svg></button>
+            <button type="button" class="category-card mother-workspace-row" data-scroll-target="shop-ai"><svg class="icon"><use href="#i-database"></use></svg><span><strong>Shop AI Database</strong><small>IndexedDB ของเบราว์เซอร์ปัจจุบัน</small></span><b>เปิดคลัง</b><svg class="icon"><use href="#i-arrow-right"></use></svg></button>
           </div>
         </section>
 
@@ -1118,12 +1002,12 @@
         </section>
 
         <section class="section model-lab-section" id="model-lab">
-          <div class="section-heading">
+          <div class="section-heading" data-mother-model-group="intent">
             <div><p class="section-index">05 / AI MODEL LAB</p><h2>เทรน ปั้น และตรวจสอบโมเดล AI</h2></div>
             <p>สร้างโมเดล intent, การเงิน และยอดขายจากข้อมูลของร้าน ทดสอบความแม่นยำ Export ไปใช้ต่อ และตรวจ MCP Server กับปลั๊กอินจากหน้าเดียว</p>
           </div>
 
-          <div class="model-lab-hero">
+          <div class="model-lab-hero" data-mother-model-group="intent">
             <div>
               <span class="model-lab-kicker"><svg class="icon"><use href="#i-spark"></use></svg> BROWSER-LOCAL TRAINING RUNTIME</span>
               <strong>5 Learning Runtimes · Text + Finance + Vision + Game + Translation</strong>
@@ -1134,12 +1018,12 @@
             </ul>
           </div>
 
-          <div class="model-toolbar model-lab-privacy" aria-label="ความเป็นส่วนตัวและข้อมูลในเบราว์เซอร์">
+          <div class="model-toolbar model-lab-privacy" data-mother-model-group="intent" aria-label="ความเป็นส่วนตัวและข้อมูลในเบราว์เซอร์">
             <p id="modelLabPrivacyNote">Dataset และโมเดลเก็บใน localStorage ของเบราว์เซอร์นี้แบบไม่เข้ารหัส — ไม่ควรใช้บนเครื่องร่วมกันและควร Export สำรองก่อนลบ</p>
             <button class="button button-small button-ghost danger-button" type="button" id="modelLabClearAll">ลบข้อมูล Model Lab ทั้งหมด</button>
           </div>
 
-          <div class="model-lab-grid">
+          <div class="model-lab-grid" data-mother-model-group="intent">
             <section class="model-panel model-training-panel" data-workspace-roles="owner developer ai" aria-labelledby="modelTrainingTitle">
               <div class="model-panel-heading">
                 <div><span class="panel-eyebrow">DATASET + TRAINER</span><h3 id="modelTrainingTitle">Shop Intent Trainer</h3></div>
@@ -1210,12 +1094,12 @@
             </section>
           </div>
 
-          <div class="finance-section-heading" id="finance-lab" data-workspace-roles="owner ai">
+          <div class="finance-section-heading" id="finance-lab" data-mother-model-group="finance" data-workspace-roles="owner ai">
             <div><p class="section-index">05B / FINANCE + REVENUE MODEL</p><h3>Finance & Revenue Forecaster</h3></div>
             <p>เทรน Ridge Regression จากอนุกรมเวลา เพื่อประมาณการยอดขาย รายรับ หรือราคาตลาด พร้อม walk-forward test และ paper backtest — ไม่มีการส่งคำสั่งซื้อขายจริง</p>
           </div>
 
-          <div class="model-lab-grid finance-lab-grid" data-workspace-roles="owner ai">
+          <div class="model-lab-grid finance-lab-grid" data-mother-model-group="finance" data-workspace-roles="owner ai">
             <section class="model-panel" aria-labelledby="financeDataTitle">
               <div class="model-panel-heading">
                 <div><span class="panel-eyebrow">TIME-SERIES DATASET + TRAINER</span><h3 id="financeDataTitle">ข้อมูลการเงินและยอดขาย</h3></div>
@@ -1319,12 +1203,12 @@
             </section>
           </div>
 
-          <div class="learning-section-heading" data-workspace-roles="ai">
+          <div class="learning-section-heading" data-mother-model-group="learning" data-workspace-roles="ai">
             <div><p class="section-index">05C / VIDEO + GAME LEARNING</p><h3>สอนจากวิดีโอและฝึกเล่นเกม</h3></div>
             <p>สอนโมเดลจากเฟรมที่เลือก และฝึก Q-learning agent ให้เล่นเกมตารางในเครื่อง — เป็นการเรียนรู้แบบเล็กที่ตรวจสอบได้ ไม่ใช่ deep video understanding หรือการควบคุมเกมภายนอก</p>
           </div>
 
-          <div class="model-lab-grid learning-lab-grid">
+          <div class="model-lab-grid learning-lab-grid" data-mother-model-group="learning">
             <section class="model-panel" id="vision-lab" data-workspace-roles="ai" aria-labelledby="visionTitle">
               <div class="model-panel-heading">
                 <div><span class="panel-eyebrow">VIDEO FRAME TEACHING</span><h3 id="visionTitle">Video Teacher</h3></div>
@@ -1456,12 +1340,12 @@
             </section>
           </div>
 
-          <div class="learning-section-heading" id="translation-lab" data-workspace-roles="owner ai">
+          <div class="learning-section-heading" id="translation-lab" data-mother-model-group="translation" data-workspace-roles="owner ai">
             <div><p class="section-index">05D / TRANSLATION + CLEAR TWO-WAY RESPONSE</p><h3>Bilingual &amp; Two-Way Clarity Trainer</h3></div>
             <p>ฝึกแปลภาษาไทย ↔ อังกฤษ ↔ ภาษาช่าง/อีสาน พร้อมรูปแบบคำตอบแบบตรงประเด็น ไม่งง เข้าใจง่ายทั้งฝั่งลูกค้าและฝั่งช่าง โดยมีย่านกันสับสนกำกับทุกคำ</p>
           </div>
 
-          <div class="model-lab-grid translation-lab-grid" data-workspace-roles="owner ai">
+          <div class="model-lab-grid translation-lab-grid" data-mother-model-group="translation" data-workspace-roles="owner ai">
             <section class="model-panel" aria-labelledby="transTrainTitle">
               <div class="model-panel-heading">
                 <div><span class="panel-eyebrow">BILINGUAL + CLARITY DATASET</span><h3 id="transTrainTitle">Translation Pair Trainer</h3></div>
@@ -1591,7 +1475,7 @@
               </div>
             </section>
 
-            <section class="model-panel" aria-labelledby="rcmbTtsTitle">
+            <section class="model-panel" id="rcmb-tts" aria-labelledby="rcmbTtsTitle">
               <div class="model-panel-heading">
                 <div><span class="panel-eyebrow">RCMB · ISAN TTS · OFFLINE</span><h3 id="rcmbTtsTitle">RCMB อ่านสำเนียงอีสาน (Ultrathink)</h3></div>
                 <span class="model-runtime-badge">LOCAL · NO TOKEN</span>
@@ -1656,8 +1540,8 @@
             </section>
           </div>
 
-          <div class="model-lab-grid model-connectivity-grid" data-workspace-roles="developer ai">
-            <section class="model-panel" aria-labelledby="mcpTitle">
+          <div class="model-lab-grid model-connectivity-grid" data-mother-model-group="integrations" data-workspace-roles="developer ai">
+            <section class="model-panel" id="mcp" aria-labelledby="mcpTitle">
               <div class="model-panel-heading">
                 <div><span class="panel-eyebrow">MODEL CONTEXT PROTOCOL</span><h3 id="mcpTitle">MCP Server Check</h3></div>
                 <span class="model-artifact-status" id="mcpStatus" data-state="idle">NOT CHECKED</span>
@@ -1672,7 +1556,7 @@
               <ol class="mcp-tool-list" id="mcpToolList"></ol>
             </section>
 
-            <section class="model-panel" aria-labelledby="pluginTitle">
+            <section class="model-panel" id="plugin-inventory" aria-labelledby="pluginTitle">
               <div class="model-panel-heading">
                 <div><span class="panel-eyebrow">EXTENSIONS</span><h3 id="pluginTitle">Plugin Inventory</h3></div>
                 <span class="model-artifact-status" id="pluginStatus" data-state="idle">NOT CHECKED</span>
@@ -2609,27 +2493,12 @@
         <footer class="footer"><span>MOTORBOY STUDIO © <span id="year"></span></span><span>LOCAL-FIRST · PRIVATE BY DESIGN · ONLINE WHEN YOU CHOOSE</span></footer>
       </div>
 
-      <nav class="mobile-tabbar" id="mobileTabbar" aria-label="เมนูลัดมือถือ">
-        <button type="button" class="mobile-tab active" data-mobile-tab="overview" data-scroll-target="overview" aria-current="location">
-          <svg class="icon"><use href="#i-grid"></use></svg>
-          <span>หน้าแรก</span>
-        </button>
-        <button type="button" class="mobile-tab" data-mobile-tab="studio-ai" data-scroll-target="studio-ai">
-          <svg class="icon"><use href="#i-spark"></use></svg>
-          <span>RCMB AI</span>
-        </button>
-        <button type="button" class="mobile-tab" data-mobile-tab="train" data-scroll-target="model-lab">
-          <svg class="icon"><use href="#i-layers"></use></svg>
-          <span>ฝึก AI</span>
-        </button>
-        <button type="button" class="mobile-tab" data-mobile-tab="study" data-scroll-target="study">
-          <svg class="icon"><use href="#i-search"></use></svg>
-          <span>ส่งลิงก์</span>
-        </button>
-        <button type="button" class="mobile-tab" id="mobileTabMenu" data-mobile-tab="menu" aria-controls="sidebar" aria-expanded="false">
-          <svg class="icon"><use href="#i-menu"></use></svg>
-          <span>เมนู</span>
-        </button>
+      <nav class="mobile-tabbar" id="mobileTabbar" aria-label="เมนูหลักบนมือถือ">
+        <button type="button" class="mobile-tab active" data-mobile-tab="overview" data-scroll-target="overview" aria-current="page"><svg class="icon"><use href="#i-grid"></use></svg><span>ภาพรวม</span></button>
+        <button type="button" class="mobile-tab" data-mobile-tab="apps" data-scroll-target="apps"><svg class="icon"><use href="#i-box"></use></svg><span>แอพ</span></button>
+        <button type="button" class="mobile-tab mobile-tab-primary" data-mobile-tab="rcmb" data-scroll-target="studio-ai"><svg class="icon"><use href="#i-spark"></use></svg><span>RCMB</span></button>
+        <button type="button" class="mobile-tab" data-mobile-tab="tools" data-scroll-target="mother-tools"><svg class="icon"><use href="#i-wrench"></use></svg><span>เครื่องมือ</span></button>
+        <button type="button" class="mobile-tab" data-mobile-tab="menu" data-scroll-target="menu"><svg class="icon"><use href="#i-menu"></use></svg><span>เมนู</span></button>
       </nav>
     </main>
   </div>
@@ -2722,5 +2591,6 @@
   <script src="./assets/mascot.js"></script>
   <script src="./assets/firebase-cloud.js"></script>
   <script src="./assets/studio-modules.js"></script>
+  <script src="./assets/mother-console.js"></script>
 </body>
 </html>
