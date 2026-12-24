@@ -1984,13 +1984,19 @@
     $("#gitLabConnectBtn")?.addEventListener("click", () => startOAuthPopup("gitlab"));
 
     async function disconnectProvider(provider) {
-      await fetch("/api/auth/logout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ provider })
-      });
-      toast(`ยกเลิกการเชื่อมต่อ ${provider} แล้ว`);
-      await refreshGitOAuthStatus();
+      try {
+        const resp = await fetch("/api/auth/logout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ provider })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+        toast(`ยกเลิกการเชื่อมต่อ ${provider} แล้ว`);
+        await refreshGitOAuthStatus();
+      } catch (err) {
+        toast(`ยกเลิกการเชื่อมต่อ ${provider} ไม่สำเร็จ: ${err?.message || err}`, true);
+      }
     }
 
     $("#gitHubDisconnectBtn")?.addEventListener("click", () => disconnectProvider("github"));
@@ -2016,7 +2022,10 @@
       try {
         const resp = await fetch(`/api/git/repos?provider=${encodeURIComponent(provider)}`, { cache: "no-store" });
         const data = await resp.json();
-        if (!resp.ok || !data.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+        if (!resp.ok || !data.ok) {
+          if (resp.status === 401) await refreshGitOAuthStatus();
+          throw new Error(data.error || `HTTP ${resp.status}`);
+        }
         if (out) {
           out.innerHTML = (data.repos || [])
             .map(
@@ -2045,7 +2054,10 @@
           cache: "no-store"
         });
         const data = await resp.json();
-        if (!resp.ok || !data.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+        if (!resp.ok || !data.ok) {
+          if (resp.status === 401) await refreshGitOAuthStatus();
+          throw new Error(data.error || `HTTP ${resp.status}`);
+        }
         if (detail) detail.textContent = JSON.stringify(data, null, 2);
       } catch (err) {
         if (detail) detail.textContent = `Inspect ไม่สำเร็จ: ${err?.message || err}`;

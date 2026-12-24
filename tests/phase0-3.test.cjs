@@ -89,8 +89,11 @@ test("Git OAuth router enforces status shape, strict Origin on logout, and HTTP 
     const cbResp = await fetch(`${srv.baseUrl}/auth/callback?code=fake&state=tampered`);
     assert.equal(cbResp.status, 200);
     const cbHtml = await cbResp.text();
-    assert.match(cbHtml, /OAUTH_AUTH_ERROR/);
-    assert.match(cbHtml, /window\.close/);
+    assert.match(cbHtml, /data-ok="false"/);
+    assert.match(cbHtml, /data-provider="github"/);
+    assert.match(cbHtml, /Invalid or expired OAuth state/);
+    assert.match(cbHtml, /<script src="\/assets\/oauth-popup\.js" defer><\/script>/);
+    assert.doesNotMatch(cbHtml, /<script>\s*\(/);
   } finally {
     await srv.close();
   }

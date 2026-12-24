@@ -54,8 +54,9 @@
 
 - กำหนด GitHub OAuth callback เป็น `/auth/callback` และ GitLab callback เป็น `/auth/gitlab/callback` บน origin ที่ใช้งานจริง
 - ตั้ง `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GITLAB_CLIENT_ID`, `GITLAB_CLIENT_SECRET` และ `APP_URL` (origin canonical; สำหรับ Preview ให้กำหนด `APP_URL` ตาม environment หรือปล่อยว่าง)
-- GitHub scope ใช้ `read:user repo` เพื่อให้ provider ส่งรายการ private repositories ได้; UI อ่าน metadata, branches, commits และ PR/MR ส่วนการสร้าง issue มี confirmation gate
-- GitLab ขอ `read_api read_user`; access token ถูกเก็บเฉพาะใน AES-GCM encrypted, HttpOnly, SameSite=Lax cookie ที่มีอายุ 12 ชั่วโมงและถอดรหัสได้ข้าม serverless instances; token ไม่อยู่ใน localStorage หรือ response body
+- GitHub scope ใช้ `read:user repo` เพื่อให้ provider ส่งรายการ private repositories ได้; `repo` เป็น classic OAuth scope ที่ให้สิทธิ์กว้างกว่าการอ่าน และ issue creation ถูกแยกเป็น endpoint ที่ต้องยืนยัน Origin และ `confirmed: true` ก่อนเขียน
+- GitLab ขอ `read_api read_user`; access/refresh token ถูกเก็บเฉพาะใน AES-GCM encrypted, HttpOnly, SameSite=Lax cookie (session สูงสุด 12 ชั่วโมง); refresh token จะถูกหมุนและบันทึกใหม่เมื่อ access token ใกล้หมดอายุ โดย token ไม่อยู่ใน localStorage หรือ response body
+- OAuth callback ใช้ external same-origin script เพื่อให้เข้ากับ CSP และ COOP `same-origin-allow-popups`; ค่า OAuth client secret ต้องตั้งใน environment ของ server เท่านั้น ห้าม commit หรือส่งในแชต
 - Dropbox credentials (`DROPBOX_APP_KEY`, `DROPBOX_APP_SECRET`, `DROPBOX_REFRESH_TOKEN`) อยู่ server-side; ตรวจรายการและ upload ต้องผ่าน Firebase owner token ที่ตรวจด้วย `FIREBASE_ADMIN_PROJECT_ID` และ `MOTORBOY_FIREBASE_OWNER_EMAIL`
 - Vercel rewrite ส่ง `/api/dropbox`, `/api/auth/*`, `/api/git/*` และ OAuth callbacks ไป handler ที่มีอยู่โดยไม่เพิ่มจำนวน Serverless Functions เกิน Hobby limit
 

@@ -100,3 +100,14 @@ test("every cron target resolves to a deployed handler file or rewrite destinati
     assert.ok(resolves, `cron ${cron.path} points to a handler that does not exist`);
   }
 });
+
+test("OAuth popup remains usable under the deployed CSP and opener policy", () => {
+  const vercel = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8"));
+  const globalHeaders = vercel.headers.find((rule) => rule.source === "/(.*)")?.headers || [];
+  const coop = globalHeaders.find((header) => header.key === "Cross-Origin-Opener-Policy")?.value;
+  const csp = globalHeaders.find((header) => header.key === "Content-Security-Policy")?.value || "";
+  assert.equal(coop, "same-origin-allow-popups");
+  assert.match(csp, /script-src 'self'/);
+  assert.doesNotMatch(csp, /script-src[^;]*'unsafe-inline'/);
+  assert.ok(fs.existsSync(path.join(ROOT, "assets/oauth-popup.js")));
+});

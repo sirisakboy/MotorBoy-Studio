@@ -70,6 +70,7 @@ test("Git OAuth routes are served by the consolidated Vercel handler with stable
   await withOAuthEnvironment(async () => {
     const originalFetch = global.fetch;
     const upstreamCalls = [];
+    let rejectRepositoryRequest = false;
     global.fetch = async (url, options = {}) => {
       const target = String(url);
       upstreamCalls.push({ url: target, options });
@@ -86,6 +87,7 @@ test("Git OAuth routes are served by the consolidated Vercel handler with stable
         });
       }
       if (target === "https://api.github.com/user/repos?sort=updated&per_page=15") {
+        if (rejectRepositoryRequest) return new Response(JSON.stringify({ message: "Bad credentials" }), { status: 401 });
         return new Response(JSON.stringify([{
           id: 91,
           full_name: "motorboy-owner/project-one",
@@ -123,8 +125,9 @@ test("Git OAuth routes are served by the consolidated Vercel handler with stable
         headers: { cookie: stateCookie }
       });
       assert.equal(callback.status, 200);
-      assert.match(callback.text, /window\.opener\.postMessage\(data, targetOrigin\)/);
-      assert.match(callback.text, new RegExp(firstInstance.origin.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+      assert.match(callback.text, /<script src="\/assets\/oauth-popup\.js" defer><\/script>/);
+      assert.match(callback.text, /data-target-origin=/);
+      assert.doesNotMatch(callback.text, /<script>\s*\(/);
       assert.doesNotMatch(callback.text, /postMessage\(data, "\*"\)/);
       const encryptedSessionCookie = cookieFrom(callback.headers, "mb_gh_session");
       assert.ok(encryptedSessionCookie);
@@ -159,6 +162,15 @@ test("Git OAuth routes are served by the consolidated Vercel handler with stable
       });
       assert.ok(upstreamCalls.some((call) => call.options.headers?.Authorization === "Bearer gho_private_access_token_for_test"));
       assert.doesNotMatch(JSON.stringify([status.text, repositories.text]), /gho_private_access_token_for_test/);
+
+      rejectRepositoryRequest = true;
+      const rejectedRepositories = await request(`${secondInstance.origin}${queryRoute("/api/git/repos", { provider: "github" })}`, {
+        headers: { cookie: encryptedSessionCookie }
+      });
+      assert.equal(rejectedRepositories.status, 401);
+      assert.equal(JSON.parse(rejectedRepositories.text).error, "github_api_error");
+      assert.ok((rejectedRepositories.headers["set-cookie"] || []).some((cookie) => cookie.startsWith("mb_gh_session=;")));
+      rejectRepositoryRequest = false;
 
       const logout = await request(`${secondInstance.origin}${queryRoute("/api/auth/logout")}`, {
         method: "POST",
@@ -213,6 +225,169 @@ test("Git OAuth uses provider-specific state cookies and rejects a callback stat
       assert.match(callback.text, /Invalid or expired OAuth state/);
       assert.equal(callback.headers["set-cookie"].some((cookie) => cookie.startsWith("mb_gl_oauth_state=;")), true);
     } finally {
+      await instance.close();
+    }
+  });
+});
+
+test("GitLab OAuth encrypts access and refresh tokens and rotates an expiring token before repository sync", async () => {
+  await withOAuthEnvironment(async () => {
+    const originalFetch = global.fetch;
+    const tokenRequests = [];
+    let repositoryAuth = "";
+    global.fetch = async (url, options = {}) => {
+      const target = String(url);
+      if (target === "https://gitlab.com/oauth/token") {
+        const params = new URLSearchParams(String(options.body || ""));
+        const grantType = params.get("grant_type");
+        tokenRequests.push({ grantType, params });
+        if (grantType === "authorization_code") {
+          return new Response(JSON.stringify({
+            access_token: "glpat_initial_private_test_token",
+            refresh_token: "glrt_initial_private_test_refresh",
+            expires_in: 1
+          }), { status: 200, headers: { "content-type": "application/json" } });
+        }
+        if (grantType === "refresh_token") {
+          assert.equal(params.get("refresh_token"), "glrt_initial_private_test_refresh");
+          return new Response(JSON.stringify({
+            access_token: "glpat_rotated_private_test_token",
+            refresh_token: "glrt_rotated_private_test_refresh",
+            expires_in: 3600
+          }), { status: 200, headers: { "content-type": "application/json" } });
+        }
+      }
+      if (target === "https://gitlab.com/api/v4/user") {
+        return new Response(JSON.stringify({ username: "motorboy-owner" }), {
+          status: 200, headers: { "content-type": "application/json" }
+        });
+      }
+      if (target === "https://gitlab.com/api/v4/projects?membership=true&order_by=last_activity_at&per_page=15") {
+        repositoryAuth = options.headers?.Authorization || "";
+        return new Response(JSON.stringify([{
+          id: 71,
+          path_with_namespace: "group/project",
+          visibility: "private",
+          default_branch: "main",
+          last_activity_at: "2026-12-01T12:00:00Z",
+          web_url: "https://gitlab.com/group/project"
+        }]), { status: 200, headers: { "content-type": "application/json" } });
+      }
+      throw new Error(`Unexpected Git provider request: ${target}`);
+    };
+
+    const instance = await listen(catalogHandler);
+    try {
+      const start = await request(`${instance.origin}${queryRoute("/api/auth/gitlab/url")}`);
+      assert.equal(start.status, 200);
+      const auth = JSON.parse(start.text);
+      const state = new URL(auth.url).searchParams.get("state");
+      const stateCookie = cookieFrom(start.headers, "mb_gl_oauth_state");
+      const callback = await request(`${instance.origin}${queryRoute("/auth/gitlab/callback", { code: "gitlab-code-test", state })}`, {
+        headers: { cookie: stateCookie }
+      });
+      assert.equal(callback.status, 200);
+      assert.match(callback.text, /assets\/oauth-popup\.js/);
+      const initialCookie = cookieFrom(callback.headers, "mb_gl_session");
+      assert.ok(initialCookie);
+      assert.equal(initialCookie.includes("glpat_initial_private_test_token"), false);
+      assert.equal(initialCookie.includes("glrt_initial_private_test_refresh"), false);
+
+      const repositories = await request(`${instance.origin}${queryRoute("/api/git/repos", { provider: "gitlab" })}`, {
+        headers: { cookie: initialCookie }
+      });
+      assert.equal(repositories.status, 200);
+      const payload = JSON.parse(repositories.text);
+      assert.equal(payload.repos[0].fullName, "group/project");
+      assert.equal(repositoryAuth, "Bearer glpat_rotated_private_test_token");
+      assert.deepEqual(tokenRequests.map((entry) => entry.grantType), ["authorization_code", "refresh_token"]);
+      const rotatedCookie = cookieFrom(repositories.headers, "mb_gl_session");
+      assert.ok(rotatedCookie);
+      assert.equal(rotatedCookie.includes("glpat_rotated_private_test_token"), false);
+      assert.equal(rotatedCookie.includes("glrt_rotated_private_test_refresh"), false);
+      assert.doesNotMatch(repositories.text, /glpat_|glrt_/);
+    } finally {
+      global.fetch = originalFetch;
+      await instance.close();
+    }
+  });
+});
+
+test("Git provider and repository validation reject unknown providers and path traversal", async () => {
+  const instance = await listen(catalogHandler);
+  try {
+    const badProvider = await request(`${instance.origin}${queryRoute("/api/git/repos", { provider: "gitea" })}`);
+    assert.equal(badProvider.status, 400);
+    assert.deepEqual(JSON.parse(badProvider.text), { ok: false, error: "invalid_provider" });
+
+    const githubTraversal = await request(`${instance.origin}${queryRoute("/api/git/inspect", { provider: "github", repo: "owner/../user" })}`);
+    assert.equal(githubTraversal.status, 400);
+    assert.deepEqual(JSON.parse(githubTraversal.text), { ok: false, error: "invalid_repo_name" });
+
+    const githubExtraPath = await request(`${instance.origin}${queryRoute("/api/git/inspect", { provider: "github", repo: "owner/repo/extra" })}`);
+    assert.equal(githubExtraPath.status, 400);
+    assert.deepEqual(JSON.parse(githubExtraPath.text), { ok: false, error: "invalid_repo_name" });
+
+    const nestedGitLabPath = await request(`${instance.origin}${queryRoute("/api/git/inspect", { provider: "gitlab", repo: "group/subgroup/project" })}`);
+    assert.equal(nestedGitLabPath.status, 401);
+    assert.deepEqual(JSON.parse(nestedGitLabPath.text), { ok: false, error: "not_connected", provider: "gitlab" });
+  } finally {
+    await instance.close();
+  }
+});
+
+test("GitLab clears the session when a successful refresh response omits the rotated refresh token", async () => {
+  await withOAuthEnvironment(async () => {
+    const originalFetch = global.fetch;
+    const grantTypes = [];
+    global.fetch = async (url, options = {}) => {
+      const target = String(url);
+      if (target === "https://gitlab.com/oauth/token") {
+        const params = new URLSearchParams(String(options.body || ""));
+        const grantType = params.get("grant_type");
+        grantTypes.push(grantType);
+        if (grantType === "authorization_code") {
+          return new Response(JSON.stringify({
+            access_token: "glpat_initial_private_test_token",
+            refresh_token: "glrt_initial_private_test_refresh",
+            expires_in: 1
+          }), { status: 200, headers: { "content-type": "application/json" } });
+        }
+        return new Response(JSON.stringify({
+          access_token: "glpat_rotated_private_test_token",
+          expires_in: 3600
+        }), { status: 200, headers: { "content-type": "application/json" } });
+      }
+      if (target === "https://gitlab.com/api/v4/user") {
+        return new Response(JSON.stringify({ username: "motorboy-owner" }), {
+          status: 200, headers: { "content-type": "application/json" }
+        });
+      }
+      throw new Error(`Unexpected Git provider request: ${target}`);
+    };
+
+    const instance = await listen(catalogHandler);
+    try {
+      const start = await request(`${instance.origin}${queryRoute("/api/auth/gitlab/url")}`);
+      const state = new URL(JSON.parse(start.text).url).searchParams.get("state");
+      const stateCookie = cookieFrom(start.headers, "mb_gl_oauth_state");
+      const callback = await request(`${instance.origin}${queryRoute("/auth/gitlab/callback", { code: "gitlab-code-test", state })}`, {
+        headers: { cookie: stateCookie }
+      });
+      assert.equal(callback.status, 200);
+      const sessionCookie = cookieFrom(callback.headers, "mb_gl_session");
+      assert.ok(sessionCookie);
+
+      const repositories = await request(`${instance.origin}${queryRoute("/api/git/repos", { provider: "gitlab" })}`, {
+        headers: { cookie: sessionCookie }
+      });
+      assert.equal(repositories.status, 401);
+      assert.deepEqual(JSON.parse(repositories.text), { ok: false, error: "session_expired", provider: "gitlab" });
+      assert.deepEqual(grantTypes, ["authorization_code", "refresh_token"]);
+      assert.ok((repositories.headers["set-cookie"] || []).some((cookie) => cookie.startsWith("mb_gl_session=;")));
+      assert.doesNotMatch(repositories.text, /glpat_|glrt_/);
+    } finally {
+      global.fetch = originalFetch;
       await instance.close();
     }
   });
