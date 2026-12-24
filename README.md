@@ -380,6 +380,15 @@ vercel.json             security headers, public API rewrites และ schedule
 - **Production branch:** `main` — push แล้ว auto deploy; branch/PR อื่นสร้าง preview deployment
 - **สถานะ:** Production `READY` และตรวจหน้าเว็บ, PWA assets และ security headers แล้ว
 
+### Android WebView APK
+
+- โปรเจกต์ Android แบบ WebView อยู่ใน `android/` และเปิด `https://motorboy-studio-console.vercel.app/` โดยตรง ไม่ bundle สำเนาเว็บไซต์
+- GitHub Actions workflow `Build Android WebView APK` สร้าง APK เมื่อ push ไป `main`/`arena/**`, เปิด Pull Request เข้า `main` หรือสั่ง `workflow_dispatch`; ดาวน์โหลดจาก Actions run → Artifacts (`motorboy-studio-webview-debug-apk`)
+- Workflow build อย่างเดียว ไม่ ping/ตรวจ URL หลัง deploy; เว็บที่เปลี่ยนบน production จะแสดงใน APK ครั้งถัดไปที่เปิดแอปโดยไม่ต้อง rebuild
+- APK เป็น debug-signed สำหรับติดตั้งทดสอบ ไม่ใช่ release สำหรับ Play Store; release ต้องตั้ง signing key ใน GitHub Secrets ห้าม commit keystore
+- URL เปลี่ยนได้ที่ `WEB_APP_URL` ใน `android/app/build.gradle`; โฟลเดอร์ Android ถูกกันออกจาก Vercel deployment ด้วย `.vercelignore`
+- Android WebView มี popup สำหรับ OAuth และ file picker พื้นฐาน; GitHub/GitLab/Google อาจจำกัดการล็อกอินใน embedded WebView และยังไม่ได้ยืนยันด้วยบัญชีจริง ใช้เว็บไซต์ใน Chrome หาก OAuth ใช้งานไม่ได้
+
 ควรถือว่า online deployment เป็น **mirror ของหน้าเว็บ** ไม่ใช่เซิร์ฟเวอร์ร้านหรือที่เก็บข้อมูลลับ ข้อมูลจริงและ backup ต้องอยู่ local/LAN และสำเนาที่เข้ารหัสเท่านั้น
 
 ## Backup ขั้นต่ำที่แนะนำ
