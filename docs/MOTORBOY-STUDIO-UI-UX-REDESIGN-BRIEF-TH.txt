@@ -1,0 +1,26 @@
+MOTORBOY STUDIO — UI/UX REDESIGN BRIEF (TH)
+เอกสารฉบับเดียวส่งนักออกแบบ | ONE-PAGE HANDOFF
+ขอบเขต: ออกแบบ UX/UI + clickable prototype ก่อน; ยังไม่แก้ UI/backend จนเจ้าของอนุมัติแบบ
+
+เป้าหมาย: ศูนย์งานอู่ + AI + เครื่องมือพัฒนาที่หาเมนูง่าย ใช้มือถือได้ และสื่อสถานะ/ความเป็นส่วนตัวตรงจริง ผู้ใช้: เจ้าของร้าน/Operator, ช่าง, นักพัฒนา, ผู้ดูแลข้อมูล คง MotorBoy/RCMB และ Local-first แต่ลดความรู้สึก “control panel หนาแน่น”
+ผลตรวจ: จุดแข็ง—3 workspaces, Quick Start, Local/Network status, mobile drawer/bottom tabs. จุดติดขัด—sidebar 23 รายการ, long-scroll, ทางเข้า Home/Quick Start/Workspace ซ้ำ, ภาษา/เลขหมวดไม่สม่ำเสมอ, badge LIVE/LOCAL/0/— กำกวม, งานเริ่มต้นปะปนเครื่องมือขั้นสูง และ Sync/Backup/Core อยู่ในเมนูหลัก
+
+MENU / IA ใหม่ (จัดกลุ่ม ไม่ตัดฟังก์ชันที่ใช้งานจริง):
+1 หน้าแรก — Overview, Quick Start, สถานะระบบ, สรุป Git/Dropbox/ความรู้, 3 Workspaces
+2 ผู้ช่วย AI — RCMB Chat (Workshop/Diagnostic/Parts/Technical, prompt, แนบภาพ), T2T Offline, Clarify-Then-Compare, Live Conversation (consent ไมค์), ทางลัดแปล
+3 งานอู่ — Workshop Operations; Sandbox Tools (DTC/VIN/JSON/Encoder/SHA-256/Catalog Health); Commerce & Deals (อะไหล่/ซัพพลายเออร์/มาร์จิน)
+4 คลังความรู้ — Shop AI Database (CRUD/import/export), Study Library (เว็บอนุญาต/คิว/ความรู้), Project Atlas (ไฟล์/ข้อมูล/ทักษะ/เครื่องมือ/ความจำ)
+5 AI Lab — AI Workbench; AI Model Lab (intent/finance/video/Grid Runner); Translation Pair Trainer; Agent Evolution (ประเมิน/approval)
+6 Developer & Repository — Developer Lab; Tool Registry (พร้อม/วางแผน/ยังไม่พร้อม); GitHub/GitLab source แยก Dropbox archive; Shop Console (safe commands); Module Detail
+7 ข่าว/ตลาด/สร้างสรรค์ — News Intelligence (RSS/source/สรุป), Crypto Lab (read-only/จำลองค่าไฟ), Creative Studio (โปสเตอร์/แคปชัน)
+8 Settings/Profile — Owner PIN/Sync, Google ทางเลือก, Backup/Restore JSON, quota, Active Core, Operator
+
+คง 3 Workspaces เดิมเท่านั้น: Workshop Operations / Developer Lab / Shop AI Database ห้ามเพิ่ม workspace ที่ 4 เอง RCMB Media Studio ถูกซ่อนเพราะ logic ยังไม่พร้อม—ห้ามออกแบบเป็นเมนูใช้งานจริง Role/Theme และ Command Palette ก็ถูกซ่อนใน build นี้; เสนอเป็น future option แยกได้
+
+กติกาทุกหน้า: ชื่อ + คำอธิบายงานสั้น + primary action เดียว + สถานะ/แหล่งข้อมูล/สิทธิ์ + เนื้อหาหลัก + help รอง ออกแบบ Loading/Empty/Error/Success/Offline พร้อมทางไปต่อ ใช้สถานะชุดเดียว: พร้อมใช้งาน/เชื่อมต่อแล้ว/ออฟไลน์/ต้องตั้งค่า/ยังไม่พร้อม/กำลังทำงาน/สำเร็จ/ผิดพลาด แยก Local/Cloud/Provider; ไม่ใช้สีอย่างเดียว, ไม่แสดง 0 แทนข้อมูลโหลดพลาด, ไม่อ้างผลสำเร็จถ้า backend ไม่ยืนยัน ยืนยันก่อนลบ/เขียน/ส่งไฟล์/เปิดไมค์/เชื่อมบัญชี และบอกว่าข้อมูลอยู่ในเครื่องหรือส่งไป AI/Provider
+
+ภาพ/Responsive: คง Neon Garage/Bangkok/RCMB เป็น accent แต่ลด glow/กรอบ; contrast สูง, accent หลัก 1 สี, ภาษาไทยอ่านชัด (body ≥15px/helper ≥12px) Desktop 1440: sidebar กลุ่มยุบ/ขยาย ~240px, breadcrumb/active ชัด; Tablet 768: drawer; Mobile 360–430: bottom bar ≤5 ปุ่ม (หน้าแรก/AI/งาน/คลัง/เพิ่มเติม) + เมนู grouped/search แตะ ≥44×44px, safe area, keyboard/focus, reduced motion, screen reader, WCAG 2.2 AA
+
+ส่งมอบ: Figma แก้ต่อได้ + prototype + component/style tokens; Home, RCMB Chat, Workshop Tools, Shop AI Database, Repository Vault, AI Lab, Settings/Menu ที่ Desktop 1440 / Tablet 768 / Mobile 390/360 พร้อม states สำคัญ ให้เจ้าของอนุมัติก่อน implement เกณฑ์ผ่าน: งานหลัก 5 อย่าง—คุย RCMB, ตรวจ DTC/VIN, เพิ่มความรู้, ดู Git repo, สำรองข้อมูล—เข้าถึงได้ ≤2 ขั้นจาก Home; เมนูที่ยังทำงานเข้าถึงครบ ใช้มือ/keyboard ได้ สถานะไม่ชวนเข้าใจผิด
+
+อ้างอิง: index.html, assets/styles.css, assets/app.js, assets/studio-modules.js, README.md เอกสารนี้กำหนด UX/menu เท่านั้น ไม่เปิดฟีเจอร์หรือเปลี่ยน backend
