@@ -41,6 +41,7 @@ function visibleMainSections(document) {
 test("Mother Console routes every shipped destination as a single visible page", () => {
   const { dom, window } = createConsole();
   try {
+    const api = window.MotorBoyMotherConsole;
     const routes = [
       "overview", "apps", "mother-tools", "menu", "categories", "studio-ai", "repositories",
       "shop-ai", "workbench", "model-lab", "finance-lab", "vision-lab", "game-lab",
@@ -63,8 +64,32 @@ test("Mother Console routes every shipped destination as a single visible page",
       assert.ok(window.document.getElementById(route), `${app.appId} target ${app.openAddress} must exist`);
     }
     for (const card of window.document.querySelectorAll(".mother-menu-item")) {
-      assert.ok(window.document.getElementById(card.dataset.motherRoute), `${card.textContent} should target a real element`);
+      if (card.hasAttribute("data-mother-external-project")) {
+        assert.equal(card.tagName, "A");
+        assert.equal(card.href, "https://github.com/sirisakboy/2027-1");
+        assert.equal(card.target, "_blank");
+        assert.match(card.rel, /noopener/);
+      } else {
+        assert.ok(window.document.getElementById(card.dataset.motherRoute), `${card.textContent} should target a real element`);
+      }
     }
+    api.navigate("apps", { push: false });
+    const project = window.document.querySelector('#motherExternalProjects [data-project-id="arena-vpn"]');
+    assert.equal(project.dataset.projectStatus, "source-only");
+    assert.equal(project.querySelector(".mother-status-chip"), null, "an external source link must not imply live readiness");
+    const projectLink = project.querySelector("a[href]");
+    assert.equal(projectLink.href, "https://github.com/sirisakboy/2027-1");
+    assert.equal(projectLink.target, "_blank");
+    assert.match(projectLink.rel, /noopener/);
+    assert.match(project.textContent, /ยังไม่ได้ติดตั้ง เชื่อม runtime หรือเฝ้าสถานะ/);
+    api.navigate("menu", { push: false });
+    const menuProject = window.document.querySelector('[data-mother-external-project="arena-vpn"]');
+    assert.ok(menuProject);
+    assert.equal(menuProject.href, projectLink.href);
+    const search = window.document.querySelector("#motherMenuSearch");
+    search.value = "Arena VPN";
+    search.dispatchEvent(new window.Event("input", { bubbles: true }));
+    assert.deepEqual([...window.document.querySelectorAll(".mother-menu-item")].map((card) => card.dataset.motherExternalProject || card.dataset.motherRoute), ["arena-vpn"]);
     assert.equal(window.document.querySelectorAll("#mobileTabbar .mobile-tab").length, 5);
     assert.equal(window.document.querySelector("#media-studio").hidden, true);
     assert.equal(window.document.querySelector("#commandPalette").hidden, true);

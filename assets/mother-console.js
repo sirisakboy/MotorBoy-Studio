@@ -638,19 +638,31 @@
       ["GitHub / GitLab OAuth", "สถานะจาก OAuth API", "repositories", "branch", "git-oauth"],
       ["Dropbox Archive", "ไม่มี automatic Git sync", "repositories", "folder", "dropbox-archive"],
       ["Agent Runtime", "ไม่ probe endpoint ที่ต้อง bearer authorization", "agent-evolution", "branch", "agent-runtime"]
+    ]],
+    ["โครงการภายนอก", [
+      ["Arena VPN · 2027-1", "GitHub source เท่านั้น · Bash CLI, WireGuard/OpenVPN และ portal · ไม่มี runtime status ในตัวแม่", "", "shield", "arena-vpn", "", "https://github.com/sirisakboy/2027-1"]
     ]]
-  ].forEach(([group, entries]) => entries.forEach(([name, description, route, icon, appId, action]) => {
-    addMenuItem(group, { name, description, route, icon, appId, action: action || "" });
+  ].forEach(([group, entries]) => entries.forEach(([name, description, route, icon, appId, action, href]) => {
+    addMenuItem(group, { name, description, route, icon, appId, action: action || "", href: href || "" });
   }));
 
   function createMenuCard(item) {
-    const button = doc.createElement("button");
-    button.type = "button";
-    button.className = "mother-menu-item";
-    button.dataset.motherRoute = item.route;
-    button.dataset.motherSearch = `${item.group} ${item.name} ${item.description}`.toLowerCase();
-    if (item.action) button.dataset.motherAction = item.action;
-    button.append(makeIcon(item.icon));
+    const isExternal = Boolean(item.href);
+    const card = doc.createElement(isExternal ? "a" : "button");
+    if (isExternal) {
+      card.href = item.href;
+      card.target = "_blank";
+      card.rel = "noopener noreferrer";
+      card.dataset.motherExternalProject = item.appId || "external";
+      card.setAttribute("aria-label", `${item.name} · เปิด GitHub repository ในแท็บใหม่`);
+    } else {
+      card.type = "button";
+      card.dataset.motherRoute = item.route;
+    }
+    card.className = "mother-menu-item";
+    card.dataset.motherSearch = `${item.group} ${item.name} ${item.description}`.toLowerCase();
+    if (item.action) card.dataset.motherAction = item.action;
+    card.append(makeIcon(item.icon));
     const copy = doc.createElement("span");
     copy.className = "mother-menu-item-copy";
     const title = doc.createElement("strong");
@@ -658,8 +670,8 @@
     const description = doc.createElement("small");
     description.textContent = item.description;
     copy.append(title, description);
-    button.append(copy, makeIcon("arrow-right"));
-    return button;
+    card.append(copy, makeIcon(isExternal ? "arrow-up-right" : "arrow-right"));
+    return card;
   }
 
   function renderMenu(filter = "") {
