@@ -5,7 +5,7 @@
   "description": "Local-first MotorBoy Studio shop server console and browser sandbox tools",
   "scripts": {
     "dev": "node server.js",
-    "build": "node scripts/build-firebase-client.mjs && node scripts/build-kline-client.mjs && node scripts/build-atlas.mjs && node -e \"console.log('MotorBoy Studio ready')\"",
+    "build": "node scripts/build-firebase-client.mjs && node scripts/build-kline-client.mjs && node scripts/build-supabase-client.mjs && node scripts/build-atlas.mjs && node -e \"console.log('MotorBoy Studio ready')\"",
     "start": "node server.js",
     "lint": "node scripts/syntax-check.cjs",
     "lint:eslint": "eslint .",
@@ -15,7 +15,8 @@
     "build:kline": "node scripts/build-kline-client.mjs",
     "build:mascot": "node scripts/build-mascot-backend.mjs",
     "rcmb:adapter": "node scripts/export-rcmb-adapter.mjs",
-    "atlas:build": "node scripts/build-atlas.mjs"
+    "atlas:build": "node scripts/build-atlas.mjs",
+    "build:auth": "node scripts/build-supabase-client.mjs"
   },
   "engines": {
     "node": ">=24.12.0"
@@ -26,7 +27,8 @@
     "esbuild": "^0.25.12",
     "eslint": "^10.16.0",
     "fake-indexeddb": "^6.2.9",
-    "jsdom": "^27.4.0"
+    "jsdom": "^27.4.0",
+    "@supabase/supabase-js": "^2.121.0"
   },
   "dependencies": {
     "@google/genai": "^3.9.0",

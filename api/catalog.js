@@ -16,6 +16,16 @@ const atlasHandler = require("../core/http/atlas");
 const marketDataHandler = require("../core/http/market-data");
 const pluginHandler = require("../core/http/plugins");
 const dropboxHandler = require("../core/http/dropbox");
+const authHandler = require("../core/http/auth");
+const apiTokenAdminHandler = require("../core/api-tokens/admin");
+const productLicenseAdminHandler = require("../core/product-licenses/admin");
+const productLicenseApiHandler = require("../core/product-licenses/activation");
+const { createApiTokenGateway } = require("../core/api-tokens/gateway");
+const mascotChatHandler = require("./mascot/chat");
+const studyKnowledgeHandler = require("../core/http/study/knowledge");
+const studyStatusHandler = require("../core/http/study/status");
+const studySourcesHandler = require("../core/http/study/sources");
+const studyRunHandler = require("../core/http/study/run");
 
 function oauthBodyParser(req, res, next) {
   if (req.body === undefined) return express.json({ limit: "64kb" })(req, res, next);
@@ -75,6 +85,15 @@ supplementalApp.use("/api", createPublicFeedsRouter());
 
 const SUPPLEMENTAL_PREFIXES = ["/api/owner-sync", "/api/kline", "/api/gemini", "/api/crypto", "/api/news", "/api/tts", "/api/clarify", "/api/t2t"];
 
+const integrationApiHandler = createApiTokenGateway({
+  mascotChatHandler,
+  supplementalApp,
+  studyKnowledgeHandler,
+  studyStatusHandler,
+  studySourcesHandler,
+  studyRunHandler
+});
+
 function sendCatalogNotFound(res) {
   res.statusCode = 404;
   res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -109,7 +128,12 @@ module.exports = function catalogHandler(req, res) {
   if (route === "atlas") return atlasHandler(req, res);
   if (route === "market-data") return marketDataHandler(req, res);
   if (route === "plugins") return pluginHandler(req, res);
+  if (route === "auth") return authHandler(req, res);
   if (route === "dropbox") return dropboxHandler(req, res);
+  if (route === "api-tokens") return apiTokenAdminHandler(req, res);
+  if (route === "product-license-admin") return productLicenseAdminHandler(req, res);
+  if (route === "product-license-api") return productLicenseApiHandler(req, res);
+  if (route === "integration-api") return integrationApiHandler(req, res);
   if (route === "supplemental") {
     const targetPath = url.searchParams.get("path") || "";
     const allowed = SUPPLEMENTAL_PREFIXES.some((prefix) => targetPath === prefix || targetPath.startsWith(`${prefix}/`));
@@ -130,6 +154,11 @@ module.exports = function catalogHandler(req, res) {
 module.exports.atlasHandler = atlasHandler;
 module.exports.marketDataHandler = marketDataHandler;
 module.exports.pluginHandler = pluginHandler;
+module.exports.authHandler = authHandler;
 module.exports.dropboxHandler = dropboxHandler;
+module.exports.apiTokenAdminHandler = apiTokenAdminHandler;
+module.exports.productLicenseAdminHandler = productLicenseAdminHandler;
+module.exports.productLicenseApiHandler = productLicenseApiHandler;
+module.exports.integrationApiHandler = integrationApiHandler;
 module.exports.oauthApp = oauthApp;
 module.exports.supplementalApp = supplementalApp;

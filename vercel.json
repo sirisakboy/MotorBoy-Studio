@@ -27,7 +27,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob: https://www.google.com; font-src 'self'; connect-src 'self' https://firestore.googleapis.com https://firebase.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob: https://www.google.com; font-src 'self'; connect-src 'self' https://firestore.googleapis.com https://firebase.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.supabase.co wss://*.supabase.co; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
         }
       ]
     },
@@ -53,8 +53,12 @@
   ],
   "rewrites": [
     {
+      "source": "/api/v1",
+      "destination": "/api/catalog?route=integration-api&path=/api/v1"
+    },
+    {
       "source": "/api/v1/:path*",
-      "destination": "/api/v1?path=:path*"
+      "destination": "/api/catalog?route=integration-api&path=/api/v1/:path*"
     },
     {
       "source": "/api/atlas",
@@ -67,6 +71,30 @@
     {
       "source": "/api/plugins",
       "destination": "/api/catalog?route=plugins"
+    },
+    {
+      "source": "/api/auth",
+      "destination": "/api/catalog?route=auth"
+    },
+    {
+      "source": "/api/api-tokens",
+      "destination": "/api/catalog?route=api-tokens"
+    },
+    {
+      "source": "/api/product-licenses",
+      "destination": "/api/catalog?route=product-license-admin"
+    },
+    {
+      "source": "/api/product-license/activate",
+      "destination": "/api/catalog?route=product-license-api&path=/api/product-license/activate"
+    },
+    {
+      "source": "/api/product-license/check",
+      "destination": "/api/catalog?route=product-license-api&path=/api/product-license/check"
+    },
+    {
+      "source": "/auth/supabase/callback",
+      "destination": "/index.html"
     },
     {
       "source": "/api/dropbox",

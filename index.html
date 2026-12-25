@@ -10,6 +10,7 @@
   <link rel="preload" href="./assets/fonts/barlow-condensed-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./assets/styles.css">
+  <link rel="stylesheet" href="./assets/auth.css">
   <title>MotorBoy Studio AI — Neon Garage</title>
 </head>
 <body data-navigation-mode="single-view">
@@ -187,6 +188,7 @@
         </div>
         <div class="topbar-actions">
           <span class="network-pill" id="networkPill"><i></i><span id="networkLabel">LOCAL-FIRST / READY</span></span>
+          <button class="button button-small button-ghost" id="authOpen" type="button" aria-haspopup="dialog" aria-controls="authDialog">Sign in</button>
           <!-- Disabled in current build: role/theme switcher and command palette have no shipped logic module. -->
           <div class="workspace-controls" aria-label="Workspace appearance and role" hidden>
             <label class="workspace-control"><span>Role</span><select id="workspaceRole" aria-label="สลับบทบาท Workspace">
@@ -2561,6 +2563,98 @@
     </main>
   </div>
 
+  <dialog class="dialog auth-dialog" id="authDialog" aria-labelledby="authDialogTitle">
+    <div class="auth-dialog-body">
+      <div class="dialog-head">
+        <div><p class="section-index">MOTORBOY STUDIO ACCESS</p><h2 id="authDialogTitle">Owner &amp; Staff sign-in</h2></div>
+        <button class="icon-button" id="authClose" type="button" aria-label="Close sign-in"><svg class="icon"><use href="#i-x"></use></svg></button>
+      </div>
+      <p class="auth-intro">Invite-only access. Enter your invited email and we will send a one-time sign-in link. There is no public registration or role selector.</p>
+      <p class="auth-status" id="authStatus" role="status" aria-live="polite">Checking authentication configuration…</p>
+      <section id="authSignedOut">
+        <form id="authSignInForm">
+          <label class="form-field full"><span>Invited email</span><input id="authEmail" type="email" autocomplete="email" inputmode="email" maxlength="254" required placeholder="name@example.com"></label>
+          <button class="button button-primary auth-submit" id="authSendLink" type="submit">Send secure sign-in link</button>
+        </form>
+      </section>
+      <section id="authSignedIn" hidden>
+        <p class="auth-user-line">Signed in as <strong id="authUserEmail">—</strong> <span class="auth-role-badge" id="authUserRole">—</span></p>
+        <button class="button button-ghost" id="authSignOut" type="button">Sign out</button>
+      </section>
+      <section class="auth-invite-section" id="authInviteSection" hidden>
+        <h3>Invite staff</h3>
+        <p>Owner-only action. New accounts receive the staff role from the server; role values cannot be chosen by the invitee.</p>
+        <form id="authInviteForm">
+          <label class="form-field full"><span>Staff email</span><input id="authInviteEmail" type="email" autocomplete="off" maxlength="254" required placeholder="staff@example.com"></label>
+          <button class="button button-small button-primary" id="authInviteButton" type="submit">Send staff invitation</button>
+        </form>
+        <p class="auth-invite-status" id="authInviteStatus" role="status" aria-live="polite"></p>
+      </section>
+      <section class="auth-invite-section api-tokens-section" id="apiTokensSection" hidden>
+        <h3>Branded-site API access</h3>
+        <p>Available to server-verified Owners and Staff invited by an Owner. Create a separate expiring token for each brand site's backend. Studio stores only a verifier; copy the secret once into that site's server-side secret manager. Never put it in browser JavaScript. Study permissions access the shared central Study library, not browser-local IndexedDB.</p>
+        <form id="apiTokenForm">
+          <label class="form-field full"><span>Integration label</span><input id="apiTokenLabel" type="text" maxlength="80" required placeholder="เช่น RCMB storefront backend"></label>
+          <div class="form-grid api-token-settings">
+            <label class="form-field"><span>Rate limit · requests/minute</span><input id="apiTokenRateLimit" type="number" min="1" max="600" step="1" value="60" required></label>
+            <label class="form-field"><span>Expiry from today</span><select id="apiTokenExpiry"><option value="30">30 days</option><option value="90" selected>90 days</option><option value="180">180 days</option><option value="365">365 days</option></select></label>
+          </div>
+          <fieldset class="api-token-scope-fieldset" id="apiTokenScopeFieldset" disabled>
+            <legend>Allowed API operations</legend>
+            <div class="api-token-scope-list" id="apiTokenScopes"></div>
+          </fieldset>
+          <div class="api-token-form-actions">
+            <button class="button button-small button-primary" id="apiTokenSubmit" type="submit">Issue token</button>
+            <button class="button button-small button-ghost" id="apiTokenCancelEdit" type="button" hidden>Cancel edit</button>
+          </div>
+          <p class="auth-invite-status" id="apiTokenStatus" role="status" aria-live="polite"></p>
+        </form>
+        <section class="api-token-secret" id="apiTokenSecretPanel" aria-label="New API token" hidden>
+          <strong>Copy this secret now. It cannot be retrieved again.</strong>
+          <p>Save it in the branded site's backend secret manager. Do not ship it to the browser or repository.</p>
+          <div class="api-token-secret-row">
+            <input id="apiTokenSecret" type="password" readonly autocomplete="off" spellcheck="false" aria-label="New token secret">
+            <button class="button button-small button-ghost" id="apiTokenSecretReveal" type="button" aria-pressed="false">Show</button>
+            <button class="button button-small button-primary" id="apiTokenSecretCopy" type="button">Copy</button>
+          </div>
+        </section>
+        <div class="api-token-list-heading">
+          <h4>Issued tokens</h4>
+          <button class="text-button" id="apiTokenRefresh" type="button">Refresh list</button>
+        </div>
+        <ul class="api-token-list" id="apiTokenList" aria-label="Issued API tokens"></ul>
+      </section>
+      <section class="auth-invite-section product-license-section" id="productLicenseSection" hidden>
+        <h3>Product license keys</h3>
+        <p>Generate one activation key per product installation. Studio stores only a verifier. The first successful Android Keystore activation permanently pairs the key to that installation; there is no unpair/reset action. If a device is replaced, issue a new key. The signed activation receipt works offline indefinitely; revocation is checked the next time the product reaches Studio.</p>
+        <form id="productLicenseForm">
+          <div class="form-grid product-license-fields">
+            <label class="form-field"><span>Product ID</span><input id="productLicenseProductId" type="text" value="motorboy" maxlength="64" pattern="[a-z0-9][a-z0-9._-]{0,63}" required autocomplete="off"></label>
+            <label class="form-field"><span>Key label</span><input id="productLicenseLabel" type="text" maxlength="80" required placeholder="เช่น MotorBoy shop tablet"></label>
+          </div>
+          <div class="api-token-form-actions">
+            <button class="button button-small button-primary" id="productLicenseSubmit" type="submit">Generate product key</button>
+          </div>
+          <p class="auth-invite-status" id="productLicenseStatus" role="status" aria-live="polite"></p>
+        </form>
+        <section class="api-token-secret" id="productLicenseSecretPanel" aria-label="New product key" hidden>
+          <strong>Copy this product key now. Studio will not show it again.</strong>
+          <p>Deliver this key privately with its intended product. Do not include it in a shared browser bundle or source repository.</p>
+          <div class="api-token-secret-row">
+            <input id="productLicenseSecret" type="password" readonly autocomplete="off" spellcheck="false" aria-label="New product activation key">
+            <button class="button button-small button-ghost" id="productLicenseSecretReveal" type="button" aria-pressed="false">Show</button>
+            <button class="button button-small button-primary" id="productLicenseSecretCopy" type="button">Copy</button>
+          </div>
+        </section>
+        <div class="api-token-list-heading">
+          <h4>Generated product keys</h4>
+          <button class="text-button" id="productLicenseRefresh" type="button">Refresh list</button>
+        </div>
+        <ul class="api-token-list" id="productLicenseList" aria-label="Generated product keys"></ul>
+      </section>
+    </div>
+  </dialog>
+
   <section class="terminal-drawer" id="terminalDrawer" role="dialog" aria-modal="true" aria-label="Terminal Console" aria-hidden="true">
     <div class="terminal-head">
       <div class="terminal-title"><span class="terminal-lights"><i></i><i></i><i></i></span><svg class="icon"><use href="#i-terminal"></use></svg><span>operator@mb-node: ~/shop-server</span></div>
@@ -2650,5 +2744,8 @@
   <script src="./assets/firebase-cloud.js"></script>
   <script src="./assets/studio-modules.js"></script>
   <script src="./assets/mother-console.js"></script>
+  <script src="./assets/auth.js"></script>
+  <script src="./assets/api-tokens.js"></script>
+  <script src="./assets/product-licenses.js"></script>
 </body>
 </html>

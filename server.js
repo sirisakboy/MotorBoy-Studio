@@ -5,7 +5,6 @@ const express = require("express");
 const cookieParser = require("cookie-parser");
 
 const catalogHandler = require("./api/catalog");
-const integrationApiHandler = require("./api/v1");
 const studyHandler = require("./api/study");
 const mcpHandler = require("./api/mcp");
 const mascotChatHandler = require("./api/mascot/chat");
@@ -64,6 +63,10 @@ function rewriteRoute(routeName, handler) {
 app.all("/api/atlas", rewriteRoute("atlas", catalogHandler));
 app.all("/api/market-data", rewriteRoute("market-data", catalogHandler));
 app.all("/api/plugins", rewriteRoute("plugins", catalogHandler));
+app.all("/api/auth", rewriteRoute("auth", catalogHandler));
+app.all("/api/api-tokens", rewriteRoute("api-tokens", catalogHandler));
+app.all("/api/product-licenses", rewriteRoute("product-license-admin", catalogHandler));
+app.all(/^\/api\/product-license\/(?:activate|check)$/, rewriteRoute("product-license-api", catalogHandler));
 app.all("/api/mcp/health", rewriteRoute("health", mcpHandler));
 app.all("/api/study/status", rewriteRoute("status", studyHandler));
 app.all("/api/study/sources", rewriteRoute("sources", studyHandler));
@@ -72,7 +75,7 @@ app.all("/api/study/knowledge", rewriteRoute("knowledge", studyHandler));
 app.all("/api/study/worker", rewriteRoute("worker", studyHandler));
 
 // Direct serverless handler routes
-app.all(/^\/api\/v1(?:\/.*)?$/, wrapHandler(integrationApiHandler));
+app.all(/^\/api\/v1(?:\/.*)?$/, rewriteRoute("integration-api", catalogHandler));
 app.all("/api/catalog", wrapHandler(catalogHandler));
 app.all("/api/study", wrapHandler(studyHandler));
 app.all("/api/mcp", wrapHandler(mcpHandler));
@@ -94,6 +97,7 @@ app.use("/api/tts", createIsanTtsRouter());
 app.use("/api/clarify", createClarifyRouter());
 app.use("/api/t2t", createT2TOfflineRouter());
 app.use("/api", createPublicFeedsRouter());
+app.get("/auth/supabase/callback", (_req, res) => res.sendFile(path.join(ROOT, "index.html")));
 app.use(createGitOAuthRouter());
 
 app.use("/api", (_req, res) => {

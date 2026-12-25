@@ -3,7 +3,7 @@
 const express = require("express");
 const { MODELS, getApiKey, getGeminiClient, getTtsGeminiClient, loadGenAI } = require("./client");
 const { consumeRateLimit, requestIp } = require("../agent/http");
-const { quotaGate } = require("../integrations/quota-gate");
+const { quotaGate } = require("../security/quota-gate");
 
 const DEV_TOOL_PROMPTS = Object.freeze({
   "ai-code": {
@@ -143,7 +143,7 @@ function createGeminiRouter() {
     }
   });
 
-  router.post("/creative", quotaGate(), async (req, res) => {
+  router.post("/creative", quotaGate({ integrationScope: "ai.creative" }), async (req, res) => {
     if (!checkRate(req, res, "creative", 18)) return;
     const prompt = String(req.body?.prompt || "").trim().slice(0, 1200);
     const aspectRatio = ["1:1", "4:5", "16:9"].includes(req.body?.aspectRatio) ? req.body.aspectRatio : "1:1";
