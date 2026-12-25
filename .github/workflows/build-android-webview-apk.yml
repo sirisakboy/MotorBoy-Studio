@@ -5,6 +5,8 @@ on:
     branches:
       - main
       - "arena/**"
+    tags:
+      - "v*"
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -21,6 +23,19 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v7
 
+      - name: Verify release tag matches Android version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          VERSION_NAME="$(sed -nE 's/^[[:space:]]*versionName[[:space:]]+"([^"]+)".*/\1/p' android/app/build.gradle | head -n 1)"
+          if [[ -z "$VERSION_NAME" || "$RELEASE_TAG" != "v$VERSION_NAME" ]]; then
+            echo "::error::Release tag $RELEASE_TAG must match Android versionName v${VERSION_NAME:-<missing>}"
+            exit 1
+          fi
+
       - name: Set up Java 17
         uses: actions/setup-java@v6
         with:
@@ -34,7 +49,7 @@ jobs:
         run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: "8.11.1"
 
@@ -49,3 +64,45 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+  publish-release:
+    name: Publish tagged APK to GitHub Releases
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build-apk
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download APK artifact from this run
+        uses: actions/download-artifact@v8
+        with:
+          name: motorboy-studio-webview-debug-apk
+          path: release
+
+      - name: Prepare stable APK filename and SHA-256 checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          mv release/app-debug.apk release/motorboy-studio-webview-debug.apk
+          sha256sum release/motorboy-studio-webview-debug.apk > release/motorboy-studio-webview-debug.apk.sha256
+
+      - name: Publish GitHub Release assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          assets=(
+            release/motorboy-studio-webview-debug.apk
+            release/motorboy-studio-webview-debug.apk.sha256
+          )
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "${assets[@]}" --clobber
+          else
+            gh release create "$RELEASE_TAG" "${assets[@]}" \
+              --title "MotorBoy Studio $RELEASE_TAG" \
+              --generate-notes \
+              --verify-tag
+          fi
