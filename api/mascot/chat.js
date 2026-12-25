@@ -6,9 +6,11 @@ const { onRequestPost } = require("../../core/mascot/chat-backend.cjs");
 const { requestIp } = require("../../core/agent/http");
 const { enrichMascotPayload } = require("../../core/mascot/brand");
 const { configuredToken, bearerToken } = require("../../core/integrations/quota-gate");
+const { hasVerifiedTokenScope } = require("../../core/api-tokens/context");
 const crypto = require("node:crypto");
 
 function quotaAuthorized(req) {
+  if (hasVerifiedTokenScope(req, "ai.chat")) return true;
   const secret = configuredToken(process.env);
   if (!secret) return true; // fail-open local mode; IP rate limit still applies
   const presented = bearerToken(req);

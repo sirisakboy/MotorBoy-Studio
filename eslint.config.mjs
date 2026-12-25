@@ -55,6 +55,7 @@ export default [
       "assets/firebase-cloud.js",
       "src/firebase-cloud.js",
       "assets/kline-client.js",
+      "assets/supabase-client.js",
       "src/kline-client.js",
       "core/mascot/chat-backend.cjs",
       "assets/mascot-offline.js"

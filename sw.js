@@ -1,7 +1,11 @@
-const CACHE_NAME = "motorboy-studio-v40";
+const CACHE_NAME = "motorboy-studio-v41";
 const APP_SHELL = [
   "./",
   "./assets/styles.css",
+  "./assets/auth.css",
+  "./assets/auth.js",
+  "./assets/api-tokens.js",
+  "./assets/product-licenses.js",
   "./assets/hardware-tools.js",
   "./assets/kline-client.js",
   "./assets/mascot-offline.js",

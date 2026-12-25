@@ -1169,6 +1169,15 @@
       "modelAccess": "Shop AI export or explicit Atlas opt-in"
     },
     {
+      "id": "data.supabase-auth-session",
+      "backend": "localStorage",
+      "key": "motorboy.studio.supabase.auth.v1",
+      "owner": "assets/auth.js",
+      "contains": "Supabase Auth session, including the PKCE access and refresh tokens used to keep the signed-in Studio account active",
+      "privacy": "browser-local sensitive authentication credentials; never include in model context or share with others",
+      "modelAccess": "not included in model context or Studio backup exports"
+    },
+    {
       "id": "data.agent-durable",
       "backend": "Supabase Postgres",
       "owner": "core/agent/store.js",
