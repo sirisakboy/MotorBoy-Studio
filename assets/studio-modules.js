@@ -2273,6 +2273,231 @@
   }
 
   // =========================================================================
+  // 6B. HUGGING FACE CHARACTER PACK CONNECTOR (LOCAL IMPORT + LIVE HUB)
+  // =========================================================================
+  function initHuggingFaceConnector() {
+    const panel = $("#hfConnectorPanel");
+    if (!panel) return;
+
+    const repoInput = $("#hfRepoInput");
+    const syncBtn = $("#hfSyncBtn");
+    const localBtn = $("#hfLoadLocalBtn");
+    const applyBtn = $("#hfApplyPromptBtn");
+    const copyCaptionBtn = $("#hfCopyCaptionBtn");
+    const copyVideoBtn = $("#hfCopyVideoBtn");
+    const fileSelect = $("#hfFileSelect");
+    const filePreview = $("#hfFilePreview");
+    const statusBadge = $("#hfStatusBadge");
+    const statusNote = $("#hfStatusNote");
+    const metaRepo = $("#hfMetaRepo");
+    const metaSha = $("#hfMetaSha");
+    const metaTriggers = $("#hfMetaTriggers");
+    const metaWeights = $("#hfMetaWeights");
+    const metaToken = $("#hfMetaToken");
+    const metaFiles = $("#hfMetaFiles");
+
+    let activeBundle = null;
+    let activeSource = "local";
+
+    function setBadge(label, stateClass = "available") {
+      if (!statusBadge) return;
+      statusBadge.textContent = label;
+      statusBadge.className = `registry-status ${stateClass}`;
+    }
+
+    function renderBundleMeta(bundle, sourceLabel) {
+      activeBundle = bundle || null;
+      activeSource = bundle?.mode === "hf-live" ? "hf-live" : "local";
+      if (!bundle) return;
+
+      if (metaRepo) metaRepo.textContent = bundle.repoId || "—";
+      if (metaSha) metaSha.textContent = String(bundle.sha || "main").slice(0, 12);
+      const triggers = Array.isArray(bundle.characterPack?.triggerWords) && bundle.characterPack.triggerWords.length
+        ? bundle.characterPack.triggerWords.join(", ")
+        : "—";
+      if (metaTriggers) metaTriggers.textContent = triggers;
+      const weights = Array.isArray(bundle.weightFiles) ? bundle.weightFiles : [];
+      if (metaWeights) {
+        metaWeights.textContent = weights.length
+          ? `${weights.length} file(s): ${weights.slice(0, 2).join(", ")}`
+          : "0 (Prompt Pack)";
+      }
+      if (metaFiles) metaFiles.textContent = `${Array.isArray(bundle.files) ? bundle.files.length : 0} file(s)`;
+
+      if (fileSelect && Array.isArray(bundle.files) && bundle.files.length) {
+        const previous = fileSelect.value;
+        fileSelect.innerHTML = "";
+        for (const rel of bundle.files) {
+          const opt = document.createElement("option");
+          opt.value = rel;
+          opt.textContent = rel;
+          fileSelect.appendChild(opt);
+        }
+        if (bundle.files.includes(previous)) {
+          fileSelect.value = previous;
+        }
+      }
+
+      if (statusNote) {
+        const weightInfo = weights.length
+          ? `พบไฟล์น้ำหนักโมเดล ${weights.length} ไฟล์`
+          : "ชุดนี้เป็น Character Identity Pack & Prompt Templates (ยังไม่มีไฟล์ .safetensors/.ckpt ใน repo)";
+        statusNote.textContent = `${sourceLabel}: ${bundle.repoId} (${String(bundle.sha || "main").slice(0, 8)}) — ${weightInfo}`;
+      }
+    }
+
+    async function loadFilePreview() {
+      const filePath = fileSelect?.value || "";
+      if (!filePath || !filePreview) return;
+      filePreview.value = `กำลังโหลด ${filePath}…`;
+      try {
+        const resp = await fetch("/api/huggingface/file", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            source: activeSource === "local" ? "local" : "hf",
+            repoId: activeBundle?.repoId || repoInput?.value || "sirisakboy/motorboy-studio-character",
+            ref: activeBundle?.sha || "main",
+            filePath
+          })
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) {
+          throw new Error(data.message || data.error || `HTTP ${resp.status}`);
+        }
+        filePreview.value = data.content || "(ไฟล์ว่าง)";
+      } catch (err) {
+        filePreview.value = `โหลดไฟล์ไม่สำเร็จ: ${err?.message || err}`;
+      }
+    }
+
+    async function refreshStatus() {
+      try {
+        const resp = await fetch("/api/huggingface/status", { cache: "no-store" });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) return null;
+        if (metaToken) {
+          metaToken.textContent = data.tokenConfigured ? "CONFIGURED (SERVER)" : "PUBLIC MODE";
+        }
+        return data;
+      } catch {
+        if (metaToken) metaToken.textContent = "OFFLINE";
+        return null;
+      }
+    }
+
+    async function loadLocalBundle({ quiet = false } = {}) {
+      try {
+        const resp = await fetch("/api/huggingface/local", { cache: "no-store" });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok || !data.bundle) {
+          throw new Error(data.error || `HTTP ${resp.status}`);
+        }
+        renderBundleMeta(data.bundle, "โหลดชุดที่นำเข้าในเครื่องแล้ว");
+        setBadge("LOCAL IMPORTED", "available");
+        await loadFilePreview();
+        if (!quiet) toast(`โหลดชุดตัวละครในเครื่อง ${data.bundle.repoId} แล้ว`);
+        return data.bundle;
+      } catch (err) {
+        setBadge("UNAVAILABLE", "planned");
+        if (!quiet) toast(`โหลดชุดในเครื่องไม่สำเร็จ: ${err?.message || err}`, true);
+        return null;
+      }
+    }
+
+    async function syncFromHub(rawRepo) {
+      const repoValue = String(rawRepo ?? repoInput?.value ?? "sirisakboy/motorboy-studio-character").trim();
+      if (repoInput) repoInput.value = repoValue;
+      if (syncBtn) syncBtn.disabled = true;
+      setBadge("SYNCING…", "planned");
+      if (statusNote) statusNote.textContent = `กำลังซิงก์ข้อมูลล่าสุดจาก Hugging Face Hub (${repoValue})…`;
+      try {
+        const resp = await fetch("/api/huggingface/sync", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ repoId: repoValue })
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok || !data.bundle) {
+          throw new Error(data.message || data.error || `HTTP ${resp.status}`);
+        }
+        renderBundleMeta(
+          data.bundle,
+          data.cached ? "ซิงก์จากแคช Hugging Face" : "ซิงก์สดจาก Hugging Face สำเร็จ"
+        );
+        setBadge(data.bundle.private ? "PRIVATE SYNCED" : "LIVE SYNCED", "available");
+        await loadFilePreview();
+        toast(`ซิงก์โมเดล ${data.bundle.repoId} สำเร็จ`);
+        return data.bundle;
+      } catch (err) {
+        setBadge("SYNC ERROR", "planned");
+        if (statusNote) statusNote.textContent = `ซิงก์จาก HF ไม่สำเร็จ: ${err?.message || err}`;
+        toast(`ซิงก์จาก HF ไม่สำเร็จ: ${err?.message || err}`, true);
+        return null;
+      } finally {
+        if (syncBtn) syncBtn.disabled = false;
+      }
+    }
+
+    function applyCharacterPrompt() {
+      const pack = activeBundle?.characterPack;
+      if (!pack) {
+        toast("ยังไม่มีข้อมูล Character Pack — กดโหลดชุดในเครื่องหรือซิงก์สดก่อน", true);
+        return;
+      }
+      const combined = [
+        pack.universalPrompt || pack.characterLock || "",
+        pack.captionTemplate ? `TRIGGER CAPTION: ${pack.captionTemplate}` : ""
+      ].filter(Boolean).join("\n\n");
+
+      const formulaOut = $("#mascotFormulaOutput");
+      if (formulaOut && combined) formulaOut.value = combined;
+      const negOut = $("#mascotNegativeOutput");
+      if (negOut && pack.negativePrompt) negOut.value = pack.negativePrompt;
+      const creativePrompt = $("#creativePrompt");
+      if (creativePrompt && !creativePrompt.value.trim()) {
+        creativePrompt.value = "โปสเตอร์ช่างบอย MotorBoy Studio โทนสีธงชาติไทย แดง-ขาว-น้ำเงินเข้ม โลโก้พื้นเหลือง BUILD • RIDE • REPEAT";
+      }
+      toast("นำพรอมต์อัตลักษณ์ช่างบอยจาก Hugging Face ไปใช้แล้ว");
+    }
+
+    async function copyText(text, okMsg, emptyMsg) {
+      if (!text) {
+        toast(emptyMsg, true);
+        return;
+      }
+      try {
+        if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
+        toast(okMsg);
+      } catch {
+        if (filePreview) filePreview.value = text;
+        toast("พร้อมคัดลอกในช่องแสดงไฟล์ด้านล่าง");
+      }
+    }
+
+    syncBtn?.addEventListener("click", () => syncFromHub());
+    localBtn?.addEventListener("click", () => loadLocalBundle({ quiet: false }));
+    fileSelect?.addEventListener("change", () => loadFilePreview());
+    applyBtn?.addEventListener("click", applyCharacterPrompt);
+    copyCaptionBtn?.addEventListener("click", () =>
+      copyText(activeBundle?.characterPack?.captionTemplate || "", "คัดลอก LoRA Caption Template แล้ว", "ไม่พบ caption-template.txt")
+    );
+    copyVideoBtn?.addEventListener("click", () =>
+      copyText(activeBundle?.characterPack?.videoTemplate || "", "คัดลอก Video Prompt 9:16 แล้ว", "ไม่พบ video-garage.md")
+    );
+
+    window.MotorBoyHuggingFace = {
+      refreshStatus,
+      loadLocal: () => loadLocalBundle({ quiet: true }),
+      sync: syncFromHub,
+      getBundle: () => activeBundle
+    };
+
+    refreshStatus();
+    loadLocalBundle({ quiet: true });
+  }
+
+  // =========================================================================
   // 7. PHASE 2: LIVE CONVERSATION (Mic Consent + Gemini Transcribe + TTS)
   // =========================================================================
   function initLiveConversation() {
@@ -2672,6 +2897,7 @@
   initCryptoLab();
   initNewsModule();
   initCreativeStudio();
+  initHuggingFaceConnector();
   initLiveConversation();
   initAgentEvolutionAndGit();
 })();

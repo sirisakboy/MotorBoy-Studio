@@ -24,6 +24,7 @@ const { createKLineRouter } = require("./core/kline/routes");
 const { createIsanTtsRouter } = require("./core/tts/routes");
 const { createClarifyRouter } = require("./core/clarify/routes");
 const { createT2TOfflineRouter } = require("./core/t2t-bot/routes");
+const { createHuggingFaceRouter } = require("./core/huggingface/routes");
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT) || 3000;
@@ -96,6 +97,7 @@ app.use("/api/gemini", createGeminiRouter());
 app.use("/api/tts", createIsanTtsRouter());
 app.use("/api/clarify", createClarifyRouter());
 app.use("/api/t2t", createT2TOfflineRouter());
+app.use("/api/huggingface", createHuggingFaceRouter());
 app.use("/api", createPublicFeedsRouter());
 app.get("/auth/supabase/callback", (_req, res) => res.sendFile(path.join(ROOT, "index.html")));
 app.use(createGitOAuthRouter());

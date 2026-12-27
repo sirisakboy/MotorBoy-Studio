@@ -1,0 +1,32 @@
+{
+  "source": "https://huggingface.co/sirisakboy/motorboy-studio-character",
+  "repoId": "sirisakboy/motorboy-studio-character",
+  "author": "sirisakboy",
+  "sha": "49eaacbb2496b12975e5b43267c587723a492b1d",
+  "lastModified": "2026-12-23T07:21:04.000Z",
+  "pipelineTag": "image-text-to-video",
+  "license": "creativeml-openrail-m",
+  "languages": [
+    "th",
+    "en",
+    "zh"
+  ],
+  "private": false,
+  "gated": false,
+  "usedStorage": 0,
+  "triggerWords": [
+    "MOTORBOY_BOY",
+    "MOTORBOY_LOGO"
+  ],
+  "weightFiles": [],
+  "files": {
+    "GUIDE.md": 4723,
+    "README.md": 1020,
+    "prompts/extracted/TEMPLATE.md": 1397,
+    "prompts/logo-thai-flag.md": 0,
+    "prompts/master/character-identity-MASTER.md": 1728,
+    "prompts/video-garage.md": 2044,
+    "training/README.md": 393,
+    "training/dataset/boy/caption-template.txt": 360
+  }
+}

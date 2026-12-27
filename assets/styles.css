@@ -3749,7 +3749,64 @@ button, a, .repo-card, .category-card, .registry-tool, .workbench-card { -webkit
   color: #38f3ff;
 }
 
+.hf-connector-panel {
+  margin: 18px 0;
+  display: grid;
+  gap: 12px;
+}
+
+.hf-control-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: 10px;
+}
+
+.hf-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.hf-meta-item {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(12, 8, 22, 0.72);
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.hf-meta-item small {
+  color: var(--muted);
+  font: 700 10px var(--mono);
+  letter-spacing: 0.08em;
+}
+
+.hf-meta-item strong {
+  color: #f4ecf7;
+  font: 700 12px var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.hf-file-browser {
+  display: grid;
+  gap: 8px;
+}
+
+.hf-file-browser textarea {
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 @media (max-width: 960px) {
+  .hf-control-row,
+  .hf-meta-grid {
+    grid-template-columns: 1fr;
+  }
+
   .studio-module-grid,
   .studio-form-grid,
   .crypto-metrics-grid,

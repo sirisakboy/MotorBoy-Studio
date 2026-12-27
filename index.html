@@ -2055,6 +2055,53 @@
             </div>
           </article>
 
+          <article class="studio-card hf-connector-panel" id="hfConnectorPanel" aria-labelledby="hfConnectorTitle">
+            <div class="studio-card-head">
+              <div>
+                <span class="panel-eyebrow">HUGGING FACE CHARACTER PACK · LOCAL + LIVE HUB</span>
+                <h3 id="hfConnectorTitle">โมเดลตัวละคร Hugging Face (ช่างบอย)</h3>
+              </div>
+              <span class="registry-status available" id="hfStatusBadge">LOCAL IMPORTED</span>
+            </div>
+            <p class="model-panel-note" id="hfStatusNote">นำเข้าชุดอัตลักษณ์จาก <code>sirisakboy/motorboy-studio-character</code> ไว้ในเครื่องแล้ว พร้อมซิงก์สดจาก Hugging Face Hub (repo สาธารณะใช้ได้ทันที; repo ส่วนตัวให้ตั้งค่า <code>HF_TOKEN</code> ใน Secrets บนเซิร์ฟเวอร์)</p>
+            <div class="hf-control-row">
+              <label class="model-field">
+                <span>Hugging Face Repo หรือคำสั่ง git clone</span>
+                <input type="text" id="hfRepoInput" maxlength="200" value="sirisakboy/motorboy-studio-character" placeholder="owner/repo หรือ git clone https://huggingface.co/owner/repo">
+              </label>
+              <button type="button" class="button button-primary button-small" id="hfSyncBtn"><svg class="icon"><use href="#i-refresh"></use></svg> ซิงก์สดจาก HF</button>
+              <button type="button" class="button button-small button-ghost" id="hfLoadLocalBtn">โหลดชุดในเครื่อง</button>
+            </div>
+            <div class="hf-meta-grid" id="hfMetaGrid">
+              <div class="hf-meta-item"><small>REPO</small><strong id="hfMetaRepo">sirisakboy/motorboy-studio-character</strong></div>
+              <div class="hf-meta-item"><small>REVISION / SHA</small><strong id="hfMetaSha">—</strong></div>
+              <div class="hf-meta-item"><small>TRIGGER WORDS</small><strong id="hfMetaTriggers">MOTORBOY_BOY, MOTORBOY_LOGO</strong></div>
+              <div class="hf-meta-item"><small>WEIGHT FILES</small><strong id="hfMetaWeights">0 (Prompt Pack)</strong></div>
+              <div class="hf-meta-item"><small>SERVER HF_TOKEN</small><strong id="hfMetaToken">CHECKING…</strong></div>
+              <div class="hf-meta-item"><small>FILES LOADED</small><strong id="hfMetaFiles">0</strong></div>
+            </div>
+            <div class="model-toolbar">
+              <button type="button" class="button button-small button-primary" id="hfApplyPromptBtn"><svg class="icon"><use href="#i-spark"></use></svg> นำพรอมต์ช่างบอยไปใช้</button>
+              <button type="button" class="button button-small button-ghost" id="hfCopyCaptionBtn"><svg class="icon"><use href="#i-copy"></use></svg> คัดลอก LoRA Caption</button>
+              <button type="button" class="button button-small button-ghost" id="hfCopyVideoBtn"><svg class="icon"><use href="#i-copy"></use></svg> คัดลอก Video Prompt 9:16</button>
+            </div>
+            <div class="hf-file-browser">
+              <label class="model-field">
+                <span>ดูไฟล์ในโมเดล (Character Pack / Prompts / Training)</span>
+                <select id="hfFileSelect">
+                  <option value="prompts/master/character-identity-MASTER.md">prompts/master/character-identity-MASTER.md</option>
+                  <option value="prompts/video-garage.md">prompts/video-garage.md</option>
+                  <option value="prompts/extracted/TEMPLATE.md">prompts/extracted/TEMPLATE.md</option>
+                  <option value="training/dataset/boy/caption-template.txt">training/dataset/boy/caption-template.txt</option>
+                  <option value="training/README.md">training/README.md</option>
+                  <option value="GUIDE.md">GUIDE.md</option>
+                  <option value="README.md">README.md</option>
+                </select>
+              </label>
+              <textarea id="hfFilePreview" rows="6" readonly aria-label="เนื้อหาไฟล์จากโมเดล Hugging Face"></textarea>
+            </div>
+          </article>
+
           <div class="studio-module-grid">
             <article class="studio-card">
               <div class="studio-card-head">

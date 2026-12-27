@@ -169,6 +169,10 @@
       "destination": "/api/catalog?route=supplemental&path=/api/t2t/:path*"
     },
     {
+      "source": "/api/huggingface/:path*",
+      "destination": "/api/catalog?route=supplemental&path=/api/huggingface/:path*"
+    },
+    {
       "source": "/api/mcp/health",
       "destination": "/api/mcp?route=health"
     },

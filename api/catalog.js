@@ -12,6 +12,7 @@ const { createPublicFeedsRouter } = require("../core/http/public-feeds");
 const { createIsanTtsRouter } = require("../core/tts/routes");
 const { createClarifyRouter } = require("../core/clarify/routes");
 const { createT2TOfflineRouter } = require("../core/t2t-bot/routes");
+const { createHuggingFaceRouter } = require("../core/huggingface/routes");
 const atlasHandler = require("../core/http/atlas");
 const marketDataHandler = require("../core/http/market-data");
 const pluginHandler = require("../core/http/plugins");
@@ -81,9 +82,10 @@ supplementalApp.use("/api/gemini", createGeminiRouter());
 supplementalApp.use("/api/tts", createIsanTtsRouter());
 supplementalApp.use("/api/clarify", createClarifyRouter());
 supplementalApp.use("/api/t2t", createT2TOfflineRouter());
+supplementalApp.use("/api/huggingface", createHuggingFaceRouter());
 supplementalApp.use("/api", createPublicFeedsRouter());
 
-const SUPPLEMENTAL_PREFIXES = ["/api/owner-sync", "/api/kline", "/api/gemini", "/api/crypto", "/api/news", "/api/tts", "/api/clarify", "/api/t2t"];
+const SUPPLEMENTAL_PREFIXES = ["/api/owner-sync", "/api/kline", "/api/gemini", "/api/crypto", "/api/news", "/api/tts", "/api/clarify", "/api/t2t", "/api/huggingface"];
 
 const integrationApiHandler = createApiTokenGateway({
   mascotChatHandler,

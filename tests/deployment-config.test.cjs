@@ -71,7 +71,8 @@ test("supplemental rewrites map to existing router modules", () => {
     "/api/news": "core/http/public-feeds.js",
     "/api/tts": "core/tts/routes.js",
     "/api/clarify": "core/clarify/routes.js",
-    "/api/t2t": "core/t2t-bot/routes.js"
+    "/api/t2t": "core/t2t-bot/routes.js",
+    "/api/huggingface": "core/huggingface/routes.js"
   };
   for (const rule of supplemental) {
     const prefix = Object.keys(routers).find((candidate) => rule.source.startsWith(candidate));

@@ -3089,6 +3089,7 @@ total_profit</textarea></label>
         "  quota                  สรุปการใช้โควต้าฟรีวันนี้ (AI / Cache / Sync)",
         "  kline [open|bench|status] เปิดสแกน K-Line หรือรัน Bench Test (@smongrot/sdk)",
         "  mascot <คำสั่งสั้น>    แปลสูตรมาสคอต V.3 ULTRA และอัปเดตแคนวาสสตูดิโอ",
+        "  hf [status|local|sync] เชื่อมต่อโมเดลตัวละคร Hugging Face (ช่างบอย)",
         "  dtc <รหัส>             ค้นรหัสเสีย DTC ออฟไลน์ เช่น dtc P0300",
         "  vin <17 หลัก>          ตรวจสอบเลขตัวถัง VIN ออฟไลน์",
         "  ai search <คำค้น>      ค้นความรู้ใน Shop AI Database (IndexedDB)",
@@ -3124,6 +3125,50 @@ total_profit</textarea></label>
         printTerminal(`  POSE   = ${res.parsed.pose} · PROP = ${res.parsed.prop}`);
         printTerminal(`  SCENE  = ${res.parsed.scene} · TEXT = ${res.parsed.textOverlay}`);
         printTerminal(`  CHECK  = ${check.passedCount}/7 (${check.ok ? "IDENTITY & BRAND DNA LOCKED" : check.failed.join(",")})`, "muted");
+      }
+    } else if (cmd === "hf") {
+      const sub = (args[0] || "status").toLowerCase();
+      const hf = window.MotorBoyHuggingFace;
+      if (!hf) {
+        printTerminal("Hugging Face Connector ยังไม่พร้อมใช้งาน", "error");
+      } else if (sub === "local") {
+        hf.loadLocal()
+          .then((bundle) => {
+            if (bundle) {
+              printTerminal(`Loaded local HF bundle: ${bundle.repoId} (${String(bundle.sha || "main").slice(0, 8)})`, "success");
+              printTerminal(`  Triggers: ${(bundle.characterPack?.triggerWords || []).join(", ") || "—"}`);
+              printTerminal(`  Files: ${(bundle.files || []).length} · Weights: ${(bundle.weightFiles || []).length}`, "muted");
+            } else {
+              printTerminal("ไม่พบชุดข้อมูล Hugging Face ที่นำเข้าไว้ในเครื่อง", "error");
+            }
+          })
+          .catch(() => printTerminal("โหลดชุดข้อมูล Hugging Face ไม่สำเร็จ", "error"));
+      } else if (sub === "sync") {
+        const repoArg = args.slice(1).join(" ").trim() || "sirisakboy/motorboy-studio-character";
+        printTerminal(`Syncing ${repoArg} from Hugging Face Hub…`, "muted");
+        hf.sync(repoArg)
+          .then((bundle) => {
+            if (bundle) {
+              printTerminal(`Synced: ${bundle.repoId} (${String(bundle.sha || "main").slice(0, 8)})`, "success");
+              printTerminal(`  Files: ${(bundle.files || []).length} · Weights: ${(bundle.weightFiles || []).length}`, "muted");
+            } else {
+              printTerminal("ซิงก์ไม่สำเร็จ (ตรวจสอบชื่อ repo หรือ HF_TOKEN ใน Secrets บนเซิร์ฟเวอร์)", "error");
+            }
+          })
+          .catch(() => printTerminal("ซิงก์ไม่สำเร็จ (ตรวจสอบเครือข่ายหรือ HF_TOKEN)", "error"));
+      } else {
+        hf.refreshStatus()
+          .then((st) => {
+            if (st) {
+              printTerminal(`Hugging Face Connector · Default: ${st.defaultRepo}`, "success");
+              printTerminal(`  Server HF_TOKEN: ${st.tokenConfigured ? "CONFIGURED" : "NOT SET (public repos only)"}`);
+              printTerminal(`  Local Import:    ${st.localImported ? `READY (${String(st.localBundle?.sha || "").slice(0, 8)}, ${st.localBundle?.fileCount || 0} files)` : "MISSING"}`, "muted");
+              printTerminal("ใช้: hf local | hf sync [owner/repo]", "muted");
+            } else {
+              printTerminal("ตรวจสอบสถานะ /api/huggingface/status ไม่สำเร็จ", "error");
+            }
+          })
+          .catch(() => printTerminal("ตรวจสอบสถานะ /api/huggingface/status ไม่สำเร็จ", "error"));
       }
     } else if (cmd === "quota") {
       const q = window.MotorBoyQuota?.getSummary?.() || { date: new Date().toISOString().slice(0, 10), aiCalls: 0, aiCacheHits: 0, cloudSyncs: 0, cacheEntries: 0 };

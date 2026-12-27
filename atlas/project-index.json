@@ -1689,13 +1689,43 @@
     "privacy": "Paths, byte sizes, and public browser storage keys only; no file contents, browser memory contents, environment values, or credentials.",
     "files": [
       {
+        "path": ".aistudio/artifacts/brain/38623626-699d-4f82-8242-ff4a6dd83ddc/implementation_plan.md",
+        "bytes": 37638,
+        "extension": "md"
+      },
+      {
+        "path": ".aistudio/artifacts/brain/38623626-699d-4f82-8242-ff4a6dd83ddc/implementation_plan.md.metadata.json",
+        "bytes": 478,
+        "extension": "json"
+      },
+      {
+        "path": ".aistudio/artifacts/brain/8a2aabf0-ad47-42e0-bd54-144b92ee6181/.system_generated/logs/media/step_520_media_0.png",
+        "bytes": 2355531,
+        "extension": "png"
+      },
+      {
+        "path": ".aistudio/artifacts/brain/8a2aabf0-ad47-42e0-bd54-144b92ee6181/.tempmediaStorage/media_1797118707763_61093fdd.webp",
+        "bytes": 50256,
+        "extension": "webp"
+      },
+      {
+        "path": ".aistudio/artifacts/brain/8a2aabf0-ad47-42e0-bd54-144b92ee6181/.tempmediaStorage/media_1797118708408_57d86f11.jpg",
+        "bytes": 28156,
+        "extension": "jpg"
+      },
+      {
+        "path": ".aistudio/artifacts/brain/8a2aabf0-ad47-42e0-bd54-144b92ee6181/.tempmediaStorage/media_1797118711959_54c49bc0.jpg",
+        "bytes": 354997,
+        "extension": "jpg"
+      },
+      {
         "path": ".env.example",
-        "bytes": 1485,
+        "bytes": 1942,
         "extension": "example"
       },
       {
         "path": ".github/workflows/build-android-webview-apk.yml",
-        "bytes": 1249,
+        "bytes": 3306,
         "extension": "yml"
       },
       {
@@ -1795,12 +1825,12 @@
       },
       {
         "path": "api/catalog.js",
-        "bytes": 5528,
+        "bytes": 7210,
         "extension": "js"
       },
       {
         "path": "api/mascot/chat.js",
-        "bytes": 9730,
+        "bytes": 9864,
         "extension": "js"
       },
       {
@@ -1834,13 +1864,28 @@
         "extension": "js"
       },
       {
+        "path": "assets/api-tokens.js",
+        "bytes": 17199,
+        "extension": "js"
+      },
+      {
         "path": "assets/app.js",
-        "bytes": 243914,
+        "bytes": 249161,
         "extension": "js"
       },
       {
         "path": "assets/atlas.js",
         "bytes": 29027,
+        "extension": "js"
+      },
+      {
+        "path": "assets/auth.css",
+        "bytes": 5786,
+        "extension": "css"
+      },
+      {
+        "path": "assets/auth.js",
+        "bytes": 16470,
         "extension": "js"
       },
       {
@@ -1855,7 +1900,7 @@
       },
       {
         "path": "assets/firebase-cloud.js",
-        "bytes": 671064,
+        "bytes": 671101,
         "extension": "js"
       },
       {
@@ -1954,6 +1999,11 @@
         "extension": "jpg"
       },
       {
+        "path": "assets/mascot/rcmb-master2.png",
+        "bytes": 2355531,
+        "extension": "png"
+      },
+      {
         "path": "assets/mascot/rcmb-poses/01_idle.webp",
         "bytes": 71814,
         "extension": "webp"
@@ -2019,6 +2069,11 @@
         "extension": "js"
       },
       {
+        "path": "assets/mother-console.js",
+        "bytes": 70289,
+        "extension": "js"
+      },
+      {
         "path": "assets/motorboy-api-client.js",
         "bytes": 8881,
         "extension": "js"
@@ -2036,6 +2091,11 @@
       {
         "path": "assets/oauth-popup.js",
         "bytes": 855,
+        "extension": "js"
+      },
+      {
+        "path": "assets/product-licenses.js",
+        "bytes": 11321,
         "extension": "js"
       },
       {
@@ -2120,7 +2180,7 @@
       },
       {
         "path": "assets/studio-modules.js",
-        "bytes": 94673,
+        "bytes": 133025,
         "extension": "js"
       },
       {
@@ -2130,8 +2190,13 @@
       },
       {
         "path": "assets/styles.css",
-        "bytes": 186139,
+        "bytes": 216308,
         "extension": "css"
+      },
+      {
+        "path": "assets/supabase-client.js",
+        "bytes": 228495,
+        "extension": "js"
       },
       {
         "path": "assets/t2t-offline.js",
@@ -2150,8 +2215,53 @@
       },
       {
         "path": "atlas/project-index.json",
-        "bytes": 89103,
+        "bytes": 89613,
         "extension": "json"
+      },
+      {
+        "path": "brand/hf-character/GUIDE.md",
+        "bytes": 4723,
+        "extension": "md"
+      },
+      {
+        "path": "brand/hf-character/manifest.json",
+        "bytes": 848,
+        "extension": "json"
+      },
+      {
+        "path": "brand/hf-character/prompts/extracted/TEMPLATE.md",
+        "bytes": 1397,
+        "extension": "md"
+      },
+      {
+        "path": "brand/hf-character/prompts/logo-thai-flag.md",
+        "bytes": 0,
+        "extension": "md"
+      },
+      {
+        "path": "brand/hf-character/prompts/master/character-identity-MASTER.md",
+        "bytes": 1728,
+        "extension": "md"
+      },
+      {
+        "path": "brand/hf-character/prompts/video-garage.md",
+        "bytes": 2044,
+        "extension": "md"
+      },
+      {
+        "path": "brand/hf-character/README.md",
+        "bytes": 1020,
+        "extension": "md"
+      },
+      {
+        "path": "brand/hf-character/training/dataset/boy/caption-template.txt",
+        "bytes": 360,
+        "extension": "txt"
+      },
+      {
+        "path": "brand/hf-character/training/README.md",
+        "bytes": 393,
+        "extension": "md"
       },
       {
         "path": "brand/rcmb/brand-core.v1.json",
@@ -2175,7 +2285,7 @@
       },
       {
         "path": "bun.lock",
-        "bytes": 91402,
+        "bytes": 114103,
         "extension": "lock"
       },
       {
@@ -2209,8 +2319,43 @@
         "extension": "js"
       },
       {
+        "path": "core/api-tokens/admin.js",
+        "bytes": 11336,
+        "extension": "js"
+      },
+      {
+        "path": "core/api-tokens/auth.js",
+        "bytes": 4005,
+        "extension": "js"
+      },
+      {
+        "path": "core/api-tokens/context.js",
+        "bytes": 1074,
+        "extension": "js"
+      },
+      {
+        "path": "core/api-tokens/gateway.js",
+        "bytes": 9166,
+        "extension": "js"
+      },
+      {
+        "path": "core/api-tokens/scopes.js",
+        "bytes": 3108,
+        "extension": "js"
+      },
+      {
+        "path": "core/api-tokens/store.js",
+        "bytes": 6555,
+        "extension": "js"
+      },
+      {
         "path": "core/auth/owner-pin-sync.js",
         "bytes": 22973,
+        "extension": "js"
+      },
+      {
+        "path": "core/auth/supabase.js",
+        "bytes": 4560,
         "extension": "js"
       },
       {
@@ -2245,12 +2390,17 @@
       },
       {
         "path": "core/gemini/routes.js",
-        "bytes": 18005,
+        "bytes": 18847,
         "extension": "js"
       },
       {
         "path": "core/http/atlas.js",
         "bytes": 7731,
+        "extension": "js"
+      },
+      {
+        "path": "core/http/auth.js",
+        "bytes": 9588,
         "extension": "js"
       },
       {
@@ -2296,6 +2446,11 @@
       {
         "path": "core/http/study/worker.js",
         "bytes": 1941,
+        "extension": "js"
+      },
+      {
+        "path": "core/huggingface/routes.js",
+        "bytes": 19013,
         "extension": "js"
       },
       {
@@ -2379,6 +2534,26 @@
         "extension": "js"
       },
       {
+        "path": "core/product-licenses/activation.js",
+        "bytes": 12442,
+        "extension": "js"
+      },
+      {
+        "path": "core/product-licenses/admin.js",
+        "bytes": 9011,
+        "extension": "js"
+      },
+      {
+        "path": "core/product-licenses/crypto.js",
+        "bytes": 7124,
+        "extension": "js"
+      },
+      {
+        "path": "core/product-licenses/store.js",
+        "bytes": 7725,
+        "extension": "js"
+      },
+      {
         "path": "core/sandbox/cloudflare-free-policy.json",
         "bytes": 2812,
         "extension": "json"
@@ -2426,6 +2601,11 @@
       {
         "path": "core/sandbox/vercel-adapter.js",
         "bytes": 4191,
+        "extension": "js"
+      },
+      {
+        "path": "core/security/quota-gate.js",
+        "bytes": 2333,
         "extension": "js"
       },
       {
@@ -2509,6 +2689,11 @@
         "extension": "json"
       },
       {
+        "path": "docs/branded-site-api.md",
+        "bytes": 5814,
+        "extension": "md"
+      },
+      {
         "path": "docs/catalog-sync.md",
         "bytes": 5500,
         "extension": "md"
@@ -2589,6 +2774,11 @@
         "extension": "md"
       },
       {
+        "path": "docs/product-license-activation.md",
+        "bytes": 8775,
+        "extension": "md"
+      },
+      {
         "path": "docs/project-organization.md",
         "bytes": 8848,
         "extension": "md"
@@ -2645,7 +2835,7 @@
       },
       {
         "path": "eslint.config.mjs",
-        "bytes": 2120,
+        "bytes": 2155,
         "extension": "mjs"
       },
       {
@@ -2685,7 +2875,7 @@
       },
       {
         "path": "index.html",
-        "bytes": 265120,
+        "bytes": 304890,
         "extension": "html"
       },
       {
@@ -2744,18 +2934,23 @@
         "extension": "sql"
       },
       {
+        "path": "migrations/0011_studio_api_tokens.sql",
+        "bytes": 1953,
+        "extension": "sql"
+      },
+      {
+        "path": "migrations/0012_studio_product_licenses.sql",
+        "bytes": 6400,
+        "extension": "sql"
+      },
+      {
         "path": "MotorBoy-Studio-deep-review-summary-th.md",
         "bytes": 3589,
         "extension": "md"
       },
       {
-        "path": "package-lock.json",
-        "bytes": 227214,
-        "extension": "json"
-      },
-      {
         "path": "package.json",
-        "bytes": 1543,
+        "bytes": 1686,
         "extension": "json"
       },
       {
@@ -2764,8 +2959,13 @@
         "extension": "json"
       },
       {
+        "path": "public/assets/aistudio/file_0000000070a88207a219ac216447af73_acac441a.png",
+        "bytes": 2355531,
+        "extension": "png"
+      },
+      {
         "path": "README.md",
-        "bytes": 57406,
+        "bytes": 58554,
         "extension": "md"
       },
       {
@@ -2786,6 +2986,11 @@
       {
         "path": "scripts/build-mascot-backend.mjs",
         "bytes": 1341,
+        "extension": "mjs"
+      },
+      {
+        "path": "scripts/build-supabase-client.mjs",
+        "bytes": 595,
         "extension": "mjs"
       },
       {
@@ -2815,7 +3020,7 @@
       },
       {
         "path": "server.js",
-        "bytes": 5883,
+        "bytes": 6402,
         "extension": "js"
       },
       {
@@ -2826,6 +3031,11 @@
       {
         "path": "src/kline-client.js",
         "bytes": 9282,
+        "extension": "js"
+      },
+      {
+        "path": "src/supabase-browser-client.js",
+        "bytes": 117,
         "extension": "js"
       },
       {
@@ -2845,7 +3055,7 @@
       },
       {
         "path": "sw.js",
-        "bytes": 3716,
+        "bytes": 3855,
         "extension": "js"
       },
       {
@@ -2879,13 +3089,33 @@
         "extension": "cjs"
       },
       {
+        "path": "tests/android-product-license-docs.test.cjs",
+        "bytes": 1662,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/api-tokens-ui.test.cjs",
+        "bytes": 7097,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/api-tokens.test.cjs",
+        "bytes": 23288,
+        "extension": "cjs"
+      },
+      {
         "path": "tests/app.test.cjs",
-        "bytes": 159428,
+        "bytes": 160781,
         "extension": "cjs"
       },
       {
         "path": "tests/atlas-api.test.cjs",
         "bytes": 8306,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/auth.test.cjs",
+        "bytes": 18970,
         "extension": "cjs"
       },
       {
@@ -2910,7 +3140,7 @@
       },
       {
         "path": "tests/deployment-config.test.cjs",
-        "bytes": 5085,
+        "bytes": 6321,
         "extension": "cjs"
       },
       {
@@ -2931,6 +3161,11 @@
       {
         "path": "tests/honda-rom-reader.test.cjs",
         "bytes": 5452,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/huggingface.test.cjs",
+        "bytes": 6953,
         "extension": "cjs"
       },
       {
@@ -2969,8 +3204,28 @@
         "extension": "cjs"
       },
       {
+        "path": "tests/mother-console.test.cjs",
+        "bytes": 7885,
+        "extension": "cjs"
+      },
+      {
         "path": "tests/phase0-3.test.cjs",
-        "bytes": 22141,
+        "bytes": 24906,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/product-license-deployment.test.cjs",
+        "bytes": 3348,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/product-licenses-ui.test.cjs",
+        "bytes": 4823,
+        "extension": "cjs"
+      },
+      {
+        "path": "tests/product-licenses.test.cjs",
+        "bytes": 21690,
         "extension": "cjs"
       },
       {
@@ -3054,6 +3309,16 @@
         "extension": "cjs"
       },
       {
+        "path": "UI-fix/fixui.md",
+        "bytes": 23273,
+        "extension": "md"
+      },
+      {
+        "path": "UI-fix/Motorboy+Mobile+Command+Center.tar.gz",
+        "bytes": 25859,
+        "extension": "gz"
+      },
+      {
         "path": "vendor/motorboy-shop/functions/_shared.ts",
         "bytes": 13765,
         "extension": "ts"
@@ -3125,7 +3390,7 @@
       },
       {
         "path": "vercel.json",
-        "bytes": 4775,
+        "bytes": 5814,
         "extension": "json"
       }
     ],
@@ -3211,6 +3476,12 @@
         ]
       },
       {
+        "key": "motorboy.studio.mascotV3.v1",
+        "owners": [
+          "assets/studio-modules.js"
+        ]
+      },
+      {
         "key": "motorboy.studio.modelLab.dataset.v1",
         "owners": [
           "assets/model-lab.js"
@@ -3239,6 +3510,12 @@
         "key": "motorboy.studio.studyLibrary.v1",
         "owners": [
           "assets/study.js"
+        ]
+      },
+      {
+        "key": "motorboy.studio.supabase.auth.v1",
+        "owners": [
+          "assets/auth.js"
         ]
       },
       {
