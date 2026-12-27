@@ -148,6 +148,15 @@ function createGeminiRouter() {
     const prompt = String(req.body?.prompt || "").trim().slice(0, 1200);
     const aspectRatio = ["1:1", "4:5", "16:9"].includes(req.body?.aspectRatio) ? req.body.aspectRatio : "1:1";
     const theme = String(req.body?.theme || "neon-garage").trim().slice(0, 60);
+    const mascot = req.body?.mascotSpec && typeof req.body.mascotSpec === "object"
+      ? {
+          master: String(req.body.mascotSpec.master || "").slice(0, 20),
+          outfit: String(req.body.mascotSpec.outfit || "").slice(0, 120),
+          pose: String(req.body.mascotSpec.pose || "").slice(0, 120),
+          prop: String(req.body.mascotSpec.prop || "").slice(0, 120),
+          scene: String(req.body.mascotSpec.scene || "").slice(0, 120)
+        }
+      : null;
 
     if (!prompt) {
       return res.status(400).json({ ok: false, error: "prompt_required", message: "กรุณาพิมพ์ไอเดียโปรโมชันหรือโปสเตอร์ก่อนสร้าง" });
@@ -158,11 +167,15 @@ function createGeminiRouter() {
       return res.status(503).json({ ok: false, error: "gemini_not_configured", message: "ยังไม่ได้ตั้งค่า GEMINI_API_KEY บนเซิร์ฟเวอร์" });
     }
 
+    const mascotLine = mascot
+      ? ` | ข้อมูลมาสคอต RCMB MotorBoy V.3: Master=${mascot.master}, ชุด=${mascot.outfit}, ท่า=${mascot.pose}, พร็อพ=${mascot.prop}, ฉาก=${mascot.scene} (คุมโทน Brand DNA ดำ-แดง-ขาว)`
+      : "";
+
     try {
       const { Type } = await loadGenAI();
       const response = await ai.models.generateContent({
         model: MODELS.TEXT,
-        contents: `ออกแบบชุดข้อความโปสเตอร์และแคปชันโฆษณาสำหรับ MotorBoy Studio (อู่มอเตอร์ไซค์สไตล์ Neon Garage) จากโจทย์: "${prompt}" | สัดส่วน: ${aspectRatio} | ธีม: ${theme}`,
+        contents: `ออกแบบชุดข้อความโปสเตอร์และแคปชันโฆษณาสำหรับ MotorBoy Studio (อู่มอเตอร์ไซค์สไตล์ Neon Garage / RCMB MotorBoy) จากโจทย์: "${prompt}" | สัดส่วน: ${aspectRatio} | ธีม: ${theme}${mascotLine}`,
         config: {
           temperature: 0.7,
           responseMimeType: "application/json",

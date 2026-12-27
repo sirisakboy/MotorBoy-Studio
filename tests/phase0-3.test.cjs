@@ -503,4 +503,64 @@ test("Free-Tier Quota Tracker and Local AI Answer Cache track daily counts and s
   }
 });
 
+test("MotorBoy Generator V.3 ULTRA enforces 2 Masters, 8 outfits, identity lock, shorthand translation, and 7-point checklist", () => {
+  const dom = new JSDOM(HTML, {
+    url: "https://motorboy.test/",
+    runScripts: "outside-only"
+  });
+  try {
+    dom.window.fetch = async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ ok: true, github: {}, gitlab: {} })
+    });
+    dom.window.eval(STUDIO_MODULES_JS);
+
+    const v3 = dom.window.MotorBoyMascotV3;
+    assert.ok(v3, "window.MotorBoyMascotV3 is exposed");
+    assert.equal(Object.keys(v3.OUTFITS).length, 8);
+
+    // Default Master 2 poster image & locked identity formula
+    assert.equal(v3.getState().master, "2");
+    assert.match(dom.window.document.querySelector("#mascotMasterImg2").src, /assets\/mascot\/rcmb-master2\.png$/);
+    assert.match(v3.IDENTITY_LOCK, /Black watch on left wrist/i);
+    assert.match(v3.IDENTITY_LOCK, /Black-Red-White color only/i);
+    assert.match(v3.NEGATIVE_PROMPT, /deformed hands, extra fingers/i);
+
+    // Shorthand translation test matching the exact V.3 example
+    dom.window.document.querySelector("#mascotShorthandInput").value = "ชุดไทยโบราณ ท่างัดยาง ถือเหล็กงัดยาง ฉากอู่ซ่อม";
+    dom.window.document.querySelector("#mascotTranslateBtn").click();
+
+    const state = v3.getState();
+    assert.equal(state.master, "1");
+    assert.equal(state.outfitId, "7");
+    assert.equal(state.pose, "นั่งยองงัดยาง");
+    assert.equal(state.prop, "เหล็กงัดยาง");
+    assert.equal(state.scene, "อู่ซ่อม MotorBoy Racing Team");
+    assert.equal(state.textOverlay, "none");
+
+    const formula = dom.window.document.querySelector("#mascotFormulaOutput").value;
+    assert.match(formula, /MASTER: 1/);
+    assert.match(formula, /7 ชุดไทยโบราณ/);
+    assert.match(formula, /POSE: นั่งยองงัดยาง/);
+    assert.match(formula, /PROP: เหล็กงัดยาง/);
+    assert.match(formula, /TEXT OVERLAY: none/);
+
+    // Auto-check 7/7 passes
+    const validation = v3.validate();
+    assert.equal(validation.ok, true);
+    assert.equal(validation.passedCount, 7);
+    assert.equal(dom.window.document.querySelector("#mascotChecklistStatus").textContent, "7/7 READY");
+
+    // Switching back to Master 2 via button restores RCMB Poster preset
+    dom.window.document.querySelector("#mascotApplyPosterTextBtn").click();
+    assert.equal(v3.getState().master, "2");
+    assert.equal(v3.getState().outfitId, "2");
+    assert.match(dom.window.document.querySelector("#mascotTextInput").value, /RCMB AI MASCOT/);
+  } finally {
+    dom.window.close();
+  }
+});
+
+
 

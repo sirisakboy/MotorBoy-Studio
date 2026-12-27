@@ -1396,23 +1396,225 @@
   }
 
   // =========================================================================
-  // 6. PHASE 2: CREATIVE STUDIO (Gemini Art Direction + Live Canvas Poster)
+  // 6. PHASE 2: CREATIVE STUDIO + MOTORBOY GENERATOR V.3 ULTRA (MASCOT LOCK)
   // =========================================================================
+  const MASCOT_V3_KEY = "motorboy.studio.mascotV3.v1";
+  const MASCOT_MASTER1_DEFAULT = "./assets/mascot/rcmb-avatar.jpg";
+  const MASCOT_MASTER2_DEFAULT = "./assets/mascot/rcmb-master2.png";
+
+  const MASCOT_V3_LOCK = [
+    "Use the exact same character, locked identity, do not change his face.",
+    "Thai male mascot MotorBoy, age 35-40, short spiky black hair, faded sides, neatly trimmed short beard and mustache, medium tan skin, confident slight smile, thick eyebrows, sharp eyes.",
+    "Signature item: Black watch on left wrist - MUST appear in every outfit.",
+    'Brand DNA: Black-Red-White color only. Must have "M MotorBoy" or "RCMB MotorBoy" logo at least 1 place.',
+    "Photorealistic AI mascot, sharp focus, 8k, ultra detailed."
+  ].join("\n");
+
+  const MASCOT_V3_NEGATIVE =
+    "different face, changed face, no beard, clean shaven, long hair, smiling wide, different logo, wrong text, misspelled text, cartoon, anime, blurry, deformed hands, extra fingers, wrong colors";
+
+  const MASCOT_V3_MASTER2_TEXT =
+    "RCMB AI MASCOT + MotorBoy ECU REMAP + Read/Clear DTC, Remap/Tune ECU, Sensor Setup, Performance + Ride Better Live Smarter";
+
+  const MASCOT_V3_OUTFITS = Object.freeze({
+    "1": {
+      id: "1",
+      short: "1 Racing Team",
+      label: "1. Racing Team — ชุดหลักพื้นขาว",
+      prompt: "Black-Red-White MotorBoy Racing Team jacket over white tee with M MotorBoy chest logo and black watch on left wrist"
+    },
+    "2": {
+      id: "2",
+      short: "2 RCMB Jacket",
+      label: "2. RCMB Jacket — ชุดแจ็คเก็ตโปสเตอร์ (Master 2)",
+      prompt: "Black-Red racing jacket with RCMB MotorBoy badge on left chest, wrench-gear emblem on right sleeve, and black watch on left wrist"
+    },
+    "3": {
+      id: "3",
+      short: "3 ช่างซ่อม",
+      label: "3. ช่างซ่อม — ชุดช่างดำ",
+      prompt: "Black workshop mechanic uniform with red-white trim, RCMB MotorBoy logo patch on chest, and black watch on left wrist"
+    },
+    "4": {
+      id: "4",
+      short: "4 ทางการ",
+      label: "4. ทางการ — โปโลดำออกงาน",
+      prompt: "Smart black polo shirt with subtle red-white collar accent, embroidered M MotorBoy logo on left chest, and black watch on left wrist"
+    },
+    "5": {
+      id: "5",
+      short: "5 ชุดแข่ง",
+      label: "5. ชุดแข่ง — เรซซิ่งสูทเต็มตัว",
+      prompt: "Full Black-Red-White motorcycle racing leather suit with M MotorBoy and RCMB sponsor patches, black watch on left wrist"
+    },
+    "6": {
+      id: "6",
+      short: "6 ชุดไทยทำงาน",
+      label: "6. ชุดไทยทำงาน — เสื้อไทยดำ-แดง",
+      prompt: "Contemporary Thai traditional work shirt in Black-Red-White pattern with M MotorBoy chest emblem and black watch on left wrist"
+    },
+    "7": {
+      id: "7",
+      short: "7 ชุดไทยโบราณ",
+      label: "7. ชุดไทยโบราณ — เสื้อไทยดำลายทอง + โจงกระเบน + สไบแดง",
+      prompt: "Classic Thai outfit: black Thai silk shirt with subtle dark-red/white trim, black-red Chong Kraben, red shoulder sash (Sabai) with RCMB MotorBoy badge, and black watch on left wrist"
+    },
+    "8": {
+      id: "8",
+      short: "8 ชุด Kimono",
+      label: "8. ชุด Kimono — กิโมโนดำลายคลื่นแดง-ขาว + โอบิแดง",
+      prompt: "Black Kimono with red-and-white wave pattern, red Obi belt, embroidered RCMB MotorBoy crest on chest, and black watch on left wrist"
+    }
+  });
+
   let creativeGallery = loadJson(CREATIVE_KEY, []);
   if (!Array.isArray(creativeGallery)) creativeGallery = [];
 
+  const savedMascotV3 = loadJson(MASCOT_V3_KEY, null);
+  let mascotV3State = {
+    master: savedMascotV3?.master === "1" ? "1" : "2",
+    outfitId: MASCOT_V3_OUTFITS[savedMascotV3?.outfitId] ? savedMascotV3.outfitId : "2",
+    pose: String(savedMascotV3?.pose || "ชูนิ้วโป้ง").slice(0, 80),
+    prop: String(savedMascotV3?.prop || "แท็บเล็ต ECU REMAP").slice(0, 80),
+    scene: String(savedMascotV3?.scene || "โปสเตอร์ ECU").slice(0, 100),
+    textOverlay:
+      typeof savedMascotV3?.textOverlay === "string"
+        ? savedMascotV3.textOverlay.slice(0, 260)
+        : MASCOT_V3_MASTER2_TEXT,
+    master1CustomUrl: typeof savedMascotV3?.master1CustomUrl === "string" && savedMascotV3.master1CustomUrl.startsWith("data:image/")
+      ? savedMascotV3.master1CustomUrl
+      : "",
+    master2CustomUrl: typeof savedMascotV3?.master2CustomUrl === "string" && savedMascotV3.master2CustomUrl.startsWith("data:image/")
+      ? savedMascotV3.master2CustomUrl
+      : ""
+  };
+
+  function persistMascotV3State() {
+    const toStore = {
+      master: mascotV3State.master,
+      outfitId: mascotV3State.outfitId,
+      pose: mascotV3State.pose,
+      prop: mascotV3State.prop,
+      scene: mascotV3State.scene,
+      textOverlay: mascotV3State.textOverlay,
+      master1CustomUrl: mascotV3State.master1CustomUrl.length <= 350_000 ? mascotV3State.master1CustomUrl : "",
+      master2CustomUrl: mascotV3State.master2CustomUrl.length <= 350_000 ? mascotV3State.master2CustomUrl : ""
+    };
+    saveJson(MASCOT_V3_KEY, toStore);
+  }
+
+  function activeMasterImageSrc(masterId = mascotV3State.master) {
+    if (masterId === "1") return mascotV3State.master1CustomUrl || MASCOT_MASTER1_DEFAULT;
+    return mascotV3State.master2CustomUrl || MASCOT_MASTER2_DEFAULT;
+  }
+
+  function buildMascotV3Formula(spec = mascotV3State) {
+    const masterId = spec.master === "1" ? "1" : "2";
+    const masterLabel =
+      masterId === "1"
+        ? "MASTER 1 (White Studio Character Base — keep locked face, hair, trimmed beard, left-wrist black watch)"
+        : "MASTER 2 (RCMB Poster — black-red MotorBoy jacket, wrench-gear sleeve emblem, purple-blue workshop bike backdrop)";
+    const outfit = MASCOT_V3_OUTFITS[spec.outfitId] || MASCOT_V3_OUTFITS["2"];
+    const pose = String(spec.pose || "กอดอก").trim();
+    const prop = String(spec.prop || "none").trim();
+    const scene = String(spec.scene || "อู่ซ่อม MotorBoy Racing Team").trim();
+    const textOverlay = String(spec.textOverlay || "none").trim() || "none";
+
+    return [
+      MASCOT_V3_LOCK,
+      `MASTER: ${masterId} — ${masterLabel}`,
+      `OUTFIT: ${outfit.short} (${outfit.prompt})`,
+      `POSE: ${pose}`,
+      `PROP: ${prop}`,
+      `BACKGROUND: ${scene}`,
+      `TEXT OVERLAY: ${textOverlay}`
+    ].join("\n");
+  }
+
+  function parseMascotV3Shorthand(rawText) {
+    const raw = String(rawText || "").trim();
+    const lower = raw.toLowerCase();
+
+    let outfitId = "2";
+    if (/ไทยโบราณ|โจงกระเบน|สไบ/.test(raw)) outfitId = "7";
+    else if (/ชุดไทยทำงาน|ไทยทำงาน/.test(raw)) outfitId = "6";
+    else if (/kimono|กิโมโน|โอบิ/.test(lower)) outfitId = "8";
+    else if (/ชุดแข่ง|เรซซิ่ง|racing\s*suit/.test(lower)) outfitId = "5";
+    else if (/ทางการ|โปโล|ออกงาน/.test(raw)) outfitId = "4";
+    else if (/ช่างซ่อม|ชุดช่าง/.test(raw)) outfitId = "3";
+    else if (/rcmb\s*jacket|แจ็คเก็ตโปสเตอร์|โปสเตอร์ขาย/.test(lower)) outfitId = "2";
+    else if (/racing\s*team|พื้นขาว|ชุดหลัก/.test(lower)) outfitId = "1";
+
+    let pose = "กอดอก";
+    if (/งัดยาง|นั่งยอง/.test(raw)) pose = "นั่งยองงัดยาง";
+    else if (/ชูนิ้วโป้ง|นิ้วโป้ง|thumbs/.test(lower)) pose = "ชูนิ้วโป้ง";
+    else if (/คร่อมรถ|นั่งคร่อม/.test(raw)) pose = "นั่งคร่อมรถ";
+    else if (/ชี้รถ|ยืนชี้/.test(raw)) pose = "ยืนชี้รถ";
+    else if (/แท็บเล็ตจูน|จูนรถ/.test(raw)) pose = "ถือแท็บเล็ตจูนรถ";
+    else if (/กอดอก/.test(raw)) pose = "กอดอก";
+
+    let prop = "none";
+    if (/เหล็กงัดยาง/.test(raw)) prop = "เหล็กงัดยาง";
+    else if (/แท็บเล็ต|ecu\s*remap|tablet/.test(lower)) prop = "แท็บเล็ต ECU REMAP";
+    else if (/ประแจ/.test(raw)) prop = "ประแจ";
+    else if (/หมวกกันน็อค|หมวก/.test(raw)) prop = "หมวกกันน็อค";
+    else if (/ยางรถ|ยาง/.test(raw)) prop = "ยางรถ";
+
+    let scene = "อู่ซ่อม MotorBoy Racing Team";
+    if (/โปสเตอร์\s*ecu|โปสเตอร์ขาย/.test(lower)) scene = "โปสเตอร์ ECU";
+    else if (/พื้นขาว|สตูดิโอ/.test(raw)) scene = "พื้นขาวสตูดิโอ";
+    else if (/กลางคืน|หน้าร้าน/.test(raw)) scene = "หน้าร้านกลางคืน";
+    else if (/อู่|racing\s*team/.test(lower)) scene = "อู่ซ่อม MotorBoy Racing Team";
+
+    const isPosterJob =
+      /master\s*2|โปสเตอร์|ขายงาน|ecu\s*remap/.test(lower) ||
+      (outfitId === "2" && scene === "โปสเตอร์ ECU");
+    const master = isPosterJob ? "2" : "1";
+    const textOverlay = isPosterJob ? MASCOT_V3_MASTER2_TEXT : "none";
+
+    return { master, outfitId, pose, prop, scene, textOverlay };
+  }
+
+  function validateMascotV3(spec = mascotV3State, formula = buildMascotV3Formula(spec)) {
+    const f = String(formula || "");
+    const t = String(spec.textOverlay || "");
+    const autoChecks = {
+      face: /locked identity|do not change his face/i.test(f),
+      beard: /short beard and mustache/i.test(f),
+      watch: /black watch on left wrist/i.test(f),
+      logo: /"M MotorBoy" or "RCMB MotorBoy"|RCMB MotorBoy/i.test(f),
+      colors: /Black-Red-White color only/i.test(f),
+      hands: /deformed hands,\s*extra fingers/i.test(MASCOT_V3_NEGATIVE),
+      text:
+        t === "none" ||
+        t === "" ||
+        (/RCMB/i.test(t) && /MotorBoy/i.test(t) && (!/ECU/i.test(t) || /ECU REMAP/i.test(t)))
+    };
+    const failed = Object.entries(autoChecks)
+      .filter(([, ok]) => !ok)
+      .map(([k]) => k);
+    return {
+      ok: failed.length === 0,
+      passedCount: 7 - failed.length,
+      failed,
+      checks: autoChecks
+    };
+  }
+
   let activePoster = {
-    headline: "SERVICE DAY · NEON GARAGE",
-    subheadline: "ตรวจเช็กระบบไฟ หัวฉีด และชุดข้างครบวงจรโดยช่าง MotorBoy Studio",
-    badgeText: "MOTORBOY ORIGINAL",
-    ctaText: "จองคิวหน้าร้านวันนี้",
-    accentPrimary: "#ff2e93",
-    accentSecondary: "#38f3ff",
+    headline: "RCMB AI MASCOT · ECU REMAP",
+    subheadline: "Read / Clear DTC · Remap / Tune ECU · Sensor Setup · Ride Better Live Smarter",
+    badgeText: "RCMB MOTORBOY · V.3 ULTRA",
+    ctaText: "ทักแชตจองคิวจูน + เช็ก ECU",
+    accentPrimary: "#e52b2b",
+    accentSecondary: "#ffffff",
     aspectRatio: "1:1",
     theme: "neon-garage",
-    prompt: "โปรโมชันเช็กระยะมอเตอร์ไซค์สไตล์ Neon Garage",
-    socialCaption: "เช็กระยะให้รถพร้อมลุยทุกถนน! MotorBoy Studio พร้อมดูแลครบทั้งระบบไฟ หัวฉีด และชุดข้าง",
-    hashtags: ["#MotorBoyStudio", "#NeonGarage", "#ซ่อมมอเตอร์ไซค์"]
+    prompt: "โปรโมชัน MotorBoy ECU REMAP พร้อมมาสคอต RCMB Master 2",
+    socialCaption:
+      "MotorBoy ECU REMAP พร้อมบริการ Read/Clear DTC, Remap/Tune ECU และ Sensor Setup โดยทีมช่าง MotorBoy Studio — Ride Better Live Smarter!",
+    hashtags: ["#MotorBoyStudio", "#RCMBMotorBoy", "#ECURemap", "#RideBetterLiveSmarter"],
+    mascotSpec: { ...mascotV3State }
   };
 
   function posterDimensions(ratio) {
@@ -1438,6 +1640,137 @@
     return lines.slice(0, 4);
   }
 
+  const cachedCanvasImages = new Map();
+  function loadCanvasMascotImage(src, onLoad) {
+    if (!src || typeof Image === "undefined") return null;
+    const hit = cachedCanvasImages.get(src);
+    if (hit) {
+      if (hit.complete && hit.naturalWidth > 0) return hit;
+      return null;
+    }
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => onLoad?.();
+    img.src = src;
+    cachedCanvasImages.set(src, img);
+    return img.complete && img.naturalWidth > 0 ? img : null;
+  }
+
+  function drawCreativePosterContent(ctx, spec, w, h, mascotImg) {
+    const isWhiteStudio = spec.theme === "workshop-clean" || spec.mascotSpec?.scene === "พื้นขาวสตูดิโอ";
+
+    // Brand DNA Background (Black / Red / White)
+    const bg = ctx.createLinearGradient(0, 0, w, h);
+    if (isWhiteStudio) {
+      bg.addColorStop(0, "#f5f6f8");
+      bg.addColorStop(1, "#e5e7eb");
+    } else {
+      bg.addColorStop(0, "#09080d");
+      bg.addColorStop(0.55, "#170b14");
+      bg.addColorStop(1, "#07090f");
+    }
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    if (!isWhiteStudio) {
+      const glow1 = ctx.createRadialGradient(w * 0.85, h * 0.15, 10, w * 0.85, h * 0.15, w * 0.55);
+      glow1.addColorStop(0, `${spec.accentPrimary || "#e52b2b"}48`);
+      glow1.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = glow1;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    // Outer Brand DNA border
+    ctx.strokeStyle = spec.accentPrimary || "#e52b2b";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(20, 20, w - 40, h - 40);
+
+    const mSpec = spec.mascotSpec || mascotV3State;
+    const outfitObj = MASCOT_V3_OUTFITS[mSpec.outfitId] || MASCOT_V3_OUTFITS["2"];
+    const hasMascot = Boolean(mascotImg && mascotImg.naturalWidth > 0);
+
+    if (hasMascot) {
+      if (w >= h) {
+        // Square or 16:9: Mascot card on the right half
+        const boxSize = Math.min(Math.round(w * 0.44), h - 92);
+        const boxX = w - boxSize - 42;
+        const boxY = Math.round((h - boxSize) / 2);
+        ctx.save();
+        ctx.fillStyle = "#0b0910";
+        ctx.fillRect(boxX - 4, boxY - 4, boxSize + 8, boxSize + 8);
+        ctx.strokeStyle = "#e52b2b";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(boxX - 4, boxY - 4, boxSize + 8, boxSize + 8);
+        ctx.drawImage(mascotImg, boxX, boxY, boxSize, boxSize);
+        ctx.restore();
+      } else {
+        // 4:5 Portrait: Mascot banner top-center
+        const boxW = w - 84;
+        const boxH = Math.round(h * 0.44);
+        const boxX = 42;
+        const boxY = 96;
+        ctx.save();
+        ctx.strokeStyle = "#e52b2b";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(boxX - 3, boxY - 3, boxW + 6, boxH + 6);
+        const scale = Math.max(boxW / mascotImg.naturalWidth, boxH / mascotImg.naturalHeight);
+        const sw = boxW / scale;
+        const sh = boxH / scale;
+        const sx = (mascotImg.naturalWidth - sw) / 2;
+        const sy = Math.max(0, (mascotImg.naturalHeight - sh) * 0.2);
+        ctx.drawImage(mascotImg, sx, sy, sw, sh, boxX, boxY, boxW, boxH);
+        ctx.restore();
+      }
+    }
+
+    const textMaxW = hasMascot && w >= h ? Math.round(w * 0.46) : w - 108;
+
+    // Top badge
+    ctx.fillStyle = isWhiteStudio ? "#b91c1c" : "#ff4d5a";
+    ctx.font = '800 20px "Barlow Condensed", sans-serif';
+    ctx.fillText(String(spec.badgeText || "RCMB MOTORBOY · V.3 ULTRA").toUpperCase(), 48, 72);
+
+    // Headline
+    ctx.fillStyle = isWhiteStudio ? "#111827" : "#ffffff";
+    const headlineSize = spec.aspectRatio === "16:9" ? 42 : 48;
+    ctx.font = `900 italic ${headlineSize}px "Barlow Condensed", sans-serif`;
+    const headLines = wrapCanvasText(ctx, spec.headline, textMaxW);
+    let y = spec.aspectRatio === "4:5" && hasMascot ? Math.round(h * 0.62) : Math.round(h * 0.28);
+    headLines.forEach((line) => {
+      ctx.fillText(line, 48, y);
+      y += headlineSize + 8;
+    });
+
+    // Subheadline
+    ctx.fillStyle = isWhiteStudio ? "#374151" : "#e2dce8";
+    ctx.font = '500 22px system-ui, -apple-system, sans-serif';
+    const subLines = wrapCanvasText(ctx, spec.subheadline, textMaxW);
+    y += 10;
+    subLines.forEach((line) => {
+      ctx.fillText(line, 48, y);
+      y += 30;
+    });
+
+    // Mascot V.3 Slot Tag strip
+    y += 12;
+    ctx.fillStyle = isWhiteStudio ? "#b91c1c" : "#f87171";
+    ctx.font = '700 16px "Barlow Condensed", monospace';
+    ctx.fillText(`M${mSpec.master || "2"} · ${outfitObj.short} · ${mSpec.pose || "กอดอก"}`, 48, Math.min(y, h - 148));
+
+    // CTA Bar
+    const ctaY = h - 114;
+    ctx.fillStyle = spec.accentPrimary || "#e52b2b";
+    ctx.fillRect(48, ctaY, Math.min(textMaxW, 350), 54);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = '700 21px system-ui, sans-serif';
+    ctx.fillText(spec.ctaText || "RCMB MOTORBOY", 66, ctaY + 34);
+
+    // Footer signature
+    ctx.fillStyle = isWhiteStudio ? "#4b5563" : "rgba(255,255,255,0.68)";
+    ctx.font = '700 15px "Barlow Condensed", sans-serif';
+    ctx.fillText(`RCMB MOTORBOY V.3 ULTRA · IDENTITY & BLACK WATCH LOCKED · ${spec.aspectRatio}`, 48, h - 38);
+  }
+
   function renderCreativeCanvas(spec) {
     const canvas = $("#creativeCanvas");
     if (!canvas || typeof canvas.getContext !== "function") return;
@@ -1447,100 +1780,36 @@
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    // Background gradient
-    const bg = ctx.createLinearGradient(0, 0, w, h);
-    bg.addColorStop(0, "#0b0712");
-    bg.addColorStop(0.55, "#140d21");
-    bg.addColorStop(1, "#09060d");
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, w, h);
-
-    // Neon glow accents
-    const glow1 = ctx.createRadialGradient(w * 0.85, h * 0.15, 10, w * 0.85, h * 0.15, w * 0.55);
-    glow1.addColorStop(0, `${spec.accentPrimary}55`);
-    glow1.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = glow1;
-    ctx.fillRect(0, 0, w, h);
-
-    const glow2 = ctx.createRadialGradient(w * 0.15, h * 0.88, 10, w * 0.15, h * 0.88, w * 0.5);
-    glow2.addColorStop(0, `${spec.accentSecondary}44`);
-    glow2.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = glow2;
-    ctx.fillRect(0, 0, w, h);
-
-    // Subtle grid lines
-    ctx.strokeStyle = "rgba(255,255,255,0.05)";
-    ctx.lineWidth = 1;
-    for (let x = 40; x < w; x += 64) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, h);
-      ctx.stroke();
-    }
-
-    // Outer neon border
-    ctx.strokeStyle = spec.accentPrimary;
-    ctx.lineWidth = 4;
-    ctx.strokeRect(24, 24, w - 48, h - 48);
-
-    // Top badge
-    ctx.fillStyle = spec.accentSecondary;
-    ctx.font = '800 22px "Barlow Condensed", sans-serif';
-    ctx.fillText(String(spec.badgeText || "MOTORBOY STUDIO").toUpperCase(), 58, 86);
-
-    // Headline
-    ctx.fillStyle = "#ffffff";
-    const headlineSize = spec.aspectRatio === "16:9" ? 54 : 62;
-    ctx.font = `900 italic ${headlineSize}px "Barlow Condensed", sans-serif`;
-    const headLines = wrapCanvasText(ctx, spec.headline, w - 120);
-    let y = Math.round(h * 0.34);
-    headLines.forEach((line) => {
-      ctx.fillText(line, 58, y);
-      y += headlineSize + 10;
+    const mSpec = spec.mascotSpec || mascotV3State;
+    const src = activeMasterImageSrc(mSpec.master || "2");
+    const img = loadCanvasMascotImage(src, () => {
+      const freshCtx = canvas.getContext("2d");
+      if (freshCtx) drawCreativePosterContent(freshCtx, spec, canvas.width, canvas.height, img || loadCanvasMascotImage(src));
     });
-
-    // Subheadline
-    ctx.fillStyle = "#d9d2e5";
-    ctx.font = '500 26px system-ui, -apple-system, sans-serif';
-    const subLines = wrapCanvasText(ctx, spec.subheadline, w - 120);
-    y += 16;
-    subLines.forEach((line) => {
-      ctx.fillText(line, 58, y);
-      y += 36;
-    });
-
-    // CTA Pill
-    const ctaY = h - 122;
-    ctx.fillStyle = spec.accentPrimary;
-    ctx.fillRect(58, ctaY, Math.min(w - 116, 360), 58);
-    ctx.fillStyle = "#ffffff";
-    ctx.font = '700 24px system-ui, sans-serif';
-    ctx.fillText(spec.ctaText || "MOTORBOY STUDIO", 80, ctaY + 37);
-
-    // Footer signature
-    ctx.fillStyle = "rgba(255,255,255,0.6)";
-    ctx.font = '700 18px "Barlow Condensed", sans-serif';
-    ctx.fillText(`MOTORBOY STUDIO · NEON GARAGE · ${spec.aspectRatio}`, 58, h - 40);
+    drawCreativePosterContent(ctx, spec, w, h, img);
   }
 
   function buildPosterSvg(spec) {
     const { w, h } = posterDimensions(spec.aspectRatio);
+    const mSpec = spec.mascotSpec || mascotV3State;
+    const outfitObj = MASCOT_V3_OUTFITS[mSpec.outfitId] || MASCOT_V3_OUTFITS["2"];
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0b0712"/>
-      <stop offset="55%" stop-color="#140d21"/>
-      <stop offset="100%" stop-color="#09060d"/>
+      <stop offset="0%" stop-color="#09080d"/>
+      <stop offset="55%" stop-color="#170b14"/>
+      <stop offset="100%" stop-color="#07090f"/>
     </linearGradient>
   </defs>
   <rect width="${w}" height="${h}" fill="url(#bg)"/>
-  <rect x="24" y="24" width="${w - 48}" height="${h - 48}" fill="none" stroke="${escapeHTML(spec.accentPrimary)}" stroke-width="4"/>
-  <text x="58" y="86" fill="${escapeHTML(spec.accentSecondary)}" font-family="sans-serif" font-weight="800" font-size="22">${escapeHTML(spec.badgeText)}</text>
-  <text x="58" y="${Math.round(h * 0.36)}" fill="#ffffff" font-family="sans-serif" font-weight="900" font-size="48">${escapeHTML(spec.headline)}</text>
-  <text x="58" y="${Math.round(h * 0.52)}" fill="#d9d2e5" font-family="sans-serif" font-size="24">${escapeHTML(spec.subheadline.slice(0, 80))}</text>
-  <rect x="58" y="${h - 122}" width="320" height="56" fill="${escapeHTML(spec.accentPrimary)}"/>
-  <text x="80" y="${h - 86}" fill="#ffffff" font-family="sans-serif" font-weight="700" font-size="22">${escapeHTML(spec.ctaText)}</text>
-  <text x="58" y="${h - 40}" fill="#aaa3b3" font-family="sans-serif" font-size="16">MOTORBOY STUDIO · ${escapeHTML(spec.aspectRatio)}</text>
+  <rect x="20" y="20" width="${w - 40}" height="${h - 40}" fill="none" stroke="${escapeHTML(spec.accentPrimary || "#e52b2b")}" stroke-width="4"/>
+  <text x="48" y="72" fill="#ff4d5a" font-family="sans-serif" font-weight="800" font-size="20">${escapeHTML(spec.badgeText)}</text>
+  <text x="48" y="${Math.round(h * 0.34)}" fill="#ffffff" font-family="sans-serif" font-weight="900" font-size="44">${escapeHTML(spec.headline)}</text>
+  <text x="48" y="${Math.round(h * 0.48)}" fill="#e2dce8" font-family="sans-serif" font-size="22">${escapeHTML(spec.subheadline.slice(0, 80))}</text>
+  <text x="48" y="${Math.round(h * 0.58)}" fill="#f87171" font-family="monospace" font-size="16">MASTER ${escapeHTML(mSpec.master || "2")} · ${escapeHTML(outfitObj.short)} · ${escapeHTML(mSpec.pose || "กอดอก")}</text>
+  <rect x="48" y="${h - 114}" width="340" height="54" fill="${escapeHTML(spec.accentPrimary || "#e52b2b")}"/>
+  <text x="66" y="${h - 80}" fill="#ffffff" font-family="sans-serif" font-weight="700" font-size="21">${escapeHTML(spec.ctaText)}</text>
+  <text x="48" y="${h - 38}" fill="#d1d5db" font-family="sans-serif" font-size="15">RCMB MOTORBOY V.3 ULTRA · ${escapeHTML(spec.aspectRatio)}</text>
 </svg>`;
   }
 
@@ -1571,12 +1840,283 @@
     if (!form) return;
 
     function syncPreviewUI() {
+      activePoster.mascotSpec = { ...mascotV3State };
       renderCreativeCanvas(activePoster);
       const captionEl = $("#creativeCaptionOut");
       if (captionEl) {
         captionEl.value = `${activePoster.socialCaption || ""}\n\n${(activePoster.hashtags || []).join(" ")}`.trim();
       }
     }
+
+    function syncMascotV3UI({ renderPoster = false } = {}) {
+      const m1Card = $("#mascotMasterCard1");
+      const m2Card = $("#mascotMasterCard2");
+      const badge = $("#mascotV3Badge");
+      const m1Img = $("#mascotMasterImg1");
+      const m2Img = $("#mascotMasterImg2");
+
+      if (m1Img) m1Img.src = activeMasterImageSrc("1");
+      if (m2Img) m2Img.src = activeMasterImageSrc("2");
+      if (m1Card) {
+        const is1 = mascotV3State.master === "1";
+        m1Card.classList.toggle("active", is1);
+        m1Card.setAttribute("aria-pressed", String(is1));
+      }
+      if (m2Card) {
+        const is2 = mascotV3State.master === "2";
+        m2Card.classList.toggle("active", is2);
+        m2Card.setAttribute("aria-pressed", String(is2));
+      }
+      if (badge) {
+        badge.textContent = mascotV3State.master === "1" ? "MASTER 1 · CUSTOM OUTFIT" : "MASTER 2 · RCMB POSTER";
+      }
+
+      if ($("#mascotMasterSelect")) $("#mascotMasterSelect").value = mascotV3State.master;
+      if ($("#mascotOutfitSelect")) $("#mascotOutfitSelect").value = mascotV3State.outfitId;
+      if ($("#mascotPoseSelect")) $("#mascotPoseSelect").value = mascotV3State.pose;
+      if ($("#mascotPropSelect")) $("#mascotPropSelect").value = mascotV3State.prop;
+      if ($("#mascotSceneSelect")) $("#mascotSceneSelect").value = mascotV3State.scene;
+      if ($("#mascotTextInput")) $("#mascotTextInput").value = mascotV3State.textOverlay;
+
+      const formula = buildMascotV3Formula(mascotV3State);
+      if ($("#mascotFormulaOutput")) $("#mascotFormulaOutput").value = formula;
+      if ($("#mascotNegativeOutput")) $("#mascotNegativeOutput").value = MASCOT_V3_NEGATIVE;
+
+      runMascotChecklistValidation(formula);
+      persistMascotV3State();
+
+      if (renderPoster) {
+        applyMascotToActivePoster();
+        syncPreviewUI();
+      }
+    }
+
+    function runMascotChecklistValidation(formula = buildMascotV3Formula(mascotV3State)) {
+      const auto = validateMascotV3(mascotV3State, formula);
+      const boxes = $$("[data-v3-check]");
+      const checkedCount = boxes.filter((b) => b.checked).length;
+      const badge = $("#mascotChecklistStatus");
+      const note = $("#mascotAutoCheckNote");
+      const allPass = auto.ok && checkedCount === boxes.length;
+      if (badge) {
+        badge.textContent = allPass ? "7/7 READY" : `CHECK ${Math.min(auto.passedCount, checkedCount)}/7`;
+        badge.className = `registry-status ${allPass ? "available" : "planned"}`;
+      }
+      if (note) {
+        note.textContent = auto.ok
+          ? "ผ่านเกณฑ์ล็อคอัตลักษณ์ V.3 ครบทั้งหน้า, หนวด, นาฬิกาดำ, โลโก้ MotorBoy, สีดำ-แดง-ขาว และตัวสะกด"
+          : `พบจุดต้องตรวจสอบในสูตร: ${auto.failed.join(", ")} (แนะนำตรวจตัวสะกด RCMB / MotorBoy / ECU REMAP)`;
+      }
+      return auto;
+    }
+
+    function applyMascotToActivePoster() {
+      const outfit = MASCOT_V3_OUTFITS[mascotV3State.outfitId] || MASCOT_V3_OUTFITS["2"];
+      const isMaster2 = mascotV3State.master === "2";
+      activePoster = {
+        ...activePoster,
+        headline: isMaster2 ? "RCMB AI MASCOT · ECU REMAP" : `MOTORBOY · ${outfit.short.toUpperCase()}`,
+        subheadline:
+          mascotV3State.textOverlay && mascotV3State.textOverlay !== "none"
+            ? mascotV3State.textOverlay
+            : `ท่า${mascotV3State.pose}${mascotV3State.prop !== "none" ? ` · ถือ${mascotV3State.prop}` : ""} · ฉาก${mascotV3State.scene}`,
+        badgeText: isMaster2 ? "RCMB MOTORBOY · MASTER 2" : "MOTORBOY STUDIO · MASTER 1",
+        ctaText: isMaster2 ? "Read/Clear DTC · Remap ECU" : "MotorBoy Racing Team",
+        accentPrimary: "#e52b2b",
+        accentSecondary: "#ffffff",
+        theme: mascotV3State.scene === "พื้นขาวสตูดิโอ" ? "workshop-clean" : "neon-garage",
+        mascotSpec: { ...mascotV3State }
+      };
+      if ($("#creativeTheme")) $("#creativeTheme").value = activePoster.theme;
+    }
+
+    // Master card click/keyboard + Upload/Reset
+    let pendingUploadTarget = "1";
+    const uploadInput = $("#mascotMasterUploadInput");
+
+    $$(".mascot-master-card").forEach((card) => {
+      const selectMaster = (e) => {
+        if (e.target.closest("button")) return;
+        const m = card.dataset.mascotMaster === "1" ? "1" : "2";
+        mascotV3State.master = m;
+        if (m === "2") {
+          mascotV3State.outfitId = "2";
+          mascotV3State.pose = "ชูนิ้วโป้ง";
+          mascotV3State.prop = "แท็บเล็ต ECU REMAP";
+          mascotV3State.scene = "โปสเตอร์ ECU";
+          mascotV3State.textOverlay = MASCOT_V3_MASTER2_TEXT;
+        }
+        syncMascotV3UI({ renderPoster: true });
+      };
+      card.addEventListener("click", selectMaster);
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          selectMaster(e);
+        }
+      });
+    });
+
+    $$("[data-mascot-upload]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        pendingUploadTarget = btn.dataset.mascotUpload === "2" ? "2" : "1";
+        uploadInput?.click();
+      });
+    });
+
+    $$("[data-mascot-reset]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const target = btn.dataset.mascotReset === "2" ? "2" : "1";
+        if (target === "1") mascotV3State.master1CustomUrl = "";
+        else mascotV3State.master2CustomUrl = "";
+        syncMascotV3UI({ renderPoster: true });
+        toast(`รีเซ็ตรูป Master ${target} เป็นภาพตั้งต้นแล้ว`);
+      });
+    });
+
+    uploadInput?.addEventListener("change", () => {
+      const file = uploadInput.files?.[0];
+      uploadInput.value = "";
+      if (!file) return;
+      if (file.size > 8 * 1024 * 1024) {
+        toast("ไฟล์ภาพใหญ่เกิน 8 MB", true);
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || "");
+        if (!dataUrl.startsWith("data:image/")) return;
+        const tmpImg = new Image();
+        tmpImg.onload = () => {
+          const maxDim = 720;
+          const scale = Math.min(1, maxDim / Math.max(tmpImg.width || 1, tmpImg.height || 1));
+          const c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(tmpImg.width * scale));
+          c.height = Math.max(1, Math.round(tmpImg.height * scale));
+          const cctx = c.getContext("2d");
+          let finalUrl = dataUrl;
+          if (cctx) {
+            cctx.drawImage(tmpImg, 0, 0, c.width, c.height);
+            finalUrl = c.toDataURL("image/jpeg", 0.86);
+          }
+          if (pendingUploadTarget === "1") mascotV3State.master1CustomUrl = finalUrl;
+          else mascotV3State.master2CustomUrl = finalUrl;
+          mascotV3State.master = pendingUploadTarget;
+          syncMascotV3UI({ renderPoster: true });
+          toast(`อัปเดตรูปอ้างอิง Master ${pendingUploadTarget} แล้ว`);
+        };
+        tmpImg.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Shorthand translator & quick presets
+    function applyShorthand(text) {
+      if (!String(text || "").trim()) {
+        toast("พิมพ์คำสั่งสั้น V.3 ก่อน เช่น ชุดไทยโบราณ ท่างัดยาง ถือเหล็กงัดยาง ฉากอู่ซ่อม", true);
+        return;
+      }
+      const parsed = parseMascotV3Shorthand(text);
+      mascotV3State = { ...mascotV3State, ...parsed };
+      syncMascotV3UI({ renderPoster: true });
+      toast(`แปลสูตร V.3 แล้ว: Master ${parsed.master} · ${MASCOT_V3_OUTFITS[parsed.outfitId]?.short}`);
+    }
+
+    $("#mascotTranslateBtn")?.addEventListener("click", () => {
+      applyShorthand($("#mascotShorthandInput")?.value || "");
+    });
+
+    $$("[data-mascot-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const text = btn.dataset.mascotPreset || "";
+        if ($("#mascotShorthandInput")) $("#mascotShorthandInput").value = text;
+        applyShorthand(text);
+      });
+    });
+
+    // 6-slot change handlers
+    $("#mascotMasterSelect")?.addEventListener("change", (e) => {
+      mascotV3State.master = e.target.value === "1" ? "1" : "2";
+      syncMascotV3UI({ renderPoster: true });
+    });
+    $("#mascotOutfitSelect")?.addEventListener("change", (e) => {
+      if (MASCOT_V3_OUTFITS[e.target.value]) {
+        mascotV3State.outfitId = e.target.value;
+        if (e.target.value !== "2" && mascotV3State.master === "2") {
+          mascotV3State.master = "1";
+        }
+        syncMascotV3UI({ renderPoster: true });
+      }
+    });
+    $("#mascotPoseSelect")?.addEventListener("change", (e) => {
+      mascotV3State.pose = e.target.value;
+      syncMascotV3UI({ renderPoster: true });
+    });
+    $("#mascotPropSelect")?.addEventListener("change", (e) => {
+      mascotV3State.prop = e.target.value;
+      syncMascotV3UI({ renderPoster: true });
+    });
+    $("#mascotSceneSelect")?.addEventListener("change", (e) => {
+      mascotV3State.scene = e.target.value;
+      syncMascotV3UI({ renderPoster: true });
+    });
+    $("#mascotTextInput")?.addEventListener("input", (e) => {
+      mascotV3State.textOverlay = e.target.value;
+      syncMascotV3UI({ renderPoster: false });
+    });
+
+    // Output action buttons
+    $("#mascotRenderCanvasBtn")?.addEventListener("click", () => {
+      syncMascotV3UI({ renderPoster: true });
+      toast("เรนเดอร์มาสคอต V.3 ลงแคนวาสแล้ว");
+    });
+
+    $("#mascotApplyPosterTextBtn")?.addEventListener("click", () => {
+      mascotV3State.master = "2";
+      mascotV3State.outfitId = "2";
+      mascotV3State.pose = "ชูนิ้วโป้ง";
+      mascotV3State.prop = "แท็บเล็ต ECU REMAP";
+      mascotV3State.scene = "โปสเตอร์ ECU";
+      mascotV3State.textOverlay = MASCOT_V3_MASTER2_TEXT;
+      syncMascotV3UI({ renderPoster: true });
+      toast("โหลดข้อความและชุด Master 2 (RCMB Poster) แล้ว");
+    });
+
+    $("#mascotCopyPromptBtn")?.addEventListener("click", async () => {
+      const fullText = `${buildMascotV3Formula(mascotV3State)}\n\nNEGATIVE PROMPT:\n${MASCOT_V3_NEGATIVE}`;
+      try {
+        if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(fullText);
+        toast("คัดลอกสูตร MotorBoy V.3 ULTRA + Negative Prompt แล้ว");
+      } catch {
+        toast("พร้อมคัดลอกในช่อง Formula Output ด้านบน");
+      }
+    });
+
+    $("#mascotGeminiCaptionBtn")?.addEventListener("click", () => {
+      const outfit = MASCOT_V3_OUTFITS[mascotV3State.outfitId] || MASCOT_V3_OUTFITS["2"];
+      const promptEl = $("#creativePrompt");
+      if (promptEl) {
+        promptEl.value = `ทำแคปชันและพาดหัวโปสเตอร์ MotorBoy (Master ${mascotV3State.master}, ชุด ${outfit.label}, ท่า ${mascotV3State.pose}, พร็อพ ${mascotV3State.prop}, ฉาก ${mascotV3State.scene})`;
+      }
+      form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
+
+    $("#mascotAutoCheckBtn")?.addEventListener("click", () => {
+      const formula = buildMascotV3Formula(mascotV3State);
+      const res = runMascotChecklistValidation(formula);
+      $$("[data-v3-check]").forEach((box) => {
+        const key = box.dataset.v3Check;
+        if (key && key in res.checks) box.checked = Boolean(res.checks[key]);
+      });
+      runMascotChecklistValidation(formula);
+      toast(res.ok ? "Ultrathink Check 7/7 ผ่านครบ!" : `พบข้อควรตรวจ: ${res.failed.join(", ")}`, !res.ok);
+    });
+
+    $$("[data-v3-check]").forEach((box) => {
+      box.addEventListener("change", () => runMascotChecklistValidation());
+    });
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1592,12 +2132,24 @@
       }
 
       btn.disabled = true;
-      if (status) status.textContent = "Gemini กำลังออกแบบพาดหัว แคปชัน และโทนสี Neon Garage…";
+      if (status) status.textContent = "Gemini กำลังออกแบบพาดหัว แคปชัน และโทนสี Brand DNA…";
       try {
+        const outfit = MASCOT_V3_OUTFITS[mascotV3State.outfitId] || MASCOT_V3_OUTFITS["2"];
         const resp = await fetch("/api/gemini/creative", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt, aspectRatio, theme })
+          body: JSON.stringify({
+            prompt,
+            aspectRatio,
+            theme,
+            mascotSpec: {
+              master: mascotV3State.master,
+              outfit: outfit.label,
+              pose: mascotV3State.pose,
+              prop: mascotV3State.prop,
+              scene: mascotV3State.scene
+            }
+          })
         });
         const data = await resp.json();
         if (!resp.ok || !data.ok) throw new Error(data.message || data.error || `HTTP ${resp.status}`);
@@ -1606,8 +2158,10 @@
           ...data.creative,
           aspectRatio: data.aspectRatio,
           theme: data.theme,
-          prompt
+          prompt,
+          mascotSpec: { ...mascotV3State }
         };
+        window.MotorBoyQuota?.recordAiCall?.();
         syncPreviewUI();
         if (status) status.textContent = `สร้างเสร็จแล้วด้วย ${data.model} · พร้อมดาวน์โหลด PNG/SVG หรือบันทึก`;
       } catch (err) {
@@ -1622,12 +2176,17 @@
       syncPreviewUI();
     });
 
+    $("#creativeTheme")?.addEventListener("change", () => {
+      activePoster.theme = $("#creativeTheme").value;
+      syncPreviewUI();
+    });
+
     $("#creativeDownloadPng")?.addEventListener("click", () => {
       const canvas = $("#creativeCanvas");
       if (!canvas) return;
       canvas.toBlob?.((blob) => {
         if (blob) {
-          downloadBlob(blob, `motorboy-poster-${activePoster.aspectRatio.replace(":", "x")}.png`);
+          downloadBlob(blob, `motorboy-poster-m${mascotV3State.master}-${activePoster.aspectRatio.replace(":", "x")}.png`);
           toast("ดาวน์โหลดโปสเตอร์ PNG แล้ว");
         }
       }, "image/png");
@@ -1635,7 +2194,7 @@
 
     $("#creativeDownloadSvg")?.addEventListener("click", () => {
       const svg = buildPosterSvg(activePoster);
-      downloadBlob(new Blob([svg], { type: "image/svg+xml" }), `motorboy-poster-${activePoster.aspectRatio.replace(":", "x")}.svg`);
+      downloadBlob(new Blob([svg], { type: "image/svg+xml" }), `motorboy-poster-m${mascotV3State.master}-${activePoster.aspectRatio.replace(":", "x")}.svg`);
       toast("ดาวน์โหลดโปสเตอร์ SVG แล้ว");
     });
 
@@ -1653,6 +2212,7 @@
         accentSecondary: activePoster.accentSecondary,
         socialCaption: activePoster.socialCaption,
         hashtags: activePoster.hashtags,
+        mascotSpec: { ...mascotV3State },
         updatedAt: Date.now()
       };
       creativeGallery.unshift(record);
@@ -1672,11 +2232,42 @@
       const found = creativeGallery.find((x) => x.id === btn.dataset.creativeLoad);
       if (!found) return;
       activePoster = { ...found };
+      if (found.mascotSpec) {
+        mascotV3State = { ...mascotV3State, ...found.mascotSpec };
+        syncMascotV3UI({ renderPoster: false });
+      }
       if ($("#creativeRatio")) $("#creativeRatio").value = activePoster.aspectRatio;
+      if ($("#creativeTheme")) $("#creativeTheme").value = activePoster.theme;
       syncPreviewUI();
       toast("โหลดงานออกแบบลงแคนวาสแล้ว");
     });
 
+    window.MotorBoyMascotV3 = {
+      IDENTITY_LOCK: MASCOT_V3_LOCK,
+      NEGATIVE_PROMPT: MASCOT_V3_NEGATIVE,
+      MASTER_POSTER_TEXT: MASCOT_V3_MASTER2_TEXT,
+      OUTFITS: MASCOT_V3_OUTFITS,
+      getState: () => ({ ...mascotV3State }),
+      setState: (patch) => {
+        mascotV3State = { ...mascotV3State, ...(patch || {}) };
+        syncMascotV3UI({ renderPoster: true });
+        return { ...mascotV3State };
+      },
+      parseShorthand: (text) => {
+        const parsed = parseMascotV3Shorthand(text);
+        mascotV3State = { ...mascotV3State, ...parsed };
+        syncMascotV3UI({ renderPoster: true });
+        return { parsed, formula: buildMascotV3Formula(mascotV3State) };
+      },
+      buildFormula: buildMascotV3Formula,
+      validate: () => validateMascotV3(mascotV3State, buildMascotV3Formula(mascotV3State)),
+      renderToCanvas: () => {
+        applyMascotToActivePoster();
+        syncPreviewUI();
+      }
+    };
+
+    syncMascotV3UI({ renderPoster: false });
     syncPreviewUI();
     renderCreativeGallery();
   }

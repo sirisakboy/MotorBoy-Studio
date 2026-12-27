@@ -3088,6 +3088,7 @@ total_profit</textarea></label>
         "  [FREE LOCAL · 0 QUOTA]",
         "  quota                  สรุปการใช้โควต้าฟรีวันนี้ (AI / Cache / Sync)",
         "  kline [open|bench|status] เปิดสแกน K-Line หรือรัน Bench Test (@smongrot/sdk)",
+        "  mascot <คำสั่งสั้น>    แปลสูตรมาสคอต V.3 ULTRA และอัปเดตแคนวาสสตูดิโอ",
         "  dtc <รหัส>             ค้นรหัสเสีย DTC ออฟไลน์ เช่น dtc P0300",
         "  vin <17 หลัก>          ตรวจสอบเลขตัวถัง VIN ออฟไลน์",
         "  ai search <คำค้น>      ค้นความรู้ใน Shop AI Database (IndexedDB)",
@@ -3104,6 +3105,26 @@ total_profit</textarea></label>
         "  news [all|moto|ev|ai]  ดึงหัวข้อข่าว RSS สาธารณะล่าสุด",
         "  neofetch | date | clear"
       ].forEach((line) => printTerminal(line, line.endsWith(":") || line.trim().startsWith("[") ? "success" : ""));
+    } else if (cmd === "mascot") {
+      const phrase = args.join(" ").trim();
+      const api = window.MotorBoyMascotV3;
+      if (!api) {
+        printTerminal("Creative Studio Mascot V.3 ยังไม่พร้อมใช้งาน", "error");
+      } else if (!phrase) {
+        const cur = api.getState();
+        printTerminal(`MotorBoy Generator V.3 ULTRA · Active: Master ${cur.master}`, "success");
+        printTerminal(`  Outfit: ${api.OUTFITS[cur.outfitId]?.label || cur.outfitId}`);
+        printTerminal(`  Pose:   ${cur.pose} · Prop: ${cur.prop} · Scene: ${cur.scene}`);
+        printTerminal("ใช้: mascot ชุดไทยโบราณ ท่างัดยาง ถือเหล็กงัดยาง ฉากอู่ซ่อม", "muted");
+      } else {
+        const res = api.parseShorthand(phrase);
+        const check = api.validate();
+        printTerminal(`Translated V.3 ULTRA -> MASTER ${res.parsed.master}`, "success");
+        printTerminal(`  OUTFIT = ${api.OUTFITS[res.parsed.outfitId]?.short || res.parsed.outfitId}`);
+        printTerminal(`  POSE   = ${res.parsed.pose} · PROP = ${res.parsed.prop}`);
+        printTerminal(`  SCENE  = ${res.parsed.scene} · TEXT = ${res.parsed.textOverlay}`);
+        printTerminal(`  CHECK  = ${check.passedCount}/7 (${check.ok ? "IDENTITY & BRAND DNA LOCKED" : check.failed.join(",")})`, "muted");
+      }
     } else if (cmd === "quota") {
       const q = window.MotorBoyQuota?.getSummary?.() || { date: new Date().toISOString().slice(0, 10), aiCalls: 0, aiCacheHits: 0, cloudSyncs: 0, cacheEntries: 0 };
       printTerminal(`Free-Tier Quota Monitor (${q.date})`, "success");

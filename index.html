@@ -1896,13 +1896,169 @@
 
         <section class="section" id="creative-studio" aria-labelledby="creativeStudioTitle">
           <div class="section-heading">
-            <div><p class="section-index">06C / CREATIVE STUDIO</p><h2 id="creativeStudioTitle">สตูดิโอออกแบบโปสเตอร์และแคปชันขาย</h2></div>
-            <p>ใช้ Gemini ช่วยคิดพาดหัว โทนสี และแคปชันโปรโมชัน เรนเดอร์โปสเตอร์ Neon Garage สดบน HTML5 Canvas ส่งออก PNG/SVG และเก็บเข้าคลังงาน</p>
+            <div><p class="section-index">06C / CREATIVE STUDIO · V.3 ULTRA</p><h2 id="creativeStudioTitle">สตูดิโอออกแบบ &amp; มาสคอต AI ล็อคอัตลักษณ์</h2></div>
+            <p>สร้างโปสเตอร์และชุดมาสคอตแบรนด์ <strong>RCMB MotorBoy</strong> ด้วยสูตรล็อคอัตลักษณ์ <strong>V.3 ULTRA</strong> (2 Masters · 8 ชุด · 6 ช่องเปลี่ยนได้) พร้อมเรนเดอร์โปสเตอร์บนแคนวาสและตรวจ Checklist 7 ข้อก่อนส่งงาน</p>
           </div>
+
+          <article class="studio-card mascot-v3-panel" aria-labelledby="mascotV3Title">
+            <div class="studio-card-head">
+              <div>
+                <span class="panel-eyebrow">SKILL: MOTORBOY GENERATOR V.3 ULTRA · BRAND IDENTITY LOCK</span>
+                <h3 id="mascotV3Title">ระบบสร้างมาสคอต AI ล็อคอัตลักษณ์ 2 มาสเตอร์</h3>
+              </div>
+              <span class="registry-status available" id="mascotV3Badge">MASTER 2 · LOCKED</span>
+            </div>
+
+            <div class="mascot-master-grid" role="group" aria-label="เลือก Master มาสคอต V.3 ULTRA">
+              <div class="mascot-master-card" id="mascotMasterCard1" data-mascot-master="1" tabindex="0" role="button" aria-pressed="false">
+                <div class="mascot-master-thumb">
+                  <img id="mascotMasterImg1" src="./assets/mascot/rcmb-avatar.jpg" alt="Master 1 ตัวพื้นขาว สำหรับเปลี่ยนชุดและฉาก">
+                </div>
+                <div class="mascot-master-meta">
+                  <span class="panel-eyebrow">MASTER 1 · เปลี่ยนชุด / เปลี่ยนฉาก</span>
+                  <strong>ตัวหลักพื้นขาว (Identity Base)</strong>
+                  <small>ล็อคหน้า / หนวดเครา / ผมตั้งสั้น / นาฬิกาดำข้อมือซ้าย สำหรับเปลี่ยน 8 ชุด</small>
+                  <div class="mascot-master-actions">
+                    <button type="button" class="button button-small button-ghost" data-mascot-upload="1">อัปโหลดรูป M1</button>
+                    <button type="button" class="button button-small button-ghost" data-mascot-reset="1">รีเซ็ต</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mascot-master-card active" id="mascotMasterCard2" data-mascot-master="2" tabindex="0" role="button" aria-pressed="true">
+                <div class="mascot-master-thumb">
+                  <img id="mascotMasterImg2" src="./assets/mascot/rcmb-master2.png" alt="Master 2 RCMB Poster สำหรับทำโปสเตอร์ขายงาน">
+                </div>
+                <div class="mascot-master-meta">
+                  <span class="panel-eyebrow">MASTER 2 · RCMB POSTER (ค่าเริ่มต้นขายงาน)</span>
+                  <strong>RCMB Poster + ECU Remap</strong>
+                  <small>แจ็คเก็ตดำ-แดง RCMB MotorBoy · ถือแท็บเล็ต ECU REMAP · ชูนิ้วโป้ง · ฉากอู่ม่วง-น้ำเงิน</small>
+                  <div class="mascot-master-actions">
+                    <button type="button" class="button button-small button-ghost" data-mascot-upload="2">อัปโหลดรูป M2</button>
+                    <button type="button" class="button button-small button-ghost" data-mascot-reset="2">รีเซ็ต</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <input type="file" id="mascotMasterUploadInput" accept="image/png,image/jpeg,image/webp" hidden>
+
+            <div class="mascot-shorthand-box">
+              <label class="model-field full">
+                <span>สั่งแบบสั้น V.3 (พิมพ์แล้วระบบแปลเป็น 6 ช่อง + พรีวิวทันที)</span>
+                <div class="mascot-shorthand-row">
+                  <input type="text" id="mascotShorthandInput" maxlength="240" placeholder="เช่น ชุดไทยโบราณ ท่างัดยาง ถือเหล็กงัดยาง ฉากอู่ซ่อม">
+                  <button type="button" class="button button-primary button-small" id="mascotTranslateBtn"><svg class="icon"><use href="#i-spark"></use></svg> แปลสูตร V.3 + พรีวิว</button>
+                </div>
+              </label>
+              <div class="mascot-preset-row" aria-label="คำสั่งด่วน V.3 ULTRA">
+                <button type="button" class="terminal-quick-btn" data-mascot-preset="ชุดไทยโบราณ ท่างัดยาง ถือเหล็กงัดยาง ฉากอู่ซ่อม">ชุดไทยโบราณ + งัดยาง</button>
+                <button type="button" class="terminal-quick-btn" data-mascot-preset="โปสเตอร์ขายงาน แจ็คเก็ต RCMB ชูนิ้วโป้ง ถือแท็บเล็ต ECU REMAP ฉากโปสเตอร์ ECU">M2 โปสเตอร์ ECU REMAP</button>
+                <button type="button" class="terminal-quick-btn" data-mascot-preset="ชุดแข่ง กอดอก ถือหมวกกันน็อค ฉากอู่ซ่อม">ชุดแข่ง + กอดอก</button>
+                <button type="button" class="terminal-quick-btn" data-mascot-preset="ชุด Kimono ชูนิ้วโป้ง ถือประแจ ฉากหน้าร้านกลางคืน">Kimono + หน้าร้านกลางคืน</button>
+              </div>
+            </div>
+
+            <div class="studio-form-grid mascot-slots-grid">
+              <label class="model-field"><span>1. MASTER (กฎเลือกมาสเตอร์)</span>
+                <select id="mascotMasterSelect">
+                  <option value="1">MASTER 1 · ตัวพื้นขาว (เปลี่ยนชุด/ฉาก)</option>
+                  <option value="2" selected>MASTER 2 · RCMB Poster (โปสเตอร์ขายงาน)</option>
+                </select>
+              </label>
+              <label class="model-field"><span>2. OUTFIT (เมนูชุด V.3 ครบ 8 ชุด)</span>
+                <select id="mascotOutfitSelect">
+                  <option value="1">1. Racing Team — ชุดหลักพื้นขาว</option>
+                  <option value="2" selected>2. RCMB Jacket — แจ็คเก็ตโปสเตอร์ (M2)</option>
+                  <option value="3">3. ช่างซ่อม — ชุดช่างดำ</option>
+                  <option value="4">4. ทางการ — โปโลดำออกงาน</option>
+                  <option value="5">5. ชุดแข่ง — เรซซิ่งสูทเต็มตัว</option>
+                  <option value="6">6. ชุดไทยทำงาน — เสื้อไทยดำ-แดง</option>
+                  <option value="7">7. ชุดไทยโบราณ — เสื้อดำลายทอง + โจงกระเบน + สไบแดง</option>
+                  <option value="8">8. ชุด Kimono — กิโมโนดำลายคลื่นแดง-ขาว + โอบิแดง</option>
+                </select>
+              </label>
+              <label class="model-field"><span>3. POSE (ท่าทาง)</span>
+                <select id="mascotPoseSelect">
+                  <option value="ชูนิ้วโป้ง" selected>ชูนิ้วโป้ง</option>
+                  <option value="กอดอก">กอดอก</option>
+                  <option value="นั่งยองงัดยาง">นั่งยองงัดยาง</option>
+                  <option value="นั่งคร่อมรถ">นั่งคร่อมรถ</option>
+                  <option value="ยืนชี้รถ">ยืนชี้รถ</option>
+                  <option value="ถือแท็บเล็ตจูนรถ">ถือแท็บเล็ตจูนรถ</option>
+                </select>
+              </label>
+              <label class="model-field"><span>4. PROP (ของที่ถือ)</span>
+                <select id="mascotPropSelect">
+                  <option value="แท็บเล็ต ECU REMAP" selected>แท็บเล็ต ECU REMAP</option>
+                  <option value="เหล็กงัดยาง">เหล็กงัดยาง</option>
+                  <option value="ประแจ">ประแจ</option>
+                  <option value="หมวกกันน็อค">หมวกกันน็อค</option>
+                  <option value="ยางรถ">ยางรถ</option>
+                  <option value="none">none (ไม่ถืออุปกรณ์)</option>
+                </select>
+              </label>
+              <label class="model-field"><span>5. SCENE (ฉากหลัง)</span>
+                <select id="mascotSceneSelect">
+                  <option value="โปสเตอร์ ECU" selected>โปสเตอร์ ECU (ป้าย RCMB + รถม่วง-น้ำเงิน)</option>
+                  <option value="อู่ซ่อม MotorBoy Racing Team">อู่ซ่อม MotorBoy Racing Team</option>
+                  <option value="พื้นขาวสตูดิโอ">พื้นขาวสตูดิโอ</option>
+                  <option value="หน้าร้านกลางคืน">หน้าร้านกลางคืน</option>
+                </select>
+              </label>
+              <label class="model-field"><span>6. TEXT OVERLAY (ข้อความบนภาพ / none)</span>
+                <input type="text" id="mascotTextInput" maxlength="260" value="RCMB AI MASCOT + MotorBoy ECU REMAP + Read/Clear DTC, Remap/Tune ECU, Sensor Setup, Performance + Ride Better Live Smarter">
+              </label>
+            </div>
+
+            <div class="mascot-output-grid">
+              <div class="mascot-prompt-col">
+                <div class="mascot-lock-banner">
+                  <strong>IDENTITY LOCK V.3 [ห้ามแก้] · Brand DNA: ดำ-แดง-ขาวเท่านั้น</strong>
+                  <small>หน้าเดิม · ผมตั้งสั้น · หนวดเคราตัดสั้น · นาฬิกาดำข้อมือซ้าย · โลโก้ M MotorBoy / RCMB อย่างน้อย 1 จุด</small>
+                </div>
+                <label class="model-field"><span>สูตรสร้าง V.3 ULTRA พร้อมใช้ (Formula Output)</span>
+                  <textarea id="mascotFormulaOutput" rows="5" readonly></textarea>
+                </label>
+                <label class="model-field"><span>Negative Prompt V.3 ตายตัว</span>
+                  <textarea id="mascotNegativeOutput" rows="2" readonly></textarea>
+                </label>
+                <div class="model-toolbar">
+                  <button type="button" class="button button-small button-primary" id="mascotRenderCanvasBtn"><svg class="icon"><use href="#i-layers"></use></svg> เรนเดอร์มาสคอตลงแคนวาส</button>
+                  <button type="button" class="button button-small button-ghost" id="mascotCopyPromptBtn"><svg class="icon"><use href="#i-copy"></use></svg> คัดลอกสูตร V.3 + Negative</button>
+                  <button type="button" class="button button-small button-ghost" id="mascotApplyPosterTextBtn">ใช้ข้อความ Master 2</button>
+                  <button type="button" class="button button-small button-ghost" id="mascotGeminiCaptionBtn"><svg class="icon"><use href="#i-spark"></use></svg> ให้ Gemini เขียนแคปชัน</button>
+                </div>
+              </div>
+
+              <div class="mascot-checklist-col">
+                <div class="studio-card-head">
+                  <div>
+                    <span class="panel-eyebrow">ULTRATHINK CHECKLIST V.3</span>
+                    <h4>7 ข้อตรวจก่อนส่งงาน (หลุด = สร้างใหม่)</h4>
+                  </div>
+                  <span class="registry-status available" id="mascotChecklistStatus">7/7 READY</span>
+                </div>
+                <ul class="mascot-checklist" id="mascotChecklist">
+                  <li><label><input type="checkbox" data-v3-check="face" checked> <span>หน้าเหมือน Master ไหม? (Identity Locked)</span></label></li>
+                  <li><label><input type="checkbox" data-v3-check="beard" checked> <span>หนวดเคราตัดสั้นยังอยู่ครบไหม?</span></label></li>
+                  <li><label><input type="checkbox" data-v3-check="watch" checked> <span>นาฬิกาดำข้อมือซ้ายอยู่ครบไหม?</span></label></li>
+                  <li><label><input type="checkbox" data-v3-check="logo" checked> <span>โลโก้ MotorBoy / RCMB มีอย่างน้อย 1 จุดไหม?</span></label></li>
+                  <li><label><input type="checkbox" data-v3-check="colors" checked> <span>สีคุม Brand DNA ดำ-แดง-ขาวเท่านั้นไหม?</span></label></li>
+                  <li><label><input type="checkbox" data-v3-check="hands" checked> <span>มือปกติ นิ้วครบ ไม่เพี้ยนไหม?</span></label></li>
+                  <li><label><input type="checkbox" data-v3-check="text" checked> <span>ตัวหนังสือสะกดถูก (RCMB / MotorBoy / ECU REMAP) ไหม?</span></label></li>
+                </ul>
+                <div class="model-toolbar">
+                  <button type="button" class="button button-small button-ghost" id="mascotAutoCheckBtn"><svg class="icon"><use href="#i-shield"></use></svg> ตรวจสูตร V.3 อัตโนมัติ</button>
+                </div>
+                <p class="model-panel-note" id="mascotAutoCheckNote">ระบบตรวจความครบถ้วนของบล็อคล็อคอัตลักษณ์ ตัวสะกด RCMB / MotorBoy / ECU REMAP และกฎ Brand DNA</p>
+              </div>
+            </div>
+          </article>
+
           <div class="studio-module-grid">
             <article class="studio-card">
               <div class="studio-card-head">
-                <div><span class="panel-eyebrow">GEMINI ART DIRECTION</span><h3>สร้างงานออกแบบใหม่</h3></div>
+                <div><span class="panel-eyebrow">GEMINI ART DIRECTION</span><h3>สร้างงานออกแบบและแคปชันขาย</h3></div>
                 <span class="registry-status available">LIVE</span>
               </div>
               <form id="creativeForm" class="studio-form-grid">
@@ -1916,16 +2072,16 @@
                 </label>
                 <label class="model-field"><span>สไตล์งาน</span>
                   <select id="creativeTheme">
-                    <option value="neon-garage" selected>Neon Garage</option>
-                    <option value="street-racing">Street Racing</option>
-                    <option value="workshop-clean">Workshop Clean</option>
+                    <option value="neon-garage" selected>Neon Garage (RCMB Master 2)</option>
+                    <option value="street-racing">Street Racing (Black-Red-White)</option>
+                    <option value="workshop-clean">Workshop Clean (White Studio)</option>
                   </select>
                 </label>
                 <div class="full">
                   <button type="submit" class="button button-primary" id="creativeGenerateBtn"><svg class="icon"><use href="#i-spark"></use></svg> สร้างคอนเซปต์ด้วย Gemini</button>
                 </div>
               </form>
-              <p class="model-panel-note" id="creativeStatus" role="status" aria-live="polite">พร้อมสร้างคอนเซปต์โปสเตอร์และแคปชันขาย</p>
+              <p class="model-panel-note" id="creativeStatus" role="status" aria-live="polite">พร้อมสร้างคอนเซปต์โปสเตอร์และแคปชันขาย (ฟรีโควต้าแคนวาส + Gemini ข้อความ)</p>
               <label class="model-field"><span>แคปชันโซเชียล + แฮชแท็ก</span><textarea id="creativeCaptionOut" rows="4" readonly></textarea></label>
               <div class="model-toolbar">
                 <button type="button" class="button button-small button-primary" id="creativeDownloadPng"><svg class="icon"><use href="#i-download"></use></svg> ดาวน์โหลด PNG</button>
@@ -1935,7 +2091,7 @@
             </article>
             <article class="studio-card">
               <div class="studio-card-head">
-                <div><span class="panel-eyebrow">LIVE CANVAS PREVIEW</span><h3>ตัวอย่างโปสเตอร์และคลังงาน</h3></div>
+                <div><span class="panel-eyebrow">LIVE CANVAS PREVIEW</span><h3>ตัวอย่างโปสเตอร์มาสคอตและคลังงาน</h3></div>
                 <span class="registry-status available">CANVAS</span>
               </div>
               <div class="creative-canvas-frame">
