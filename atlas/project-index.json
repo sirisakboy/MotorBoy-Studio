@@ -1225,6 +1225,15 @@
       "modelAccess": "PNG/SVG export"
     },
     {
+      "id": "data.mascot-poster-settings",
+      "backend": "localStorage",
+      "key": "motorboy.studio.mascotV3.v1",
+      "owner": "assets/studio-modules.js",
+      "contains": "Creative Studio mascot identity, outfit, pose, scene text, and optional custom reference image data URLs",
+      "privacy": "local-only; custom reference images stay in the browser and are not uploaded by the creative-text request",
+      "modelAccess": "Only the prompt and non-image mascot settings are sent to the server-side Gemini proxy when generation is requested"
+    },
+    {
       "id": "data.agent-evals",
       "backend": "localStorage + Firebase Firestore",
       "key": "motorboy.studio.agentEvals.v1",
