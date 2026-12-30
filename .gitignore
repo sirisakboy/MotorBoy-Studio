@@ -16,3 +16,5 @@ android/local.properties
 android/**/build/
 *.jks
 *.keystore
+serviceAccountKey*.json
+firebase-service-account*.json

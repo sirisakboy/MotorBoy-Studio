@@ -50,7 +50,7 @@ test("quota guard blocks stale snapshots", () => {
     snapshot,
     usage: zeroUsage(),
     requested: zeroRequest(),
-    now: Date.parse("2027-02-01T00:00:00.000Z"),
+    now: Date.parse(snapshot.verifiedAt) + 36 * 24 * 60 * 60 * 1000,
     maxAgeDays: 35
   });
   assert.equal(result.allowed, false);

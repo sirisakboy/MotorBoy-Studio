@@ -2,6 +2,7 @@
 
 const path = require("node:path");
 const express = require("express");
+const { initializeFirebaseAdmin } = require("./core/integrations/firebase-admin");
 const cookieParser = require("cookie-parser");
 
 const catalogHandler = require("./api/catalog");
@@ -131,6 +132,10 @@ app.use((err, _req, res, _next) => {
 });
 
 if (require.main === module) {
+  const firebaseAdmin = initializeFirebaseAdmin();
+  if (!firebaseAdmin.ok && firebaseAdmin.reason !== "firebase_admin_not_configured") {
+    console.warn(`[server] Firebase Admin was not initialized: ${firebaseAdmin.reason}`);
+  }
   app.listen(PORT, HOST, () => {
     console.log(`MotorBoy Studio server listening on http://${HOST}:${PORT}`);
   });
